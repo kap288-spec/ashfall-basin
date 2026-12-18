@@ -1,0 +1,12 @@
+# Godot cache and generated files
+.godot/
+*.tmp
+*.translation
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local builds
+/build/
