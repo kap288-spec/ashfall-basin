@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/zones/shared/day_night.gd" id="1_daynight"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.25, 0.5, 0.83, 1)
+sky_horizon_color = Color(0.66, 0.8, 0.91, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.1, 0.12, 0.1, 1)
+ground_horizon_color = Color(0.55, 0.62, 0.65, 1)
+sun_angle_max = 20.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.9
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.05
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.7, 0.77, 0.84, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0026
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.35
+fog_height = 30.0
+fog_height_density = 0.006
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.004
+volumetric_fog_length = 96.0
+volumetric_fog_detail_spread = 2.0
+volumetric_fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_saturation = 1.08
+
+[node name="DayNight" type="Node3D"]
+script = ExtResource("1_daynight")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_blur = 1.5
+directional_shadow_max_distance = 140.0
+directional_shadow_pancake_size = 30.0
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+light_color = Color(0.62, 0.7, 0.85, 1)
+light_energy = 0.14
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_max_distance = 80.0
+sky_mode = 1

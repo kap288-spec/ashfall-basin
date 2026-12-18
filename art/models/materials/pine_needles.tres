@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "pine_needles"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.2471, 0.3569, 0.2078, 1)
+roughness = 0.9

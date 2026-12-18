@@ -1,9 +1,21 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/zones/test_woods/test_woods.gd" id="1_zone"]
+[ext_resource type="PackedScene" path="res://scenes/zones/test_woods/test_woods_generated.tscn" id="2_generated"]
+[ext_resource type="PackedScene" path="res://scenes/zones/shared/day_night.tscn" id="3_daynight"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="5_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
+
 [node name="TestWoods" type="Node3D"]
+script = ExtResource("1_zone")
 
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 5)
+[node name="Generated" parent="." instance=ExtResource("2_generated")]
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 10, 0)
+[node name="DayNight" parent="." instance=ExtResource("3_daynight")]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("5_overlay")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause")]

@@ -1,0 +1,147 @@
+class_name Player
+extends CharacterBody3D
+## First-person movement: walking, sprinting, jumping and looking around.
+## Steps are counted by distance walked, so footsteps and head bob stay in time
+## with the actual stride on every surface and speed.
+##
+## The camera rig (Neck) is top-level and follows the body's interpolated
+## position every rendered frame, so movement stays smooth on high refresh
+## displays while physics runs at a fixed rate. Looking turns the Neck, not the
+## body.
+
+signal stepped(foot: int)
+signal landed(fall_speed: float)
+signal jumped
+
+@export var walk_speed: float = 3.4
+@export var sprint_speed: float = 6.2
+## m/s² when speeding up on the ground.
+@export var acceleration: float = 14.0
+## m/s² when slowing down on the ground.
+@export var deceleration: float = 18.0
+@export var air_control: float = 2.5
+@export var jump_velocity: float = 4.2
+@export var jump_stamina_cost: float = 8.0
+## Meters per step while walking and sprinting.
+@export var walk_stride: float = 1.45
+@export var sprint_stride: float = 2.0
+@export var eye_height: float = 1.62
+@export var max_pitch_deg: float = 88.0
+## How much walking uphill slows you, at a 100% grade.
+@export var uphill_slowdown: float = 0.6
+
+@onready var neck: Node3D = $Neck
+@onready var head: Node3D = $Neck/Bob/Head
+@onready var stamina: Stamina = $Stamina
+@onready var surface_probe: SurfaceProbe = $SurfaceProbe
+
+var is_sprinting: bool = false
+## Horizontal speed on the ground, in m/s.
+var ground_speed: float = 0.0
+## Counts up by one per step.
+var stride_phase: float = 0.0
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _was_on_floor: bool = true
+var _fall_speed: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group(&"player")
+	floor_max_angle = deg_to_rad(46.0)
+	floor_snap_length = 0.45
+	neck.top_level = true
+	neck.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	neck.rotation.y = rotation.y
+	rotation.y = 0.0
+	_sync_neck()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var sensitivity: float = Settings.get_value(&"mouse_sensitivity")
+		var motion := (event as InputEventMouseMotion).relative
+		_look(-motion.x * sensitivity, -motion.y * sensitivity)
+	elif event is InputEventMouseButton and event.is_pressed() and not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(delta: float) -> void:
+	var stick := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
+	if stick != Vector2.ZERO:
+		var speed: float = Settings.get_value(&"controller_look_speed")
+		_look(-stick.x * speed * delta, -stick.y * speed * delta)
+	_sync_neck()
+
+
+func _physics_process(delta: float) -> void:
+	var input := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var yaw_basis := Basis(Vector3.UP, neck.rotation.y)
+	var direction := yaw_basis * Vector3(input.x, 0.0, input.y)
+	var on_floor := is_on_floor()
+
+	var wants_sprint := Input.is_action_pressed(&"sprint") and input.y < -0.3 and on_floor
+	is_sprinting = stamina.update(delta, wants_sprint)
+
+	var surface := surface_probe.surface
+	var target_speed := (sprint_speed if is_sprinting else walk_speed) * Surface.speed_multiplier(surface)
+	if on_floor and direction.length_squared() > 0.0:
+		var uphill := -direction.normalized().dot(get_floor_normal())
+		target_speed *= 1.0 - clampf(uphill, 0.0, 1.0) * uphill_slowdown
+	var target := Vector2(direction.x, direction.z) * target_speed
+	var horizontal := Vector2(velocity.x, velocity.z)
+	var rate := air_control
+	if on_floor:
+		rate = acceleration if target.length() > horizontal.length() else deceleration
+	horizontal = horizontal.move_toward(target, rate * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.y
+
+	if on_floor:
+		if Input.is_action_just_pressed(&"jump") and stamina.try_spend(jump_stamina_cost):
+			velocity.y = jump_velocity
+			jumped.emit()
+	else:
+		velocity.y -= _gravity * delta
+		_fall_speed = maxf(_fall_speed, -velocity.y)
+
+	move_and_slide()
+
+	on_floor = is_on_floor()
+	if on_floor and not _was_on_floor:
+		landed.emit(_fall_speed)
+		_fall_speed = 0.0
+	_was_on_floor = on_floor
+	ground_speed = Vector2(velocity.x, velocity.z).length() if on_floor else 0.0
+	_advance_stride(delta, surface)
+
+
+func _advance_stride(delta: float, surface: Surface.Type) -> void:
+	var before := floorf(stride_phase)
+	if ground_speed > 0.3:
+		var sprint_mix := clampf((ground_speed - walk_speed) / (sprint_speed - walk_speed), 0.0, 1.0)
+		var stride := lerpf(walk_stride, sprint_stride, sprint_mix) * Surface.stride_multiplier(surface)
+		stride_phase += ground_speed * delta / stride
+	elif fmod(stride_phase, 1.0) > 0.35:
+		# Stopping mid-stride: the trailing foot comes down.
+		stride_phase = ceilf(stride_phase)
+	if floorf(stride_phase) > before:
+		stepped.emit(int(floorf(stride_phase)) % 2)
+
+
+func _look(yaw_deg: float, pitch_deg: float) -> void:
+	if Settings.get_value(&"invert_y"):
+		pitch_deg = -pitch_deg
+	neck.rotation.y += deg_to_rad(yaw_deg)
+	var limit := deg_to_rad(max_pitch_deg)
+	head.rotation.x = clampf(head.rotation.x + deg_to_rad(pitch_deg), -limit, limit)
+
+
+func _sync_neck() -> void:
+	neck.global_position = get_global_transform_interpolated().origin + Vector3.UP * eye_height
+
+
+## Facing direction on the ground, for other systems such as the debug overlay.
+func facing() -> Vector3:
+	return -neck.global_basis.z

@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_pause")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(380, 0)
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Rows"]
+theme_override_font_sizes/font_size = 24
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="HeadBobRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/Rows/HeadBobRow"]
+size_flags_horizontal = 3
+text = "Head bob"
+
+[node name="HeadBob" type="CheckButton" parent="Center/Panel/Margin/Rows/HeadBobRow"]
+unique_name_in_owner = true
+
+[node name="SensitivityRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/Rows/SensitivityRow"]
+size_flags_horizontal = 3
+text = "Mouse sensitivity"
+
+[node name="Sensitivity" type="HSlider" parent="Center/Panel/Margin/Rows/SensitivityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+size_flags_vertical = 4
+min_value = 0.03
+max_value = 0.4
+step = 0.01
+value = 0.12
+
+[node name="FogRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/Rows/FogRow"]
+size_flags_horizontal = 3
+text = "Fog quality"
+
+[node name="FogQuality" type="OptionButton" parent="Center/Panel/Margin/Rows/FogRow"]
+unique_name_in_owner = true
+
+[node name="ScaleRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/Rows/ScaleRow"]
+size_flags_horizontal = 3
+text = "Render scale"
+
+[node name="RenderScale" type="OptionButton" parent="Center/Panel/Margin/Rows/ScaleRow"]
+unique_name_in_owner = true
+
+[node name="Resume" type="Button" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+text = "Resume"
+
+[node name="Quit" type="Button" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+text = "Quit"
