@@ -15,6 +15,7 @@ func _ready() -> void:
 	hide()
 	effects_quality.add_item("Low", Settings.Quality.LOW)
 	effects_quality.add_item("High", Settings.Quality.HIGH)
+	effects_quality.add_item("Ultra", Settings.Quality.ULTRA)
 	# Item IDs are percentages; 0 is automatic.
 	render_scale.add_item("Auto", 0)
 	render_scale.add_item("100%", 100)

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/conifer_foliage.gdshader" id="1_nhm0q"]
+[ext_resource type="Texture2D" path="res://art/textures/foliage/conifer_branch.png" id="2_6a8m4"]
+
+[resource]
+resource_name = "conifer_foliage"
+render_priority = 0
+shader = ExtResource("1_nhm0q")
+shader_parameter/branch_texture = ExtResource("2_6a8m4")
+shader_parameter/alpha_cutoff = null
+shader_parameter/roughness_value = null
+shader_parameter/backlight_color = null
+shader_parameter/wind_sway = null
+shader_parameter/wind_speed = null
+shader_parameter/flutter = null

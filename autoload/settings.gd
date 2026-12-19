@@ -5,7 +5,7 @@ extends Node
 
 signal changed(key: StringName, value: Variant)
 
-enum Quality { LOW, HIGH }
+enum Quality { LOW, HIGH, ULTRA }
 
 const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "settings"
@@ -16,7 +16,8 @@ const DEFAULTS: Dictionary[StringName, Variant] = {
 	## Degrees per second at full stick.
 	&"controller_look_speed": 150.0,
 	&"invert_y": false,
-	## HIGH adds volumetric fog and ambient occlusion; LOW is faster.
+	## HIGH adds volumetric fog; ULTRA also adds ambient occlusion (SSAO),
+	## which costs about 3 ms a frame because the terrain shader runs twice.
 	&"effects_quality": Quality.HIGH,
 	## Fraction of the window resolution the 3D world renders at. Below 1 it is
 	## upscaled with MetalFX on Macs (Godot uses FSR 1 elsewhere). 0 means

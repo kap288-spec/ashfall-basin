@@ -1,0 +1,37 @@
+# Art credits
+
+Every third-party file here is CC0 (public domain): free for commercial use, no
+attribution required. We credit the sources anyway.
+
+## ambientCG (https://ambientcg.com), CC0
+
+Photo-scanned materials, packed for Terrain3D by `scripts/tools/pack_terrain_textures.gd`
+from the 1K-PNG downloads (albedo + height, normal + roughness).
+
+| File | ambientCG asset | Used for |
+|---|---|---|
+| `textures/terrain/ambientcg/Grass003_*` | Grass003 | Meadow grass |
+| `textures/terrain/ambientcg/Ground071_*` | Ground071 | Dirt trail |
+| `textures/terrain/ambientcg/Gravel022_*` | Gravel022 | Trailhead and creek gravel bars |
+| `textures/terrain/ambientcg/Rock030_*` | Rock030 | Cliffs, talus and the generated boulders |
+| `textures/terrain/ambientcg/Ground038_*` | Ground038 | Ash in the burn |
+| `textures/terrain/ambientcg/Snow010A_*` | Snow010A | Snow on the peaks |
+| `textures/terrain/ambientcg/Gravel020_*` | Gravel020 | Creek bed pebbles |
+| `textures/terrain/ambientcg/Ground082S_*` | Ground082S | Needle litter under the trees |
+| `textures/trees/Bark014_*` | Bark014 | Conifer trunks |
+| `textures/trees/Bark001_*` | Bark001 | Packed for burned snags (not used yet) |
+
+## Kenney Nature Kit (https://kenney.nl/assets/nature-kit), CC0
+
+Placeholders from milestone 2, no longer placed in the world:
+`models/nature/tree_pine*.glb` and `models/nature/stone_*.glb`.
+
+## Made for this project
+
+- `textures/foliage/conifer_branch.png`: needle-branch card painted by `scripts/tools/generate_conifers.gd`.
+- `models/generated/conifer_*.tscn`: conifers built by `scripts/tools/generate_conifers.gd`.
+- `models/generated/rock_*.tscn`: boulders built by `scripts/tools/generate_rocks.gd`.
+- `models/generated/burned_snag.tscn`: dead tree built by `scripts/tools/generate_test_woods.gd`.
+- `textures/terrain/*.png` (outside `ambientcg/`): the first placeholder terrain textures,
+  made by `scripts/tools/generate_terrain_textures.gd`, no longer used.
+- `models/materials/`, `shaders/`: written for this project.

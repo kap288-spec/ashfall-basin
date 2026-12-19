@@ -66,9 +66,9 @@ size = Vector3(1032, 800, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_xw5t6"]
 size = Vector3(1032, 800, 4)
 
-[node name="TestWoodsGenerated" type="Node3D" unique_id=809625766]
+[node name="TestWoodsGenerated" type="Node3D" unique_id=2105624121]
 
-[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1618649627 groups=["terrain"]]
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=592748152 groups=["terrain"]]
 data_directory = "res://scenes/zones/test_woods/terrain_data"
 material = ExtResource("1_5osci")
 assets = ExtResource("2_gtaok")
@@ -77,21 +77,21 @@ displacement_sharpness = 0.5
 top_level = true
 metadata/_edit_lock_ = true
 
-[node name="TreeColliders" type="Node3D" parent="." unique_id=859604046]
+[node name="TreeColliders" type="Node3D" parent="." unique_id=1671182772]
 script = ExtResource("3_db4wo")
 data = ExtResource("4_udrrf")
 surface = "wood"
 metadata/surface = "wood"
 
-[node name="RockColliders" type="Node3D" parent="." unique_id=1853711935]
+[node name="RockColliders" type="Node3D" parent="." unique_id=2024903879]
 script = ExtResource("3_db4wo")
 data = ExtResource("5_nyuwd")
 metadata/surface = "rock"
 
-[node name="Creek" type="Path3D" parent="." unique_id=368358033]
+[node name="Creek" type="Path3D" parent="." unique_id=1684757767]
 curve = SubResource("Curve3D_wre3j")
 
-[node name="CreekSound" type="AudioStreamPlayer3D" parent="Creek" unique_id=238149765]
+[node name="CreekSound" type="AudioStreamPlayer3D" parent="Creek" unique_id=1373033761]
 stream = ExtResource("6_wbq2i")
 volume_db = 2.0
 unit_size = 6.0
@@ -100,36 +100,36 @@ max_distance = 70.0
 bus = &"Ambience"
 script = ExtResource("7_twkfn")
 
-[node name="Water" type="MeshInstance3D" parent="." unique_id=1951599122]
+[node name="Water" type="MeshInstance3D" parent="." unique_id=1655800743]
 material_override = SubResource("ShaderMaterial_jowdq")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_of3ik")
 
-[node name="Trail" type="Path3D" parent="." unique_id=184764191]
+[node name="Trail" type="Path3D" parent="." unique_id=244429529]
 curve = SubResource("Curve3D_8hx5o")
 
-[node name="Footbridge" type="StaticBody3D" parent="." unique_id=591588532 instance=ExtResource("9_ku75f")]
+[node name="Footbridge" type="StaticBody3D" parent="." unique_id=2091233819 instance=ExtResource("9_ku75f")]
 transform = Transform3D(-0.80197215, 0, 0.5973614, 0, 1, 0, -0.5973614, 0, -0.80197215, -45.616306, 16.706062, 2.2870922)
 script = ExtResource("10_xsdib")
 metadata/surface = "wood"
 
-[node name="SpawnPoint" type="Marker3D" parent="." unique_id=976531642]
+[node name="SpawnPoint" type="Marker3D" parent="." unique_id=1435223490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 11.263258, 366)
 
-[node name="Boundary" type="StaticBody3D" parent="." unique_id=928723956]
+[node name="Boundary" type="StaticBody3D" parent="." unique_id=1134490583]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary" unique_id=1107264067]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary" unique_id=595146504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 512, 0, 0)
 shape = SubResource("BoxShape3D_8hhpn")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Boundary" unique_id=616621099]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Boundary" unique_id=1623397653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -512, 0, 0)
 shape = SubResource("BoxShape3D_vyw1v")
 
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="Boundary" unique_id=632380008]
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="Boundary" unique_id=1266543833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 512)
 shape = SubResource("BoxShape3D_8jc5l")
 
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="Boundary" unique_id=981773792]
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="Boundary" unique_id=1969267590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -512)
 shape = SubResource("BoxShape3D_xw5t6")

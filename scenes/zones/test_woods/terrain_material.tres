@@ -2,3 +2,5 @@
 
 [resource]
 world_background = 2
+macro_variation_enabled = true
+projection_enabled = true

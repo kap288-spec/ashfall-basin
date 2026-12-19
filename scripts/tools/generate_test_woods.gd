@@ -12,7 +12,7 @@ extends SceneTree
 ##   scenes/zones/shared/terrain_assets.tres     textures and instanced meshes
 ##   art/models/generated/burned_snag.tscn       dead tree for the burn
 ##
-## Run from the repo root (after generate_terrain_textures.gd and an import):
+## Run from the repo root (after pack_terrain_textures.gd and an import):
 ##   godot --headless --path . -s scripts/tools/generate_test_woods.gd
 ##
 ## Coordinates: x is east, -z is north, 1 terrain pixel = 1 m.
@@ -31,23 +31,38 @@ const SNOW_LINE := 108.0
 const TREE_LINE := 100.0
 const TRAILHEAD := Vector2(40.0, 372.0)
 
-## Texture IDs, in the order of generate_terrain_textures.gd.
-enum Tex { GRASS, DIRT, GRAVEL, ROCK, ASH, SNOW, CREEK_BED }
+## Terrain texture IDs. Surface.TERRAIN_TEXTURE_SURFACES maps them to footstep
+## surfaces, so keep the two in the same order.
+enum Tex { GRASS, DIRT, GRAVEL, ROCK, ASH, SNOW, CREEK_BED, FOREST_FLOOR }
 
-## [model, min scale, max scale, weight]
-const TREES: Array = [
-	["tree_pineTallA", 8.0, 10.5, 1.5],
-	["tree_pineTallB", 8.0, 10.0, 1.5],
-	["tree_pineTallC", 8.0, 10.5, 1.5],
-	["tree_pineTallD", 7.5, 10.0, 1.5],
-	["tree_pineDefaultA", 7.0, 10.0, 3.0],
-	["tree_pineDefaultB", 7.0, 10.0, 3.0],
-	["tree_pineRoundA", 7.0, 9.5, 2.5],
-	["tree_pineRoundC", 7.0, 9.5, 2.5],
-	["tree_pineSmallA", 3.0, 6.0, 1.5],
-	["tree_pineSmallC", 3.0, 6.0, 1.5],
+## [ambientCG asset, uv scale (repeats per meter), detiling rotation, tint] per Tex.
+const TEXTURE_SETS: Array = [
+	["Grass003", 0.45, 0.5, Color(0.92, 0.95, 0.85)],
+	["Ground071", 0.5, 0.3, Color(0.85, 0.83, 0.8)],
+	["Gravel022", 0.35, 0.5, Color(0.78, 0.76, 0.72)],
+	["Rock030", 0.14, 0.15, Color(0.95, 0.95, 0.95)],
+	["Ground038", 0.45, 0.5, Color(0.62, 0.6, 0.58)],
+	["Snow010A", 0.25, 0.5, Color(1.0, 1.0, 1.0)],
+	["Gravel020", 0.6, 0.5, Color(0.85, 0.85, 0.82)],
+	["Ground082S", 0.45, 0.5, Color(0.52, 0.55, 0.6)],
 ]
-const ROCKS: Array[String] = ["stone_largeA", "stone_largeC", "stone_largeE", "stone_tallB"]
+## Reach, in meters, of the soft edge between two textures.
+const BLEND_RADIUS := 1
+
+## [scene in art/models/generated/, min scale, max scale, weight, trunk radius
+## at full scale]. The trees are real size (13 to 21 m), from generate_conifers.gd.
+const TREES: Array = [
+	["conifer_spruce_a", 0.8, 1.15, 3.0, 0.3],
+	["conifer_spruce_b", 0.8, 1.2, 3.0, 0.24],
+	["conifer_fir_a", 0.8, 1.25, 2.5, 0.2],
+	["conifer_lodgepole_a", 0.8, 1.1, 2.5, 0.24],
+	["conifer_sapling_a", 0.6, 1.5, 1.5, 0.05],
+]
+## Boulders from generate_rocks.gd, about 2 m across at scale 1.
+const ROCKS: Array[String] = ["rock_boulder", "rock_slab", "rock_block", "rock_tall"]
+## Detail level switch distances in meters: [LOD0 to LOD1, LOD1 to LOD2, cull].
+const TREE_LODS: Array[float] = [40.0, 130.0, 650.0]
+const ROCK_LODS: Array[float] = [30.0, 90.0, 400.0]
 
 ## Trail loop control points, starting and ending at the trailhead.
 const TRAIL_POINTS: Array[Vector2] = [
@@ -62,6 +77,7 @@ var hills := FastNoiseLite.new()
 var detail := FastNoiseLite.new()
 var ridges := FastNoiseLite.new()
 var patches := FastNoiseLite.new()
+var forest := FastNoiseLite.new()
 
 var heights := PackedFloat32Array()
 var creek_dist := PackedFloat32Array()
@@ -101,6 +117,9 @@ func _setup_noise() -> void:
 	patches.seed = 14
 	patches.frequency = 1.0 / 70.0
 	patches.fractal_octaves = 3
+	forest.seed = 21
+	forest.frequency = 1.0 / 120.0
+	forest.fractal_octaves = 3
 
 
 static func creek_x(z: float) -> float:
@@ -199,6 +218,14 @@ func _meadow(x: float, z: float) -> float:
 	return 1.0 - smoothstep(0.8, 1.1, e + patches.get_noise_2d(x + 500.0, z) * 0.2)
 
 
+## Chance, 0 to 1, that a tree grows here (before trail, creek and slope rules).
+func _forest_density(x: float, z: float, h: float) -> float:
+	var density := smoothstep(-0.25, 0.35, forest.get_noise_2d(x, z))
+	density *= 1.0 - _meadow(x, z) * 0.93
+	density *= 1.0 - smoothstep(TREE_LINE - 20.0, TREE_LINE, h) * 0.8
+	return density
+
+
 # --- Trail -------------------------------------------------------------------------
 
 func _build_trail() -> void:
@@ -253,7 +280,7 @@ func _texture_at(col: int, row: int) -> Tex:
 	var d := creek_dist[idx]
 	if d < 3.0 and z > CREEK_START_Z + 5.0:
 		return Tex.CREEK_BED
-	if trail_dist[idx] < 0.9 + detail.get_noise_2d(x * 3.0, z * 3.0) * 0.3:
+	if trail_dist[idx] < 1.2 + detail.get_noise_2d(x * 3.0, z * 3.0) * 0.3:
 		return Tex.DIRT
 	if Vector2((x - TRAILHEAD.x) / 14.0, (z - TRAILHEAD.y) / 20.0).length() < 1.0:
 		return Tex.GRAVEL
@@ -267,6 +294,9 @@ func _texture_at(col: int, row: int) -> Tex:
 		return Tex.ASH
 	if d < 8.5 and (d < 3.0 or patches.get_noise_2d(x * 2.0, z * 2.0) > 0.1):
 		return Tex.GRAVEL
+	# Needle litter under the trees, with a ragged edge.
+	if _forest_density(x, z, h) + detail.get_noise_2d(x * 4.0, z * 4.0) * 0.25 > 0.6:
+		return Tex.FOREST_FLOOR
 	return Tex.GRASS
 
 
@@ -274,60 +304,102 @@ func _build_maps() -> Array[Image]:
 	var height_img := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RF)
 	var control_img := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RF)
 	var color_img := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var classes := PackedByteArray()
+	classes.resize(SIZE * SIZE)
+	for row in SIZE:
+		for col in SIZE:
+			classes[row * SIZE + col] = _texture_at(col, row)
 	for row in SIZE:
 		for col in SIZE:
 			var idx := row * SIZE + col
 			height_img.set_pixel(col, row, Color(heights[idx], 0.0, 0.0, 1.0))
-			var tex := _texture_at(col, row)
+			var tex: int = classes[idx]
 			var walkable := _slope_deg(col, row) < 40.0 and tex != Tex.CREEK_BED
-			var ctrl: int = Terrain3DUtil.enc_base(tex) | Terrain3DUtil.enc_nav(walkable)
+			var ctrl: int = _blend_bits(classes, col, row) | Terrain3DUtil.enc_nav(walkable)
 			control_img.set_pixel(col, row, Color(Terrain3DUtil.as_float(ctrl), 0.0, 0.0, 1.0))
 			# Gentle color variation so large areas don't look flat.
 			var x := float(col - HALF)
 			var z := float(row - HALF)
 			var v := patches.get_noise_2d(x * 0.5, z * 0.5)
-			var tint := Color(1.0 + v * 0.08, 1.0 + v * 0.04, 1.0 - v * 0.06, 0.5)
+			var tint := Color(1.0 + v * 0.06, 1.0 + v * 0.03, 1.0 - v * 0.05, 0.5)
 			if tex == Tex.GRASS:
-				tint = tint.lerp(Color(1.08, 1.04, 0.85, 0.5), _meadow(x, z) * 0.5)
+				# Sunny meadows are a little drier and more golden.
+				tint = tint.lerp(Color(1.06, 1.02, 0.86, 0.5), _meadow(x, z) * 0.5)
 			color_img.set_pixel(col, row, tint)
 	return [height_img, control_img, color_img]
+
+
+## Control map texture bits for one pixel: its own texture as the base, and the
+## most common other texture within BLEND_RADIUS as an overlay, so neighbors
+## fade into each other instead of meeting at hard pixel steps.
+func _blend_bits(classes: PackedByteArray, col: int, row: int) -> int:
+	var own: int = classes[row * SIZE + col]
+	var counts := PackedInt32Array()
+	counts.resize(Tex.size())
+	var total := 0
+	for dz in range(-BLEND_RADIUS, BLEND_RADIUS + 1):
+		var r := clampi(row + dz, 0, SIZE - 1)
+		for dx in range(-BLEND_RADIUS, BLEND_RADIUS + 1):
+			var c := clampi(col + dx, 0, SIZE - 1)
+			counts[classes[r * SIZE + c]] += 1
+			total += 1
+	if counts[own] == total:
+		return Terrain3DUtil.enc_base(own)
+	var other := -1
+	for t in counts.size():
+		if t != own and (other < 0 or counts[t] > counts[other]):
+			other = t
+	# Each side of an edge mixes in at most half of the other texture, so thin
+	# features such as the trail keep their own look.
+	var share := float(counts[other]) / float(total)
+	var blend := clampi(roundi(0.5 * smoothstep(0.0, 0.6, share) * 255.0), 0, 255)
+	return Terrain3DUtil.enc_base(own) | Terrain3DUtil.enc_overlay(other) | Terrain3DUtil.enc_blend(blend)
 
 
 # --- Assets ----------------------------------------------------------------------
 
 func _build_assets() -> Terrain3DAssets:
 	var assets := Terrain3DAssets.new()
-	var names: Array[String] = ["grass", "dirt", "gravel", "rock", "ash", "snow", "creek_bed"]
-	var uv_scales: Array[float] = [0.12, 0.18, 0.3, 0.08, 0.15, 0.08, 0.3]
-	for i in names.size():
+	for i in TEXTURE_SETS.size():
+		var set: Array = TEXTURE_SETS[i]
 		var ta := Terrain3DTextureAsset.new()
-		ta.name = names[i]
-		ta.albedo_texture = load("res://art/textures/terrain/%s_alb_ht.png" % names[i])
-		ta.normal_texture = load("res://art/textures/terrain/%s_nrm_rgh.png" % names[i])
-		ta.uv_scale = uv_scales[i]
-		ta.detiling_rotation = 0.2
+		ta.name = (Tex.keys()[i] as String).to_lower()
+		ta.albedo_texture = load("res://art/textures/terrain/ambientcg/%s_alb_ht.png" % set[0])
+		ta.normal_texture = load("res://art/textures/terrain/ambientcg/%s_nrm_rgh.png" % set[0])
+		ta.uv_scale = set[1]
+		ta.detiling_rotation = set[2]
+		ta.detiling_shift = 0.5
+		ta.albedo_color = set[3]
 		assets.set_texture_asset(i, ta)
 	var id := 0
 	for t in TREES:
-		assets.set_mesh_asset(id, _mesh_asset(t[0], load("res://art/models/nature/%s.glb" % t[0])))
+		assets.set_mesh_asset(id, _mesh_asset(t[0], load("res://art/models/generated/%s.tscn" % t[0]), TREE_LODS))
 		id += 1
-	assets.set_mesh_asset(id, _mesh_asset("burned_snag", _make_snag_scene()))
+	assets.set_mesh_asset(id, _mesh_asset("burned_snag", _make_snag_scene(), [650.0]))
 	id += 1
 	for r in ROCKS:
-		assets.set_mesh_asset(id, _mesh_asset(r, load("res://art/models/nature/%s.glb" % r)))
+		assets.set_mesh_asset(id, _mesh_asset(r, load("res://art/models/generated/%s.tscn" % r), ROCK_LODS))
 		id += 1
 	ResourceSaver.save(assets, ASSETS_PATH)
 	assets.take_over_path(ASSETS_PATH)
 	return assets
 
 
-func _mesh_asset(asset_name: String, scene: PackedScene) -> Terrain3DMeshAsset:
+## Mesh asset whose detail levels end at each distance in `ranges`. With more
+## than one level, the second level casts the shadows of the first (cheaper)
+## and the last level casts none.
+func _mesh_asset(asset_name: String, scene: PackedScene, ranges: Array[float]) -> Terrain3DMeshAsset:
 	var ma := Terrain3DMeshAsset.new()
 	ma.name = asset_name
 	ma.scene_file = scene
-	ma.last_lod = 0
-	ma.last_shadow_lod = 0
-	ma.lod0_range = 650.0
+	ma.last_lod = ranges.size() - 1
+	for i in ranges.size():
+		ma.set("lod%d_range" % i, ranges[i])
+	if ranges.size() > 1:
+		ma.shadow_impostor = 1
+		ma.last_shadow_lod = ranges.size() - 2
+	else:
+		ma.last_shadow_lod = 0
 	return ma
 
 
@@ -410,12 +482,7 @@ func _place_instances(terrain: Terrain3D) -> Array[InstanceCollisionData]:
 	rock_cols.shape_kind = InstanceCollisionData.ShapeKind.BOX
 	var rock_aabbs: Array[AABB] = []
 	for r in ROCKS:
-		rock_aabbs.append(_first_mesh_aabb(load("res://art/models/nature/%s.glb" % r)))
-
-	var forest := FastNoiseLite.new()
-	forest.seed = 21
-	forest.frequency = 1.0 / 120.0
-	forest.fractal_octaves = 3
+		rock_aabbs.append(_first_mesh_aabb(load("res://art/models/generated/%s.tscn" % r)))
 
 	# Trees and snags on a jittered grid.
 	var spacing := 6.5
@@ -444,18 +511,17 @@ func _place_instances(terrain: Terrain3D) -> Array[InstanceCollisionData]:
 					snag_colors.append(_shade(0.8, 1.25, 0.0))
 					tree_cols.add(Vector3(x, h + 2.5, z), Vector3(0.22, 5.0, 0.0))
 				continue
-			var density := smoothstep(-0.25, 0.35, forest.get_noise_2d(x, z))
-			density *= 1.0 - _meadow(x, z) * 0.93
-			density *= 1.0 - smoothstep(TREE_LINE - 20.0, TREE_LINE, h) * 0.8
-			if rng.randf() > density:
+			if rng.randf() > _forest_density(x, z, h):
 				continue
 			var kind := _pick_tree()
 			var scale := rng.randf_range(TREES[kind][1], TREES[kind][2])
-			var xform := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale), Vector3(x, h - 0.4, z))
+			var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.03, 0.03), yaw, rng.randf_range(-0.03, 0.03)))
+			var xform := Transform3D(tilt.scaled(Vector3.ONE * scale), Vector3(x, h - 0.4, z))
 			(tree_xforms[kind] as Array[Transform3D]).append(xform)
 			tree_colors[kind].append(_shade(0.82, 1.12, 0.06))
-			var radius := 0.15 if scale < 6.5 else 0.32
-			tree_cols.add(Vector3(x, h + 2.5, z), Vector3(radius, 6.0, 0.0))
+			var radius: float = TREES[kind][4] * scale * 1.2
+			if radius > 0.1:
+				tree_cols.add(Vector3(x, h + 2.5, z), Vector3(radius, 6.0, 0.0))
 
 	# Boulders: thick on the western talus, scattered elsewhere.
 	var rock_spacing := 10.0
@@ -474,13 +540,14 @@ func _place_instances(terrain: Terrain3D) -> Array[InstanceCollisionData]:
 			if rng.randf() > (0.45 if talus else 0.025):
 				continue
 			var kind := rng.randi() % ROCKS.size()
-			var scale := rng.randf_range(2.5, 6.0) if talus else rng.randf_range(1.5, 4.0)
+			var scale := rng.randf_range(0.8, 2.2) if talus else rng.randf_range(0.4, 1.3)
 			var aabb := rock_aabbs[kind]
 			var size := aabb.size * scale
 			var sink := size.y * rng.randf_range(0.2, 0.4)
 			var yaw := rng.randf() * TAU
 			var pos := Vector3(x, heights[idx] - sink, z)
-			(rock_xforms[kind] as Array[Transform3D]).append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale), pos))
+			var basis := Basis.from_euler(Vector3(rng.randf_range(-0.2, 0.2), yaw, rng.randf_range(-0.2, 0.2)))
+			(rock_xforms[kind] as Array[Transform3D]).append(Transform3D(basis.scaled(Vector3.ONE * scale), pos))
 			rock_colors[kind].append(_shade(0.85, 1.1, 0.03))
 			var center := Basis(Vector3.UP, yaw) * (aabb.get_center() * scale)
 			rock_cols.add(pos + center, size, yaw)
@@ -524,7 +591,22 @@ func _build_scene() -> void:
 	material.world_background = Terrain3DMaterial.NOISE
 	material.set_shader_param("world_noise_height", 9.0)
 	material.set_shader_param("world_noise_offset", Vector3(0.0, 0.7, 0.0))
-	material.set_shader_param("blend_sharpness", 0.85)
+	material.set_shader_param("blend_sharpness", 0.75)
+	# Cliffs: project textures sideways on steep slopes instead of stretching them.
+	material.projection_enabled = true
+	# Dual scaling (a second, larger grass scale far away) hides tiling but
+	# costs about 0.9 ms a frame, so it stays off; macro variation is cheap.
+	# Large soft color patches, so wide areas don't look uniform.
+	material.macro_variation_enabled = true
+	var noise := NoiseTexture2D.new()
+	noise.seamless = true
+	noise.width = 512
+	noise.height = 512
+	noise.noise = FastNoiseLite.new()
+	noise.noise.frequency = 0.012
+	material.set_shader_param("noise_texture", noise)
+	material.set_shader_param("macro_variation1", Color(0.88, 0.9, 0.8))
+	material.set_shader_param("macro_variation2", Color(0.95, 0.92, 0.88))
 	ResourceSaver.save(material, ZONE_DIR + "terrain_material.tres")
 	material.take_over_path(ZONE_DIR + "terrain_material.tres")
 

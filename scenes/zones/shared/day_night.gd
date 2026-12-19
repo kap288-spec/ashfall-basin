@@ -3,8 +3,8 @@ extends Node3D
 ## Moves the sun and moon with TimeOfDay, and colors the sky, light and fog to
 ## match. Colors are keyed by the sun's height above the horizon, so dawn and
 ## dusk look right on any date. Thick ground fog settles in the valley around
-## dawn. The "effects_quality" setting turns volumetric fog and ambient
-## occlusion on or off.
+## dawn. The "effects_quality" setting turns volumetric fog (High and Ultra)
+## and ambient occlusion (Ultra) on or off.
 
 ## Sun elevation in degrees for each column of the tables below.
 const ELEVATION_KEYS: Array[float] = [-18.0, -6.0, -2.0, 3.0, 10.0, 25.0, 60.0]
@@ -99,6 +99,5 @@ func _on_setting_changed(key: StringName, value: Variant) -> void:
 
 
 func _apply_effects_quality(quality: int) -> void:
-	var high := quality == Settings.Quality.HIGH
-	_environment.volumetric_fog_enabled = high
-	_environment.ssao_enabled = high
+	_environment.volumetric_fog_enabled = quality >= Settings.Quality.HIGH
+	_environment.ssao_enabled = quality >= Settings.Quality.ULTRA

@@ -15,6 +15,7 @@ const TERRAIN_TEXTURE_SURFACES: Array[Type] = [
 	Type.ASH,    # 4 ash
 	Type.SNOW,   # 5 snow
 	Type.WATER,  # 6 creek bed, always under water
+	Type.DIRT,   # 7 forest floor (pine needles)
 ]
 
 ## Overlay textures start to show at about this blend value. See
