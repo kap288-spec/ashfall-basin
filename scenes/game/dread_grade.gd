@@ -38,6 +38,11 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"dread", _dread)
 
 
+## The current dread, 0 calm .. 1 an animal charging.
+func current() -> float:
+	return _dread
+
+
 ## Sets a shader parameter, e.g. for interiors or night.
 func set_param(param: StringName, value: Variant) -> void:
 	_material.set_shader_parameter(param, value)

@@ -26,6 +26,8 @@ var haze: float = 0.0
 var snowing: float = 0.0
 ## Inside the mine: no sun, moon or sky light.
 var interior: bool = false
+## 0..1: the fog closes in while an animal threatens the player.
+var dread_fog: float = 0.0
 var _environment: Environment
 var _weather_tween: Tween
 
@@ -151,7 +153,14 @@ func _apply_weather(elevation: float) -> void:
 	var day := smoothstep(-6.0, 6.0, elevation)
 	sun.light_energy *= 1.0 - overcast * 0.8
 	sun.shadow_enabled = sun.shadow_enabled and overcast < 0.8
-	_environment.fog_density *= fog_boost
+	var thickening := fog_boost * (1.0 + dread_fog * 1.5)
+	_environment.fog_density *= thickening
+	if preset != null and _environment.fog_mode == Environment.FOG_MODE_DEPTH:
+		# Depth fog ignores density beyond 1, so thicker fog means a nearer end.
+		var reach := 1.0 / sqrt(maxf(thickening, 1.0))
+		_environment.fog_depth_begin = preset.fog_depth_begin * reach
+		_environment.fog_depth_end = preset.fog_depth_end * reach
+		_environment.fog_density = minf(_environment.fog_density, 0.985)
 	var grey := STORM_SKY.darkened(1.0 - day * 0.85)
 	_environment.fog_light_color = _environment.fog_light_color.lerp(grey, overcast * 0.7)
 	_environment.fog_light_color = _environment.fog_light_color.lerp(HAZE_COLOR * lerpf(0.2, 1.0, day), haze * 0.75)

@@ -65,6 +65,10 @@ func _ready() -> void:
 	grade = DreadGrade.new()
 	grade.name = "DreadGrade"
 	add_child(grade)
+	var presence := Presence.new()
+	presence.name = "Presence"
+	presence.game = self
+	add_child(presence)
 	var overlay := get_node_or_null("DebugOverlay") as CanvasLayer
 	if overlay:
 		overlay.hide()
@@ -444,6 +448,7 @@ func _process(delta: float) -> void:
 	elif camera.h_offset != 0.0:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
+	day_night.dread_fog = grade.current()
 	if _busy:
 		return
 	TaskManager.update_position(player.global_position)
