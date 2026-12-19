@@ -95,8 +95,10 @@ func next_objective() -> String:
 
 ## Something happened in the world. `info` holds what the matching trigger
 ## type needs: {"target"}, {"npc"}, {"id"}, {"subjects"}, {"encounter"}.
-func notify(type: String, info: Dictionary) -> void:
-	_fire_matching(func(trigger: Dictionary) -> bool: return _matches(trigger, type, info))
+## Reports something Cal did. True if it advanced a task, fired an event or
+## ended the day.
+func notify(type: String, info: Dictionary) -> bool:
+	return _fire_matching(func(trigger: Dictionary) -> bool: return _matches(trigger, type, info))
 
 
 func update_position(position: Vector3) -> void:
@@ -171,9 +173,10 @@ static func _matches(trigger: Dictionary, type: String, info: Dictionary) -> boo
 ## Advances every task whose current step's trigger passes `test`, fires
 ## every live event whose trigger passes, then tries the end trigger.
 ## Repeats while something changed, since one step can enable the next.
-func _fire_matching(test: Callable) -> void:
+func _fire_matching(test: Callable) -> bool:
 	if day_data.is_empty() or day_over:
-		return
+		return false
+	var any := false
 	var changed := true
 	var guard := 0
 	while changed and guard < 32:
@@ -194,6 +197,7 @@ func _fire_matching(test: Callable) -> void:
 				task_done.emit(task["id"])
 			tasks_changed.emit()
 			changed = true
+			any = true
 			test = _either(test)
 		for event: Dictionary in day_data.get("events", []):
 			var id: String = event.get("id", "")
@@ -205,14 +209,18 @@ func _fire_matching(test: Callable) -> void:
 			event_fired.emit(id)
 			GameState.apply(event.get("effects", []))
 			changed = true
+			any = true
 	var end: Dictionary = day_data.get("end", {})
 	if not end.is_empty() and test.call(end.get("trigger", {})):
 		if all_done():
 			day_over = true
 			GameState.apply(end.get("effects", []))
 			day_end_requested.emit()
+			return true
 		elif end.get("trigger", {}).get("type", "") != "reach":
 			end_blocked.emit("Not yet: " + next_objective())
+			return true
+	return any
 
 
 ## After a step advances, newly current steps may already hold by state, so

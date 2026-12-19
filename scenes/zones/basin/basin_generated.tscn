@@ -234,9 +234,9 @@ size = Vector3(2056, 1600, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_wxmkj"]
 size = Vector3(2056, 1600, 4)
 
-[node name="BasinGenerated" type="Node3D" unique_id=1993645317]
+[node name="BasinGenerated" type="Node3D" unique_id=653237055]
 
-[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1676688238 groups=["terrain"]]
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=50406395 groups=["terrain"]]
 data_directory = "res://scenes/zones/basin/terrain_data"
 material = ExtResource("1_0kcbw")
 assets = ExtResource("2_2e41q")
@@ -245,27 +245,27 @@ displacement_sharpness = 0.5
 top_level = true
 metadata/_edit_lock_ = true
 
-[node name="TreeColliders" type="Node3D" parent="." unique_id=1254494175]
+[node name="TreeColliders" type="Node3D" parent="." unique_id=2041212591]
 script = ExtResource("3_hxy8q")
 data = ExtResource("4_hke7m")
 surface = "wood"
 metadata/surface = "wood"
 
-[node name="RockColliders" type="Node3D" parent="." unique_id=177891116]
+[node name="RockColliders" type="Node3D" parent="." unique_id=2024302995]
 script = ExtResource("3_hxy8q")
 data = ExtResource("5_lcxhi")
 metadata/surface = "rock"
 
-[node name="LogColliders" type="Node3D" parent="." unique_id=958829140]
+[node name="LogColliders" type="Node3D" parent="." unique_id=2041863860]
 script = ExtResource("3_hxy8q")
 data = ExtResource("6_h4mca")
 surface = "wood"
 metadata/surface = "wood"
 
-[node name="River" type="Path3D" parent="." unique_id=775119124]
+[node name="River" type="Path3D" parent="." unique_id=570525876]
 curve = SubResource("Curve3D_2qol7")
 
-[node name="RiverSound" type="AudioStreamPlayer3D" parent="River" unique_id=463127318]
+[node name="RiverSound" type="AudioStreamPlayer3D" parent="River" unique_id=734640919]
 stream = ExtResource("7_or256")
 volume_db = 4.0
 unit_size = 8.0
@@ -274,278 +274,278 @@ max_distance = 90.0
 bus = &"Ambience"
 script = ExtResource("8_4qwvy")
 
-[node name="RiverWater" type="MeshInstance3D" parent="." unique_id=1696671333 groups=["water"]]
+[node name="RiverWater" type="MeshInstance3D" parent="." unique_id=468920336 groups=["water"]]
 material_override = SubResource("ShaderMaterial_o1hnv")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_grjxj")
 
-[node name="Lake0" type="MeshInstance3D" parent="." unique_id=1573375976 groups=["water"]]
+[node name="Lake0" type="MeshInstance3D" parent="." unique_id=678984859 groups=["water"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -680, 227.28958, -760)
 material_override = SubResource("ShaderMaterial_duqjo")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_peyr5")
 
-[node name="Lake1" type="MeshInstance3D" parent="." unique_id=999226110 groups=["water"]]
+[node name="Lake1" type="MeshInstance3D" parent="." unique_id=1121009520 groups=["water"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -800, 230.20135, -640)
 material_override = SubResource("ShaderMaterial_k3ayv")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_xha3v")
 
-[node name="Lake2" type="MeshInstance3D" parent="." unique_id=2132037183 groups=["water"]]
+[node name="Lake2" type="MeshInstance3D" parent="." unique_id=272433889 groups=["water"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -560, 227.03615, -810)
 material_override = SubResource("ShaderMaterial_cxvp1")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_lq213")
 
-[node name="Lake3" type="MeshInstance3D" parent="." unique_id=656893984 groups=["water"]]
+[node name="Lake3" type="MeshInstance3D" parent="." unique_id=1783482387 groups=["water"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 63.095165, -320)
 material_override = SubResource("ShaderMaterial_c18ke")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_55eu0")
 
-[node name="Lake4" type="MeshInstance3D" parent="." unique_id=1411134641 groups=["water"]]
+[node name="Lake4" type="MeshInstance3D" parent="." unique_id=64395591 groups=["water"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 61.201054, -270)
 material_override = SubResource("ShaderMaterial_dyptk")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_kj70k")
 
-[node name="Trails" type="Node3D" parent="." unique_id=1088026057]
+[node name="Trails" type="Node3D" parent="." unique_id=128763117]
 
-[node name="Trail0" type="Path3D" parent="Trails" unique_id=1368393765]
+[node name="Trail0" type="Path3D" parent="Trails" unique_id=1273377533]
 curve = SubResource("Curve3D_rvyhl")
 
-[node name="Trail1" type="Path3D" parent="Trails" unique_id=828211731]
+[node name="Trail1" type="Path3D" parent="Trails" unique_id=1464317556]
 curve = SubResource("Curve3D_omgtr")
 
-[node name="Trail2" type="Path3D" parent="Trails" unique_id=188060352]
+[node name="Trail2" type="Path3D" parent="Trails" unique_id=2029377735]
 curve = SubResource("Curve3D_udctr")
 
-[node name="Trail3" type="Path3D" parent="Trails" unique_id=1136967400]
+[node name="Trail3" type="Path3D" parent="Trails" unique_id=1851229618]
 curve = SubResource("Curve3D_xkj2j")
 
-[node name="Trail4" type="Path3D" parent="Trails" unique_id=443592200]
+[node name="Trail4" type="Path3D" parent="Trails" unique_id=1254251467]
 curve = SubResource("Curve3D_w8h8j")
 
-[node name="Trail5" type="Path3D" parent="Trails" unique_id=1124716233]
+[node name="Trail5" type="Path3D" parent="Trails" unique_id=440313126]
 curve = SubResource("Curve3D_hborg")
 
-[node name="Trail6" type="Path3D" parent="Trails" unique_id=1491320081]
+[node name="Trail6" type="Path3D" parent="Trails" unique_id=941593334]
 curve = SubResource("Curve3D_f8oa1")
 
-[node name="Footbridge0" type="StaticBody3D" parent="." unique_id=1279661835 instance=ExtResource("10_yiuqh")]
+[node name="Footbridge0" type="StaticBody3D" parent="." unique_id=1607638726 instance=ExtResource("10_yiuqh")]
 transform = Transform3D(0.10667079, 0, 0.9942944, 0, 1, 0, -0.9942944, 0, 0.10667079, 68.51118, 34.440514, 497.22473)
 script = ExtResource("11_qke6g")
 metadata/surface = "wood"
 
-[node name="Footbridge1" type="StaticBody3D" parent="." unique_id=838028126 instance=ExtResource("10_yiuqh")]
+[node name="Footbridge1" type="StaticBody3D" parent="." unique_id=893838030 instance=ExtResource("10_yiuqh")]
 transform = Transform3D(-0.37228596, 0, 0.9281181, 0, 1, 0, -0.9281181, 0, -0.37228596, -241.12018, 84.70609, 318.15924)
 script = ExtResource("11_qke6g")
 metadata/surface = "wood"
 
-[node name="Footbridge2" type="StaticBody3D" parent="." unique_id=71997731 instance=ExtResource("10_yiuqh")]
+[node name="Footbridge2" type="StaticBody3D" parent="." unique_id=1761299696 instance=ExtResource("10_yiuqh")]
 transform = Transform3D(-0.42566007, 0, 0.9048831, 0, 1, 0, -0.9048831, 0, -0.42566007, -244.75465, 81.456894, 309.7523)
 script = ExtResource("11_qke6g")
 metadata/surface = "wood"
 
-[node name="Footbridge3" type="StaticBody3D" parent="." unique_id=1785642013 instance=ExtResource("10_yiuqh")]
+[node name="Footbridge3" type="StaticBody3D" parent="." unique_id=1411505330 instance=ExtResource("10_yiuqh")]
 transform = Transform3D(0.73043466, 0, 0.6829826, 0, 1, 0, -0.6829826, 0, 0.73043466, 114.13054, 28.759626, 560.01953)
 script = ExtResource("11_qke6g")
 metadata/surface = "wood"
 
-[node name="Footbridge4" type="StaticBody3D" parent="." unique_id=823790220 instance=ExtResource("10_yiuqh")]
+[node name="Footbridge4" type="StaticBody3D" parent="." unique_id=174918037 instance=ExtResource("10_yiuqh")]
 transform = Transform3D(0.44977206, 0, 0.8931434, 0, 1, 0, -0.8931434, 0, 0.44977206, -548.892, 221.99513, -538.31445)
 script = ExtResource("11_qke6g")
 metadata/surface = "wood"
 
-[node name="Footbridge5" type="StaticBody3D" parent="." unique_id=1011857959 instance=ExtResource("10_yiuqh")]
+[node name="Footbridge5" type="StaticBody3D" parent="." unique_id=1486669686 instance=ExtResource("10_yiuqh")]
 transform = Transform3D(-0.9764415, 0, 0.21578214, 0, 1, 0, -0.21578214, 0, -0.9764415, -609.7065, 224.05698, -661.9837)
 script = ExtResource("11_qke6g")
 metadata/surface = "wood"
 
-[node name="Places" type="Node3D" parent="." unique_id=616953106]
+[node name="Places" type="Node3D" parent="." unique_id=562596069]
 
-[node name="trailhead" type="Marker3D" parent="Places" unique_id=2068752942 groups=["place"]]
+[node name="trailhead" type="Marker3D" parent="Places" unique_id=1178840878 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 23.056675, 930)
 
-[node name="june_gate" type="Marker3D" parent="Places" unique_id=1033571199 groups=["place"]]
+[node name="june_gate" type="Marker3D" parent="Places" unique_id=1850262444 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 25.495703, 860)
 
-[node name="june_cabin" type="Marker3D" parent="Places" unique_id=1284770916 groups=["place"]]
+[node name="june_cabin" type="Marker3D" parent="Places" unique_id=58074395 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75, 22.213856, 845)
 
-[node name="cabin_porch" type="Marker3D" parent="Places" unique_id=375933562 groups=["place"]]
+[node name="cabin_porch" type="Marker3D" parent="Places" unique_id=619034912 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 24.669685, 628)
 
-[node name="cabin_radio" type="Marker3D" parent="Places" unique_id=1602904862 groups=["place"]]
+[node name="cabin_radio" type="Marker3D" parent="Places" unique_id=1752607461 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 24.666296, 618)
 
-[node name="cabin_desk" type="Marker3D" parent="Places" unique_id=1197458462 groups=["place"]]
+[node name="cabin_desk" type="Marker3D" parent="Places" unique_id=1270822967 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 24.561487, 616)
 
-[node name="cabin_bed" type="Marker3D" parent="Places" unique_id=2139861933 groups=["place"]]
+[node name="cabin_bed" type="Marker3D" parent="Places" unique_id=1232815399 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 24.548336, 612)
 
-[node name="cabin_wall" type="Marker3D" parent="Places" unique_id=977317827 groups=["place"]]
+[node name="cabin_wall" type="Marker3D" parent="Places" unique_id=1487217019 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 24.589685, 612)
 
-[node name="cabin_door" type="Marker3D" parent="Places" unique_id=1759427027 groups=["place"]]
+[node name="cabin_door" type="Marker3D" parent="Places" unique_id=1731090829 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 24.661512, 624)
 
-[node name="food_locker" type="Marker3D" parent="Places" unique_id=843062350 groups=["place"]]
+[node name="food_locker" type="Marker3D" parent="Places" unique_id=43418912 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 24.723045, 632)
 
-[node name="helipad" type="Marker3D" parent="Places" unique_id=708656275 groups=["place"]]
+[node name="helipad" type="Marker3D" parent="Places" unique_id=2036982715 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 28.044786, 700)
 
-[node name="meadow_creek" type="Marker3D" parent="Places" unique_id=1142007001 groups=["place"]]
+[node name="meadow_creek" type="Marker3D" parent="Places" unique_id=410941503 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 28.446163, 600)
 
-[node name="outfitter_camp" type="Marker3D" parent="Places" unique_id=847864725 groups=["place"]]
+[node name="outfitter_camp" type="Marker3D" parent="Places" unique_id=2142485121 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 430, 35.230145, 520)
 
-[node name="gorge_mouth" type="Marker3D" parent="Places" unique_id=657141132 groups=["place"]]
+[node name="gorge_mouth" type="Marker3D" parent="Places" unique_id=2038976222 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -300, 46.237167, 260)
 
-[node name="gorge_cam_1" type="Marker3D" parent="Places" unique_id=1823392016 groups=["place"]]
+[node name="gorge_cam_1" type="Marker3D" parent="Places" unique_id=8270053 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -385, 52.086212, 140)
 
-[node name="gorge_cam_2" type="Marker3D" parent="Places" unique_id=1031797544 groups=["place"]]
+[node name="gorge_cam_2" type="Marker3D" parent="Places" unique_id=458231371 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -360, 53.888447, -10)
 
-[node name="gorge_cam_3" type="Marker3D" parent="Places" unique_id=1359866828 groups=["place"]]
+[node name="gorge_cam_3" type="Marker3D" parent="Places" unique_id=319700958 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -398, 62.56693, -190)
 
-[node name="gorge_scat_1" type="Marker3D" parent="Places" unique_id=816341 groups=["place"]]
+[node name="gorge_scat_1" type="Marker3D" parent="Places" unique_id=406608176 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -372, 53.07422, 60)
 
-[node name="gorge_scat_2" type="Marker3D" parent="Places" unique_id=1920883052 groups=["place"]]
+[node name="gorge_scat_2" type="Marker3D" parent="Places" unique_id=1893113716 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -395, 58.14326, -90)
 
-[node name="theo_camp" type="Marker3D" parent="Places" unique_id=1513923288 groups=["place"]]
+[node name="theo_camp" type="Marker3D" parent="Places" unique_id=1170820670 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -355, 65.20039, -120)
 
-[node name="theo_blood" type="Marker3D" parent="Places" unique_id=1045695251 groups=["place"]]
+[node name="theo_blood" type="Marker3D" parent="Places" unique_id=1371693035 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -394, 61.50589, -150)
 
-[node name="waterfall" type="Marker3D" parent="Places" unique_id=1724230631 groups=["place"]]
+[node name="waterfall" type="Marker3D" parent="Places" unique_id=894233800 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -410, 62.61533, -250)
 
-[node name="waterfall_cave" type="Marker3D" parent="Places" unique_id=1628093730 groups=["place"]]
+[node name="waterfall_cave" type="Marker3D" parent="Places" unique_id=1533011952 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -432, 69.9701, -292)
 
-[node name="gorge_climb_out" type="Marker3D" parent="Places" unique_id=989801211 groups=["place"]]
+[node name="gorge_climb_out" type="Marker3D" parent="Places" unique_id=918249124 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -330, 75.30449, -60)
 
-[node name="ridge_west" type="Marker3D" parent="Places" unique_id=207930561 groups=["place"]]
+[node name="ridge_west" type="Marker3D" parent="Places" unique_id=147569872 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -250, 74.00134, 300)
 
-[node name="ridge_east" type="Marker3D" parent="Places" unique_id=1006024608 groups=["place"]]
+[node name="ridge_east" type="Marker3D" parent="Places" unique_id=2028592824 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330, 72.32077, 260)
 
-[node name="ridge_north" type="Marker3D" parent="Places" unique_id=1023133864 groups=["place"]]
+[node name="ridge_north" type="Marker3D" parent="Places" unique_id=394843879 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 87.69748, -110)
 
-[node name="far_treeline" type="Marker3D" parent="Places" unique_id=1592908185 groups=["place"]]
+[node name="far_treeline" type="Marker3D" parent="Places" unique_id=633648412 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 61.812664, -250)
 
-[node name="burn_edge" type="Marker3D" parent="Places" unique_id=352032631 groups=["place"]]
+[node name="burn_edge" type="Marker3D" parent="Places" unique_id=1301249044 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 80.92451, 120)
 
-[node name="bait_site_1" type="Marker3D" parent="Places" unique_id=724329568 groups=["place"]]
+[node name="bait_site_1" type="Marker3D" parent="Places" unique_id=845027506 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 310, 113.3379, -110)
 
-[node name="burn_survey_1" type="Marker3D" parent="Places" unique_id=1610073365 groups=["place"]]
+[node name="burn_survey_1" type="Marker3D" parent="Places" unique_id=824857662 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420, 121.29623, 60)
 
-[node name="burn_survey_2" type="Marker3D" parent="Places" unique_id=1746688325 groups=["place"]]
+[node name="burn_survey_2" type="Marker3D" parent="Places" unique_id=1511915952 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 520, 135.38884, -60)
 
-[node name="burn_survey_3" type="Marker3D" parent="Places" unique_id=1794527571 groups=["place"]]
+[node name="burn_survey_3" type="Marker3D" parent="Places" unique_id=433467583 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 590, 105.43438, 100)
 
-[node name="cougar_cache" type="Marker3D" parent="Places" unique_id=879395142 groups=["place"]]
+[node name="cougar_cache" type="Marker3D" parent="Places" unique_id=2075713593 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 540, 118.53692, -250)
 
-[node name="deeps_edge" type="Marker3D" parent="Places" unique_id=1002255083 groups=["place"]]
+[node name="deeps_edge" type="Marker3D" parent="Places" unique_id=1052786008 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420, 118.455315, -380)
 
-[node name="rook_totems" type="Marker3D" parent="Places" unique_id=1921524872 groups=["place"]]
+[node name="rook_totems" type="Marker3D" parent="Places" unique_id=1154747379 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 500, 130.47891, -560)
 
-[node name="rook_cabin" type="Marker3D" parent="Places" unique_id=1140761691 groups=["place"]]
+[node name="rook_cabin" type="Marker3D" parent="Places" unique_id=1553265663 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 530, 126.06729, -600)
 
-[node name="rook_route" type="Marker3D" parent="Places" unique_id=1798337631 groups=["place"]]
+[node name="rook_route" type="Marker3D" parent="Places" unique_id=716571302 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 330, 110.11486, -760)
 
-[node name="elk_wallow" type="Marker3D" parent="Places" unique_id=811017699 groups=["place"]]
+[node name="elk_wallow" type="Marker3D" parent="Places" unique_id=1173267007 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 62.514637, -300)
 
-[node name="den_lookout" type="Marker3D" parent="Places" unique_id=1712769595 groups=["place"]]
+[node name="den_lookout" type="Marker3D" parent="Places" unique_id=1829013093 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 83.52477, -430)
 
-[node name="den" type="Marker3D" parent="Places" unique_id=1341448111 groups=["place"]]
+[node name="den" type="Marker3D" parent="Places" unique_id=231453900 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 185, 109.18496, -470)
 
-[node name="talus_foot" type="Marker3D" parent="Places" unique_id=1721976938 groups=["place"]]
+[node name="talus_foot" type="Marker3D" parent="Places" unique_id=562413510 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -570, 66.793625, -60)
 
-[node name="talus_top" type="Marker3D" parent="Places" unique_id=2102570471 groups=["place"]]
+[node name="talus_top" type="Marker3D" parent="Places" unique_id=556217565 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -780, 272.28326, -330)
 
-[node name="plateau_rim" type="Marker3D" parent="Places" unique_id=1268184213 groups=["place"]]
+[node name="plateau_rim" type="Marker3D" parent="Places" unique_id=1440333759 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -560, 222.88626, -520)
 
-[node name="drill_camp" type="Marker3D" parent="Places" unique_id=861537422 groups=["place"]]
+[node name="drill_camp" type="Marker3D" parent="Places" unique_id=1780821613 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -560, 227.00887, -640)
 
-[node name="glass_lake" type="Marker3D" parent="Places" unique_id=1011943070 groups=["place"]]
+[node name="glass_lake" type="Marker3D" parent="Places" unique_id=1200077294 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -690, 228.38095, -675)
 
-[node name="drill_road" type="Marker3D" parent="Places" unique_id=1813349703 groups=["place"]]
+[node name="drill_road" type="Marker3D" parent="Places" unique_id=1548132860 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -620, 113.56483, -420)
 
-[node name="bait_site_2" type="Marker3D" parent="Places" unique_id=1192361220 groups=["place"]]
+[node name="bait_site_2" type="Marker3D" parent="Places" unique_id=1538113567 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -585, 89.317696, -395)
 
-[node name="ravine" type="Marker3D" parent="Places" unique_id=1200663377 groups=["place"]]
+[node name="ravine" type="Marker3D" parent="Places" unique_id=1607029275 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -430, 31.658504, 470)
 
-[node name="mine_entrance" type="Marker3D" parent="Places" unique_id=1688258802 groups=["place"]]
+[node name="mine_entrance" type="Marker3D" parent="Places" unique_id=302266684 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -612, 107.46887, 345)
 
-[node name="mine_tailings" type="Marker3D" parent="Places" unique_id=303396743 groups=["place"]]
+[node name="mine_tailings" type="Marker3D" parent="Places" unique_id=1146947319 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -575, 90.23736, 380)
 
-[node name="pass_trail" type="Marker3D" parent="Places" unique_id=1176082180 groups=["place"]]
+[node name="pass_trail" type="Marker3D" parent="Places" unique_id=1682725314 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 155.83049, -640)
 
-[node name="frozen_elk" type="Marker3D" parent="Places" unique_id=1383110608 groups=["place"]]
+[node name="frozen_elk" type="Marker3D" parent="Places" unique_id=1410480560 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 273.98486, -840)
 
-[node name="cornice" type="Marker3D" parent="Places" unique_id=731859858 groups=["place"]]
+[node name="cornice" type="Marker3D" parent="Places" unique_id=1818492107 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 299.35843, -930)
 
-[node name="pass_top" type="Marker3D" parent="Places" unique_id=952752082 groups=["place"]]
+[node name="pass_top" type="Marker3D" parent="Places" unique_id=1525112920 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 302.2857, -965)
 
-[node name="pass_exit" type="Marker3D" parent="Places" unique_id=1531728494 groups=["place"]]
+[node name="pass_exit" type="Marker3D" parent="Places" unique_id=1427811962 groups=["place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 287.66306, -1005)
 
-[node name="Boundary" type="StaticBody3D" parent="." unique_id=665236044]
+[node name="Boundary" type="StaticBody3D" parent="." unique_id=950082934]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary" unique_id=204093786]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Boundary" unique_id=2048711018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1024, 0, 0)
 shape = SubResource("BoxShape3D_58bk6")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="Boundary" unique_id=1710142397]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Boundary" unique_id=24285862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1024, 0, 0)
 shape = SubResource("BoxShape3D_gek8r")
 
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="Boundary" unique_id=587838701]
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="Boundary" unique_id=103495932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1024)
 shape = SubResource("BoxShape3D_au7p0")
 
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="Boundary" unique_id=701163690]
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="Boundary" unique_id=1548657792]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1024)
 shape = SubResource("BoxShape3D_wxmkj")

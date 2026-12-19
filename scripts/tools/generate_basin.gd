@@ -26,6 +26,9 @@ const DATA_DIR := ZONE_DIR + "terrain_data"
 const ASSETS_PATH := "res://scenes/zones/shared/terrain_assets.tres"
 const MODEL_DIR := "res://art/models/painterly/"
 
+## The field map Cal carries, drawn from the land (1024 px for 2048 m).
+const MAP_PATH := "res://art/textures/ui/basin_map.png"
+
 const SNOW_LINE := 300.0
 const TREE_LINE := 205.0
 const WATER_BELOW_BANK := 0.4
@@ -181,6 +184,10 @@ func _initialize() -> void:
 	print("heights %d ms" % (Time.get_ticks_msec() - t0))
 	if "--preview" in OS.get_cmdline_user_args():
 		_write_preview(OS.get_cmdline_user_args()[-1])
+		quit()
+		return
+	_write_map(MAP_PATH)
+	if "--map" in OS.get_cmdline_user_args():
 		quit()
 		return
 	await process_frame
@@ -1001,6 +1008,36 @@ func _place_rocks(cols: InstanceCollisionData) -> void:
 			_put(ROCKS[kind], Transform3D(basis.scaled(Vector3.ONE * scale), pos), color)
 			var center := Basis(Vector3.UP, yaw) * (aabb.get_center() * scale)
 			cols.add(pos + center, size, yaw)
+	_place_talus(cols, aabbs)
+
+
+## The talus fields: a dense spill of boulders under the western cliffs.
+func _place_talus(cols: InstanceCollisionData, aabbs: Array[AABB]) -> void:
+	var spacing := 4.5
+	for gz in int(560.0 / spacing):
+		for gx in int(480.0 / spacing):
+			var x := -1000.0 + (gx + rng.randf()) * spacing
+			var z := -470.0 + (gz + rng.randf()) * spacing
+			var idx := clampi(roundi(z) + HALF, 1, SIZE - 2) * SIZE + clampi(roundi(x) + HALF, 1, SIZE - 2)
+			var slope := _slope_deg(idx % SIZE, idx / SIZE)
+			if slope < 12.0 or slope > 48.0 or trail_dist[idx] < 2.5 or road_dist[idx] < 3.5:
+				continue
+			if rng.randf() > 0.3 + smoothstep(0.0, 0.5, patches.get_noise_2d(x * 2.0, z * 2.0)) * 0.4:
+				continue
+			var kind := rng.randi() % ROCKS.size()
+			var scale := rng.randf_range(0.5, 1.9)
+			var aabb := aabbs[kind]
+			var size := aabb.size * scale
+			var h := heights[idx]
+			var pos := Vector3(x, h - size.y * rng.randf_range(0.15, 0.35), z)
+			var yaw := rng.randf() * TAU
+			var basis := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), yaw, rng.randf_range(-0.3, 0.3)))
+			var color := _shade(0.88, 1.12, 0.03)
+			color.a = 0.0
+			_put(ROCKS[kind], Transform3D(basis.scaled(Vector3.ONE * scale), pos), color)
+			if scale > 0.9:
+				var center := Basis(Vector3.UP, yaw) * (aabb.get_center() * scale)
+				cols.add(pos + center, size, yaw)
 
 
 func _place_deadwood(trunk_cols: InstanceCollisionData, log_cols: InstanceCollisionData) -> void:
@@ -1487,3 +1524,62 @@ func _report_preview_places() -> void:
 		if lake_mask[idx] > 0:
 			notes.append("IN LAKE")
 		print("place %-16s h %6.1f %s" % [place_name, heights[idx], " ".join(notes)])
+
+
+## A hand-drawn style field map: parchment, hillshade, contour lines every
+## 20 m, forest, meadows, the burn, rock and snow, water and trails.
+func _write_map(path: String) -> void:
+	var n := SIZE / 2
+	var img := Image.create_empty(n, n, false, Image.FORMAT_RGB8)
+	var paper := Color("e9dcc0")
+	var light := Vector3(-1.0, 1.6, -1.0).normalized()
+	for r in n:
+		for c in n:
+			var col := c * 2
+			var row := r * 2
+			var idx := row * SIZE + col
+			var x := float(col - HALF)
+			var z := float(row - HALF)
+			var h := heights[idx]
+			var c1 := mini(col + 2, SIZE - 1)
+			var r1 := mini(row + 2, SIZE - 1)
+			var nrm := Vector3(h - heights[row * SIZE + c1], 2.0, h - heights[r1 * SIZE + col]).normalized()
+			var shade := clampf(nrm.dot(light), 0.0, 1.0)
+			var base := paper
+			var slope := _slope_deg(col, row)
+			var forest_d := _forest_density(x, z, h)
+			if h > SNOW_LINE + patches.get_noise_2d(x, z) * 25.0 and slope < 40.0:
+				base = Color("f4f1ea")
+			elif slope > 34.0 or h > TREE_LINE + 15.0:
+				base = Color("c9bfae")
+			elif _burn(x, z) > 0.5:
+				base = Color("9c8f84")
+			elif forest_d > 0.45:
+				base = Color("9fb27c").lerp(Color("7e9763"), clampf((forest_d - 0.45) * 2.0, 0.0, 1.0))
+			elif _meadow(x, z) > 0.4:
+				base = Color("d9dc9c")
+			var color := base * (0.72 + 0.4 * shade)
+			# Contours: thin lines every 20 m, bolder every 100 m.
+			var band := fposmod(h, 20.0)
+			var step_h := absf(h - heights[row * SIZE + c1]) + absf(h - heights[r1 * SIZE + col])
+			if band < maxf(step_h * 0.6, 0.35):
+				color = color.lerp(Color("8a6a46"), 0.55 if fposmod(h, 100.0) < 20.0 else 0.3)
+			if river_dist[idx] < 4.5 or lake_mask[idx] > 0:
+				color = Color("6d9ab8")
+			elif river_dist[idx] < 6.0:
+				color = color.lerp(Color("6d9ab8"), 0.5)
+			elif trail_dist[idx] < 3.0 and (int(_trail_along(idx) / 3.0) % 4) < 3:
+				color = Color("8c3b1e")
+			elif road_dist[idx] < 2.0:
+				color = Color("6b5a44")
+			img.set_pixel(c, r, color)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	img.save_png(path)
+	print("map written to ", path)
+
+
+## A cheap "distance along" value for dashing trails on the map.
+func _trail_along(idx: int) -> float:
+	var x := idx % SIZE
+	var z := idx / SIZE
+	return float(x + z) * 0.5

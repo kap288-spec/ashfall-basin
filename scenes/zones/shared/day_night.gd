@@ -18,7 +18,19 @@ const MOON_ENERGY := 0.14
 @onready var moon: DirectionalLight3D = $Moon
 
 var preset: StylePreset
+## Weather on top of the time of day (see set_weather): 0..1 cloud cover that
+## dims the sun and greys the sky, a fog multiplier and a 0..1 smoke haze.
+var overcast: float = 0.0
+var fog_boost: float = 1.0
+var haze: float = 0.0
+var snowing: float = 0.0
+## Inside the mine: no sun, moon or sky light.
+var interior: bool = false
 var _environment: Environment
+var _weather_tween: Tween
+
+const HAZE_COLOR := Color("c98a52")
+const STORM_SKY := Color("6f7780")
 
 
 func _ready() -> void:
@@ -92,6 +104,70 @@ func _on_time_changed(hour: float) -> void:
 	_environment.fog_height_density = lerpf(preset.fog_height_density, preset.morning_fog_height_density, morning)
 	_environment.volumetric_fog_density = lerpf(0.004, 0.012, morning)
 	_environment.volumetric_fog_albedo = _environment.fog_light_color.lightened(0.2)
+	_apply_weather(elevation)
+
+
+## Changes the weather over `seconds`: clear, haze (August smoke), storm,
+## snow or blizzard.
+func set_weather(kind: String, seconds: float = 0.0) -> void:
+	var target: Dictionary = {"overcast": 0.0, "fog_boost": 1.0, "haze": 0.0, "snowing": 0.0}
+	match kind:
+		"haze":
+			target = {"overcast": 0.15, "fog_boost": 4.0, "haze": 1.0, "snowing": 0.0}
+		"storm":
+			target = {"overcast": 0.85, "fog_boost": 3.0, "haze": 0.0, "snowing": 0.0}
+		"snow":
+			target = {"overcast": 0.7, "fog_boost": 4.0, "haze": 0.0, "snowing": 0.5}
+		"blizzard":
+			target = {"overcast": 0.92, "fog_boost": 14.0, "haze": 0.0, "snowing": 1.0}
+	if _weather_tween:
+		_weather_tween.kill()
+	if seconds <= 0.0:
+		for key: String in target:
+			set(key, target[key])
+		_on_time_changed(TimeOfDay.hour)
+		return
+	_weather_tween = create_tween().set_parallel()
+	for key: String in target:
+		_weather_tween.tween_property(self, key, target[key], seconds)
+	_weather_tween.chain().tween_callback(func() -> void: _on_time_changed(TimeOfDay.hour))
+
+
+## Inside the mine the only light is the player's headlamp.
+func set_interior(on: bool) -> void:
+	interior = on
+	_on_time_changed(TimeOfDay.hour)
+
+
+func _apply_weather(elevation: float) -> void:
+	if interior:
+		sun.visible = false
+		moon.visible = false
+		_environment.ambient_light_energy = 0.04
+		_environment.fog_light_color = Color(0.02, 0.02, 0.025)
+		_environment.fog_density = 0.08
+		_environment.volumetric_fog_density = 0.0
+		return
+	var day := smoothstep(-6.0, 6.0, elevation)
+	sun.light_energy *= 1.0 - overcast * 0.8
+	sun.shadow_enabled = sun.shadow_enabled and overcast < 0.8
+	_environment.fog_density *= fog_boost
+	var grey := STORM_SKY.darkened(1.0 - day * 0.85)
+	_environment.fog_light_color = _environment.fog_light_color.lerp(grey, overcast * 0.7)
+	_environment.fog_light_color = _environment.fog_light_color.lerp(HAZE_COLOR * lerpf(0.2, 1.0, day), haze * 0.75)
+	_environment.ambient_light_energy *= 1.0 + overcast * 0.2
+	var sky_material := _environment.sky.sky_material
+	if sky_material is ShaderMaterial and (overcast > 0.0 or haze > 0.0):
+		var painted := sky_material as ShaderMaterial
+		var top: Color = painted.get_shader_parameter(&"top_color")
+		var horizon: Color = painted.get_shader_parameter(&"horizon_color")
+		painted.set_shader_parameter(&"top_color", top.lerp(grey, overcast * 0.85).lerp(HAZE_COLOR * lerpf(0.3, 0.9, day), haze * 0.45))
+		painted.set_shader_parameter(&"horizon_color", horizon.lerp(grey.lightened(0.15), overcast * 0.85).lerp(HAZE_COLOR * lerpf(0.3, 1.0, day), haze * 0.7))
+		painted.set_shader_parameter(&"cloud_lit_color", (painted.get_shader_parameter(&"cloud_lit_color") as Color).lerp(grey.lightened(0.25), overcast))
+	elif sky_material is ProceduralSkyMaterial and overcast > 0.0:
+		var procedural := sky_material as ProceduralSkyMaterial
+		procedural.sky_top_color = procedural.sky_top_color.lerp(grey, overcast * 0.85)
+		procedural.sky_horizon_color = procedural.sky_horizon_color.lerp(grey.lightened(0.15), overcast * 0.85)
 
 
 func _point_light(light: DirectionalLight3D, toward: Vector3) -> void:
