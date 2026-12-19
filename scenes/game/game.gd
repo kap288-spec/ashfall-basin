@@ -25,6 +25,8 @@ const CHECKPOINT_RANGE := 110.0
 @onready var pause_menu: PauseMenu = $PauseMenu
 @onready var life: AmbientLife = $AmbientLife
 
+## The colour grade over the 3D view.
+var grade: DreadGrade
 var camera: Camera3D
 var interactor: Interactor
 var hands: Hands
@@ -60,6 +62,9 @@ func _ready() -> void:
 	player.add_child(hands)
 	hands.setup(ui, player, camera)
 	events.game = self
+	grade = DreadGrade.new()
+	grade.name = "DreadGrade"
+	add_child(grade)
 	var overlay := get_node_or_null("DebugOverlay") as CanvasLayer
 	if overlay:
 		overlay.hide()

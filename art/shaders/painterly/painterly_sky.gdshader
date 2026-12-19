@@ -20,6 +20,12 @@ uniform vec3 cloud_shade_color : source_color = vec3(0.6, 0.5, 0.65);
 uniform float cloud_cover : hint_range(0.0, 1.0) = 0.38;
 uniform float cloud_scale = 0.35;
 uniform float cloud_speed = 0.004;
+// Width of the cloud edge and of the lit rim: small is crisp cel clouds,
+// large is a soft overcast.
+uniform float cloud_softness = 0.025;
+uniform float cloud_light_softness = 0.01;
+// Fine wisps on top of the cloud shapes.
+uniform float cloud_detail = 0.0;
 uniform sampler2D cloud_noise : filter_linear_mipmap, repeat_enable;
 
 void sky() {
@@ -38,12 +44,13 @@ void sky() {
 		// Clouds on a flat layer above the valley, fading toward the horizon.
 		vec2 uv = d.xz / (d.y + 0.12) * cloud_scale * vec2(0.45, 1.0) + vec2(TIME * cloud_speed, TIME * cloud_speed * 0.4);
 		float n = texture(cloud_noise, uv).r * 0.75 + texture(cloud_noise, uv * 2.7 + 0.3).r * 0.25;
+		n += (texture(cloud_noise, uv * 7.3 + 0.61).r - 0.5) * cloud_detail;
 		float edge = 1.0 - cloud_cover;
-		float cloud = smoothstep(edge, edge + 0.025, n) * smoothstep(0.02, 0.18, d.y);
+		float cloud = smoothstep(edge, edge + cloud_softness, n) * smoothstep(0.02, 0.18, d.y);
 		// Lit where the cloud thins toward the sun, shaded in its core.
 		vec2 toward_sun = normalize(sun_dir.xz + vec2(0.0001)) * 0.03;
 		float n_sun = texture(cloud_noise, uv + toward_sun).r * 0.75 + texture(cloud_noise, (uv + toward_sun) * 2.7 + 0.3).r * 0.25;
-		float lit = smoothstep(-0.01, 0.01, n - n_sun);
+		float lit = smoothstep(-cloud_light_softness, cloud_light_softness, n - n_sun);
 		vec3 cloud_col = mix(cloud_shade_color, cloud_lit_color, lit);
 		cloud_col = mix(cloud_col, sun_color * 1.2, clamp(halo, 0.0, 1.0) * 0.5);
 		col = mix(col, cloud_col, cloud);
