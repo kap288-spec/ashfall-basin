@@ -9,6 +9,9 @@ extends CanvasLayer
 @onready var art_style: OptionButton = %ArtStyle
 @onready var resume_button: Button = %Resume
 @onready var quit_button: Button = %Quit
+@onready var main_menu_button: Button = %MainMenu
+
+const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
 
 func _ready() -> void:
@@ -32,6 +35,9 @@ func _ready() -> void:
 	render_scale.item_selected.connect(func(index: int) -> void: Settings.set_value(&"render_scale", render_scale.get_item_id(index) / 100.0))
 	resume_button.pressed.connect(close)
 	quit_button.pressed.connect(func() -> void: get_tree().quit())
+	main_menu_button.pressed.connect(func() -> void:
+		get_tree().paused = false
+		get_tree().change_scene_to_file(MAIN_MENU))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -45,6 +51,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	_refresh()
+	var scene := get_tree().current_scene
+	main_menu_button.visible = ResourceLoader.exists(MAIN_MENU) and scene != null and scene.scene_file_path != MAIN_MENU
 	show()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

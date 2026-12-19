@@ -1,0 +1,610 @@
+class_name Game
+extends Node3D
+## Runs the story. Starts each day from its JSON (time, date, weather, music,
+## items, where Cal wakes, what is spawned), saves at the start of every day,
+## presents world effects in order (title cards, time jumps, teleports,
+## dialogue, events, weather, music, the ending), keeps a checkpoint before
+## each animal encounter and puts Cal back there if an animal catches him, and
+## moves to the next day after the evening call.
+
+## Real seconds per game hour: a field day of 14 hours is about half an hour.
+const SECONDS_PER_HOUR := 130.0
+const MONTHS := ["january", "february", "march", "april", "may", "june", "july",
+	"august", "september", "october", "november", "december"]
+const MONTH_START := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+## Meters from an encounter's animal at which the checkpoint is taken.
+const CHECKPOINT_RANGE := 110.0
+
+@onready var player: Player = $Player
+@onready var ui: GameUI = $GameUI
+@onready var day_night: DayNight = $DayNight
+@onready var builder: WorldBuilder = $Structures
+@onready var spawner: Spawner = $Spawns
+@onready var events: WorldEvents = $Events
+@onready var weather: Weather = $Weather
+@onready var pause_menu: PauseMenu = $PauseMenu
+@onready var life: AmbientLife = $AmbientLife
+
+var camera: Camera3D
+var interactor: Interactor
+var hands: Hands
+var system_text: Dictionary = {}
+var in_mine: bool = false
+
+var _queue: Array[Dictionary] = []
+var _presenting: bool = false
+var _busy: bool = false
+var _restoring: bool = false
+var _ending_started: bool = false
+var _checkpoint: Dictionary = {}
+var _encounter_checked: Dictionary[String, bool] = {}
+var _day_weather: String = "clear"
+var _shake_time: float = 0.0
+var _shake_strength: float = 0.0
+var _dark_hint_given: bool = false
+var _minigame_running: bool = false
+
+
+func _ready() -> void:
+	var data: Variant = Content.load_json("res://data/system_text.json")
+	system_text = data if data is Dictionary else {}
+	Places.terrain = get_tree().get_first_node_in_group(&"terrain") as Terrain3D
+	TimeOfDay.seconds_per_hour = SECONDS_PER_HOUR
+	camera = player.get_node("Neck/Bob/Head/Camera3D") as Camera3D
+	interactor = Interactor.new()
+	interactor.name = "Interactor"
+	interactor.camera = camera
+	player.add_child(interactor)
+	hands = Hands.new()
+	hands.name = "Hands"
+	player.add_child(hands)
+	hands.setup(ui, player, camera)
+	events.game = self
+	var overlay := get_node_or_null("DebugOverlay") as CanvasLayer
+	if overlay:
+		overlay.hide()
+	builder.build()
+	_connect_signals()
+	ui.fade_to_black(0.0)
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	_start()
+
+
+func _connect_signals() -> void:
+	interactor.focus_changed.connect(func(_target: Interactable, text: String) -> void:
+		ui.set_prompt("" if text == "" else "E   " + text))
+	ui.blocking_changed.connect(_set_blocked)
+	GameState.effect_requested.connect(_on_effect)
+	TaskManager.day_end_requested.connect(_on_day_end)
+	TaskManager.tasks_changed.connect(_check_minigame_step)
+	TaskManager.locate_provider = spawner.collar_position
+	spawner.animal_spawned.connect(_on_animal_spawned)
+	builder.enter_mine_requested.connect(_enter_mine)
+	builder.leave_mine_requested.connect(_leave_mine)
+	builder.fixture_used.connect(_on_fixture_used)
+	hands.first_aid_used.connect(_on_first_aid)
+	hands.noise_made.connect(func(origin: Vector3, loudness: float, sound: StringName) -> void:
+		events.on_noise(origin, loudness, sound)
+		events.scare_raid(loudness))
+	ui.minigame_finished.connect(_on_minigame_finished)
+	DialogueRunner.line.connect(_on_line)
+	DialogueRunner.finished.connect(func(_id: String) -> void: _check_minigame_step())
+
+
+func _start() -> void:
+	var start_day := 1
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--day="):
+			start_day = clampi(int(arg.trim_prefix("--day=")), 1, Content.LAST_DAY)
+	if GameState.start_mode == "continue" and SaveSystem.load_game():
+		begin_day(GameState.day, true)
+		return
+	if GameState.start_mode == "chapter":
+		start_day = clampi(GameState.day, 1, Content.LAST_DAY)
+	GameState.reset()
+	Notebook.reset()
+	ThreatDirector.reset()
+	if start_day > 1:
+		_fast_forward_to(start_day)
+	begin_day(start_day, false)
+
+
+## For testing from a later day: run every earlier day's guaranteed rewards
+## (task, step and end effects that are not world effects).
+func _fast_forward_to(target: int) -> void:
+	for n in range(1, target):
+		var data := Content.day(n)
+		for task: Dictionary in data.get("tasks", []):
+			for step: Dictionary in task.get("steps", []):
+				GameState.apply(_state_only(step.get("effects", [])))
+			GameState.apply(_state_only(task.get("effects", [])))
+	_queue.clear()
+
+
+func _state_only(effects: Array) -> Array:
+	return effects.filter(func(e: Dictionary) -> bool:
+		for key: String in e:
+			if key in GameState.WORLD_EFFECTS:
+				return false
+		return true)
+
+
+# --- Days ------------------------------------------------------------------------
+
+func begin_day(n: int, loaded: bool) -> void:
+	_busy = true
+	_queue.clear()
+	DialogueRunner.stop_all()
+	ui.close_screens()
+	ui.fade_to_black(0.0)
+	var data := Content.day(n)
+	if data.is_empty():
+		push_error("Game: no data for day %d" % n)
+		return
+	GameState.day = n
+	GameState.set_items(data.get("items", []))
+	if not loaded:
+		SaveSystem.save_game({"day": n})
+	TimeOfDay.running = false
+	TimeOfDay.declination_deg = declination_for(str(data.get("date", "June 21")))
+	TimeOfDay.set_hour(float(data.get("start_hour", 8.0)))
+	_day_weather = str(data.get("weather", "clear"))
+	set_weather(_day_weather, 0.0)
+	AudioDirector.set_mood(str(data.get("music", "calm")))
+	_set_mine(false)
+	events.reset()
+	ThreatDirector.reset()
+	spawner.spawn_day(data.get("spawns", []))
+	hands.new_day()
+	hands.set_headlamp(false)
+	_checkpoint = {}
+	_encounter_checked.clear()
+	_ending_started = false
+	_dark_hint_given = false
+	_move_player_to(str(data.get("start_place", "cabin_porch")))
+	TaskManager.start_day(data)
+	await get_tree().physics_frame
+	ui.show_card(str(data.get("card", "Day %d" % n)), str(data.get("subtitle", "")), 3.5)
+	await ui.card_finished
+	ui.fade_from_black(1.2)
+	TimeOfDay.running = true
+	_busy = false
+	# Saves are made before on_start, so a loaded day replays it too.
+	GameState.apply(data.get("on_start", []))
+
+
+func _on_day_end() -> void:
+	if GameState.day >= Content.LAST_DAY:
+		return
+	_busy = true
+	var call := str(TaskManager.day_data.get("evening_call", ""))
+	await _wait_for_quiet()
+	if call != "" and not Content.dialogue(call).is_empty():
+		DialogueRunner.start(call)
+		while true:
+			var finished_id: String = await DialogueRunner.finished
+			if finished_id == call:
+				break
+	await _wait_for_quiet()
+	ui.fade_to_black(1.6)
+	await ui.fade_finished
+	ui.show_card(str(system_text.get("night_card", "Night")), "", 1.5)
+	await ui.card_finished
+	begin_day(GameState.day + 1, false)
+
+
+func _wait_for_quiet() -> void:
+	var guard := 0
+	while (_presenting or DialogueRunner.is_running()) and guard < 20000:
+		guard += 1
+		await get_tree().process_frame
+
+
+## Solar declination on a date like "July 3" or "September 27 to 28".
+static func declination_for(date: String) -> float:
+	var words := date.to_lower().split(" ", false)
+	if words.size() < 2:
+		return 23.4
+	var month := MONTHS.find(words[0])
+	if month < 0:
+		return 23.4
+	var n: int = MONTH_START[month] + int(words[1])
+	return 23.44 * sin(TAU * (284.0 + n) / 365.0)
+
+
+# --- Effects ---------------------------------------------------------------------
+
+func _on_effect(effect: Dictionary) -> void:
+	_queue.append(effect)
+	if not _presenting:
+		_present()
+
+
+func _present() -> void:
+	_presenting = true
+	while not _queue.is_empty():
+		var effect: Dictionary = _queue.pop_front()
+		await _run(effect)
+	_presenting = false
+
+
+func _run(effect: Dictionary) -> void:
+	if effect.has("dialogue"):
+		DialogueRunner.start(str(effect["dialogue"]))
+	elif effect.has("event"):
+		events.fire(str(effect["event"]))
+	elif effect.has("hint"):
+		ui.show_hint(str(effect["hint"]))
+	elif effect.has("time"):
+		_jump_time(float(effect["time"]))
+	elif effect.has("teleport"):
+		await _teleport(str(effect["teleport"]))
+	elif effect.has("weather"):
+		_day_weather = str(effect["weather"])
+		set_weather(_day_weather, 20.0)
+	elif effect.has("music"):
+		AudioDirector.set_mood(str(effect["music"]))
+	elif effect.has("card"):
+		ui.show_card(str(effect["card"]), "", 2.6)
+		await ui.card_finished
+	elif effect.has("ending"):
+		await _play_ending()
+
+
+func _jump_time(hour: float) -> void:
+	TimeOfDay.set_hour(fposmod(hour, 24.0))
+
+
+func _teleport(place: String) -> void:
+	if not Places.exists(place):
+		return
+	ui.fade_to_black(0.5)
+	await ui.fade_finished
+	_set_mine(Places.in_mine(place))
+	_move_player_to(place)
+	await get_tree().physics_frame
+	ui.fade_from_black(0.6)
+	await ui.fade_finished
+
+
+func set_weather(kind: String, seconds: float) -> void:
+	day_night.set_weather(kind, seconds)
+	weather.set_kind(kind)
+	life.weather_kind = kind
+	AudioDirector.set_weather(kind)
+
+
+func restore_day_weather(seconds: float) -> void:
+	var base := str(TaskManager.day_data.get("weather", "clear"))
+	_day_weather = base
+	set_weather(base, seconds)
+
+
+func _move_player_to(place: String) -> void:
+	var at := Places.position(place)
+	var facing := _facing_for(place, at)
+	_put_player(at + Vector3(0.0, 0.15, 0.0), facing)
+
+
+func _put_player(at: Vector3, yaw: float) -> void:
+	player.velocity = Vector3.ZERO
+	player.global_position = at
+	player.neck.rotation = Vector3(0.0, yaw, 0.0)
+	player.head.rotation = Vector3.ZERO
+	player.reset_physics_interpolation()
+	TaskManager.update_position(at)
+
+
+## Look along the trail or out of a doorway: toward the nearest other place
+## that's far enough to be a destination.
+func _facing_for(place: String, at: Vector3) -> float:
+	var target := ""
+	match place:
+		"cabin_porch":
+			target = "trailhead"
+		"trailhead":
+			target = "june_gate"
+		"mine_inside":
+			target = "mine_fork"
+		"helipad":
+			target = "cabin_porch"
+	if target == "" or not Places.exists(target):
+		return player.neck.rotation.y
+	var to := Places.position(target) - at
+	return atan2(-to.x, -to.z)
+
+
+# --- The mine ----------------------------------------------------------------------
+
+func _enter_mine() -> void:
+	if GameState.day < 10 and not _step_targets("mine_entrance"):
+		ui.show_toast(str(system_text.get("mine_closed", "")))
+		return
+	await _teleport("mine_inside")
+	hands.set_headlamp(true)
+
+
+func _leave_mine() -> void:
+	if GameState.is_set("mine_collapsed"):
+		ui.show_toast(str(system_text.get("mine_blocked", "")))
+		return
+	await _teleport("mine_entrance")
+
+
+func _set_mine(on: bool) -> void:
+	in_mine = on
+	day_night.set_interior(on)
+	AudioDirector.set_interior(on)
+	weather.set_indoors(on)
+	life.interior = on
+
+
+func _step_targets(target: String) -> bool:
+	for entry: Dictionary in TaskManager.current_steps():
+		var trigger: Dictionary = (entry.get("step", {}) as Dictionary).get("trigger", {})
+		if trigger.get("target", "") == target:
+			return true
+	return false
+
+
+func _on_fixture_used(id: String, mattered: bool) -> void:
+	if mattered:
+		return
+	match id:
+		"cabin_radio":
+			AudioDirector.play_sfx("sfx/radio_squelch_01", -6.0)
+			ui.show_toast(str(system_text.get("radio_dead" if GameState.is_set("radio_dead") else "radio_idle", "")))
+
+
+# --- Encounters and checkpoints -------------------------------------------------
+
+func _on_animal_spawned(animal: Node3D, encounter: String) -> void:
+	animal.set_meta(&"home", animal.global_position)
+	if animal.has_signal("player_caught"):
+		animal.connect("player_caught", func(who: Node3D) -> void: caught_by(str(who.get("kind")), who))
+	if animal.has_signal("encounter_ended"):
+		animal.connect("encounter_ended", func(enc: String, survived: bool) -> void:
+			if survived and enc != "":
+				TaskManager.notify("survive", {"encounter": enc}))
+	# Herds and packs come back as a holder node: hook up their members too.
+	for child in animal.find_children("*", "", true, false):
+		if child.has_signal("player_caught"):
+			child.connect("player_caught", func(who: Node3D) -> void: caught_by(str(who.get("kind")), who))
+
+
+## Remembers where Cal is and the story state, for an encounter going wrong.
+func take_checkpoint() -> void:
+	_checkpoint = {
+		"state": SaveSystem.snapshot(),
+		"position": player.global_position,
+		"yaw": player.neck.rotation.y,
+		"hour": TimeOfDay.hour,
+		"in_mine": in_mine,
+	}
+
+
+## An animal (or the flood) caught Cal: black out and put him back at the
+## last checkpoint, a little later in the day, with the animal calmed.
+func caught_by(kind: String, animal: Node3D) -> void:
+	if _restoring:
+		return
+	_restoring = true
+	_set_blocked(true)
+	shake(0.6, 0.2)
+	ui.set_hurt(1.0)
+	AudioDirector.play_sfx("sfx/body_thud_01", 0.0)
+	ui.fade_to_black(0.35)
+	await ui.fade_finished
+	DialogueRunner.stop_all()
+	var texts: Dictionary = system_text.get("caught", {})
+	var text: Dictionary = system_text.get("drowned", {}) if kind == "drowned" else texts.get(kind, texts.get("default", {}))
+	ui.show_card(str(text.get("card", "")), str(text.get("subtitle", "")), 4.5)
+	await ui.card_finished
+	if not _checkpoint.is_empty():
+		SaveSystem.restore(_checkpoint["state"])
+		_set_mine(bool(_checkpoint["in_mine"]))
+		var back: Vector3 = _checkpoint["position"]
+		if animal and is_instance_valid(animal) and back.distance_to(animal.global_position) < 40.0:
+			var away := back - animal.global_position
+			away.y = 0.0
+			back += away.normalized() * 40.0
+			back.y = Places.ground(back.x, back.z) + 0.2
+		_put_player(back, float(_checkpoint["yaw"]))
+		TimeOfDay.set_hour(float(_checkpoint["hour"]) + 0.25)
+	elif animal and is_instance_valid(animal):
+		var away := player.global_position - animal.global_position
+		away.y = 0.0
+		var back := player.global_position + away.normalized() * 50.0
+		back.y = Places.ground(back.x, back.z) + 0.2
+		_put_player(back, player.neck.rotation.y)
+	if animal and is_instance_valid(animal):
+		if animal.has_method("calm_down"):
+			animal.call("calm_down")
+		if animal.has_meta(&"home"):
+			animal.global_position = animal.get_meta(&"home")
+	ui.set_hurt(0.0)
+	_set_blocked(false)
+	ui.fade_from_black(1.2)
+	await ui.fade_finished
+	_restoring = false
+
+
+func _process(delta: float) -> void:
+	if _shake_time > 0.0:
+		_shake_time -= delta
+		var s := _shake_strength * clampf(_shake_time, 0.0, 1.0)
+		camera.h_offset = randf_range(-s, s)
+		camera.v_offset = randf_range(-s, s)
+	elif camera.h_offset != 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+	if _busy:
+		return
+	TaskManager.update_position(player.global_position)
+	_check_encounters()
+	_face_npcs()
+	if not _dark_hint_given and not in_mine and TimeOfDay.sun_elevation_deg() < -4.0 and GameState.has_item("headlamp"):
+		_dark_hint_given = true
+		if not hands.headlamp_on():
+			ui.show_hint(str(system_text.get("headlamp_hint", "")))
+
+
+func _check_encounters() -> void:
+	for node: Node3D in spawner.nodes.values():
+		if not is_instance_valid(node):
+			continue
+		var encounter := str(node.get_meta(&"encounter", ""))
+		if encounter == "" or _encounter_checked.has(encounter):
+			continue
+		if node.global_position.distance_to(player.global_position) < CHECKPOINT_RANGE:
+			_encounter_checked[encounter] = true
+			take_checkpoint()
+
+
+func _face_npcs() -> void:
+	for node in get_tree().get_nodes_in_group(&"npc"):
+		var figure := node as NpcFigure
+		if figure and figure.global_position.distance_to(player.global_position) < 10.0:
+			figure.face(camera.global_position)
+
+
+func _on_line(speaker: String, _text: String, radio: bool) -> void:
+	if radio:
+		return
+	for node in get_tree().get_nodes_in_group(&"npc"):
+		var figure := node as NpcFigure
+		if figure:
+			figure.set_talking(str(figure.get_meta(&"npc_id", "")) == speaker)
+
+
+## Shakes the camera for `seconds` by up to `strength` meters.
+func shake(seconds: float, strength: float) -> void:
+	_shake_time = seconds
+	_shake_strength = strength
+
+
+func _set_blocked(blocked: bool) -> void:
+	interactor.blocked = blocked
+	hands.blocked = blocked
+	player.process_mode = Node.PROCESS_MODE_DISABLED if blocked else Node.PROCESS_MODE_INHERIT
+	if not blocked and not get_tree().paused and not ui.is_blocking():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# --- First aid ----------------------------------------------------------------------
+
+func _live_minigame() -> String:
+	for entry: Dictionary in TaskManager.current_steps():
+		var trigger: Dictionary = (entry.get("step", {}) as Dictionary).get("trigger", {})
+		if trigger.get("type", "") == "minigame":
+			return str(trigger.get("id", ""))
+	return ""
+
+
+func _check_minigame_step() -> void:
+	if _live_minigame() == "" or _minigame_running or DialogueRunner.is_running():
+		return
+	if GameState.has_item("first_aid_kit"):
+		hands.select_item("first_aid_kit")
+	ui.show_hint(str(system_text.get("first_aid_hint", "")))
+
+
+func _on_first_aid() -> void:
+	var id := _live_minigame()
+	if id == "":
+		ui.show_toast("Nothing to treat right now.")
+		return
+	_minigame_running = true
+	ui.start_minigame(id)
+
+
+func _on_minigame_finished(id: String, success: bool) -> void:
+	_minigame_running = false
+	if not success:
+		return
+	GameState.add_stat("supplies", -1)
+	TaskManager.notify("minigame", {"id": id})
+
+
+# --- The ending -----------------------------------------------------------------------
+
+func _play_ending() -> void:
+	if _ending_started:
+		return
+	_ending_started = true
+	_busy = true
+	var guard := 0
+	while DialogueRunner.is_running() and guard < 20000:
+		guard += 1
+		await get_tree().process_frame
+	var result := GameState.choose_ending()
+	var ending: Dictionary = result.get("ending", {})
+	var cards: Array = result.get("cards", [])
+	ui.fade_to_black(2.5)
+	await ui.fade_finished
+	TimeOfDay.running = false
+	AudioDirector.set_mood("ending")
+	ui.show_ending(str(ending.get("title", "")), cards)
+	await ui.ending_finished
+	SaveSystem.delete_save()
+	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+
+
+# --- Testing shortcuts (debug builds only) ------------------------------------------
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event.is_pressed() or event.is_echo():
+		return
+	var key := event as InputEventKey
+	match key.keycode:
+		KEY_F6:
+			_debug_complete_step()
+		KEY_F7:
+			if not _busy:
+				_busy = true
+				begin_day(mini(GameState.day + 1, Content.LAST_DAY), false)
+
+
+## Completes the current step of the first unfinished task (for testing),
+## or ends the day when every task is done.
+func _debug_complete_step() -> void:
+	if TaskManager.all_done():
+		var end: Dictionary = (TaskManager.day_data.get("end", {}) as Dictionary).get("trigger", {})
+		if end.get("type", "") == "dialogue_done":
+			TaskManager.notify("dialogue_done", {"id": end.get("id", "")})
+		else:
+			TaskManager.notify(str(end.get("type", "interact")), {"target": end.get("target", "")})
+		return
+	for task: Dictionary in TaskManager.tasks():
+		if TaskManager.is_task_done(task):
+			continue
+		var index := int(TaskManager.progress[task["id"]])
+		var step: Dictionary = task["steps"][index]
+		var trigger: Dictionary = step.get("trigger", {})
+		var place := str(trigger.get("place", ""))
+		if place != "":
+			_put_player(Places.position(place) + Vector3(0.0, 0.2, 0.0), player.neck.rotation.y)
+			return
+		match str(trigger.get("type", "")):
+			"interact", "collect":
+				TaskManager.notify(trigger["type"], {"target": trigger.get("target", "")})
+			"talk":
+				TaskManager.notify("talk", {"npc": trigger.get("npc", "")})
+			"dialogue_done", "minigame":
+				TaskManager.notify(trigger["type"], {"id": trigger.get("id", "")})
+			"photo":
+				TaskManager.notify("photo", {"subjects": [trigger.get("subject", "")]})
+			"survive":
+				TaskManager.notify("survive", {"encounter": trigger.get("encounter", "")})
+			"flag":
+				GameState.set_flag(str(trigger.get("flag", "")), true)
+			"hour":
+				TimeOfDay.set_hour(float(trigger.get("hour", 12.0)))
+			"telemetry", "locate":
+				var where: Variant = spawner.collar_position(str(trigger.get("collar", "")))
+				if where is Vector3:
+					_put_player(where + Vector3(0.0, 1.0, 0.0), player.neck.rotation.y)
+				for i in 3:
+					Notebook.add_bearing(player.global_position + Vector3(i * 50.0, 0.0, 0.0), 0.0, str(trigger.get("collar", "")), 1.0)
+		return

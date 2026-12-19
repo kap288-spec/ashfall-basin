@@ -1,0 +1,248 @@
+class_name WorldBuilder
+extends Node3D
+## Puts the basin's buildings in place (the research cabin, June's and Rook's
+## cabins, Hollis's camp, the drill camp, the helipad, the trailhead and the
+## mine with its tunnels) and the fixed objects the story's triggers can name:
+## cabin_radio, cabin_bed, cabin_door, food_locker, june_cabin_bed,
+## rook_cabin_bed and mine_entrance. Anchors inside buildings override the
+## matching places, so "cabin_desk" is wherever the desk really is.
+
+signal enter_mine_requested
+signal leave_mine_requested
+signal fixture_used(id: String, mattered: bool)
+
+## [building kind, place, place it faces ("" keeps +Z/-Z as built), anchor to
+## put on the place ("" = the building's origin)].
+const BUILDINGS: Array = [
+	["research_cabin", "cabin_porch", "", "Anchor_porch"],
+	["june_cabin", "june_cabin", "june_gate", ""],
+	["rook_cabin", "rook_cabin", "rook_totems", ""],
+	["outfitter_camp", "outfitter_camp", "trailhead", ""],
+	["drill_camp", "drill_camp", "drill_road", ""],
+	["helipad", "helipad", "", ""],
+	["trailhead", "trailhead", "june_gate", ""],
+	["mine_portal", "mine_entrance", "mine_tailings", "Anchor_outside"],
+]
+## Places moved onto building anchors: [building, anchor, place].
+const ANCHORED_PLACES: Array = [
+	["research_cabin", "Anchor_radio", "cabin_radio"],
+	["research_cabin", "Anchor_desk", "cabin_desk"],
+	["research_cabin", "Anchor_bed", "cabin_bed"],
+	["research_cabin", "Anchor_wall", "cabin_wall"],
+	["research_cabin", "Anchor_door", "cabin_door"],
+	["research_cabin", "Anchor_locker", "food_locker"],
+	["june_cabin", "Anchor_spawn", "june_cabin"],
+	["rook_cabin", "Anchor_spawn", "rook_cabin"],
+	["mine_tunnels", "Anchor_mine_inside", "mine_inside"],
+	["mine_tunnels", "Anchor_mine_fork", "mine_fork"],
+	["mine_tunnels", "Anchor_mine_bats", "mine_bats"],
+	["mine_tunnels", "Anchor_mine_wolverine", "mine_wolverine"],
+	["mine_tunnels", "Anchor_mine_collapse", "mine_collapse"],
+	["mine_tunnels", "Anchor_mine_skeleton", "mine_skeleton"],
+	["mine_tunnels", "Anchor_mine_danny", "mine_danny"],
+	["mine_tunnels", "Anchor_mine_air_shaft", "mine_air_shaft"],
+]
+
+var buildings: Dictionary[String, Node3D] = {}
+var fixtures: Dictionary[String, Interactable] = {}
+
+
+func build() -> void:
+	for spec: Array in BUILDINGS:
+		_place_building(spec[0], spec[1], spec[2], spec[3])
+	var tunnels := PropFactory.build("mine_tunnels")
+	tunnels.name = "MineTunnels"
+	add_child(tunnels)
+	tunnels.global_position = Places.MINE_ORIGIN
+	buildings["mine_tunnels"] = tunnels
+	for spec: Array in ANCHORED_PLACES:
+		var anchor := anchor_of(spec[0], spec[1])
+		if anchor:
+			Places.override(spec[2], anchor.global_position)
+	_add_fixtures()
+	_add_waterfall()
+
+
+## The waterfall: a falling sheet of water where Hollow River steps down at
+## the head of the gorge, with spray and its roar.
+func _add_waterfall() -> void:
+	var river := get_parent().get_node_or_null("World/River") as Path3D
+	if river == null:
+		return
+	var curve := river.curve
+	var near := Places.position("waterfall")
+	var best := -1
+	var best_drop := 2.0
+	for i in curve.point_count - 1:
+		var a := curve.get_point_position(i)
+		var b := curve.get_point_position(i + 1)
+		if Vector2(a.x - near.x, a.z - near.z).length() > 90.0:
+			continue
+		var drop := a.y - b.y
+		if drop > best_drop:
+			best_drop = drop
+			best = i
+	if best < 0:
+		return
+	var top := curve.get_point_position(best)
+	var bottom := curve.get_point_position(best + 1)
+	var mid := (top + bottom) * 0.5
+	var flow := Vector3(bottom.x - top.x, 0.0, bottom.z - top.z).normalized()
+	var sheet := MeshInstance3D.new()
+	sheet.name = "Waterfall"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(7.5, top.y - bottom.y + 1.5)
+	sheet.mesh = quad
+	var mat := ShaderMaterial.new()
+	mat.shader = _falling_water_shader()
+	sheet.material_override = mat
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sheet)
+	sheet.global_position = Vector3(mid.x, mid.y + 0.2, mid.z)
+	sheet.global_basis = Basis.looking_at(-flow, Vector3.UP)
+	var mist := CPUParticles3D.new()
+	mist.amount = 60
+	mist.lifetime = 3.0
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	mist.emission_box_extents = Vector3(3.5, 0.3, 1.5)
+	mist.direction = Vector3.UP
+	mist.spread = 60.0
+	mist.initial_velocity_min = 0.6
+	mist.initial_velocity_max = 1.6
+	mist.gravity = Vector3(0.0, 0.2, 0.0)
+	mist.scale_amount_min = 1.0
+	mist.scale_amount_max = 2.5
+	var puff := SphereMesh.new()
+	puff.radius = 0.6
+	puff.height = 1.2
+	puff.radial_segments = 8
+	puff.rings = 4
+	var puff_mat := StandardMaterial3D.new()
+	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puff_mat.albedo_color = Color(0.92, 0.95, 0.97, 0.18)
+	puff.material = puff_mat
+	mist.mesh = puff
+	add_child(mist)
+	mist.global_position = bottom + Vector3(0.0, 0.5, 0.0)
+	if ResourceLoader.exists("res://audio/ambience/waterfall_loop.ogg"):
+		var roar := AudioStreamPlayer3D.new()
+		var stream: AudioStream = load("res://audio/ambience/waterfall_loop.ogg")
+		if stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = true
+		roar.stream = stream
+		roar.bus = &"Ambience"
+		roar.unit_size = 14.0
+		roar.max_distance = 220.0
+		roar.volume_db = 6.0
+		roar.autoplay = true
+		add_child(roar)
+		roar.global_position = mid
+
+
+func _falling_water_shader() -> Shader:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode cull_disabled, unshaded, blend_mix, depth_draw_opaque;
+void fragment() {
+	float streak = sin(UV.x * 90.0 + sin(UV.x * 13.0) * 4.0) * 0.5 + 0.5;
+	float flow = fract(UV.y * 3.0 - TIME * 1.6 + streak * 0.35);
+	float foam = smoothstep(0.55, 1.0, flow) * 0.6 + smoothstep(0.75, 1.0, UV.y) * 0.5;
+	vec3 deep = vec3(0.42, 0.62, 0.72);
+	ALBEDO = mix(deep, vec3(0.95, 0.97, 1.0), clamp(foam + streak * 0.25, 0.0, 1.0));
+	float edge = smoothstep(0.0, 0.12, UV.x) * smoothstep(1.0, 0.88, UV.x);
+	ALPHA = 0.82 * edge;
+}
+"""
+	return shader
+
+
+## A building's anchor node, or null.
+func anchor_of(building: String, anchor: String) -> Node3D:
+	var node: Node3D = buildings.get(building)
+	if node == null:
+		return null
+	return node.find_child(anchor, true, false) as Node3D
+
+
+func _place_building(kind: String, place: String, facing: String, anchor_name: String) -> void:
+	if not PropFactory.has(kind) or not Places.exists(place):
+		push_warning("WorldBuilder: can't place %s at %s" % [kind, place])
+		return
+	var node := PropFactory.build(kind)
+	node.name = kind.to_pascal_case()
+	add_child(node)
+	var target := Places.position(place)
+	var basis := Basis.IDENTITY
+	if facing != "" and Places.exists(facing):
+		var to := Places.position(facing) - target
+		to.y = 0.0
+		if to.length() > 0.1:
+			basis = Basis.looking_at(to.normalized(), Vector3.UP)
+	node.global_basis = basis
+	var offset := Vector3.ZERO
+	if anchor_name != "":
+		var anchor := node.find_child(anchor_name, true, false) as Node3D
+		if anchor:
+			offset = basis * anchor.position
+	var origin := target - Vector3(offset.x, 0.0, offset.z)
+	origin.y = Places.ground(origin.x, origin.z)
+	if kind == "mine_portal":
+		origin.y = Places.ground(target.x, target.z)
+	node.global_position = origin
+	buildings[kind] = node
+
+
+func _add_fixtures() -> void:
+	_fixture("cabin_radio", "research_cabin", "Anchor_radio", "Use the radio", true)
+	_fixture("cabin_bed", "research_cabin", "Anchor_bed", "Sleep", true)
+	_fixture("food_locker", "research_cabin", "Anchor_locker", "Open the food locker", true)
+	_fixture("cabin_door", "research_cabin", "Anchor_door", "Door", true).enabled = false
+	_fixture("june_cabin_bed", "june_cabin", "Anchor_bed", "Sleep", true)
+	_fixture("rook_cabin_bed", "rook_cabin", "Anchor_bed", "Sleep", true)
+	var entrance := _fixture("mine_entrance", "mine_portal", "Anchor_inside", "Enter the mine", true)
+	entrance.reach = 4.0
+	entrance.used.connect(func() -> void: enter_mine_requested.emit())
+	var exit := Interactable.new()
+	exit.name = "MineExit"
+	exit.target_id = "mine_exit"
+	exit.prompt = "Leave the mine"
+	exit.reach = 3.5
+	var inside := anchor_of("mine_tunnels", "Anchor_mine_inside")
+	if inside:
+		inside.add_child(exit)
+		exit.position = Vector3(0.0, 1.2, 1.0)
+	exit.used.connect(func() -> void: leave_mine_requested.emit())
+	TaskManager.tasks_changed.connect(_refresh_optional)
+	TaskManager.day_started.connect(func(_day: int) -> void: _refresh_optional())
+
+
+func _fixture(id: String, building: String, anchor_name: String, prompt: String, from_step: bool) -> Interactable:
+	var it := Interactable.new()
+	it.name = "Fixture_" + id
+	it.target_id = id
+	it.prompt = prompt
+	it.prompt_from_step = from_step
+	var anchor := anchor_of(building, anchor_name)
+	if anchor:
+		anchor.add_child(it)
+		it.position = Vector3(0.0, 0.9, 0.0)
+	else:
+		add_child(it)
+		it.global_position = Places.position(id) + Vector3(0.0, 0.9, 0.0)
+	it.use_finished.connect(func(mattered: bool) -> void: fixture_used.emit(id, mattered))
+	fixtures[id] = it
+	return it
+
+
+## The door only matters when a step asks for it.
+func _refresh_optional() -> void:
+	var door: Interactable = fixtures.get("cabin_door")
+	if door == null:
+		return
+	door.enabled = false
+	for entry: Dictionary in TaskManager.current_steps():
+		var trigger: Dictionary = (entry.get("step", {}) as Dictionary).get("trigger", {})
+		if trigger.get("target", "") == "cabin_door":
+			door.enabled = true

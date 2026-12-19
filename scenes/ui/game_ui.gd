@@ -1,0 +1,373 @@
+class_name GameUI
+extends CanvasLayer
+## Everything drawn over the game: the HUD (objective and clock, prompt,
+## hints, toasts, hotbar, telemetry receiver, compass, camera viewfinder, hurt
+## vignette), subtitles and dialogue choices, the notebook and map screens,
+## first-aid minigames, title cards, fades and the ending.
+##
+## It follows DialogueRunner, TaskManager and Notebook by itself; the game
+## director calls the functions below. Layout is on a 1280x720 base canvas
+## scaled to the window (see UIScaler), so it holds up at any resolution.
+##
+## While a screen needs the mouse (notebook, map, choices, minigame, ending)
+## the mouse is shown; when the last one closes it is captured again.
+## blocking_changed tells the director when to freeze the player.
+
+signal card_finished
+signal fade_finished
+signal minigame_finished(id: String, success: bool)
+## The player pressed the button to leave the ending for the main menu.
+signal ending_finished
+## True while the notebook, map, choices, a minigame, a title card or the
+## ending is up: the player should not move or use items.
+signal blocking_changed(blocking: bool)
+
+const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
+const UIScaler := preload("res://scenes/ui/common/ui_scaler.gd")
+const ObjectiveDisplay := preload("res://scenes/ui/hud/objective_display.gd")
+const InteractionPrompt := preload("res://scenes/ui/hud/interaction_prompt.gd")
+const HintBanner := preload("res://scenes/ui/hud/hint_banner.gd")
+const ToastStack := preload("res://scenes/ui/hud/toast_stack.gd")
+const Hotbar := preload("res://scenes/ui/hud/hotbar.gd")
+const ReceiverDisplay := preload("res://scenes/ui/hud/receiver_display.gd")
+const Viewfinder := preload("res://scenes/ui/hud/viewfinder.gd")
+const CompassStrip := preload("res://scenes/ui/hud/compass_strip.gd")
+const HurtVignette := preload("res://scenes/ui/hud/hurt_vignette.gd")
+const DialogueView := preload("res://scenes/ui/dialogue/dialogue_view.gd")
+const NotebookScreen := preload("res://scenes/ui/notebook/notebook_screen.gd")
+const MapScreen := preload("res://scenes/ui/map/map_screen.gd")
+const MinigameScreen := preload("res://scenes/ui/minigames/minigame_screen.gd")
+const ScreenFader := preload("res://scenes/ui/overlay/screen_fader.gd")
+const TitleCard := preload("res://scenes/ui/overlay/title_card.gd")
+const EndingScreen := preload("res://scenes/ui/overlay/ending_screen.gd")
+
+var root: UIScaler
+var hud: Control
+var objective: ObjectiveDisplay
+var prompt: InteractionPrompt
+var hint: HintBanner
+var toasts: ToastStack
+var hotbar: Hotbar
+var receiver: ReceiverDisplay
+var viewfinder: Viewfinder
+var compass: CompassStrip
+var hurt: HurtVignette
+var dialogue: DialogueView
+var notebook: NotebookScreen
+var map: MapScreen
+var minigame: MinigameScreen
+var fader: ScreenFader
+var card: TitleCard
+var ending: EndingScreen
+
+var _flash: ColorRect
+var _blocking: bool = false
+var _had_mouse: bool = false
+
+
+func _ready() -> void:
+	layer = 5
+	root = UIScaler.new()
+	root.name = "Root"
+	root.theme = UIStyle.theme()
+	add_child(root)
+	_build_hud()
+	_flash = _full_rect(ColorRect.new()) as ColorRect
+	_flash.color = Color(1, 1, 1, 1)
+	_flash.modulate.a = 0.0
+	_flash.visible = false
+	root.add_child(_flash)
+	notebook = _add(NotebookScreen.new(), "Notebook") as NotebookScreen
+	map = _add(MapScreen.new(), "Map") as MapScreen
+	minigame = _add(MinigameScreen.new(), "Minigame") as MinigameScreen
+	fader = _add(ScreenFader.new(), "Fade") as ScreenFader
+	card = _add(TitleCard.new(), "Card") as TitleCard
+	dialogue = _add(DialogueView.new(), "Dialogue") as DialogueView
+	ending = _add(EndingScreen.new(), "Ending") as EndingScreen
+
+	notebook.closed.connect(_update_blocking)
+	notebook.map_requested.connect(_toggle_to_map)
+	map.closed.connect(_update_blocking)
+	map.notebook_requested.connect(open_notebook.bind(""))
+	minigame.finished.connect(_on_minigame_finished)
+	fader.fade_done.connect(func() -> void: fade_finished.emit())
+	card.card_finished.connect(func() -> void: card_finished.emit())
+	card.active_changed.connect(_on_card_active)
+	dialogue.choices_visible_changed.connect(func(_open: bool) -> void: _update_blocking())
+	ending.done.connect(func() -> void: ending_finished.emit())
+	TaskManager.end_blocked.connect(show_toast)
+	Notebook.clue_added.connect(_on_clue_added)
+	Notebook.note_added.connect(func(_text: String) -> void: show_toast("Note added to the journal"))
+
+
+# --- Public API ----------------------------------------------------------------------
+
+## True while something on screen needs the player frozen (see blocking_changed).
+func is_blocking() -> bool:
+	return notebook.is_open() or map.is_open() or dialogue.choices_open() or minigame.is_active() \
+		or card.is_active() or ending.is_active()
+
+
+## A full-black title card that fades in, holds `seconds` and fades out;
+## emits card_finished. Cards asked for while one is up play in turn.
+func show_card(text: String, subtitle: String = "", seconds: float = 3.0) -> void:
+	card.show_card(text, subtitle, seconds)
+
+
+## Fades the screen to black; emits fade_finished.
+func fade_to_black(seconds: float = 0.6) -> void:
+	fader.fade_to(1.0, seconds)
+
+
+## Fades from black back to the game; emits fade_finished.
+func fade_from_black(seconds: float = 0.6) -> void:
+	fader.fade_to(0.0, seconds)
+
+
+## The interaction prompt under the screen center ("E  Read the logbook");
+## "" hides it.
+func set_prompt(text: String) -> void:
+	prompt.set_prompt(text)
+	dialogue.prompt_active = text != ""
+
+
+## A tutorial hint near the top that fades after about six seconds.
+func show_hint(text: String) -> void:
+	hint.show_hint(text)
+
+
+## A short notice at the top right ("Photo saved").
+func show_toast(text: String) -> void:
+	toasts.show_toast(text)
+
+
+## Cal's items along the bottom (ids from content-format "Items"); `selected`
+## is highlighted and named.
+func set_hotbar(items: Array[String], selected: int) -> void:
+	hotbar.set_items(items, selected)
+
+
+## The telemetry receiver readout: channel, signal meter 0..1 and a blinking
+## MORTALITY warning.
+func show_receiver(collar: String, strength: float, mortality: bool) -> void:
+	receiver.show_reading(collar, strength, mortality)
+
+
+func hide_receiver() -> void:
+	receiver.visible = false
+
+
+## The camera viewfinder frame.
+func show_viewfinder(on: bool) -> void:
+	viewfinder.visible = on
+	if on:
+		viewfinder.queue_redraw()
+
+
+## A white camera flash.
+func flash() -> void:
+	_flash.visible = true
+	_flash.modulate.a = 0.85
+	var tween := _flash.create_tween()
+	tween.tween_property(_flash, "modulate:a", 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void: _flash.visible = false)
+
+
+## The compass strip along the top; it reads the camera's heading itself.
+func show_compass(on: bool) -> void:
+	compass.visible = on
+
+
+## Red vignette at the screen edges, 0..1.
+func set_hurt(amount: float) -> void:
+	hurt.set_amount(amount)
+
+
+## Starts a first-aid minigame ("first_aid_theo", "clean_danny_wound");
+## emits minigame_finished(id, success). Esc stops it (success false).
+func start_minigame(id: String) -> void:
+	if not MinigameScreen.knows(id):
+		push_warning("GameUI: unknown minigame '%s', counting it as done" % id)
+		(func() -> void: minigame_finished.emit(id, true)).call_deferred()
+		return
+	close_screens()
+	minigame.start(id)
+	_update_blocking()
+
+
+## The ending: `title`, then each card over black, then "The End" and a
+## button back to the main menu, which emits ending_finished.
+func show_ending(title: String, cards: Array) -> void:
+	close_screens()
+	ending.play(title, cards)
+	_update_blocking()
+
+
+## Opens the notebook at a tab ("tasks", "clues", "questions", "journal",
+## "photos"), or where it was left.
+func open_notebook(tab: String = "") -> void:
+	if map.is_open():
+		map.close()
+	notebook.open(tab)
+	_update_blocking()
+
+
+## Opens the basin map.
+func open_map() -> void:
+	if notebook.is_open():
+		notebook.close()
+	map.open()
+	_update_blocking()
+
+
+## Closes the notebook and the map.
+func close_screens() -> void:
+	notebook.close()
+	map.close()
+	_update_blocking()
+
+
+# --- Input and state -----------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo() or not _can_open_screen():
+		return
+	if event.is_action_pressed(&"notebook"):
+		get_viewport().set_input_as_handled()
+		open_notebook()
+	elif event.is_action_pressed(&"map"):
+		get_viewport().set_input_as_handled()
+		_toggle_to_map()
+
+
+func _process(_delta: float) -> void:
+	# The pause menu captures the mouse when it closes; take it back if a
+	# screen here still needs it.
+	if _wants_mouse() and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE and not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _can_open_screen() -> bool:
+	return not (card.is_active() or ending.is_active() or minigame.is_active() or dialogue.choices_open())
+
+
+func _wants_mouse() -> bool:
+	return notebook.is_open() or map.is_open() or dialogue.choices_open() or minigame.is_active() or ending.is_active()
+
+
+func _update_blocking() -> void:
+	hud.visible = not (notebook.is_open() or map.is_open() or minigame.is_active() or ending.is_active())
+	var mouse := _wants_mouse()
+	if mouse:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif _had_mouse and not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_had_mouse = mouse
+	var now := is_blocking()
+	if now != _blocking:
+		_blocking = now
+		blocking_changed.emit(now)
+
+
+func _toggle_to_map() -> void:
+	if GameState.has_item("map"):
+		open_map()
+	else:
+		show_toast("You don't have the map with you.")
+
+
+func _on_card_active(active: bool) -> void:
+	objective.set_suppressed(active)
+	_update_blocking()
+
+
+func _on_minigame_finished(id: String, success: bool) -> void:
+	_update_blocking()
+	minigame_finished.emit(id, success)
+
+
+func _on_clue_added(id: String) -> void:
+	var clue := Content.clue(id)
+	show_toast("Clue added: " + str(clue.get("title", id)))
+
+
+# --- Building ----------------------------------------------------------------------
+
+func _build_hud() -> void:
+	hurt = _add(HurtVignette.new(), "Hurt") as HurtVignette
+	viewfinder = _add(Viewfinder.new(), "Viewfinder") as Viewfinder
+	hud = _add(Control.new(), "HUD")
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	compass = CompassStrip.new()
+	compass.name = "Compass"
+	compass.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	compass.offset_left = -230
+	compass.offset_right = 230
+	compass.offset_top = 16
+	compass.offset_bottom = 46
+	hud.add_child(compass)
+
+	objective = ObjectiveDisplay.new()
+	objective.name = "Objective"
+	objective.position = Vector2(30, 24)
+	hud.add_child(objective)
+
+	var hint_row := CenterContainer.new()
+	hint_row.name = "HintRow"
+	hint_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hint_row.offset_top = 78
+	hint_row.offset_bottom = 78
+	hud.add_child(hint_row)
+	hint = HintBanner.new()
+	hint.name = "Hint"
+	hint_row.add_child(hint)
+
+	toasts = ToastStack.new()
+	toasts.name = "Toasts"
+	toasts.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	toasts.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	toasts.offset_right = -26
+	toasts.offset_top = 24
+	hud.add_child(toasts)
+
+	prompt = InteractionPrompt.new()
+	prompt.name = "Prompt"
+	prompt.anchor_left = 0.0
+	prompt.anchor_right = 1.0
+	prompt.anchor_top = 0.5
+	prompt.anchor_bottom = 0.5
+	prompt.offset_top = 52
+	prompt.offset_bottom = 84
+	hud.add_child(prompt)
+
+	hotbar = Hotbar.new()
+	hotbar.name = "Hotbar"
+	hotbar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	hotbar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hotbar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hotbar.offset_bottom = -20
+	hud.add_child(hotbar)
+
+	receiver = ReceiverDisplay.new()
+	receiver.name = "Receiver"
+	receiver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	receiver.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	receiver.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	receiver.offset_right = -26
+	receiver.offset_bottom = -26
+	hud.add_child(receiver)
+
+
+func _add(node: Control, node_name: String) -> Control:
+	node.name = node_name
+	_full_rect(node)
+	root.add_child(node)
+	return node
+
+
+func _full_rect(node: Control) -> Control:
+	node.set_anchors_preset(Control.PRESET_FULL_RECT)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node

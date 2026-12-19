@@ -1,0 +1,55 @@
+class_name Interactable
+extends Node3D
+## Something Cal can use with E when he is close and looking at it: a prop,
+## a person to talk to, a sample to collect or one of the cabin's fixtures.
+## Using it emits `used` (the owner reacts: effects, dialogue) and then tells
+## TaskManager, so a step's trigger sees the reaction's results.
+
+signal used
+## After TaskManager heard about the use; `mattered` is false if nothing
+## advanced, so the owner can say so ("Only static.").
+signal use_finished(mattered: bool)
+
+## TaskManager trigger type sent on use: "interact", "talk" or "collect".
+@export var trigger_type: String = "interact"
+## The spawn or fixed-object id the trigger names.
+@export var target_id: String = ""
+@export var prompt: String = "Use"
+## Meters from Cal's eyes to this node within which E works.
+@export var reach: float = 2.6
+@export var enabled: bool = true
+## Turn off after the first use.
+@export var once: bool = false
+## Show the text of a live task step that targets this object as the prompt.
+@export var prompt_from_step: bool = false
+
+## Whether the last use advanced a task, fired an event or ended the day.
+var last_use_mattered: bool = false
+
+
+func _ready() -> void:
+	add_to_group(&"interactable")
+
+
+## The prompt to show right now.
+func current_prompt() -> String:
+	if prompt_from_step:
+		for entry: Dictionary in TaskManager.current_steps():
+			var trigger: Dictionary = (entry.get("step", {}) as Dictionary).get("trigger", {})
+			if trigger.get("type", "") == trigger_type and trigger.get("target", "") == target_id:
+				return str(entry.get("text", prompt))
+	return prompt
+
+
+func use() -> void:
+	if not enabled:
+		return
+	if once:
+		enabled = false
+	used.emit()
+	var key := "npc" if trigger_type == "talk" else "target"
+	last_use_mattered = TaskManager.notify(trigger_type, {key: target_id})
+	if trigger_type == "collect":
+		# A pickup can also be named by an interact trigger.
+		last_use_mattered = TaskManager.notify("interact", {"target": target_id}) or last_use_mattered
+	use_finished.emit(last_use_mattered)

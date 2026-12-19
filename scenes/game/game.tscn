@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/game/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://scenes/zones/basin/basin_generated.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://scenes/zones/shared/day_night.tscn" id="3_daynight"]
+[ext_resource type="Script" path="res://scenes/zones/shared/art_style.gd" id="4_style"]
+[ext_resource type="Script" path="res://scenes/game/world_builder.gd" id="5_builder"]
+[ext_resource type="Script" path="res://scenes/game/spawner.gd" id="6_spawner"]
+[ext_resource type="Script" path="res://scenes/game/world_events.gd" id="7_events"]
+[ext_resource type="Script" path="res://scenes/game/weather.gd" id="8_weather"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="9_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_ui.tscn" id="10_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="11_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_overlay.tscn" id="12_debug"]
+[ext_resource type="Script" path="res://scenes/game/ambient_life.gd" id="13_life"]
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="World" parent="." instance=ExtResource("2_world")]
+
+[node name="DayNight" parent="." instance=ExtResource("3_daynight")]
+
+[node name="ArtStyle" type="Node" parent="."]
+script = ExtResource("4_style")
+
+[node name="Structures" type="Node3D" parent="."]
+script = ExtResource("5_builder")
+
+[node name="Spawns" type="Node3D" parent="."]
+script = ExtResource("6_spawner")
+
+[node name="Events" type="Node" parent="."]
+script = ExtResource("7_events")
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("8_weather")
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("13_life")
+
+[node name="Player" parent="." instance=ExtResource("9_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 30, 930)
+
+[node name="GameUI" parent="." instance=ExtResource("10_ui")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11_pause")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("12_debug")]
+visible = false

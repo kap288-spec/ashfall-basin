@@ -1,0 +1,62 @@
+class_name Interactor
+extends Node
+## Finds the Interactable Cal is looking at within reach, shows its prompt and
+## uses it on E.
+
+signal focus_changed(target: Interactable, prompt: String)
+
+var camera: Camera3D
+var focused: Interactable
+## Set while menus, cards or choices are up.
+var blocked: bool = false
+var _prompt: String = ""
+
+
+func _physics_process(_delta: float) -> void:
+	if camera == null:
+		camera = get_viewport().get_camera_3d()
+		if camera == null:
+			return
+	var best: Interactable = null
+	if not blocked:
+		best = _find()
+	var text := ""
+	if best:
+		text = best.current_prompt()
+	if best != focused or text != _prompt:
+		focused = best
+		_prompt = text
+		focus_changed.emit(focused, text)
+
+
+func _find() -> Interactable:
+	var eye := camera.global_position
+	var forward := -camera.global_basis.z
+	var best: Interactable = null
+	var best_score := INF
+	for node in get_tree().get_nodes_in_group(&"interactable"):
+		var it := node as Interactable
+		if it == null or not it.enabled or not it.is_visible_in_tree():
+			continue
+		var to := it.global_position - eye
+		var distance := to.length()
+		if distance > it.reach:
+			continue
+		var angle := 0.0 if distance < 0.05 else forward.angle_to(to / distance)
+		# Near things may be off-center; far ones must be looked at.
+		if angle > atan2(0.7, distance) + deg_to_rad(10.0):
+			continue
+		var score := angle + distance * 0.08
+		if score < best_score:
+			best_score = score
+			best = it
+	return best
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if blocked or focused == null or not event.is_action_pressed(&"interact"):
+		return
+	if focused.trigger_type == "talk" and DialogueRunner.is_running():
+		return
+	get_viewport().set_input_as_handled()
+	focused.use()

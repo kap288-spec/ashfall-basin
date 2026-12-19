@@ -101,6 +101,12 @@
         }
       ],
       "once": true
+    },
+    {
+      "type": "npc",
+      "id": "theo",
+      "place": "theo_blood",
+      "look": "injured"
     }
   ],
   "tasks": [

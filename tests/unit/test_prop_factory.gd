@@ -1,0 +1,122 @@
+extends GutTest
+## PropFactory builds every prop, building and person from code.
+
+const BUILDING_ANCHORS := {
+	"research_cabin": ["Anchor_radio", "Anchor_desk", "Anchor_bed", "Anchor_wall", "Anchor_door", "Anchor_locker",
+		"Anchor_spawn", "Anchor_porch"],
+	"june_cabin": ["Anchor_bed", "Anchor_gate", "Anchor_porch", "Anchor_spawn"],
+	"rook_cabin": ["Anchor_bed", "Anchor_door", "Anchor_spawn"],
+	"outfitter_camp": ["Anchor_tent", "Anchor_truck", "Anchor_table"],
+	"drill_camp": ["Anchor_office", "Anchor_gate", "Anchor_rig"],
+	"helipad": ["Anchor_pad"],
+	"trailhead": ["Anchor_kiosk"],
+	"mine_portal": ["Anchor_inside", "Anchor_outside"],
+	"mine_tunnels": ["Anchor_mine_inside", "Anchor_mine_fork", "Anchor_mine_bats", "Anchor_mine_wolverine",
+		"Anchor_mine_collapse", "Anchor_mine_skeleton", "Anchor_mine_danny", "Anchor_mine_air_shaft"],
+}
+## Small things the player can walk over; everything else needs a collider.
+const NO_COLLIDER := ["rifle_shell", "letter", "notebook", "logbook", "blood_trail", "skeleton", "raven_skull_note",
+	"cut_collar", "paw_bag", "collar_sack", "wind_chimes", "lantern"]
+
+
+func _visual_count(node: Node) -> int:
+	return node.find_children("*", "MeshInstance3D", true, false).size() \
+		+ node.find_children("*", "Decal", true, false).size()
+
+
+func test_every_kind_builds_with_a_mesh() -> void:
+	assert_gt(PropFactory.kinds().size(), 35, "props and buildings are listed")
+	for kind: String in PropFactory.kinds():
+		assert_true(PropFactory.has(kind), kind)
+		var node := PropFactory.build(kind)
+		assert_not_null(node, kind)
+		if node == null:
+			continue
+		assert_gt(_visual_count(node), 0, "%s has something to see" % kind)
+		node.free()
+
+
+func test_solid_kinds_have_colliders() -> void:
+	for kind: String in PropFactory.kinds():
+		if kind in NO_COLLIDER:
+			continue
+		var node := PropFactory.build(kind)
+		var shapes := node.find_children("*", "CollisionShape3D", true, false)
+		assert_gt(shapes.size(), 0, "%s has a collider" % kind)
+		node.free()
+
+
+func test_buildings_have_their_anchors() -> void:
+	for building: String in BUILDING_ANCHORS:
+		var node := PropFactory.build(building)
+		for anchor: String in BUILDING_ANCHORS[building]:
+			assert_not_null(node.find_child(anchor, true, false), "%s has %s" % [building, anchor])
+		node.free()
+
+
+func test_mine_has_a_hidden_collapse_blocker() -> void:
+	var tunnels := PropFactory.build("mine_tunnels")
+	var blocker := tunnels.find_child("CollapseBlocker", true, false) as CollapseBlocker
+	assert_not_null(blocker)
+	assert_false(blocker.visible, "starts hidden")
+	for shape: CollisionShape3D in blocker.find_children("*", "CollisionShape3D", true, false):
+		assert_true(shape.disabled, "starts without collision")
+	assert_not_null(tunnels.find_child("ShaftLight", true, false))
+	tunnels.free()
+
+
+func test_mine_anchors_sit_on_the_floor() -> void:
+	var tunnels := PropFactory.build("mine_tunnels")
+	for anchor: String in BUILDING_ANCHORS["mine_tunnels"]:
+		var marker := tunnels.find_child(anchor, true, false) as Node3D
+		assert_almost_eq(marker.position.y, 0.0, 0.001, anchor)
+	tunnels.free()
+
+
+func test_lights_and_moving_parts_are_named() -> void:
+	var cabin := PropFactory.build("research_cabin")
+	assert_true(cabin.find_child("CabinLight", true, false) is OmniLight3D)
+	cabin.free()
+	var heli := PropFactory.build("helicopter")
+	assert_not_null(heli.find_child("Rotor", true, false))
+	heli.free()
+
+
+func test_unknown_kind_gives_a_placeholder() -> void:
+	assert_false(PropFactory.has("no_such_thing"))
+	var node := PropFactory.build("no_such_thing")
+	assert_not_null(node)
+	assert_gt(_visual_count(node), 0)
+	node.free()
+
+
+func test_every_look_builds_a_figure() -> void:
+	for look: String in NpcLooks.NAMES:
+		var figure := PropFactory.build_npc(look)
+		assert_true(figure is NpcFigure, look)
+		assert_eq(figure.look_name, look)
+		assert_gt(_visual_count(figure), 3, "%s has body parts" % look)
+		assert_eq(figure.find_children("*", "CollisionShape3D", true, false).size(), 1, "%s has one collider" % look)
+		figure.free()
+
+
+func test_unknown_look_falls_back_to_hiker() -> void:
+	var figure := PropFactory.build_npc("astronaut")
+	assert_eq(figure.look_name, "hiker")
+	figure.free()
+
+
+func test_figure_turns_toward_a_point_off_to_the_side() -> void:
+	var figure := PropFactory.build_npc("ranger")
+	add_child_autofree(figure)
+	figure.face(figure.global_position + Vector3(-5.0, 1.6, 0.0))
+	for i in 120:
+		figure._process(1.0 / 30.0)
+		figure.face(figure.global_position + Vector3(-5.0, 1.6, 0.0))
+	var body := figure.get_node("Body") as Node3D
+	var head := body.get_node("Torso/Head") as Node3D
+	var forward := (head.global_basis * Vector3.FORWARD).normalized()
+	assert_gt(forward.dot(Vector3.LEFT), 0.8, "looks at the point")
+	figure.set_talking(true)
+	figure._process(0.5)
+	assert_true(figure._talking)

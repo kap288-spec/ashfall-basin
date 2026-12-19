@@ -93,6 +93,10 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 text = "Resume"
 
+[node name="MainMenu" type="Button" parent="Center/Panel/Margin/Rows"]
+unique_name_in_owner = true
+text = "Main menu (the day restarts when you continue)"
+
 [node name="Quit" type="Button" parent="Center/Panel/Margin/Rows"]
 unique_name_in_owner = true
 text = "Quit"

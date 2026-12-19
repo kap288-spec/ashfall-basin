@@ -1,0 +1,24 @@
+{
+  "caught": {
+    "grizzly": {"card": "The bear was on you before you could turn.", "subtitle": "Stand your ground. Talk low, back away slowly, spray when it closes."},
+    "black_bear": {"card": "The bear knocked you flat and ran.", "subtitle": "Black bears flee from noise. Make yourself loud."},
+    "cougar": {"card": "It came from behind.", "subtitle": "Never turn your back on a cat. Face it, make yourself big, shout."},
+    "moose": {"card": "The moose ran you down.", "subtitle": "Ears back and hackles up: give it room, now."},
+    "wolverine": {"card": "The wolverine tore past you in the dark.", "subtitle": "Back off when it hisses. Give it a way out."},
+    "rattlesnake": {"card": "The snake struck at your boot.", "subtitle": "Listen for the rattle. Step back the way you came."},
+    "default": {"card": "You barely made it out.", "subtitle": "Every animal warns you first. Read the signs."}
+  },
+  "drowned": {"card": "The water swept you down the gorge.", "subtitle": "Get to the side gully and climb when the river rises."},
+  "after_caught": "Hours later",
+  "night_card": "Night",
+  "mine_blocked": "Rubble and broken timbers fill the tunnel. There's no way back out.",
+  "mine_closed": "Rotten boards across the adit, and a smell of old air. Not today.",
+  "radio_idle": "Only static. Ruth calls at set times.",
+  "radio_dead": "The radio is dead.",
+  "first_aid_hint": "Hold the first aid kit (it's selected now) and click to treat the wound.",
+  "howl_hint": "Cup your hands and howl back: press H.",
+  "flood_hint": "The river is rising fast. Get to the side gully and climb out!",
+  "storm_hint": "Lightning on the open plateau. Get below the treeline.",
+  "widowmaker_hint": "Dead trees are creaking in the wind. Keep moving and watch the tops.",
+  "headlamp_hint": "It's getting dark. Press F for your headlamp."
+}

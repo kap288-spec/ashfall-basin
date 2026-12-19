@@ -1,0 +1,44 @@
+# How to play (and test) Ashfall Basin
+
+Open the project in Godot 4.8 and press **Play** (F5). The game starts at the
+main menu. **New Game** starts day 1 at the trailhead. **Continue** restarts the
+saved day from its beginning, because the game saves at the start of every day.
+
+## Controls
+
+| Key | What it does |
+| --- | --- |
+| W A S D, mouse | Walk and look |
+| Shift | Run (uses stamina) |
+| Space | Jump; skips a dialogue line |
+| E | Use, talk, pick up (the prompt says what); also skips a line |
+| 1 to 9, mouse wheel, Q / R | Pick the item in hand |
+| Left mouse | Use the item in hand (take a bearing, take a photo, spray, sound the horn, open the map...) |
+| Right mouse | Raise the camera to zoom; with the telemetry receiver, change the collar channel |
+| Tab or N | Notebook: tasks, clues, questions, journal, photos |
+| M | Map: your position, bearings you took, your marks (click to mark, right-click to remove) |
+| F | Headlamp |
+| G | Shout ("Hey bear!"); scares off bears and cats you are facing |
+| H | Howl; the wolves may answer |
+| 1 to 4 | Choose a dialogue answer when choices are up |
+| Esc | Pause and settings |
+
+## Items
+
+- **Telemetry receiver.** Hold it and turn slowly. The beeps get louder when the antenna points at the collar. A mortality collar beeps twice as fast. Click to take a bearing. Bearings from spots at least 40 m apart cross on the map where the collar is.
+- **Camera.** Right mouse raises it, left mouse takes the photo. The photo counts if the subject is in frame, in range and not hidden.
+- **Bear spray.** You get three bursts a day. Spray when a charging bear is within about 8 m.
+- **Air horn.** Loud. It drives off black bears and stops most animals.
+- **First aid kit.** When someone needs treatment, the kit is put in your hand. Click to start.
+
+## Testing shortcuts (debug builds, i.e. playing from the editor)
+
+| Key | What it does |
+| --- | --- |
+| F6 | Completes the current step of the first unfinished task. For a "reach" step it moves you to that place. |
+| F7 | Skips to the next day |
+| F3 | Debug overlay (frame time, position) |
+| [ / ] | Moves the clock back / forward |
+
+To start on a later day from the command line:
+`godot --path . -- --day=8`. The earlier days' guaranteed rewards (clues, flags) are filled in.
