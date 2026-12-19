@@ -13,18 +13,19 @@ signal stepped(foot: int)
 signal landed(fall_speed: float)
 signal jumped
 
-@export var walk_speed: float = 3.4
-@export var sprint_speed: float = 6.2
-## m/s² when speeding up on the ground.
-@export var acceleration: float = 14.0
-## m/s² when slowing down on the ground.
-@export var deceleration: float = 18.0
+## A brisk hiking walk and a run, in m/s.
+@export var walk_speed: float = 2.2
+@export var sprint_speed: float = 5.4
+## m/s² when speeding up on the ground: about half a second to reach a walk.
+@export var acceleration: float = 6.0
+## m/s² when slowing down on the ground: a walk stops within one step.
+@export var deceleration: float = 10.0
 @export var air_control: float = 2.5
 @export var jump_velocity: float = 4.2
 @export var jump_stamina_cost: float = 8.0
-## Meters per step while walking and sprinting.
-@export var walk_stride: float = 1.45
-@export var sprint_stride: float = 2.0
+## Meters per step while walking and sprinting (about 2.3 and 3 steps a second).
+@export var walk_stride: float = 0.95
+@export var sprint_stride: float = 1.75
 @export var eye_height: float = 1.62
 @export var max_pitch_deg: float = 88.0
 ## How much walking uphill slows you, at a 100% grade.
@@ -123,9 +124,11 @@ func _advance_stride(delta: float, surface: Surface.Type) -> void:
 		var sprint_mix := clampf((ground_speed - walk_speed) / (sprint_speed - walk_speed), 0.0, 1.0)
 		var stride := lerpf(walk_stride, sprint_stride, sprint_mix) * Surface.stride_multiplier(surface)
 		stride_phase += ground_speed * delta / stride
-	elif fmod(stride_phase, 1.0) > 0.35:
-		# Stopping mid-stride: the trailing foot comes down.
-		stride_phase = ceilf(stride_phase)
+	else:
+		# Stopping: finish the step in progress (the trailing foot comes down)
+		# or settle back onto the foot that just landed.
+		var target := ceilf(stride_phase) if fmod(stride_phase, 1.0) > 0.35 else floorf(stride_phase)
+		stride_phase = move_toward(stride_phase, target, delta * 2.5)
 	if floorf(stride_phase) > before:
 		stepped.emit(int(floorf(stride_phase)) % 2)
 
