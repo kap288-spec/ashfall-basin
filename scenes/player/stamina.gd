@@ -9,10 +9,10 @@ signal recovered
 
 @export var max_value: float = 100.0
 ## Per second while sprinting.
-@export var sprint_drain: float = 14.0
+@export var sprint_drain: float = 4.5
 ## Per second once regen_delay has passed without spending.
-@export var regen_rate: float = 22.0
-@export var regen_delay: float = 1.2
+@export var regen_rate: float = 25.0
+@export var regen_delay: float = 1.0
 ## After running out, sprinting unlocks again at this value.
 @export var recover_threshold: float = 35.0
 

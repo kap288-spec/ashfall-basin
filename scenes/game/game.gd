@@ -65,6 +65,9 @@ func _ready() -> void:
 	grade = DreadGrade.new()
 	grade.name = "DreadGrade"
 	add_child(grade)
+	var stamina: Stamina = player.stamina
+	stamina.changed.connect(func(value: float, max_value: float) -> void:
+		ui.set_stamina(value / max_value, stamina.is_exhausted))
 	var presence := Presence.new()
 	presence.name = "Presence"
 	presence.game = self

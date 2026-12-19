@@ -29,6 +29,7 @@ const InteractionPrompt := preload("res://scenes/ui/hud/interaction_prompt.gd")
 const HintBanner := preload("res://scenes/ui/hud/hint_banner.gd")
 const ToastStack := preload("res://scenes/ui/hud/toast_stack.gd")
 const Hotbar := preload("res://scenes/ui/hud/hotbar.gd")
+const StaminaBar := preload("res://scenes/ui/hud/stamina_bar.gd")
 const ReceiverDisplay := preload("res://scenes/ui/hud/receiver_display.gd")
 const Viewfinder := preload("res://scenes/ui/hud/viewfinder.gd")
 const CompassStrip := preload("res://scenes/ui/hud/compass_strip.gd")
@@ -48,6 +49,7 @@ var prompt: InteractionPrompt
 var hint: HintBanner
 var toasts: ToastStack
 var hotbar: Hotbar
+var stamina_bar: StaminaBar
 var receiver: ReceiverDisplay
 var viewfinder: Viewfinder
 var compass: CompassStrip
@@ -143,6 +145,11 @@ func show_toast(text: String) -> void:
 
 ## Cal's items along the bottom (ids from content-format "Items"); `selected`
 ## is highlighted and named.
+## Shows the stamina bar (0..1); it fades away once full.
+func set_stamina(ratio: float, exhausted: bool) -> void:
+	stamina_bar.set_stamina(ratio, exhausted)
+
+
 func set_hotbar(items: Array[String], selected: int) -> void:
 	hotbar.set_items(items, selected)
 
@@ -349,6 +356,15 @@ func _build_hud() -> void:
 	hotbar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hotbar.offset_bottom = -20
 	hud.add_child(hotbar)
+
+	stamina_bar = StaminaBar.new()
+	stamina_bar.name = "StaminaBar"
+	stamina_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	stamina_bar.offset_left = -StaminaBar.BAR_SIZE.x * 0.5
+	stamina_bar.offset_right = StaminaBar.BAR_SIZE.x * 0.5
+	stamina_bar.offset_top = -12.0
+	stamina_bar.offset_bottom = -12.0 + StaminaBar.BAR_SIZE.y
+	hud.add_child(stamina_bar)
 
 	receiver = ReceiverDisplay.new()
 	receiver.name = "Receiver"

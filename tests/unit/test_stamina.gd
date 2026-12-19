@@ -33,7 +33,8 @@ func test_never_exceeds_max() -> void:
 
 func test_running_out_locks_sprint_until_recovered() -> void:
 	watch_signals(stamina)
-	for i in 10:
+	# Sprint for longer than a full bar lasts, whatever the drain rate.
+	for i in ceili(stamina.max_value / stamina.sprint_drain) + 1:
 		stamina.update(1.0, true)
 	assert_true(stamina.is_exhausted)
 	assert_signal_emitted(stamina, "exhausted")

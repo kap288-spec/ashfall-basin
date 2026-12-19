@@ -22,7 +22,7 @@ signal jumped
 @export var deceleration: float = 10.0
 @export var air_control: float = 2.5
 @export var jump_velocity: float = 4.2
-@export var jump_stamina_cost: float = 8.0
+@export var jump_stamina_cost: float = 6.0
 ## Meters per step while walking and sprinting (about 2.3 and 3 steps a second).
 @export var walk_stride: float = 0.95
 @export var sprint_stride: float = 1.75
