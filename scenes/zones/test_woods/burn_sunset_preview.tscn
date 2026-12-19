@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/zones/test_woods/burn_sunset_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/zones/test_woods/test_woods.tscn" id="2_zone"]
+
+[node name="BurnSunsetPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="TestWoods" parent="." instance=ExtResource("2_zone")]

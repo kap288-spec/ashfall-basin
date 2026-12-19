@@ -1,24 +1,14 @@
 class_name DayNight
 extends Node3D
-## Moves the sun and moon with TimeOfDay, and colors the sky, light and fog to
-## match. Colors are keyed by the sun's height above the horizon, so dawn and
-## dusk look right on any date. Thick ground fog settles in the valley around
-## dawn. The "effects_quality" setting turns volumetric fog (High and Ultra)
-## and ambient occlusion (Ultra) on or off.
+## Moves the sun and moon with TimeOfDay, and colors the sky, light, fog and
+## color grading to match, from the StylePreset picked by the "art_style"
+## setting. Colors are keyed by the sun's height above the horizon, so dawn
+## and dusk look right on any date. Thick ground fog settles in the valley
+## around dawn. The "effects_quality" setting turns volumetric fog (High and
+## Ultra, if the style uses it) and ambient occlusion (Ultra) on or off.
 
-## Sun elevation in degrees for each column of the tables below.
+## Sun elevation in degrees for each column of the StylePreset tables.
 const ELEVATION_KEYS: Array[float] = [-18.0, -6.0, -2.0, 3.0, 10.0, 25.0, 60.0]
-const SKY_TOP: Array[Color] = [
-	Color("070b17"), Color("18203d"), Color("2f3763"), Color("4e6aa6"), Color("5486c9"), Color("4a87d3"), Color("3f7fd4")]
-const SKY_HORIZON: Array[Color] = [
-	Color("0c1120"), Color("3d3452"), Color("b8684a"), Color("eea25e"), Color("e6caa2"), Color("bcd4e6"), Color("a9cce8")]
-const SUN_COLOR: Array[Color] = [
-	Color("ff6a2a"), Color("ff6a2a"), Color("ff7a3d"), Color("ffad66"), Color("ffdcae"), Color("fff1dc"), Color("fff6e8")]
-const SUN_ENERGY: Array[float] = [0.0, 0.0, 0.0, 0.7, 1.05, 1.3, 1.4]
-const AMBIENT_ENERGY: Array[float] = [0.12, 0.22, 0.35, 0.55, 0.7, 0.8, 0.85]
-const FOG_COLOR: Array[Color] = [
-	Color("0a0e1a"), Color("2b2a3d"), Color("7a5d5a"), Color("c99a78"), Color("c9c4b8"), Color("b4c6d3"), Color("aac3d6")]
-const FOG_DENSITY: Array[float] = [0.0035, 0.004, 0.004, 0.0036, 0.003, 0.0025, 0.0023]
 
 const MOON_COLOR := Color("9fb3d9")
 const MOON_ENERGY := 0.14
@@ -27,17 +17,15 @@ const MOON_ENERGY := 0.14
 @onready var sun: DirectionalLight3D = $Sun
 @onready var moon: DirectionalLight3D = $Moon
 
+var preset: StylePreset
 var _environment: Environment
-var _sky: ProceduralSkyMaterial
 
 
 func _ready() -> void:
 	_environment = world_environment.environment
-	_sky = _environment.sky.sky_material as ProceduralSkyMaterial
 	TimeOfDay.time_changed.connect(_on_time_changed)
 	Settings.changed.connect(_on_setting_changed)
-	_apply_effects_quality(Settings.get_value(&"effects_quality"))
-	_on_time_changed(TimeOfDay.hour)
+	_apply_style(Settings.get_value(&"art_style"))
 
 
 ## Piecewise-linear lookup into one of the tables above.
@@ -59,8 +47,8 @@ func _on_time_changed(hour: float) -> void:
 	var sun_dir := TimeOfDay.sun_direction()
 	var elevation := rad_to_deg(asin(sun_dir.y))
 	_point_light(sun, sun_dir)
-	sun.light_color = sample(SUN_COLOR, elevation)
-	sun.light_energy = sample(SUN_ENERGY, elevation)
+	sun.light_color = sample(preset.sun_color, elevation)
+	sun.light_energy = sample(preset.sun_energy, elevation)
 	sun.visible = elevation > -3.0
 	sun.shadow_enabled = elevation > -1.0
 
@@ -72,17 +60,36 @@ func _on_time_changed(hour: float) -> void:
 	moon.shadow_enabled = moon.visible and not sun.shadow_enabled
 	moon.light_color = MOON_COLOR
 
-	_sky.sky_top_color = sample(SKY_TOP, elevation)
-	_sky.sky_horizon_color = sample(SKY_HORIZON, elevation)
-	_sky.ground_horizon_color = _sky.sky_horizon_color.darkened(0.25)
-	_sky.ground_bottom_color = _sky.sky_top_color.darkened(0.6)
-	_environment.ambient_light_energy = sample(AMBIENT_ENERGY, elevation)
+	var top: Color = sample(preset.sky_top, elevation)
+	var horizon: Color = sample(preset.sky_horizon, elevation)
+	var sky_material := _environment.sky.sky_material
+	if sky_material is ProceduralSkyMaterial:
+		var procedural := sky_material as ProceduralSkyMaterial
+		procedural.sky_top_color = top
+		procedural.sky_horizon_color = horizon
+		procedural.ground_horizon_color = horizon.darkened(0.25)
+		procedural.ground_bottom_color = top.darkened(0.6)
+	elif sky_material is ShaderMaterial:
+		var painted := sky_material as ShaderMaterial
+		painted.set_shader_parameter(&"top_color", top)
+		painted.set_shader_parameter(&"horizon_color", horizon)
+		painted.set_shader_parameter(&"ground_color", sample(preset.fog_color, elevation))
+		painted.set_shader_parameter(&"sun_color", sun.light_color)
+		painted.set_shader_parameter(&"cloud_lit_color", sample(preset.cloud_lit, elevation))
+		painted.set_shader_parameter(&"cloud_shade_color", sample(preset.cloud_shade, elevation))
+	_environment.ambient_light_energy = sample(preset.ambient_energy, elevation)
+	if preset.has_ambient_color():
+		_environment.ambient_light_color = sample(preset.ambient_color, elevation)
+	if not preset.saturation.is_empty():
+		_environment.adjustment_saturation = sample(preset.saturation, elevation)
+	if not preset.contrast.is_empty():
+		_environment.adjustment_contrast = sample(preset.contrast, elevation)
 
 	# Ground fog pools in the valley around dawn and burns off by mid-morning.
 	var morning := smoothstep(3.5, 5.5, hour) * (1.0 - smoothstep(8.0, 10.0, hour))
-	_environment.fog_light_color = sample(FOG_COLOR, elevation)
-	_environment.fog_density = sample(FOG_DENSITY, elevation)
-	_environment.fog_height_density = lerpf(0.003, 0.012, morning)
+	_environment.fog_light_color = sample(preset.fog_color, elevation)
+	_environment.fog_density = sample(preset.fog_density, elevation)
+	_environment.fog_height_density = lerpf(preset.fog_height_density, preset.morning_fog_height_density, morning)
 	_environment.volumetric_fog_density = lerpf(0.004, 0.012, morning)
 	_environment.volumetric_fog_albedo = _environment.fog_light_color.lightened(0.2)
 
@@ -96,8 +103,42 @@ func _point_light(light: DirectionalLight3D, toward: Vector3) -> void:
 func _on_setting_changed(key: StringName, value: Variant) -> void:
 	if key == &"effects_quality":
 		_apply_effects_quality(value)
+	elif key == &"art_style":
+		_apply_style(value)
+
+
+func _apply_style(style: int) -> void:
+	preset = StylePreset.for_style(style)
+	var env := _environment
+	env.sky.sky_material = preset.sky_material
+	if preset.has_ambient_color():
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	else:
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = preset.tonemap_mode
+	env.tonemap_white = preset.tonemap_white
+	env.glow_intensity = preset.glow_intensity
+	env.glow_bloom = preset.glow_bloom
+	env.glow_hdr_threshold = preset.glow_threshold
+	env.fog_sun_scatter = preset.fog_sun_scatter
+	env.fog_sky_affect = preset.fog_sky_affect
+	env.fog_aerial_perspective = preset.fog_aerial_perspective
+	env.fog_height = preset.fog_height
+	env.fog_mode = Environment.FOG_MODE_DEPTH if preset.depth_fog else Environment.FOG_MODE_EXPONENTIAL
+	env.fog_depth_begin = preset.fog_depth_begin
+	env.fog_depth_end = preset.fog_depth_end
+	env.fog_depth_curve = preset.fog_depth_curve
+	env.adjustment_saturation = 1.0
+	env.adjustment_contrast = 1.0
+	RenderingServer.global_shader_parameter_set(&"paint_band_softness", preset.band_softness)
+	sun.shadow_bias = preset.shadow_bias
+	sun.shadow_normal_bias = preset.shadow_normal_bias
+	_apply_effects_quality(Settings.get_value(&"effects_quality"))
+	_on_time_changed(TimeOfDay.hour)
 
 
 func _apply_effects_quality(quality: int) -> void:
-	_environment.volumetric_fog_enabled = quality >= Settings.Quality.HIGH
+	_environment.volumetric_fog_enabled = preset.volumetric_fog and quality >= Settings.Quality.HIGH
 	_environment.ssao_enabled = quality >= Settings.Quality.ULTRA

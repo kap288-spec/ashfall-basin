@@ -415,3 +415,10 @@ common/physics_interpolation=true
 [rendering]
 
 lights_and_shadows/directional_shadow/size=2048
+
+[shader_globals]
+
+paint_band_softness={
+"type": "float",
+"value": 0.06
+}

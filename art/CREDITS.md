@@ -34,4 +34,14 @@ Placeholders from milestone 2, no longer placed in the world:
 - `models/generated/burned_snag.tscn`: dead tree built by `scripts/tools/generate_test_woods.gd`.
 - `textures/terrain/*.png` (outside `ambientcg/`): the first placeholder terrain textures,
   made by `scripts/tools/generate_terrain_textures.gd`, no longer used.
-- `models/materials/`, `shaders/`: written for this project.
+- `models/painterly/`: painterly-style trees, snag and boulders built by
+  `scripts/tools/generate_painted_models.gd` and `generate_rocks.gd -- --painterly`.
+- `styles/`: art style presets (sky, light, fog and terrain colors), written for this project.
+- `models/materials/`, `shaders/`: written for this project, except as noted below.
+
+## Adapted code
+
+- `shaders/painterly/painterly_terrain.gdshader` adapts the vertex stage and
+  height-to-normal code of Terrain3D's `extras/shaders/minimum.gdshader`
+  (MIT license, Copyright © 2023-2026 Cory Petkovsek, Roope Palmroos, and
+  Contributors; full text in `addons/terrain_3d/LICENSE.txt`).

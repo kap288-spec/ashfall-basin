@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="StylePreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/style_preset.gd" id="1_n1lem"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_2wmh2"]
+sky_curve = 0.12
+sun_angle_max = 20.0
+sun_curve = 0.12
+
+[resource]
+resource_name = "Realistic"
+script = ExtResource("1_n1lem")
+sky_top = Array[Color]([Color(0.02745098, 0.043137256, 0.09019608, 1), Color(0.09411765, 0.1254902, 0.23921569, 1), Color(0.18431373, 0.21568628, 0.3882353, 1), Color(0.30588236, 0.41568628, 0.6509804, 1), Color(0.32941177, 0.5254902, 0.7882353, 1), Color(0.2901961, 0.5294118, 0.827451, 1), Color(0.24705882, 0.49803922, 0.83137256, 1)])
+sky_horizon = Array[Color]([Color(0.047058824, 0.06666667, 0.1254902, 1), Color(0.23921569, 0.20392157, 0.32156864, 1), Color(0.72156864, 0.40784314, 0.2901961, 1), Color(0.93333334, 0.63529414, 0.36862746, 1), Color(0.9019608, 0.7921569, 0.63529414, 1), Color(0.7372549, 0.83137256, 0.9019608, 1), Color(0.6627451, 0.8, 0.9098039, 1)])
+sun_color = Array[Color]([Color(1, 0.41568628, 0.16470589, 1), Color(1, 0.41568628, 0.16470589, 1), Color(1, 0.47843137, 0.23921569, 1), Color(1, 0.6784314, 0.4, 1), Color(1, 0.8627451, 0.68235296, 1), Color(1, 0.94509804, 0.8627451, 1), Color(1, 0.9647059, 0.9098039, 1)])
+sun_energy = Array[float]([0.0, 0.0, 0.0, 0.7, 1.05, 1.3, 1.4])
+ambient_energy = Array[float]([0.12, 0.22, 0.35, 0.55, 0.7, 0.8, 0.85])
+fog_color = Array[Color]([Color(0.039215688, 0.05490196, 0.101960786, 1), Color(0.16862746, 0.16470589, 0.23921569, 1), Color(0.47843137, 0.3647059, 0.3529412, 1), Color(0.7882353, 0.6039216, 0.47058824, 1), Color(0.7882353, 0.76862746, 0.72156864, 1), Color(0.7058824, 0.7764706, 0.827451, 1), Color(0.6666667, 0.7647059, 0.8392157, 1)])
+fog_density = Array[float]([0.0035, 0.004, 0.004, 0.0036, 0.003, 0.0025, 0.0023])
+saturation = Array[float]([1.08, 1.08, 1.08, 1.08, 1.08, 1.08, 1.08])
+sky_material = SubResource("ProceduralSkyMaterial_2wmh2")

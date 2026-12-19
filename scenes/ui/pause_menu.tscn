@@ -71,6 +71,15 @@ text = "Effects quality"
 [node name="EffectsQuality" type="OptionButton" parent="Center/Panel/Margin/Rows/EffectsRow"]
 unique_name_in_owner = true
 
+[node name="StyleRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/Rows/StyleRow"]
+size_flags_horizontal = 3
+text = "Art style"
+
+[node name="ArtStyle" type="OptionButton" parent="Center/Panel/Margin/Rows/StyleRow"]
+unique_name_in_owner = true
+
 [node name="ScaleRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
 
 [node name="Label" type="Label" parent="Center/Panel/Margin/Rows/ScaleRow"]

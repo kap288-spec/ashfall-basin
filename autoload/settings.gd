@@ -6,6 +6,7 @@ extends Node
 signal changed(key: StringName, value: Variant)
 
 enum Quality { LOW, HIGH, ULTRA }
+enum ArtStyle { REALISTIC, PAINTERLY }
 
 const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "settings"
@@ -23,6 +24,8 @@ const DEFAULTS: Dictionary[StringName, Variant] = {
 	## upscaled with MetalFX on Macs (Godot uses FSR 1 elsewhere). 0 means
 	## automatic: see auto_render_scale().
 	&"render_scale": 0.0,
+	## Which StylePreset the world uses (art/styles/).
+	&"art_style": ArtStyle.REALISTIC,
 }
 ## Pixel count the automatic render scale aims for, about 1600 x 1000. More
 ## than this costs too much on a MacBook Air's GPU to hold 60 fps.

@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/painterly/painterly_object.gdshader" id="1_yuoi1"]
+
+[resource]
+resource_name = "painterly_trunk"
+render_priority = 0
+shader = ExtResource("1_yuoi1")
+shader_parameter/base_color = null
+shader_parameter/wind_sway = 0.3
+shader_parameter/wind_speed = null
+shader_parameter/sway_height = null

@@ -9,8 +9,12 @@ extends SceneTree
 ##   art/models/materials/rock_photo.tres
 ##   art/models/generated/rock_<shape>.tscn
 ##
+## With --painterly it writes the painterly-style versions instead: the same
+## shapes with fewer, flat-shaded facets in a flat color, lit by the painterly
+## shader (art/models/materials/painterly_rock.tres, art/models/painterly/).
+##
 ## Run from the repo root (after pack_terrain_textures.gd and an import):
-##   godot --headless --path . -s scripts/tools/generate_rocks.gd
+##   godot --headless --path . -s scripts/tools/generate_rocks.gd [-- --painterly]
 
 const ALBEDO := "res://art/textures/terrain/ambientcg/Rock030_alb_ht.png"
 const NORMAL := "res://art/textures/terrain/ambientcg/Rock030_nrm_rgh.png"
@@ -26,28 +30,36 @@ const SHAPES: Array[Dictionary] = [
 ]
 ## Icosphere subdivisions per detail level.
 const LOD_SUBDIVISIONS: Array[int] = [3, 2, 1]
+const PAINTERLY_SUBDIVISIONS: Array[int] = [2, 1, 1]
+const PAINTERLY_OUT_DIR := "res://art/models/painterly/"
+const PAINTERLY_MATERIAL_PATH := "res://art/models/materials/painterly_rock.tres"
+const PAINTERLY_SHADER := "res://art/shaders/painterly/painterly_object.gdshader"
 
 var rng := RandomNumberGenerator.new()
 ## Icosphere vertices while subdividing.
 var _verts := PackedVector3Array()
+var painterly := false
 
 
 func _initialize() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
-	var material := _material()
+	painterly = "--painterly" in OS.get_cmdline_user_args()
+	var out_dir: String = PAINTERLY_OUT_DIR if painterly else OUT_DIR
+	var subdivisions: Array[int] = PAINTERLY_SUBDIVISIONS if painterly else LOD_SUBDIVISIONS
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
+	var material: Material = _painterly_material() if painterly else _material()
 	for shape in SHAPES:
 		var root := Node3D.new()
 		root.name = "Rock_%s" % shape["name"]
-		for lod in LOD_SUBDIVISIONS.size():
+		for lod in subdivisions.size():
 			var mi := MeshInstance3D.new()
 			mi.name = "RockLOD%d" % lod
-			mi.mesh = _rock_mesh(shape, LOD_SUBDIVISIONS[lod], material)
+			mi.mesh = _rock_mesh(shape, subdivisions[lod], material)
 			root.add_child(mi)
 			mi.owner = root
 		var packed := PackedScene.new()
 		packed.pack(root)
 		root.free()
-		var err := ResourceSaver.save(packed, OUT_DIR + "rock_%s.tscn" % shape["name"])
+		var err := ResourceSaver.save(packed, out_dir + "rock_%s.tscn" % shape["name"])
 		print("rock_%s: %s" % [shape["name"], error_string(err)])
 	quit()
 
@@ -66,6 +78,16 @@ func _material() -> StandardMaterial3D:
 	mat.uv1_scale = Vector3(0.45, 0.45, 0.45)
 	ResourceSaver.save(mat, MATERIAL_PATH)
 	mat.take_over_path(MATERIAL_PATH)
+	return mat
+
+
+func _painterly_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.resource_name = "painterly_rock"
+	mat.shader = load(PAINTERLY_SHADER)
+	mat.set_shader_parameter("base_color", Color("8c8377"))
+	ResourceSaver.save(mat, PAINTERLY_MATERIAL_PATH)
+	mat.take_over_path(PAINTERLY_MATERIAL_PATH)
 	return mat
 
 
@@ -113,6 +135,9 @@ func _rock_mesh(shape: Dictionary, subdivisions: int, material: Material) -> Arr
 		st.add_vertex(q)
 	for idx in faces:
 		st.add_index(idx)
+	if painterly:
+		# Unshared vertices give each facet its own flat normal.
+		st.deindex()
 	st.generate_normals()
 	st.set_material(material)
 	return st.commit()
