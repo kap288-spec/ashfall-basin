@@ -245,7 +245,7 @@ Each state change is driven by distance, the player’s noise and movement, line
 
 ## Look, sound and feel
 
-The look is stylized, not photoreal: simple low-poly shapes, flat painted colors and heavy atmospheric fog. That choice makes the game achievable for one person with Claude Code and free assets, and it ages well.
+The look is grounded realism: photo-scanned ground, rock and bark textures, natural-looking conifer forests, grass and ground cover, and heavy atmospheric fog. It should read as a real Rocky Mountain valley at a glance without chasing photoreal close-ups, which keeps it achievable for one person with Claude Code and free CC0 assets, and lets it hold 60 frames per second on a MacBook Air.
 
 **Visual style**
 
@@ -281,7 +281,7 @@ Build it in Godot 4 with GDScript. Godot is free, its scenes and scripts are pla
 | Engine | Godot 4, pinned to the newest version the terrain addon supports. Godot 4.8 came out on Dec 10, 2026 ([Linux Compatible](https://www.linuxcompatible.org/story/godot-48-stable-release-putting-all-the-pieces-together-lands-december-10-2026/)); if the addon lags, use 4.7. | Free, MIT licensed, text-based project files |
 | Language | GDScript | Simple, well documented, quick for Claude Code to iterate on |
 | Terrain | [Terrain3D](https://godotengine.org/asset-library/asset/5572), version 1.1.0 for Godot 4.5 and later | Sculpting, texture painting and foliage instancing for a 40-square-mile-feel valley |
-| Renderer | Forward+ | Best lighting, fog and shadows for the stylized look |
+| Renderer | Forward+ | Best lighting, fog and shadows for the realistic look |
 | Dialogue | A small custom JSON dialogue system | Full control, easy for Claude Code to generate and test |
 | Version control | Git and GitHub, with Git LFS for large art and audio files | Undo any mistake Claude Code makes |
 
@@ -340,7 +340,7 @@ Build one great vertical slice first: the day 4 bait pile with M-31, fully polis
 7. **Act 1: days 1 to 5.** June, Hollis, Jesse, Theo and Mara, the black bear break-in, trail cameras and samples.
 8. **Act 2: days 6 to 10.** Theo’s mauling and first aid, the lightning storm, the cougar stalker, Rook’s cabin, the ravine dump, the mine with the wolverine, bats and the collapse, and Danny.
 9. **Act 3: days 11 to 13.** Hollis’s mauling and the save-or-run choice, Sorensen, the flash flood, the blizzard, the cornice and the final bear, plus all three endings.
-10. **Art pass.** Stylized shader, seasonal color palettes, foliage, smoke and snow effects, props and lighting per act.
+10. **Art pass.** Material and lighting polish, seasonal color palettes, foliage, smoke and snow effects, props and lighting per act.
 11. **Audio pass.** Animal sounds, adaptive music, radio voices (text first, voice actors last).
 12. **Polish and release.** Settings (reduced gore, subtitles, controls), performance, a bug bash, two rounds of outside playtests and Windows and Mac builds.
 
@@ -362,7 +362,7 @@ Claude Code can write nearly all of the code, shaders, dialogue files and tools.
 
 | Need | Source | Notes |
 | --- | --- | --- |
-| Trees, rocks, props | Free low-poly packs such as Kenney, Quaternius and Poly Haven | Check that each pack’s license allows commercial use |
+| Trees, rocks, props | Free CC0 photo-scanned assets from Poly Haven and ambientCG, with game-ready trees built from their textures | Check that each pack’s license allows commercial use |
 | Animal models and animations | Low-poly animal packs, or a commissioned artist for M-31 and the cougar | The two hero animals deserve paid custom work, with run, stalk, stand and attack animations |
 | Human characters | Stylized character packs plus free motion-capture animation libraries | NPCs can stay mostly off screen or at a distance, which saves a lot of work |
 | Sound effects | Freesound and paid sound libraries | Licenses vary; log every file and its license in `audio/CREDITS.md` |
