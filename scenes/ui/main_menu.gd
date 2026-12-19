@@ -137,19 +137,19 @@ func _build_title() -> void:
 	var title_settings := LabelSettings.new()
 	title_settings.font = spaced
 	title_settings.font_size = 70
-	title_settings.font_color = Color("fbefd9")
-	title_settings.shadow_color = Color(0.1, 0.04, 0.08, 0.55)
+	title_settings.font_color = Color("dcdcd4")
+	title_settings.shadow_color = Color(0.0, 0.0, 0.0, 0.7)
 	title_settings.shadow_size = 14
 	title_settings.shadow_offset = Vector2(0, 4)
 	block.add_child(UIStyle.label("ASHFALL BASIN", title_settings))
 	var rule := ColorRect.new()
-	rule.color = Color("f2b06a", 0.85)
+	rule.color = Color("7d2a24", 0.9)
 	rule.custom_minimum_size = Vector2(120, 2)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	block.add_child(rule)
 	var tagline := str(ProjectSettings.get_setting("application/config/description", ""))
 	if tagline != "":
-		var tag_settings := UIStyle.ink(20, Color("f6e3c8", 0.85), "serif", 400, true)
+		var tag_settings := UIStyle.ink(20, Color("b9bdb8", 0.85), "serif", 400, true)
 		tag_settings.shadow_color = Color(0, 0, 0, 0.35)
 		tag_settings.shadow_size = 6
 		block.add_child(UIStyle.label(tagline, tag_settings))
@@ -187,7 +187,7 @@ func _build_modal() -> void:
 	_modal.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_modal)
 	var dim := ColorRect.new()
-	dim.color = Color(0.05, 0.03, 0.05, 0.55)
+	dim.color = Color(0.01, 0.015, 0.02, 0.65)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_modal.add_child(dim)

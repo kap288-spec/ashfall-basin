@@ -221,9 +221,11 @@ func scare_raid(loudness: float) -> void:
 	if is_instance_valid(_raid_sound):
 		_raid_sound.queue_free()
 	var bear := find_animal("cabin_raid", "black_bear")
-	if bear and bear.has_method("hear_noise"):
+	if bear and bear.has_method("hear_noise") and bear.has_signal("encounter_ended"):
+		# The bear flees and ends the encounter itself (see Game._on_animal_spawned).
 		bear.call("hear_noise", _player_pos(), 1.0, &"air_horn")
-	TaskManager.notify("survive", {"encounter": "cabin_raid"})
+	else:
+		TaskManager.notify("survive", {"encounter": "cabin_raid"})
 
 
 # --- Lightning storm ------------------------------------------------------------
