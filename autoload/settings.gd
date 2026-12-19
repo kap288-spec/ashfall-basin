@@ -5,7 +5,7 @@ extends Node
 
 signal changed(key: StringName, value: Variant)
 
-enum FogQuality { LOW, HIGH }
+enum Quality { LOW, HIGH }
 
 const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "settings"
@@ -16,14 +16,16 @@ const DEFAULTS: Dictionary[StringName, Variant] = {
 	## Degrees per second at full stick.
 	&"controller_look_speed": 150.0,
 	&"invert_y": false,
-	&"fog_quality": FogQuality.HIGH,
+	## HIGH adds volumetric fog and ambient occlusion; LOW is faster.
+	&"effects_quality": Quality.HIGH,
 	## Fraction of the window resolution the 3D world renders at. Below 1 it is
 	## upscaled with MetalFX on Macs (Godot uses FSR 1 elsewhere). 0 means
-	## automatic: keep the 3D resolution near 1080p.
+	## automatic: see auto_render_scale().
 	&"render_scale": 0.0,
 }
-## Pixel count the automatic render scale aims for: about 1080p.
-const AUTO_SCALE_TARGET_PIXELS := 2_100_000.0
+## Pixel count the automatic render scale aims for, about 1600 x 1000. More
+## than this costs too much on a MacBook Air's GPU to hold 60 fps.
+const AUTO_SCALE_TARGET_PIXELS := 1_600_000.0
 
 var path: String = DEFAULT_PATH
 var _values: Dictionary[StringName, Variant] = DEFAULTS.duplicate()
@@ -38,7 +40,7 @@ func _ready() -> void:
 	_apply_render_scale()
 
 
-## Render scale that keeps the 3D resolution near 1080p for a window size.
+## Render scale that keeps the 3D resolution near AUTO_SCALE_TARGET_PIXELS.
 static func auto_render_scale(window_size: Vector2i) -> float:
 	var pixels := float(maxi(window_size.x * window_size.y, 1))
 	return clampf(sqrt(AUTO_SCALE_TARGET_PIXELS / pixels), 0.5, 1.0)

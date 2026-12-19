@@ -411,3 +411,7 @@ debug_time_back={
 
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+
+[rendering]
+
+lights_and_shadows/directional_shadow/size=2048

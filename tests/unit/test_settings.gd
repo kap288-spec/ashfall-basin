@@ -18,7 +18,7 @@ func after_all() -> void:
 
 func test_defaults() -> void:
 	assert_eq(settings.get_value(&"head_bob"), true)
-	assert_eq(settings.get_value(&"fog_quality"), SettingsScript.FogQuality.HIGH)
+	assert_eq(settings.get_value(&"effects_quality"), SettingsScript.Quality.HIGH)
 
 
 func test_set_value_emits_changed() -> void:
@@ -55,7 +55,7 @@ func test_reset_to_defaults() -> void:
 	assert_eq(settings.get_value(&"head_bob"), true)
 
 
-func test_auto_render_scale_aims_for_1080p() -> void:
+func test_auto_render_scale_caps_3d_pixels() -> void:
 	assert_eq(SettingsScript.auto_render_scale(Vector2i(1600, 900)), 1.0, "small windows render at full size")
-	assert_almost_eq(SettingsScript.auto_render_scale(Vector2i(2940, 1838)), 0.62, 0.01)
+	assert_almost_eq(SettingsScript.auto_render_scale(Vector2i(2940, 1838)), 0.54, 0.01, "MacBook Air fullscreen")
 	assert_eq(SettingsScript.auto_render_scale(Vector2i(7680, 4320)), 0.5, "never below half")

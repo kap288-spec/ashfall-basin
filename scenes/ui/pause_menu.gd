@@ -4,7 +4,7 @@ extends CanvasLayer
 
 @onready var head_bob: CheckButton = %HeadBob
 @onready var sensitivity: HSlider = %Sensitivity
-@onready var fog_quality: OptionButton = %FogQuality
+@onready var effects_quality: OptionButton = %EffectsQuality
 @onready var render_scale: OptionButton = %RenderScale
 @onready var resume_button: Button = %Resume
 @onready var quit_button: Button = %Quit
@@ -13,8 +13,8 @@ extends CanvasLayer
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
-	fog_quality.add_item("Low", Settings.FogQuality.LOW)
-	fog_quality.add_item("High", Settings.FogQuality.HIGH)
+	effects_quality.add_item("Low", Settings.Quality.LOW)
+	effects_quality.add_item("High", Settings.Quality.HIGH)
 	# Item IDs are percentages; 0 is automatic.
 	render_scale.add_item("Auto", 0)
 	render_scale.add_item("100%", 100)
@@ -23,7 +23,7 @@ func _ready() -> void:
 	_refresh()
 	head_bob.toggled.connect(func(on: bool) -> void: Settings.set_value(&"head_bob", on))
 	sensitivity.value_changed.connect(func(value: float) -> void: Settings.set_value(&"mouse_sensitivity", value))
-	fog_quality.item_selected.connect(func(index: int) -> void: Settings.set_value(&"fog_quality", fog_quality.get_item_id(index)))
+	effects_quality.item_selected.connect(func(index: int) -> void: Settings.set_value(&"effects_quality", effects_quality.get_item_id(index)))
 	render_scale.item_selected.connect(func(index: int) -> void: Settings.set_value(&"render_scale", render_scale.get_item_id(index) / 100.0))
 	resume_button.pressed.connect(close)
 	quit_button.pressed.connect(func() -> void: get_tree().quit())
@@ -55,7 +55,7 @@ func close() -> void:
 func _refresh() -> void:
 	head_bob.set_pressed_no_signal(Settings.get_value(&"head_bob"))
 	sensitivity.set_value_no_signal(Settings.get_value(&"mouse_sensitivity"))
-	fog_quality.select(fog_quality.get_item_index(Settings.get_value(&"fog_quality")))
+	effects_quality.select(effects_quality.get_item_index(Settings.get_value(&"effects_quality")))
 	var percent := roundi(float(Settings.get_value(&"render_scale")) * 100.0)
 	var index := render_scale.get_item_index(percent)
 	render_scale.select(index if index >= 0 else 0)

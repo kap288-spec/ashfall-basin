@@ -3,7 +3,8 @@ extends Node3D
 ## Moves the sun and moon with TimeOfDay, and colors the sky, light and fog to
 ## match. Colors are keyed by the sun's height above the horizon, so dawn and
 ## dusk look right on any date. Thick ground fog settles in the valley around
-## dawn. The "fog_quality" setting turns volumetric fog on or off.
+## dawn. The "effects_quality" setting turns volumetric fog and ambient
+## occlusion on or off.
 
 ## Sun elevation in degrees for each column of the tables below.
 const ELEVATION_KEYS: Array[float] = [-18.0, -6.0, -2.0, 3.0, 10.0, 25.0, 60.0]
@@ -35,7 +36,7 @@ func _ready() -> void:
 	_sky = _environment.sky.sky_material as ProceduralSkyMaterial
 	TimeOfDay.time_changed.connect(_on_time_changed)
 	Settings.changed.connect(_on_setting_changed)
-	_apply_fog_quality(Settings.get_value(&"fog_quality"))
+	_apply_effects_quality(Settings.get_value(&"effects_quality"))
 	_on_time_changed(TimeOfDay.hour)
 
 
@@ -93,9 +94,11 @@ func _point_light(light: DirectionalLight3D, toward: Vector3) -> void:
 
 
 func _on_setting_changed(key: StringName, value: Variant) -> void:
-	if key == &"fog_quality":
-		_apply_fog_quality(value)
+	if key == &"effects_quality":
+		_apply_effects_quality(value)
 
 
-func _apply_fog_quality(quality: int) -> void:
-	_environment.volumetric_fog_enabled = quality == Settings.FogQuality.HIGH
+func _apply_effects_quality(quality: int) -> void:
+	var high := quality == Settings.Quality.HIGH
+	_environment.volumetric_fog_enabled = high
+	_environment.ssao_enabled = high
