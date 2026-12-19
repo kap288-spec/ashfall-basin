@@ -201,10 +201,10 @@ func _on_day_end() -> void:
 	await _wait_for_quiet()
 	if call != "" and not Content.dialogue(call).is_empty():
 		DialogueRunner.start(call)
-		while true:
-			var finished_id: String = await DialogueRunner.finished
-			if finished_id == call:
-				break
+		# Waits while it (or anything queued with it) runs. Unlike waiting for
+		# its finished signal, this can't hang if the call ends at once or is
+		# stopped by a checkpoint.
+		await _wait_for_quiet()
 	await _wait_for_quiet()
 	ui.fade_to_black(1.6)
 	await ui.fade_finished
@@ -213,10 +213,15 @@ func _on_day_end() -> void:
 	begin_day(GameState.day + 1, false)
 
 
+## Waits for effects and conversations to finish: up to 8 s for effects
+## alone (a stuck effect must not stop the night) and 4 minutes in all.
 func _wait_for_quiet() -> void:
-	var guard := 0
-	while (_presenting or DialogueRunner.is_running()) and guard < 20000:
-		guard += 1
+	var start := Time.get_ticks_msec()
+	while _presenting or DialogueRunner.is_running():
+		var waited := (Time.get_ticks_msec() - start) / 1000.0
+		if waited > 240.0 or (not DialogueRunner.is_running() and waited > 8.0):
+			push_warning("Game: gave up waiting for quiet after %.0f s" % waited)
+			break
 		await get_tree().process_frame
 
 
