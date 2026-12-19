@@ -374,6 +374,8 @@ func _on_fixture_used(id: String, mattered: bool) -> void:
 		"cabin_radio":
 			AudioDirector.play_sfx("sfx/radio_squelch_01", -6.0)
 			ui.show_toast(str(system_text.get("radio_dead" if GameState.is_set("radio_dead") else "radio_idle", "")))
+		"food_locker":
+			ui.show_toast(str(system_text.get("locker_idle", "")))
 
 
 # --- Encounters and checkpoints -------------------------------------------------

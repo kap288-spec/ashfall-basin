@@ -45,6 +45,7 @@ const ANCHORED_PLACES: Array = [
 
 var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
+var _locker_busy: bool = false
 
 
 func build() -> void:
@@ -198,7 +199,8 @@ func _place_building(kind: String, place: String, facing: String, anchor_name: S
 func _add_fixtures() -> void:
 	_fixture("cabin_radio", "research_cabin", "Anchor_radio", "Use the radio", true)
 	_fixture("cabin_bed", "research_cabin", "Anchor_bed", "Sleep", true)
-	_fixture("food_locker", "research_cabin", "Anchor_locker", "Open the food locker", true)
+	var locker := _fixture("food_locker", "research_cabin", "Anchor_locker", "Open the food locker", true)
+	locker.used.connect(_open_locker)
 	_fixture("cabin_door", "research_cabin", "Anchor_door", "Door", true).enabled = false
 	_fixture("june_cabin_bed", "june_cabin", "Anchor_bed", "Sleep", true)
 	_fixture("rook_cabin_bed", "rook_cabin", "Anchor_bed", "Sleep", true)
@@ -235,6 +237,30 @@ func _fixture(id: String, building: String, anchor_name: String, prompt: String,
 	it.use_finished.connect(func(mattered: bool) -> void: fixture_used.emit(id, mattered))
 	fixtures[id] = it
 	return it
+
+
+## Swings the food locker's doors open with a creak, then shuts them.
+func _open_locker() -> void:
+	var cabin: Node3D = buildings.get("research_cabin")
+	if cabin == null or _locker_busy:
+		return
+	var left := cabin.get_node_or_null("LockerDoors/HingeL") as Node3D
+	var right := cabin.get_node_or_null("LockerDoors/HingeR") as Node3D
+	if left == null or right == null:
+		return
+	_locker_busy = true
+	var at := left.global_position
+	AudioDirector.play_sfx_at("sfx/door_creak_01", at, -4.0, 4.0)
+	var open := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	open.tween_property(left, "rotation:y", deg_to_rad(105.0), 0.7)
+	open.tween_property(right, "rotation:y", deg_to_rad(-105.0), 0.7)
+	await get_tree().create_timer(2.6).timeout
+	var shut := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	shut.tween_property(left, "rotation:y", 0.0, 0.45)
+	shut.tween_property(right, "rotation:y", 0.0, 0.45)
+	await shut.finished
+	AudioDirector.play_sfx_at("sfx/metal_clink_01", at, -2.0, 4.0)
+	_locker_busy = false
 
 
 ## The door only matters when a step asks for it.

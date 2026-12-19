@@ -87,6 +87,7 @@ static func research_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_wall", Vector3(-2.6, f + 0.6, -2.86), 180)
 	PropKit.marker(root, "Anchor_door", Vector3(0, f, spec.hz - 0.15), 180)
 	PropKit.marker(root, "Anchor_locker", Vector3(5.3, 0, 4.0), 180)
+	_locker_doors(root, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)
 	PropKit.marker(root, "Anchor_porch", Vector3(0, f, spec.hz + 1.0), 180)
 	_research_lights(root, spec)
@@ -2120,10 +2121,42 @@ static func _food_locker(k: MeshKit, t: Transform3D) -> void:
 	var green := Color("56664e")
 	k.box(t * MeshKit.xf(Vector3(0, 0.33, 0)), Vector3(1.2, 1.26, 0.75), green)
 	k.box(t * MeshKit.xf(Vector3(0, 0.98, 0)), Vector3(1.24, 0.05, 0.79), green.darkened(0.15))
-	for sx: float in [-0.3, 0.3]:
-		k.box(t * MeshKit.xf(Vector3(sx, 0.6, -0.38)), Vector3(0.52, 0.66, 0.02), green.lightened(0.06))
-		k.box(t * MeshKit.xf(Vector3(sx + (0.18 if sx < 0 else -0.18), 0.75, -0.4)), Vector3(0.08, 0.14, 0.03), Color("9a9a94"))
-	k.box(t * MeshKit.xf(Vector3(0, 0.75, -0.39)), Vector3(0.24, 0.05, 0.03), Color("c8a02a"))
+	# The dark opening behind the doors, seen when they swing open.
+	k.box(t * MeshKit.xf(Vector3(0, 0.6, -0.372)), Vector3(1.08, 0.68, 0.01), Color("1a1d18"))
+	# The doors themselves are separate, hinged nodes: see _locker_doors.
+
+
+## The food locker's two steel doors on hinges, so they can swing open:
+## LockerDoors/HingeL/Door and LockerDoors/HingeR/Door at t (front facing -Z).
+static func _locker_doors(root: Node3D, t: Transform3D) -> void:
+	var holder := Node3D.new()
+	holder.name = "LockerDoors"
+	holder.transform = t
+	root.add_child(holder)
+	for side: float in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.name = "HingeL" if side < 0.0 else "HingeR"
+		hinge.position = Vector3(side * 0.56, 0.6, -0.39)
+		holder.add_child(hinge)
+		var door := MeshInstance3D.new()
+		door.name = "Door"
+		var key := "locker_door_l" if side < 0.0 else "locker_door_r"
+		door.mesh = PropKit.mesh(key, func() -> ArrayMesh: return _locker_door_mesh(side))
+		hinge.add_child(door)
+
+
+## One locker door, hinged at the origin, reaching toward the middle.
+static func _locker_door_mesh(side: float) -> ArrayMesh:
+	var k := MeshKit.new(17)
+	var green := Color("56664e")
+	k.box(MeshKit.xf(Vector3(-side * 0.275, 0, 0)), Vector3(0.53, 0.66, 0.022), green.lightened(0.06))
+	k.box(MeshKit.xf(Vector3(-side * 0.275, 0.2, -0.013)), Vector3(0.4, 0.02, 0.004), green.darkened(0.2))
+	k.box(MeshKit.xf(Vector3(-side * 0.46, 0.15, -0.02)), Vector3(0.08, 0.14, 0.03), Color("9a9a94"))
+	for y: float in [-0.22, 0.22]:
+		k.box(MeshKit.xf(Vector3(-side * 0.02, y, -0.01)), Vector3(0.04, 0.09, 0.03), Color("3a3a36"))
+	if side > 0.0:
+		k.box(MeshKit.xf(Vector3(-0.55, 0.15, -0.025)), Vector3(0.16, 0.05, 0.03), Color("c8a02a"))
+	return k.commit()
 
 
 # --- garden ------------------------------------------------------------------
