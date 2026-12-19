@@ -21,6 +21,9 @@ var day: int = 1
 var flags: Dictionary = {}
 var stats: Dictionary = DEFAULT_STATS.duplicate()
 var items: Array[String] = []
+## How the game scene starts: "new" (day 1) or "continue" (from the save).
+## Set by the main menu; not saved.
+var start_mode: String = "new"
 
 
 func reset() -> void:
