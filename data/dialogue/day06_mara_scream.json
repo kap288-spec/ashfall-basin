@@ -1,0 +1,101 @@
+{
+  "id": "day06_mara_scream",
+  "radio": true,
+  "start": "n12",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Understood. Moving.",
+      "effects": [
+        {
+          "note": "2 a.m. Mara screamed on the radio. Bear attack at the gorge camp."
+        },
+        {
+          "hint": "Run the gorge trail with your headlamp. Watch for the bear."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "silo",
+      "text": "I've got Bo Tran with me. Search-and-rescue. He'll talk you through it.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "silo",
+      "text": "Silo here. Heard it. I can't fly this canyon in the dark, but I'll be wheels-up at first light.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "I'll call Silo for a medevac. Stay on the radio.",
+      "effects": [
+        {
+          "clue": "mara_distress_call"
+        }
+      ],
+      "next": "n03"
+    },
+    "n06": {
+      "speaker": "mara",
+      "text": "Please hurry.",
+      "next": "n04"
+    },
+    "n07": {
+      "speaker": "mara",
+      "text": "I don't know! It went into the dark!",
+      "next": "n04"
+    },
+    "n08": {
+      "speaker": "mara",
+      "text": "Cal? CAL?!",
+      "next": "n04"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "",
+      "choices": [
+        {
+          "text": "I'm coming. Keep pressure on any bleeding. Stay quiet.",
+          "next": "n06",
+          "effects": [
+            {
+              "set": "calmed_mara"
+            }
+          ]
+        },
+        {
+          "text": "Is the bear still there?",
+          "next": "n07"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n08",
+          "silent": true
+        }
+      ],
+      "timeout": 6,
+      "timeout_next": "n06"
+    },
+    "n09": {
+      "speaker": "mara",
+      "text": "The gravel bar. The bear dragged him into the brush. Please!",
+      "next": "n05"
+    },
+    "n10": {
+      "speaker": "cal",
+      "text": "Mara! Where are you? Can you hear me?",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "mara",
+      "text": "It tore the tent open. It took Theo! He's bleeding, he's not talking!",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "mara",
+      "text": "Cal! Cal, please, anyone!",
+      "next": "n11"
+    }
+  }
+}

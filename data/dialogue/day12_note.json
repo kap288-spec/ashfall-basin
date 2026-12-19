@@ -1,0 +1,25 @@
+{
+  "id": "day12_note",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "'WATERFALL CAVE. DANNY. BEFORE THE SNOW.' Rook's hand.",
+      "effects": [
+        {
+          "clue": "rook_note_cave"
+        },
+        {
+          "hint": "Hike up the gorge to the waterfall."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "On the cabin door, a bundle of raven feathers tied with twine. A scrap of paper.",
+      "next": "n01"
+    }
+  }
+}

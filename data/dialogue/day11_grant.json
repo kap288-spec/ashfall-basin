@@ -1,0 +1,94 @@
+{
+  "id": "day11_grant",
+  "radio": true,
+  "start": "n09",
+  "nodes": {
+    "n02": {
+      "speaker": "grant",
+      "text": "Pity. Then take care.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "grant",
+      "text": "Don't think too long.",
+      "end": true
+    },
+    "n04": {
+      "speaker": "grant",
+      "text": "Silence is fine. I'll be listening.",
+      "end": true
+    },
+    "n01": {
+      "speaker": "grant",
+      "text": "What do you say?",
+      "choices": [
+        {
+          "text": "I'm not for sale.",
+          "next": "n02",
+          "effects": [
+            {
+              "set": "grant_threat_active"
+            },
+            {
+              "clue": "grant_call"
+            }
+          ]
+        },
+        {
+          "text": "Let me think about it.",
+          "next": "n03",
+          "effects": [
+            {
+              "clue": "grant_call"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n04",
+          "effects": [
+            {
+              "clue": "grant_call"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n04"
+    },
+    "n05": {
+      "speaker": "grant",
+      "text": "I did warn you. Winters are long, and the roads close.",
+      "if": {
+        "flag": "refused_grant"
+      },
+      "else": "n01",
+      "next": "n01"
+    },
+    "n06": {
+      "speaker": "grant",
+      "text": "Let me double the offer. Say, a house and a salary by Christmas.",
+      "if": {
+        "flag": "grant_thinks_ally"
+      },
+      "else": "n05",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "grant",
+      "text": "Hollis is a loose cannon. We didn't authorize anything.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "grant",
+      "text": "Dr. Okafor's very proud of you. She tells me you're thorough.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "grant",
+      "text": "Cal. Grant Sorensen. I hear you visited our camp.",
+      "next": "n08"
+    }
+  }
+}

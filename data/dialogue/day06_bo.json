@@ -1,0 +1,42 @@
+{
+  "id": "day06_bo",
+  "radio": true,
+  "start": "n06",
+  "nodes": {
+    "n01": {
+      "speaker": "bo",
+      "text": "Keep him warm and talking. If he goes quiet, tell me.",
+      "effects": [
+        {
+          "hint": "Pack the wound, then splint the arm."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "bo",
+      "text": "Cover it with clean gauze. Don't push it back. You've got this.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "There's a bone through the skin.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "bo",
+      "text": "Then the arm. Splint it where it lies, above and below the break. Don't try to straighten it.",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "bo",
+      "text": "Pack the head wound. Firm pressure, don't lift it to peek.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "bo",
+      "text": "Bo Tran, search and rescue. I'm on Silo's radio. Stay calm and listen.",
+      "next": "n05"
+    }
+  }
+}

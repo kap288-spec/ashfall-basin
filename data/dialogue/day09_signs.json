@@ -1,0 +1,22 @@
+{
+  "id": "day09_signs",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Whatever's down there, I don't want to see it.",
+      "effects": [
+        {
+          "hint": "Ravens and a rotten smell: something large is dead in the ravine."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Ravens. Dozens, in the ravine. And a smell that makes my stomach turn.",
+      "next": "n01"
+    }
+  }
+}

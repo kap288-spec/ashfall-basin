@@ -1,0 +1,94 @@
+{
+  "id": "day10_evening",
+  "radio": true,
+  "start": "n09",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Whatever's happening, we're running out of season.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "Fine. Fine. Just keep him safe.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "I can't. Not yet.",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Oh, thank God. Where? Tell me where.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "...He's alive?",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "I don't like secrets, but I trust you.",
+      "next": "n01"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "You sound shaken. Sleep.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "What did you find?",
+      "choices": [
+        {
+          "text": "Danny's alive. He's hiding.",
+          "next": "n06",
+          "effects": [
+            {
+              "set": "told_ruth_danny"
+            },
+            {
+              "set": "ruth_knows_danny"
+            },
+            {
+              "add": "ruth_trust",
+              "value": 1
+            },
+            {
+              "add": "rook_trust",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "text": "Nothing I can say yet.",
+          "next": "n07",
+          "effects": [
+            {
+              "set": "kept_danny_secret"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n08",
+          "effects": [
+            {
+              "set": "kept_danny_secret"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 12,
+      "timeout_next": "n08"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "Cal! You're back. I've been staring at the radio for ten hours.",
+      "next": "n02"
+    }
+  }
+}

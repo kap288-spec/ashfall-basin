@@ -1,0 +1,327 @@
+{
+  "day": 6,
+  "date": "July 22",
+  "card": "Day 6 · July 22",
+  "subtitle": "The mauling",
+  "start_place": "cabin_porch",
+  "start_hour": 6.5,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "uneasy",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "sample_kit"
+  ],
+  "on_start": [
+    {
+      "dialogue": "day06_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "npc",
+      "id": "caleb",
+      "place": "drill_camp",
+      "talk": "day06_caleb",
+      "look": "geologist"
+    },
+    {
+      "type": "prop",
+      "scene": "drill_rig",
+      "place": "drill_camp",
+      "id": "drill_rig",
+      "interact": "Look at the rig",
+      "effects": [
+        {
+          "note": "Core boxes stacked in the trailer. Ridgeline is drilling right at the plateau's edge."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "sign",
+      "place": "drill_camp",
+      "id": "lease_map",
+      "interact": "Read the survey map in the trailer",
+      "effects": [
+        {
+          "clue": "lease_map_den"
+        },
+        {
+          "dialogue": "day06_lease"
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "animal",
+      "kind": "mountain_goat",
+      "id": "goats",
+      "place": "talus_top",
+      "state": "unaware"
+    },
+    {
+      "type": "animal",
+      "kind": "rattlesnake",
+      "id": "snake",
+      "place": "talus_foot",
+      "state": "unaware"
+    },
+    {
+      "type": "prop",
+      "scene": "torn_tent",
+      "place": "theo_camp",
+      "id": "torn_tent",
+      "interact": "Look at the tent",
+      "effects": [
+        {
+          "note": "The tent is shredded from the inside out."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "blood_trail",
+      "place": "theo_blood",
+      "id": "blood_trail",
+      "interact": "Follow the blood trail",
+      "effects": [
+        {
+          "note": "The trail ends here, in the brush."
+        }
+      ],
+      "once": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "drill",
+      "text": "Visit Ridgeline's drill camp",
+      "steps": [
+        {
+          "text": "Climb the talus toward the plateau",
+          "trigger": {
+            "type": "reach",
+            "place": "talus_top",
+            "radius": 30
+          }
+        },
+        {
+          "text": "Reach the drill camp",
+          "trigger": {
+            "type": "reach",
+            "place": "drill_camp",
+            "radius": 20
+          }
+        },
+        {
+          "text": "Read the survey map in the trailer",
+          "trigger": {
+            "type": "interact",
+            "target": "lease_map"
+          }
+        },
+        {
+          "text": "Talk to Caleb",
+          "trigger": {
+            "type": "talk",
+            "npc": "caleb"
+          }
+        },
+        {
+          "text": "Get off the open plateau",
+          "trigger": {
+            "type": "reach",
+            "place": "plateau_rim",
+            "radius": 25
+          }
+        },
+        {
+          "text": "Run down to the talus",
+          "trigger": {
+            "type": "reach",
+            "place": "talus_foot",
+            "radius": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "text": "Get back to the cabin",
+      "steps": [
+        {
+          "text": "Walk back to the cabin",
+          "trigger": {
+            "type": "reach",
+            "place": "cabin_porch",
+            "radius": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "text": "Respond to the emergency",
+      "steps": [
+        {
+          "text": "Turn in for the night",
+          "trigger": {
+            "type": "interact",
+            "target": "cabin_bed"
+          },
+          "effects": [
+            {
+              "card": "2 a.m."
+            },
+            {
+              "time": 2.0
+            },
+            {
+              "dialogue": "day06_mara_scream"
+            }
+          ]
+        },
+        {
+          "text": "Reach Theo and Mara's camp",
+          "trigger": {
+            "type": "reach",
+            "place": "theo_camp",
+            "radius": 15
+          }
+        },
+        {
+          "text": "Follow the blood trail",
+          "trigger": {
+            "type": "reach",
+            "place": "theo_blood",
+            "radius": 12
+          }
+        },
+        {
+          "text": "Treat Theo's wounds",
+          "trigger": {
+            "type": "minigame",
+            "id": "first_aid_theo"
+          },
+          "effects": [
+            {
+              "card": "First light"
+            },
+            {
+              "time": 5.5
+            },
+            {
+              "teleport": "helipad"
+            },
+            {
+              "event": "helicopter_arrives"
+            },
+            {
+              "dialogue": "day06_dawn"
+            }
+          ]
+        },
+        {
+          "text": "Say goodbye to Silo's helicopter",
+          "trigger": {
+            "type": "dialogue_done",
+            "id": "day06_dawn"
+          },
+          "effects": [
+            {
+              "event": "helicopter_leaves"
+            },
+            {
+              "teleport": "cabin_porch"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "talus",
+      "trigger": {
+        "type": "reach",
+        "place": "talus_foot",
+        "radius": 50
+      },
+      "effects": [
+        {
+          "dialogue": "day06_talus"
+        }
+      ]
+    },
+    {
+      "id": "goat_sign",
+      "trigger": {
+        "type": "reach",
+        "place": "talus_top",
+        "radius": 60
+      },
+      "effects": [
+        {
+          "hint": "Pebbles trickle from above. Goats are moving on the cliff. Wait for them to pass."
+        }
+      ]
+    },
+    {
+      "id": "camp_arrival",
+      "trigger": {
+        "type": "reach",
+        "place": "theo_camp",
+        "radius": 20
+      },
+      "effects": [
+        {
+          "dialogue": "day06_camp"
+        }
+      ]
+    },
+    {
+      "id": "theo_found",
+      "trigger": {
+        "type": "reach",
+        "place": "theo_blood",
+        "radius": 12
+      },
+      "effects": [
+        {
+          "dialogue": "day06_theo"
+        }
+      ]
+    },
+    {
+      "id": "bo_coach",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day06_theo"
+      },
+      "effects": [
+        {
+          "dialogue": "day06_bo"
+        }
+      ]
+    }
+  ],
+  "evening_call": "day06_evening",
+  "end": {
+    "text": "Rest in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

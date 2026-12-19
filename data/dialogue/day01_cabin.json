@@ -1,0 +1,22 @@
+{
+  "id": "day01_cabin",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "A radio on the desk. A logbook beside it. Good place to start.",
+      "effects": [
+        {
+          "hint": "Press E to read the logbook."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Dust, mouse droppings and a woodstove older than I am.",
+      "next": "n01"
+    }
+  }
+}

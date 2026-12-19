@@ -1,0 +1,27 @@
+{
+  "id": "day12_flood",
+  "radio": false,
+  "start": "n03",
+  "nodes": {
+    "n01": {
+      "speaker": "danny",
+      "text": "Climb! The gully!",
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "The river is brown and coming fast. A wall of water and logs.",
+      "effects": [
+        {
+          "hint": "Climb out at the side gully before the water rises."
+        }
+      ],
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "A roar from upstream, like a freight train.",
+      "next": "n02"
+    }
+  }
+}

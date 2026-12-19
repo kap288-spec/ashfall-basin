@@ -1,0 +1,82 @@
+{
+  "id": "day04_morning",
+  "radio": true,
+  "start": "n10",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Radio when you're back. Not before.",
+      "end": true
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "If it's a poacher, you turn around. You don't play detective alone.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "Correct. Voice low, no eye contact, never your back.",
+      "next": "n02"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "Right. Never run.",
+      "next": "n02"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Never run. A bear's faster than a racehorse and loves a chase.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "That's a long silence. Answer: talk calmly, back away.",
+      "next": "n02"
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "Go.",
+      "choices": [
+        {
+          "text": "Talk calmly and back away slowly.",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "bear_rules_ok"
+            },
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "Run for the trees.",
+          "next": "n06"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n07",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n07"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "Quick quiz. A grizzly stands up and sniffs at you. What do you do?",
+      "next": "n03"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "First aid kit is in your pack now. Spray on the belt. Air horn where you can reach it.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "ruth",
+      "text": "Morning, Cal. AF-5's collar hasn't moved. Burn's south-west edge, in a hollow.",
+      "next": "n09"
+    }
+  }
+}

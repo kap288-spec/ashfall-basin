@@ -98,7 +98,7 @@
       "about": "Log crossing in the middle gorge"
     },
     "gorge_cam_3": {
-      "x": -410,
+      "x": -398,
       "z": -190,
       "zone": "gorge",
       "about": "Gravel bar below the waterfall"
@@ -122,20 +122,20 @@
       "about": "Theo and Mara's camp on a gravel bar"
     },
     "theo_blood": {
-      "x": -330,
+      "x": -394,
       "z": -150,
       "zone": "gorge",
       "about": "Brush above the camp where the blood trail ends"
     },
     "waterfall": {
-      "x": -420,
-      "z": -280,
+      "x": -410,
+      "z": -250,
       "zone": "gorge",
       "about": "Waterfall at the head of the gorge"
     },
     "waterfall_cave": {
-      "x": -428,
-      "z": -296,
+      "x": -432,
+      "z": -292,
       "zone": "gorge",
       "about": "Cave behind the waterfall"
     },
@@ -194,14 +194,14 @@
       "about": "Survey stake on the burned ridge top"
     },
     "burn_survey_3": {
-      "x": 600,
-      "z": 120,
+      "x": 590,
+      "z": 100,
       "zone": "burn",
       "about": "Survey stake on the burn's east slope"
     },
     "cougar_cache": {
-      "x": 560,
-      "z": -260,
+      "x": 540,
+      "z": -250,
       "zone": "burn",
       "about": "Mule deer cache under needles at the burn's north edge"
     },
@@ -224,8 +224,8 @@
       "about": "Rook Abernathy's hand-built cabin"
     },
     "rook_route": {
-      "x": 380,
-      "z": -880,
+      "x": 330,
+      "z": -760,
       "zone": "lodgepole_deeps",
       "about": "Start of Rook's hidden route toward the pass"
     },
@@ -248,20 +248,20 @@
       "about": "The Ashfall pack's den under a rock shelf"
     },
     "talus_foot": {
-      "x": -600,
-      "z": -40,
+      "x": -570,
+      "z": -60,
       "zone": "talus",
       "about": "Bottom of the talus fields"
     },
     "talus_top": {
-      "x": -720,
-      "z": -300,
+      "x": -780,
+      "z": -330,
       "zone": "talus",
       "about": "Top of the talus, the shortcut up to the plateau"
     },
     "plateau_rim": {
-      "x": -520,
-      "z": -450,
+      "x": -560,
+      "z": -520,
       "zone": "plateau",
       "about": "Rim of the Glass Lakes plateau"
     },
@@ -272,20 +272,20 @@
       "about": "Ridgeline Minerals' drill camp: rig, trailer, core boxes"
     },
     "glass_lake": {
-      "x": -680,
-      "z": -760,
+      "x": -690,
+      "z": -675,
       "zone": "plateau",
       "about": "Largest of the Glass Lakes"
     },
     "drill_road": {
-      "x": -640,
-      "z": -400,
+      "x": -620,
+      "z": -420,
       "zone": "plateau",
       "about": "Jeep track below the drill camp"
     },
     "bait_site_2": {
-      "x": -610,
-      "z": -360,
+      "x": -585,
+      "z": -395,
       "zone": "plateau",
       "about": "Bait site in the trees beside the drill road (day 11)"
     },
@@ -296,20 +296,20 @@
       "about": "Narrow ravine on the route to the mine: the carcass dump"
     },
     "mine_entrance": {
-      "x": -640,
-      "z": 330,
+      "x": -612,
+      "z": 345,
       "zone": "mine",
       "about": "Timbered entrance of the Silver Hollow Mine"
     },
     "mine_tailings": {
-      "x": -600,
-      "z": 370,
+      "x": -575,
+      "z": 380,
       "zone": "mine",
       "about": "Rusty tailings pile and ore cart below the entrance"
     },
     "pass_trail": {
       "x": -20,
-      "z": -700,
+      "z": -640,
       "zone": "pass",
       "about": "Switchbacks climbing toward Widow's Pass"
     },

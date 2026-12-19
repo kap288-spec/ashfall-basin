@@ -1,0 +1,1034 @@
+{
+  "clues": [
+    {
+      "id": "danny_out_aug14",
+      "title": "Logbook: 'Danny out Aug 14'",
+      "kind": "document",
+      "text": "The logbook's last line from last season. No signature, no goodbye.",
+      "points_to": [
+        "danny"
+      ]
+    },
+    {
+      "id": "june_mine_warning",
+      "title": "June's warning about the mine",
+      "kind": "testimony",
+      "text": "June Whitlock told me to stay out of the old Silver Hollow Mine. Her brother never came out.",
+      "points_to": [
+        "june",
+        "mine"
+      ]
+    },
+    {
+      "id": "af2_position",
+      "title": "AF-2's position",
+      "kind": "data",
+      "text": "Three bearings cross near the north rim of Elk Wallow. The breeding female is healthy and near a den.",
+      "points_to": [
+        "den"
+      ]
+    },
+    {
+      "id": "bearded_watcher",
+      "title": "A bearded watcher",
+      "kind": "testimony",
+      "text": "A tall bearded man watched me from the far treeline on June 24, then vanished.",
+      "points_to": [
+        "rook"
+      ]
+    },
+    {
+      "id": "hollis_asked_cams",
+      "title": "Hollis asked where my cameras were",
+      "kind": "testimony",
+      "text": "Hollis Pike asked exactly where I was setting the gorge cameras.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "hollis_collars_slip",
+      "title": "'Collars slip'",
+      "kind": "testimony",
+      "text": "Hollis said a lost collar is no big deal. It was before I knew AF-5's was gone.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "jesse_evasive",
+      "title": "Jesse won't meet my eyes",
+      "kind": "testimony",
+      "text": "Jesse said 'I don't go up the burn ridge anymore', then begged me to forget it.",
+      "points_to": [
+        "hollis",
+        "jesse"
+      ]
+    },
+    {
+      "id": "rifle_shell_camp",
+      "title": "Brass at Hollis's corral",
+      "kind": "object",
+      "text": "A large-caliber casing with a worn base stamp, found by the corral at Hollis's camp.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "af5_mortality",
+      "title": "AF-5 mortality signal",
+      "kind": "data",
+      "text": "AF-5's collar sat still for twelve hours at the edge of the burn.",
+      "points_to": [
+        "poacher"
+      ]
+    },
+    {
+      "id": "photo_bait_pile",
+      "title": "Photo: the bait pile",
+      "kind": "photo",
+      "text": "Rotting elk quarters crawling with maggots. A hollow in the burn, trampled by a grizzly.",
+      "points_to": [
+        "hollis",
+        "m31"
+      ]
+    },
+    {
+      "id": "paws_in_bag",
+      "title": "Photo: four paws in a bread bag",
+      "kind": "photo",
+      "text": "Four severed wolf paws, cut clean, in a bread bag at the bait pile.",
+      "points_to": [
+        "poacher",
+        "hollis"
+      ]
+    },
+    {
+      "id": "cut_collar_strap",
+      "title": "AF-5's cut collar strap",
+      "kind": "object",
+      "text": "The strap was cut straight through, not chewed.",
+      "points_to": [
+        "poacher"
+      ]
+    },
+    {
+      "id": "rifle_shell_bait",
+      "title": "Brass at the bait pile",
+      "kind": "object",
+      "text": "A casing with the same worn stamp as the one at Hollis's corral.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "m31_baited",
+      "title": "M-31 is baited",
+      "kind": "object",
+      "text": "The grizzly has been fed rotten meat and has lost his fear of people.",
+      "points_to": [
+        "hollis",
+        "m31"
+      ]
+    },
+    {
+      "id": "cam_wolves_gorge",
+      "title": "Camera: AF-2 and a yearling",
+      "kind": "photo",
+      "text": "Two healthy wolves crossing the ledge at 3 a.m.",
+      "points_to": [
+        "pack"
+      ]
+    },
+    {
+      "id": "night_figure_photo",
+      "title": "Camera: the night figure",
+      "kind": "photo",
+      "text": "A limping figure with a big pack and a stick for a cane, face turned away, on the log crossing at midnight.",
+      "points_to": [
+        "danny",
+        "poacher"
+      ]
+    },
+    {
+      "id": "theo_feeding_photo",
+      "title": "Camera: Theo feeds the bear",
+      "kind": "photo",
+      "text": "Theo leaves granola on a rock. A bear-shaped shadow waits behind him.",
+      "points_to": [
+        "m31"
+      ]
+    },
+    {
+      "id": "scat_sample_fake",
+      "title": "Sample: the 'wolf' scat",
+      "kind": "sample",
+      "text": "Bagged at the trail junction in the gorge. Sent to Priya.",
+      "points_to": [
+        "bait"
+      ]
+    },
+    {
+      "id": "scat_sample_real",
+      "title": "Sample: the control scat",
+      "kind": "sample",
+      "text": "A real wolf scat from the sandy bench, for comparison.",
+      "points_to": [
+        "pack"
+      ]
+    },
+    {
+      "id": "kessler_delay",
+      "title": "Kessler is 'three days out'",
+      "kind": "testimony",
+      "text": "The game warden keeps saying three days out. Is he overstretched or looking away?",
+      "points_to": [
+        "kessler"
+      ]
+    },
+    {
+      "id": "theo_feeding_bear",
+      "title": "Theo has been feeding a bear",
+      "kind": "testimony",
+      "text": "Theo admitted a bear visits his camp every evening for granola. Mara tried to stop him.",
+      "points_to": [
+        "m31"
+      ]
+    },
+    {
+      "id": "lease_map_den",
+      "title": "Ridgeline's lease covers the den",
+      "kind": "document",
+      "text": "The lease boundary on Ridgeline's survey map runs across the north rim of Elk Wallow.",
+      "points_to": [
+        "ridgeline",
+        "den"
+      ]
+    },
+    {
+      "id": "caleb_saw_truck",
+      "title": "Caleb saw trucks at night",
+      "kind": "testimony",
+      "text": "Caleb Ward has seen trucks on the drill road at night and kept quiet.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "mara_distress_call",
+      "title": "Mara's 2 a.m. call",
+      "kind": "testimony",
+      "text": "A bear tore into the tent and dragged Theo into the brush.",
+      "points_to": [
+        "m31"
+      ]
+    },
+    {
+      "id": "m31_habituated",
+      "title": "Bear came for the food",
+      "kind": "object",
+      "text": "Food on the paw prints at the torn tent. A bait-habituated bear.",
+      "points_to": [
+        "m31",
+        "hollis"
+      ]
+    },
+    {
+      "id": "theo_mauling_scene",
+      "title": "Theo's mauling",
+      "kind": "object",
+      "text": "A shredded tent, a blood trail and a man with a bone through his arm.",
+      "points_to": [
+        "m31"
+      ]
+    },
+    {
+      "id": "bo_rook_innocent",
+      "title": "Bo: Rook didn't do it",
+      "kind": "testimony",
+      "text": "Bo Tran found the hiker the town blames Rook for. It was a fall. Rook carried the body down.",
+      "points_to": [
+        "rook"
+      ]
+    },
+    {
+      "id": "silo_danny_story",
+      "title": "Silo says he flew Danny out",
+      "kind": "testimony",
+      "text": "Silo claims he flew Danny out on Aug 14, 'paid by Ridgeline', then changed the subject.",
+      "points_to": [
+        "silo",
+        "grant"
+      ]
+    },
+    {
+      "id": "raven_skull_warning",
+      "title": "Raven skull: GO HOME BEFORE SNOW",
+      "kind": "object",
+      "text": "A raven skull nailed to my door with a note. On the back, a drawing of the loose board.",
+      "points_to": [
+        "rook"
+      ]
+    },
+    {
+      "id": "burn_survey_data",
+      "title": "Burn survey data",
+      "kind": "data",
+      "text": "Three stakes on the burned ridge. Regrowth is low. Something heavy was dragged through the ash.",
+      "points_to": [
+        "danny"
+      ]
+    },
+    {
+      "id": "sled_drag_marks",
+      "title": "Drag marks in the ash",
+      "kind": "object",
+      "text": "A long drag mark and uneven boot prints headed toward the old mine road.",
+      "points_to": [
+        "danny",
+        "mine"
+      ]
+    },
+    {
+      "id": "lab_report_scat",
+      "title": "Lab report: the 'wolf' scat",
+      "kind": "data",
+      "text": "Priya Shah: grizzly DNA, with sodium nitrite and sulfites. Store-bought bait meat.",
+      "points_to": [
+        "hollis",
+        "m31"
+      ]
+    },
+    {
+      "id": "danny_notebook",
+      "title": "Danny Ames's notebook",
+      "kind": "document",
+      "text": "A waterproof notebook hidden in the cabin wall, full of maps and notes.",
+      "points_to": [
+        "danny"
+      ]
+    },
+    {
+      "id": "danny_bait_map",
+      "title": "Danny's bait site map",
+      "kind": "document",
+      "text": "Bait sites in red, with 'H.P.?' beside two of them.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "unreported_den",
+      "title": "The unreported den",
+      "kind": "document",
+      "text": "A den circled at Elk Wallow's north rim, with a question mark.",
+      "points_to": [
+        "den",
+        "ridgeline"
+      ]
+    },
+    {
+      "id": "logbook_wrong_hand",
+      "title": "The logbook line is in another hand",
+      "kind": "document",
+      "text": "The handwriting of 'Danny out Aug 14' does not match Danny's notebook.",
+      "points_to": [
+        "danny",
+        "ruth"
+      ]
+    },
+    {
+      "id": "danny_notebook_ruth",
+      "title": "'R. asked me to hold the den'",
+      "kind": "document",
+      "text": "Danny wrote that Ruth asked him to hold the den survey until after the vote.",
+      "points_to": [
+        "ruth"
+      ]
+    },
+    {
+      "id": "photo_den",
+      "title": "Photo: Danny's den marker",
+      "kind": "photo",
+      "text": "A stake with a metal tag reading D.A. 8/23 above the den at Elk Wallow.",
+      "points_to": [
+        "den",
+        "danny"
+      ]
+    },
+    {
+      "id": "cougar_cache_deer",
+      "title": "Cougar's cache",
+      "kind": "object",
+      "text": "A mule deer under pine needles, throat opened, still warm.",
+      "points_to": [
+        "cougar"
+      ]
+    },
+    {
+      "id": "rook_saw_baiters",
+      "title": "Rook saw the notebook",
+      "kind": "testimony",
+      "text": "Rook went silent at Danny's notebook and told me to keep it close.",
+      "points_to": [
+        "rook",
+        "danny"
+      ]
+    },
+    {
+      "id": "rook_air_shaft",
+      "title": "Rook's air shaft",
+      "kind": "testimony",
+      "text": "The mine has an air shaft with a ladder up the north drift.",
+      "points_to": [
+        "rook",
+        "mine"
+      ]
+    },
+    {
+      "id": "rook_baiters_warning",
+      "title": "Men carry meat at night",
+      "kind": "testimony",
+      "text": "Rook says men carry meat to the burn at night, and wolves die.",
+      "points_to": [
+        "hollis",
+        "rook"
+      ]
+    },
+    {
+      "id": "fake_flight_log",
+      "title": "Silo's confession",
+      "kind": "testimony",
+      "text": "Silo never flew Danny out. Grant Sorensen's office paid him to log it.",
+      "points_to": [
+        "grant",
+        "silo"
+      ]
+    },
+    {
+      "id": "ruth_emails",
+      "title": "Ruth's emails to Grant",
+      "kind": "document",
+      "text": "Ruth agreed to hold the Ames den survey until after the lease vote. 'I can't know.'",
+      "points_to": [
+        "ruth",
+        "grant"
+      ]
+    },
+    {
+      "id": "grant_job_offer",
+      "title": "Grant's job offer",
+      "kind": "testimony",
+      "text": "Grant Sorensen offered a salary and a house, then a threat about long winters.",
+      "points_to": [
+        "grant"
+      ]
+    },
+    {
+      "id": "mine_map",
+      "title": "June's mine map",
+      "kind": "document",
+      "text": "The 1920s company map: the ravine route and the shafts under the west ridge.",
+      "points_to": [
+        "mine"
+      ]
+    },
+    {
+      "id": "photo_ravine_dump",
+      "title": "Photo: the ravine",
+      "kind": "photo",
+      "text": "Five skinned wolf carcasses heaped in a narrow ravine, one with an AF-5 ear tag.",
+      "points_to": [
+        "hollis",
+        "grant"
+      ]
+    },
+    {
+      "id": "sack_of_collars",
+      "title": "Sack of smashed collars",
+      "kind": "object",
+      "text": "A burlap sack with five crushed collars and their tags.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "rook_food_bundle",
+      "title": "Food left at the mine",
+      "kind": "object",
+      "text": "Fresh dried meat and herbs left at the mine entrance. Someone inside is alive.",
+      "points_to": [
+        "rook",
+        "danny"
+      ]
+    },
+    {
+      "id": "miner_skeleton",
+      "title": "The 1931 miner",
+      "kind": "object",
+      "text": "A skeleton pinned under old timbers. June's brother.",
+      "points_to": [
+        "june"
+      ]
+    },
+    {
+      "id": "brother_letter",
+      "title": "Walter's letter",
+      "kind": "document",
+      "text": "A letter to his sister June, written in pencil in the dark.",
+      "points_to": [
+        "june"
+      ]
+    },
+    {
+      "id": "danny_alive",
+      "title": "Danny is alive",
+      "kind": "testimony",
+      "text": "Danny Ames has been hiding in the mine since the bear mauled him.",
+      "points_to": [
+        "danny"
+      ]
+    },
+    {
+      "id": "danny_wound",
+      "title": "Danny's wound",
+      "kind": "object",
+      "text": "Claw wounds gone green and swollen, weeks old.",
+      "points_to": [
+        "m31",
+        "hollis"
+      ]
+    },
+    {
+      "id": "danny_photos",
+      "title": "Danny's camera card",
+      "kind": "photo",
+      "text": "Photos of Hollis with a rifle at a bait site and Grant's clean truck on the drill road.",
+      "points_to": [
+        "hollis",
+        "grant"
+      ]
+    },
+    {
+      "id": "danny_testimony",
+      "title": "Danny's account",
+      "kind": "testimony",
+      "text": "Danny watched Hollis load a rifle, was mauled by M-31, and was left to die.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "priya_threat",
+      "title": "Ridgeline called Priya",
+      "kind": "testimony",
+      "text": "Ridgeline's lawyers called Priya, asked for her sample numbers and mentioned her address.",
+      "points_to": [
+        "grant"
+      ]
+    },
+    {
+      "id": "jesse_testimony",
+      "title": "Jesse's testimony",
+      "kind": "testimony",
+      "text": "Jesse helped dump the wolves. Grant paid cash. Hollis did the shooting.",
+      "points_to": [
+        "hollis",
+        "grant"
+      ]
+    },
+    {
+      "id": "photo_hollis_truck",
+      "title": "Photo: Hollis's truck",
+      "kind": "photo",
+      "text": "Hollis's truck off the drill road, with a tarp over the bed.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "ridgeline_emails",
+      "title": "Ridgeline's emails",
+      "kind": "document",
+      "text": "Company emails linking Grant Sorensen, Hollis and the carcass dump.",
+      "points_to": [
+        "grant",
+        "hollis"
+      ]
+    },
+    {
+      "id": "grant_call",
+      "title": "Grant's radio call",
+      "kind": "testimony",
+      "text": "Grant Sorensen knew where I'd been and told me Hollis was 'a loose cannon'.",
+      "points_to": [
+        "grant"
+      ]
+    },
+    {
+      "id": "bait_site_2_photo",
+      "title": "The second bait pile",
+      "kind": "photo",
+      "text": "A fresh bait pile beside the drill road, flies and raven tracks all over it.",
+      "points_to": [
+        "hollis"
+      ]
+    },
+    {
+      "id": "hollis_confession",
+      "title": "Hollis's recorded confession",
+      "kind": "testimony",
+      "text": "Hollis, wounded, said Grant paid him for five wolves, and asked me not to hurt Jesse.",
+      "points_to": [
+        "hollis",
+        "grant"
+      ]
+    },
+    {
+      "id": "rook_note_cave",
+      "title": "Rook's note: waterfall cave",
+      "kind": "document",
+      "text": "'WATERFALL CAVE. DANNY. BEFORE THE SNOW.'",
+      "points_to": [
+        "rook",
+        "danny"
+      ]
+    },
+    {
+      "id": "radio_dead",
+      "title": "The radio is dead",
+      "kind": "object",
+      "text": "The blizzard killed the radio. We are on our own.",
+      "points_to": []
+    },
+    {
+      "id": "june_grant_men",
+      "title": "Grant's men at June's gate",
+      "kind": "testimony",
+      "text": "June says Grant's people have been waiting at her gate for days.",
+      "points_to": [
+        "grant"
+      ]
+    },
+    {
+      "id": "rook_route_known",
+      "title": "Rook's old route",
+      "kind": "testimony",
+      "text": "Rook will show me the shoulder route along the rock, away from the snow edge.",
+      "points_to": [
+        "rook"
+      ]
+    },
+    {
+      "id": "frozen_elk_sign",
+      "title": "The frozen elk",
+      "kind": "object",
+      "text": "An elk frozen mid-collapse, half eaten, with M-31's tracks circling it.",
+      "points_to": [
+        "m31"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "who_killing",
+      "text": "Who is killing the collared wolves?",
+      "answers": [
+        {
+          "id": "m31",
+          "text": "The grizzly, M-31",
+          "needs": []
+        },
+        {
+          "id": "danny",
+          "text": "Danny Ames",
+          "needs": [
+            "night_figure_photo"
+          ]
+        },
+        {
+          "id": "hollis",
+          "text": "Hollis Pike",
+          "needs": [
+            "paws_in_bag",
+            "danny_photos"
+          ]
+        }
+      ],
+      "correct": "hollis",
+      "effects": [
+        {
+          "set": "solved_killer"
+        }
+      ]
+    },
+    {
+      "id": "person_or_bear",
+      "text": "Is a person killing the wolves?",
+      "answers": [
+        {
+          "id": "no",
+          "text": "No. A bear is eating them.",
+          "needs": [
+            "m31_baited"
+          ]
+        },
+        {
+          "id": "yes",
+          "text": "Yes. Someone cut the collar and bagged the paws.",
+          "needs": [
+            "paws_in_bag",
+            "cut_collar_strap"
+          ]
+        }
+      ],
+      "correct": "yes",
+      "effects": [
+        {
+          "set": "solved_person"
+        }
+      ]
+    },
+    {
+      "id": "night_figure",
+      "text": "Who is the night figure on the trail camera?",
+      "answers": [
+        {
+          "id": "poacher",
+          "text": "A poacher",
+          "needs": [
+            "night_figure_photo"
+          ]
+        },
+        {
+          "id": "rook",
+          "text": "Rook Abernathy",
+          "needs": [
+            "night_figure_photo",
+            "bearded_watcher"
+          ]
+        },
+        {
+          "id": "danny",
+          "text": "Danny Ames",
+          "needs": [
+            "night_figure_photo",
+            "danny_alive"
+          ]
+        }
+      ],
+      "correct": "danny",
+      "effects": [
+        {
+          "set": "solved_figure"
+        }
+      ]
+    },
+    {
+      "id": "danny_quit",
+      "text": "Did Danny really quit?",
+      "answers": [
+        {
+          "id": "yes",
+          "text": "Yes. He left on Aug 14.",
+          "needs": [
+            "danny_out_aug14"
+          ]
+        },
+        {
+          "id": "no",
+          "text": "No. Someone faked it.",
+          "needs": [
+            "logbook_wrong_hand",
+            "danny_notebook"
+          ]
+        }
+      ],
+      "correct": "no",
+      "effects": [
+        {
+          "set": "solved_danny"
+        }
+      ]
+    },
+    {
+      "id": "flight_log",
+      "text": "Who paid for the fake flight log?",
+      "answers": [
+        {
+          "id": "ruth",
+          "text": "Ruth Okafor",
+          "needs": [
+            "ruth_emails"
+          ]
+        },
+        {
+          "id": "hollis",
+          "text": "Hollis Pike",
+          "needs": [
+            "silo_danny_story"
+          ]
+        },
+        {
+          "id": "grant",
+          "text": "Grant Sorensen",
+          "needs": [
+            "fake_flight_log"
+          ]
+        }
+      ],
+      "correct": "grant",
+      "effects": [
+        {
+          "set": "solved_flight"
+        }
+      ]
+    },
+    {
+      "id": "scat",
+      "text": "What was in the 'wolf' scat?",
+      "answers": [
+        {
+          "id": "deer",
+          "text": "Deer hair and berries",
+          "needs": []
+        },
+        {
+          "id": "dog",
+          "text": "Dog food",
+          "needs": [
+            "scat_sample_fake"
+          ]
+        },
+        {
+          "id": "bait",
+          "text": "Bait meat with preservatives, from a grizzly",
+          "needs": [
+            "lab_report_scat"
+          ]
+        }
+      ],
+      "correct": "bait",
+      "effects": [
+        {
+          "set": "solved_scat"
+        }
+      ]
+    },
+    {
+      "id": "den_secret",
+      "text": "Why does someone want the den off the record?",
+      "answers": [
+        {
+          "id": "pelts",
+          "text": "Wolf pelts sell high",
+          "needs": []
+        },
+        {
+          "id": "quota",
+          "text": "A hunting quota",
+          "needs": []
+        },
+        {
+          "id": "lease",
+          "text": "A protected den would block a mining lease",
+          "needs": [
+            "lease_map_den",
+            "unreported_den"
+          ]
+        }
+      ],
+      "correct": "lease",
+      "effects": [
+        {
+          "set": "solved_den"
+        }
+      ]
+    },
+    {
+      "id": "bait_maker",
+      "text": "Who set the bait piles?",
+      "answers": [
+        {
+          "id": "rook",
+          "text": "Rook Abernathy",
+          "needs": [
+            "rook_baiters_warning"
+          ]
+        },
+        {
+          "id": "danny",
+          "text": "Danny Ames",
+          "needs": [
+            "danny_bait_map"
+          ]
+        },
+        {
+          "id": "hollis",
+          "text": "Hollis Pike",
+          "needs": [
+            "danny_bait_map",
+            "paws_in_bag"
+          ]
+        }
+      ],
+      "correct": "hollis",
+      "effects": [
+        {
+          "set": "solved_bait"
+        }
+      ]
+    },
+    {
+      "id": "ruth_knew",
+      "text": "What did Ruth know?",
+      "answers": [
+        {
+          "id": "all",
+          "text": "Everything",
+          "needs": [
+            "ruth_emails"
+          ]
+        },
+        {
+          "id": "none",
+          "text": "Nothing at all",
+          "needs": []
+        },
+        {
+          "id": "some",
+          "text": "The sponsor's pressure, not the killings",
+          "needs": [
+            "ruth_emails",
+            "danny_notebook_ruth"
+          ]
+        }
+      ],
+      "correct": "some",
+      "effects": [
+        {
+          "set": "solved_ruth"
+        }
+      ]
+    },
+    {
+      "id": "skull",
+      "text": "Who nailed the raven skull to the door?",
+      "answers": [
+        {
+          "id": "hollis",
+          "text": "Hollis Pike",
+          "needs": [
+            "raven_skull_warning"
+          ]
+        },
+        {
+          "id": "danny",
+          "text": "Danny Ames",
+          "needs": [
+            "raven_skull_warning"
+          ]
+        },
+        {
+          "id": "rook",
+          "text": "Rook Abernathy",
+          "needs": [
+            "raven_skull_warning",
+            "bearded_watcher"
+          ]
+        }
+      ],
+      "correct": "rook",
+      "effects": [
+        {
+          "set": "solved_skull"
+        }
+      ]
+    },
+    {
+      "id": "fixer",
+      "text": "Who pays Hollis?",
+      "answers": [
+        {
+          "id": "ruth",
+          "text": "Ruth Okafor",
+          "needs": [
+            "ruth_emails"
+          ]
+        },
+        {
+          "id": "kessler",
+          "text": "Warden Kessler",
+          "needs": [
+            "kessler_delay"
+          ]
+        },
+        {
+          "id": "grant",
+          "text": "Grant Sorensen",
+          "needs": [
+            "grant_call",
+            "photo_hollis_truck"
+          ]
+        }
+      ],
+      "correct": "grant",
+      "effects": [
+        {
+          "set": "solved_fixer"
+        }
+      ]
+    },
+    {
+      "id": "theo_bear",
+      "text": "Why did M-31 maul Theo?",
+      "answers": [
+        {
+          "id": "wild",
+          "text": "He was just a wild, angry bear",
+          "needs": []
+        },
+        {
+          "id": "food",
+          "text": "Bait and Theo's food taught him that people mean dinner",
+          "needs": [
+            "theo_feeding_bear",
+            "lab_report_scat",
+            "m31_habituated"
+          ]
+        }
+      ],
+      "correct": "food",
+      "effects": [
+        {
+          "set": "solved_theo"
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "text": "What happened to the pack?",
+      "answers": [
+        {
+          "id": "disease",
+          "text": "Disease",
+          "needs": []
+        },
+        {
+          "id": "shot",
+          "text": "They were shot and skinned",
+          "needs": [
+            "photo_ravine_dump",
+            "sack_of_collars"
+          ]
+        }
+      ],
+      "correct": "shot",
+      "effects": [
+        {
+          "set": "solved_pack"
+        }
+      ]
+    }
+  ]
+}

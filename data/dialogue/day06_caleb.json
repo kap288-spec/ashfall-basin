@@ -1,0 +1,107 @@
+{
+  "id": "day06_caleb",
+  "radio": false,
+  "start": "n12",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "The air tastes of metal. My arm hair stands up.",
+      "effects": [
+        {
+          "hint": "Hair on end and a crackling radio: get off the ridge now. Run for the treeline."
+        },
+        {
+          "music": "tense"
+        },
+        {
+          "event": "lightning_storm"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "caleb",
+      "text": "Wind's turning. Could be a storm.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "caleb",
+      "text": "Grant Sorensen. Nicest man you'll meet. Don't let him sell you a truck.",
+      "next": "n02"
+    },
+    "n05": {
+      "speaker": "caleb",
+      "text": "...Forget I said anything.",
+      "next": "n02"
+    },
+    "n06": {
+      "speaker": "caleb",
+      "text": "Not much. A few trucks. I keep to my tent.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "caleb",
+      "text": "Quiet type. I like that.",
+      "next": "n02"
+    },
+    "n03": {
+      "speaker": "caleb",
+      "text": "He glances at the road.",
+      "choices": [
+        {
+          "text": "Who's your community director?",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "heard_grant_name"
+            }
+          ]
+        },
+        {
+          "text": "Do you ever see anyone on the drill road at night?",
+          "next": "n06",
+          "effects": [
+            {
+              "clue": "caleb_saw_truck"
+            },
+            {
+              "set": "asked_caleb_trucks"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n07",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n07"
+    },
+    "n08": {
+      "speaker": "caleb",
+      "text": "We'll work around them. Mostly. Our community director handles that.",
+      "next": "n03"
+    },
+    "n09": {
+      "speaker": "cal",
+      "text": "And the wolves?",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "caleb",
+      "text": "Silver and zinc. If the lease goes through, a hundred jobs for the valley. Folks need those.",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "cal",
+      "text": "Cal Navarro, wolf tech. What are you drilling for?",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "caleb",
+      "text": "Hi! Don't trip on the core boxes. Caleb Ward, Ridgeline Minerals.",
+      "next": "n11"
+    }
+  }
+}

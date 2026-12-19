@@ -1,0 +1,248 @@
+{
+  "day": 11,
+  "date": "September 8",
+  "card": "Day 11 · September 8",
+  "subtitle": "The setup",
+  "start_place": "cabin_porch",
+  "start_hour": 8.0,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "tense",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "sample_kit",
+    "satellite_messenger"
+  ],
+  "on_start": [
+    {
+      "dialogue": "day11_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "npc",
+      "id": "jesse",
+      "place": "outfitter_camp",
+      "talk": "day11_jesse",
+      "look": "young_man"
+    },
+    {
+      "type": "subject",
+      "id": "hollis_truck",
+      "place": "drill_road",
+      "scene": "truck",
+      "clue": "photo_hollis_truck"
+    },
+    {
+      "type": "npc",
+      "id": "caleb",
+      "place": "drill_camp",
+      "talk": "day11_caleb",
+      "look": "geologist"
+    },
+    {
+      "type": "prop",
+      "scene": "bait_pile",
+      "place": "bait_site_2",
+      "id": "bait2",
+      "interact": "Look at the bait",
+      "effects": [
+        {
+          "note": "Fresh bait. Flies. Raven prints."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "rifle_shell",
+      "place": "bait_site_2",
+      "id": "shell_site2",
+      "interact": "Pick up the brass",
+      "effects": [
+        {
+          "note": "Another casing, same stamp."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "animal",
+      "kind": "raven_flock",
+      "id": "bait_ravens",
+      "place": "bait_site_2",
+      "state": "unaware"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "jesse",
+      "text": "Talk to Jesse",
+      "steps": [
+        {
+          "text": "Walk to Hollis's camp",
+          "trigger": {
+            "type": "reach",
+            "place": "outfitter_camp",
+            "radius": 25
+          }
+        },
+        {
+          "text": "Talk to Jesse",
+          "trigger": {
+            "type": "talk",
+            "npc": "jesse"
+          }
+        }
+      ]
+    },
+    {
+      "id": "truck",
+      "text": "Photograph Hollis's truck",
+      "steps": [
+        {
+          "text": "Go to the drill road",
+          "trigger": {
+            "type": "reach",
+            "place": "drill_road",
+            "radius": 40
+          }
+        },
+        {
+          "text": "Photograph the truck",
+          "trigger": {
+            "type": "photo",
+            "subject": "hollis_truck"
+          },
+          "effects": [
+            {
+              "dialogue": "day11_truck"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caleb",
+      "text": "Speak to Caleb",
+      "steps": [
+        {
+          "text": "Walk to the drill camp",
+          "trigger": {
+            "type": "reach",
+            "place": "drill_camp",
+            "radius": 20
+          }
+        },
+        {
+          "text": "Talk to Caleb",
+          "trigger": {
+            "type": "talk",
+            "npc": "caleb"
+          }
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "text": "Wait at the bait site",
+      "steps": [
+        {
+          "text": "Reach the second bait site",
+          "trigger": {
+            "type": "reach",
+            "place": "bait_site_2",
+            "radius": 25
+          },
+          "effects": [
+            {
+              "dialogue": "day11_bait2"
+            }
+          ]
+        },
+        {
+          "text": "Survive the night",
+          "trigger": {
+            "type": "flag",
+            "flag": "day11_resolved"
+          }
+        },
+        {
+          "text": "Get back to the cabin",
+          "trigger": {
+            "type": "reach",
+            "place": "cabin_porch",
+            "radius": 15
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "priya",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day11_morning"
+      },
+      "effects": [
+        {
+          "dialogue": "day11_priya"
+        }
+      ]
+    },
+    {
+      "id": "grant",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day11_caleb"
+      },
+      "effects": [
+        {
+          "dialogue": "day11_grant"
+        }
+      ]
+    },
+    {
+      "id": "hollis_scene",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day11_bait2"
+      },
+      "effects": [
+        {
+          "dialogue": "day11_hollis"
+        }
+      ]
+    },
+    {
+      "id": "night_ravens",
+      "trigger": {
+        "type": "reach",
+        "place": "bait_site_2",
+        "radius": 160
+      },
+      "effects": [
+        {
+          "hint": "Ravens over the trees ahead. Something big has been here."
+        }
+      ]
+    }
+  ],
+  "evening_call": "day11_evening",
+  "end": {
+    "text": "Sleep in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

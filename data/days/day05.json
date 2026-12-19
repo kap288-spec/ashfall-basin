@@ -1,0 +1,250 @@
+{
+  "day": 5,
+  "date": "July 18",
+  "card": "Day 5 · July 18",
+  "subtitle": "Cards and scat",
+  "start_place": "cabin_porch",
+  "start_hour": 7.0,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "uneasy",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "sample_kit"
+  ],
+  "on_start": [
+    {
+      "item": "sample_kit"
+    },
+    {
+      "dialogue": "day05_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "prop",
+      "scene": "trail_camera",
+      "place": "gorge_cam_1",
+      "id": "cam1",
+      "interact": "Swap the SD card",
+      "effects": [
+        {
+          "note": "Card 1 bagged."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "trail_camera",
+      "place": "gorge_cam_2",
+      "id": "cam2",
+      "interact": "Swap the SD card",
+      "effects": [
+        {
+          "note": "Card 2 bagged."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "trail_camera",
+      "place": "gorge_cam_3",
+      "id": "cam3",
+      "interact": "Swap the SD card",
+      "effects": [
+        {
+          "note": "Card 3 bagged."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "sample",
+      "id": "scat_sample_1",
+      "place": "gorge_scat_1",
+      "clue": "scat_sample_fake",
+      "label": "Wolf scat?"
+    },
+    {
+      "type": "sample",
+      "id": "scat_sample_2",
+      "place": "gorge_scat_2",
+      "clue": "scat_sample_real",
+      "label": "Wolf scat (control)"
+    },
+    {
+      "type": "npc",
+      "id": "theo",
+      "place": "theo_camp",
+      "talk": "day05_theomara",
+      "look": "hiker"
+    },
+    {
+      "type": "npc",
+      "id": "mara",
+      "place": "theo_camp",
+      "talk": "day05_theomara",
+      "look": "hiker"
+    },
+    {
+      "type": "prop",
+      "scene": "notebook",
+      "place": "cabin_desk",
+      "id": "card_reader",
+      "interact": "Flip through the camera cards",
+      "effects": [
+        {
+          "dialogue": "day05_cards"
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "animal",
+      "kind": "black_bear",
+      "id": "gorge_bear",
+      "place": "gorge_cam_3",
+      "state": "unaware"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "cards",
+      "text": "Retrieve the camera cards",
+      "steps": [
+        {
+          "text": "Swap the card at camera 1",
+          "trigger": {
+            "type": "interact",
+            "target": "cam1"
+          }
+        },
+        {
+          "text": "Swap the card at camera 2",
+          "trigger": {
+            "type": "interact",
+            "target": "cam2"
+          }
+        },
+        {
+          "text": "Swap the card at camera 3",
+          "trigger": {
+            "type": "interact",
+            "target": "cam3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scat",
+      "text": "Collect scat samples",
+      "steps": [
+        {
+          "text": "Bag the sample at the trail junction",
+          "trigger": {
+            "type": "collect",
+            "target": "scat_sample_1"
+          }
+        },
+        {
+          "text": "Bag the sample on the sandy bench",
+          "trigger": {
+            "type": "collect",
+            "target": "scat_sample_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hikers",
+      "text": "Check on Theo and Mara",
+      "steps": [
+        {
+          "text": "Visit the camp on the gravel bar",
+          "trigger": {
+            "type": "reach",
+            "place": "theo_camp",
+            "radius": 20
+          }
+        },
+        {
+          "text": "Talk to Theo",
+          "trigger": {
+            "type": "talk",
+            "npc": "theo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "text": "Review the cards at the cabin",
+      "steps": [
+        {
+          "text": "Flip through the cards on the cabin desk",
+          "trigger": {
+            "type": "interact",
+            "target": "card_reader"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "priya",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day05_morning"
+      },
+      "effects": [
+        {
+          "dialogue": "day05_priya"
+        }
+      ]
+    },
+    {
+      "id": "kessler",
+      "trigger": {
+        "type": "hour",
+        "hour": 13.0
+      },
+      "effects": [
+        {
+          "dialogue": "day05_kessler"
+        }
+      ]
+    },
+    {
+      "id": "gorge_bear_sign",
+      "trigger": {
+        "type": "reach",
+        "place": "gorge_cam_3",
+        "radius": 60
+      },
+      "effects": [
+        {
+          "hint": "Bear scat full of granola wrappers, and a trampled path to the tents. Move quietly."
+        }
+      ]
+    }
+  ],
+  "evening_call": "day05_evening",
+  "end": {
+    "text": "Sleep in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

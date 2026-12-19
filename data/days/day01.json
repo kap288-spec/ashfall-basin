@@ -1,0 +1,131 @@
+{
+  "day": 1,
+  "date": "June 20",
+  "card": "Day 1 · June 20",
+  "subtitle": "Hike in",
+  "start_place": "trailhead",
+  "start_hour": 9.0,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "calm",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp"
+  ],
+  "on_start": [
+    {
+      "dialogue": "day01_arrive"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "npc",
+      "id": "june",
+      "place": "june_gate",
+      "talk": "day01_june",
+      "look": "old_woman"
+    },
+    {
+      "type": "prop",
+      "scene": "logbook",
+      "place": "cabin_desk",
+      "id": "logbook",
+      "interact": "Read the logbook",
+      "effects": [
+        {
+          "clue": "danny_out_aug14"
+        },
+        {
+          "dialogue": "day01_logbook"
+        }
+      ],
+      "once": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "reach_cabin",
+      "text": "Hike the trail to the research cabin",
+      "steps": [
+        {
+          "text": "Follow the trail to June's gate",
+          "trigger": {
+            "type": "reach",
+            "place": "june_gate",
+            "radius": 15
+          }
+        },
+        {
+          "text": "Talk to June",
+          "trigger": {
+            "type": "talk",
+            "npc": "june"
+          }
+        },
+        {
+          "text": "Follow the trail north to the cabin",
+          "trigger": {
+            "type": "reach",
+            "place": "cabin_porch"
+          },
+          "effects": [
+            {
+              "dialogue": "day01_cabin"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settle_in",
+      "text": "Settle in at the cabin",
+      "steps": [
+        {
+          "text": "Read the logbook on the desk",
+          "trigger": {
+            "type": "interact",
+            "target": "logbook"
+          }
+        },
+        {
+          "text": "Call Ruth on the cabin radio",
+          "trigger": {
+            "type": "interact",
+            "target": "cabin_radio"
+          },
+          "effects": [
+            {
+              "dialogue": "day01_radio"
+            }
+          ]
+        },
+        {
+          "text": "Store your food in the food locker",
+          "trigger": {
+            "type": "interact",
+            "target": "food_locker"
+          },
+          "effects": [
+            {
+              "set": "food_stored"
+            },
+            {
+              "note": "Food locked away. Ruth would be proud."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [],
+  "evening_call": "day01_evening",
+  "end": {
+    "text": "Sleep in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

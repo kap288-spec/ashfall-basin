@@ -1,0 +1,87 @@
+{
+  "id": "day08_evening",
+  "radio": true,
+  "start": "n11",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "She has pups?! ... Then guard that. Guard it with everything.",
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "I saw AF-2 and four pups at the den.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "AF-1's collar went dark last night. I'm sorry.",
+      "next": "n02"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Be careful. People say things about him.",
+      "next": "n03"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Rook Abernathy? That's... fine. I won't.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "A friend. In the lodgepole. Sure.",
+      "next": "n03"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "Cal? Cal, I need an answer.",
+      "next": "n03"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "Cal?",
+      "choices": [
+        {
+          "text": "A hermit named Rook. Don't tell anyone.",
+          "next": "n06",
+          "effects": [
+            {
+              "set": "told_ruth_rook"
+            },
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "A friend. That's all.",
+          "next": "n07"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n08",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n08"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "A cougar? Are you hurt? Who took you in?",
+      "next": "n04"
+    },
+    "n10": {
+      "speaker": "cal",
+      "text": "Up the north fork. Someone took me in, after a cougar.",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "ruth",
+      "text": "Cal! You're not at the cabin. Where are you?",
+      "next": "n10"
+    }
+  }
+}

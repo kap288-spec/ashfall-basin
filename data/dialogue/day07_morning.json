@@ -1,0 +1,74 @@
+{
+  "id": "day07_morning",
+  "radio": true,
+  "start": "n09",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Come back by dark. Please.",
+      "end": true
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "Today's survey: three stakes on the burned ridge. Record the burn's regrowth.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "Stubborn. Fine. But you call me every night.",
+      "next": "n02"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "I'd feel better. But you're a good tech. Stay on the data.",
+      "next": "n02"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Cal? Say something.",
+      "next": "n02"
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "Do you want me to send someone?",
+      "choices": [
+        {
+          "text": "I'm staying. I want to know who did it.",
+          "next": "n04",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "Maybe I should come in.",
+          "next": "n05"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n06",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n06"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "...That's not a joke. That's a threat.",
+      "next": "n03"
+    },
+    "n08": {
+      "speaker": "cal",
+      "text": "There's a raven skull nailed to the cabin door. 'GO HOME BEFORE SNOW.'",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "Morning, Cal. You sound strange. What's wrong?",
+      "next": "n08"
+    }
+  }
+}

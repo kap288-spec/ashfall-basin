@@ -1,0 +1,99 @@
+{
+  "id": "day09_grant",
+  "radio": false,
+  "start": "n10",
+  "nodes": {
+    "n01": {
+      "speaker": "grant",
+      "text": "Do give Dr. Okafor my regards.",
+      "effects": [
+        {
+          "note": "Grant offered me a job and a threat in the same breath."
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "grant",
+      "text": "That's the spirit. We'll talk after the season.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "grant",
+      "text": "A shame. People who say no tend to regret it. Winters are long.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "grant",
+      "text": "Take your time. Time is the one thing we can offer.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "grant",
+      "text": "He smiles. The smile doesn't move.",
+      "choices": [
+        {
+          "text": "Interesting. Tell me more.",
+          "next": "n03",
+          "effects": [
+            {
+              "set": "grant_thinks_ally"
+            },
+            {
+              "clue": "grant_job_offer"
+            }
+          ]
+        },
+        {
+          "text": "No thanks.",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "refused_grant"
+            },
+            {
+              "clue": "grant_job_offer"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "effects": [
+            {
+              "clue": "grant_job_offer"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "grant",
+      "text": "All that for someone with good judgment.",
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "All that for a wolf tech?",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "grant",
+      "text": "A salaried position. Real health insurance. A house in town.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "grant",
+      "text": "Your work with the pack is remarkable. We'd love someone like you.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "grant",
+      "text": "Cal Navarro. Grant Sorensen, Ridgeline Minerals. I've heard wonderful things.",
+      "next": "n09"
+    }
+  }
+}

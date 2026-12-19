@@ -1,0 +1,68 @@
+{
+  "id": "day08_stalk",
+  "radio": false,
+  "start": "n07",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Smoke ahead. A chimney, in the dark pines.",
+      "effects": [
+        {
+          "hint": "Head north to the dark forest. Dodge falling trees."
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "Hey! Hey! Get back!",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Don't run. It wants me to.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "The silence is worse.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "The ash around me is full of holes. Another tree creaks.",
+      "choices": [
+        {
+          "text": "Face it and shout.",
+          "next": "n03",
+          "effects": [
+            {
+              "set": "faced_cougar"
+            }
+          ]
+        },
+        {
+          "text": "Run for the dark trees.",
+          "next": "n04"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "silent": true
+        }
+      ],
+      "timeout": 5,
+      "timeout_next": "n03"
+    },
+    "n06": {
+      "speaker": "cal",
+      "text": "Shape in the corner of my eye. Gone when I turn.",
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "The wind rises. Dead trees groan like old doors.",
+      "next": "n06"
+    }
+  }
+}

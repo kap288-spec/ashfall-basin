@@ -1,0 +1,22 @@
+{
+  "id": "day13_cornice_roped",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "The cornice breaks away behind us with a hiss.",
+      "effects": [
+        {
+          "note": "Rook's rock route kept us off the cornice. It broke anyway."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "The snow edge sags where we aren't. We keep to the rock.",
+      "next": "n01"
+    }
+  }
+}

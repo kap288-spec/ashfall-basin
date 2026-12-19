@@ -1,0 +1,78 @@
+{
+  "id": "day05_evening",
+  "radio": true,
+  "start": "n08",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Tomorrow's drill camp. Ridgeline Minerals, the mining people. I want you to look, nothing more.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "I don't know where you're going with this, Cal.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "No. Why would you ask me that?",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Good. Think out loud to me, always.",
+      "next": "n01"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Quiet. Okay. Send me the photos.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "What are you thinking?",
+      "choices": [
+        {
+          "text": "Did Danny walk with a limp?",
+          "next": "n04",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": -1
+            },
+            {
+              "set": "asked_ruth_limp"
+            }
+          ]
+        },
+        {
+          "text": "Just thinking out loud.",
+          "next": "n05",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n06",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n06"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "Someone who walks with a stick and knows the gorge.",
+      "next": "n02"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "A figure with a pack at midnight. Limping. Poacher?",
+      "next": "n07"
+    }
+  }
+}

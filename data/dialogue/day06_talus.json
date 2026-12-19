@@ -1,0 +1,22 @@
+{
+  "id": "day06_talus",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Marmots whistle when something hunts. Above me, loose rock clatters.",
+      "effects": [
+        {
+          "hint": "Stop and scan. Wait for the goats to pass above before climbing."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "A marmot whistles, sharp and high. Then another.",
+      "next": "n01"
+    }
+  }
+}

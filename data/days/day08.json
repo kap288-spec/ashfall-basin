@@ -1,0 +1,235 @@
+{
+  "day": 8,
+  "date": "August 5",
+  "card": "Day 8 · August 5",
+  "subtitle": "Danny's map",
+  "start_place": "cabin_porch",
+  "start_hour": 10.0,
+  "end_hour": 22.0,
+  "weather": "haze",
+  "music": "uneasy",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "sample_kit"
+  ],
+  "on_start": [
+    {
+      "dialogue": "day08_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "subject",
+      "id": "den_subject",
+      "place": "den_lookout",
+      "scene": "sign",
+      "clue": "photo_den"
+    },
+    {
+      "type": "animal",
+      "kind": "wolf_pack",
+      "id": "den_pack",
+      "place": "den",
+      "state": "howling"
+    },
+    {
+      "type": "animal",
+      "kind": "raven_flock",
+      "id": "cache_ravens",
+      "place": "cougar_cache",
+      "state": "unaware"
+    },
+    {
+      "type": "prop",
+      "scene": "deer_cache",
+      "place": "cougar_cache",
+      "id": "deer_cache",
+      "interact": "Brush the needles aside",
+      "effects": [
+        {
+          "event": "cougar_stalk"
+        },
+        {
+          "event": "widowmakers"
+        },
+        {
+          "dialogue": "day08_cache"
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "animal",
+      "kind": "cougar",
+      "id": "cougar",
+      "place": "cougar_cache",
+      "state": "stalking",
+      "encounter": "cougar_stalk"
+    },
+    {
+      "type": "npc",
+      "id": "rook",
+      "place": "rook_cabin",
+      "talk": "day08_rook",
+      "look": "hermit"
+    },
+    {
+      "type": "prop",
+      "scene": "totem",
+      "place": "rook_totems",
+      "id": "totem1",
+      "interact": "Look at the carving",
+      "effects": [
+        {
+          "note": "A carved raven, a wolf, a man with no face."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "wind_chimes",
+      "place": "rook_totems",
+      "id": "chimes",
+      "interact": "Listen to the chimes",
+      "effects": [
+        {
+          "note": "Bone chimes. They sound like soft knocking."
+        }
+      ],
+      "once": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "den",
+      "text": "Follow Danny's map to the den",
+      "steps": [
+        {
+          "text": "Reach the rocks above the den",
+          "trigger": {
+            "type": "reach",
+            "place": "den_lookout",
+            "radius": 20
+          }
+        },
+        {
+          "text": "Photograph the den marker",
+          "trigger": {
+            "type": "photo",
+            "subject": "den_subject"
+          }
+        },
+        {
+          "text": "Watch the den at dusk",
+          "trigger": {
+            "type": "hour",
+            "hour": 17.5
+          },
+          "effects": [
+            {
+              "dialogue": "day08_den"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "text": "Return by the burn",
+      "steps": [
+        {
+          "text": "Find the cougar's cache",
+          "trigger": {
+            "type": "interact",
+            "target": "deer_cache"
+          }
+        },
+        {
+          "text": "Survive the stalk",
+          "trigger": {
+            "type": "survive",
+            "encounter": "cougar_stalk"
+          }
+        },
+        {
+          "text": "Reach the ring of totems",
+          "trigger": {
+            "type": "reach",
+            "place": "rook_totems",
+            "radius": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "rook",
+      "text": "Speak to the hermit",
+      "steps": [
+        {
+          "text": "Talk to Rook",
+          "trigger": {
+            "type": "talk",
+            "npc": "rook"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "signs",
+      "trigger": {
+        "type": "reach",
+        "place": "cougar_cache",
+        "radius": 120
+      },
+      "effects": [
+        {
+          "dialogue": "day08_signs"
+        }
+      ]
+    },
+    {
+      "id": "stalk_scene",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day08_cache"
+      },
+      "effects": [
+        {
+          "dialogue": "day08_stalk"
+        }
+      ]
+    },
+    {
+      "id": "scent",
+      "trigger": {
+        "type": "reach",
+        "place": "deeps_edge",
+        "radius": 80
+      },
+      "effects": [
+        {
+          "hint": "A smell of smoke and pine resin. Someone lives in the dark forest."
+        }
+      ]
+    }
+  ],
+  "evening_call": "day08_evening",
+  "end": {
+    "text": "Sleep on Rook's floor",
+    "trigger": {
+      "type": "interact",
+      "target": "rook_cabin_bed"
+    }
+  }
+}

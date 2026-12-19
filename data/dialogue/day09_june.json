@@ -1,0 +1,161 @@
+{
+  "id": "day09_june",
+  "radio": false,
+  "start": "n16",
+  "nodes": {
+    "n01": {
+      "speaker": "june",
+      "text": "Don't die in there.",
+      "effects": [
+        {
+          "clue": "mine_map"
+        },
+        {
+          "set": "has_mine_map"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "june",
+      "text": "If you go in there, you break your promise to me.",
+      "if": {
+        "flag": "promised_june"
+      },
+      "else": "n01",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "june",
+      "text": "Here. The old company map. It routes through the ravine and under the west ridge.",
+      "next": "n02"
+    },
+    "n05": {
+      "speaker": "june",
+      "text": "He sang. Badly. He thought a mine was an adventure.",
+      "next": "n03"
+    },
+    "n06": {
+      "speaker": "june",
+      "text": "Go, then.",
+      "next": "n03"
+    },
+    "n07": {
+      "speaker": "june",
+      "text": "...Thank you.",
+      "next": "n03"
+    },
+    "n04": {
+      "speaker": "june",
+      "text": "I still hear him, some nights.",
+      "choices": [
+        {
+          "text": "I'm sorry. Tell me about him.",
+          "next": "n05",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": 1
+            },
+            {
+              "set": "listened_june_brother"
+            }
+          ]
+        },
+        {
+          "text": "I need to go.",
+          "next": "n06"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n07",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": 1
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n07"
+    },
+    "n08": {
+      "speaker": "june",
+      "text": "My brother Walter died in that mine in '31. They never found him.",
+      "next": "n04"
+    },
+    "n10": {
+      "speaker": "june",
+      "text": "Men have been trying to bury this valley for a century.",
+      "next": "n08"
+    },
+    "n11": {
+      "speaker": "june",
+      "text": "Hm. That's what I thought. Hollis and his horses.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "june",
+      "text": "Don't lie to an old woman. I'm too old to be lied to.",
+      "next": "n08"
+    },
+    "n13": {
+      "speaker": "june",
+      "text": "Sit anyway.",
+      "next": "n08"
+    },
+    "n09": {
+      "speaker": "june",
+      "text": "She pours slowly.",
+      "choices": [
+        {
+          "text": "Wolves. Someone's killing the collared ones.",
+          "next": "n11",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": 1
+            },
+            {
+              "set": "told_june_truth"
+            }
+          ]
+        },
+        {
+          "text": "Nothing much.",
+          "next": "n12",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n13",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n13"
+    },
+    "n14": {
+      "speaker": "june",
+      "text": "What's the news from the basin? Anything dead?",
+      "next": "n09"
+    },
+    "n15": {
+      "speaker": "cal",
+      "text": "Please.",
+      "next": "n14"
+    },
+    "n16": {
+      "speaker": "june",
+      "text": "You came back. Sit. Coffee?",
+      "next": "n15"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "day10_rook_shaft",
+  "radio": false,
+  "start": "n08",
+  "nodes": {
+    "n01": {
+      "speaker": "rook",
+      "text": "I will move him. Behind the waterfall. You will hear from me.",
+      "effects": [
+        {
+          "note": "Rook will hide Danny behind the waterfall. I'll hear from him."
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "rook",
+      "text": "...It was nothing. It was everything.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "rook",
+      "text": "A cabin has a radio. A radio finds him. No.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "rook",
+      "text": "Good.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "",
+      "choices": [
+        {
+          "text": "Thank you for keeping him alive.",
+          "next": "n03",
+          "effects": [
+            {
+              "add": "rook_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "I want to take him to the cabin.",
+          "next": "n04"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "rook",
+      "text": "He lives. Good. The rest is yours.",
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "danny",
+      "text": "Rook. Thank God.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "rook",
+      "text": "I heard the mountain. I came.",
+      "next": "n07"
+    }
+  }
+}

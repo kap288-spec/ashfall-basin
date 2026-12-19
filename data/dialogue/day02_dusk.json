@@ -1,0 +1,62 @@
+{
+  "id": "day02_dusk",
+  "radio": true,
+  "start": "n06",
+  "nodes": {
+    "n02": {
+      "speaker": "ruth",
+      "text": "A hiker, probably. Off-trail people wander. Still, thank you for telling me.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "Then good night. Get some rest.",
+      "end": true
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "You're breathing hard. Walk it off.",
+      "end": true
+    },
+    "n01": {
+      "speaker": "ruth",
+      "text": "What else?",
+      "choices": [
+        {
+          "text": "There was a man at the far treeline. Bearded. He left.",
+          "next": "n02",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": 1
+            },
+            {
+              "set": "told_ruth_watcher"
+            }
+          ]
+        },
+        {
+          "text": "Nothing. Just the wolves.",
+          "next": "n03"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n04",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n04"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "I heard it. All six.",
+      "next": "n01"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Cal, did you hear that? The whole pack on the open channel. I was jumping around my kitchen.",
+      "next": "n05"
+    }
+  }
+}

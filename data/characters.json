@@ -1,0 +1,83 @@
+{
+  "characters": [
+    {
+      "id": "cal",
+      "name": "Cal",
+      "color": "#e8e4da"
+    },
+    {
+      "id": "ruth",
+      "name": "Ruth",
+      "color": "#f2c46d",
+      "radio": true
+    },
+    {
+      "id": "danny",
+      "name": "Danny",
+      "color": "#8fd9c5"
+    },
+    {
+      "id": "hollis",
+      "name": "Hollis",
+      "color": "#e8935f"
+    },
+    {
+      "id": "rook",
+      "name": "Rook",
+      "color": "#b9a4e0"
+    },
+    {
+      "id": "june",
+      "name": "June",
+      "color": "#c6e48b"
+    },
+    {
+      "id": "theo",
+      "name": "Theo",
+      "color": "#ffb0a0"
+    },
+    {
+      "id": "mara",
+      "name": "Mara",
+      "color": "#f5a3c7"
+    },
+    {
+      "id": "silo",
+      "name": "Silo",
+      "color": "#86c3ff",
+      "radio": true
+    },
+    {
+      "id": "caleb",
+      "name": "Caleb",
+      "color": "#a9cfa4"
+    },
+    {
+      "id": "grant",
+      "name": "Grant",
+      "color": "#d4d8ee"
+    },
+    {
+      "id": "jesse",
+      "name": "Jesse",
+      "color": "#dcb98a"
+    },
+    {
+      "id": "priya",
+      "name": "Priya",
+      "color": "#6fe0d2",
+      "radio": true
+    },
+    {
+      "id": "bo",
+      "name": "Bo",
+      "color": "#e3d86a"
+    },
+    {
+      "id": "kessler",
+      "name": "Kessler",
+      "color": "#c9b79c",
+      "radio": true
+    }
+  ]
+}

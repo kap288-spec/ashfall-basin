@@ -1,0 +1,81 @@
+{
+  "id": "day11_priya",
+  "radio": true,
+  "start": "n08",
+  "nodes": {
+    "n02": {
+      "speaker": "priya",
+      "text": "Your lab report is safe, Cal.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "priya",
+      "text": "Doing it now. Cloud, a thumb drive, my mother's house.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "priya",
+      "text": "I... okay. I hope you're right.",
+      "end": true
+    },
+    "n05": {
+      "speaker": "priya",
+      "text": "Cal? ...Is anyone there?",
+      "end": true
+    },
+    "n01": {
+      "speaker": "priya",
+      "text": "What do I do?",
+      "choices": [
+        {
+          "text": "Copy everything off-site right now.",
+          "next": "n03",
+          "effects": [
+            {
+              "set": "priya_data_safe"
+            },
+            {
+              "clue": "priya_threat"
+            }
+          ]
+        },
+        {
+          "text": "Stay calm. I'll handle it.",
+          "next": "n04",
+          "effects": [
+            {
+              "clue": "priya_threat"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "effects": [
+            {
+              "clue": "priya_threat"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 8,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "priya",
+      "text": "They asked for my sample numbers. They were very polite. That's the scary part.",
+      "next": "n01"
+    },
+    "n07": {
+      "speaker": "priya",
+      "text": "Someone from Ridgeline's legal office called me. They know my lab's name. They know where I live.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "priya",
+      "text": "Cal. Cal, are you there? It's Priya.",
+      "next": "n07"
+    }
+  }
+}

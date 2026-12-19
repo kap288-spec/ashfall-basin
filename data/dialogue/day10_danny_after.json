@@ -1,0 +1,86 @@
+{
+  "id": "day10_danny_after",
+  "radio": false,
+  "start": "n08",
+  "nodes": {
+    "n01": {
+      "speaker": "danny",
+      "text": "If this place falls in, there's an old air shaft. North drift, ladder to daylight. Rook told me.",
+      "effects": [
+        {
+          "set": "knows_air_shaft"
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "danny",
+      "text": "Good. Don't. Not until you're sure.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "danny",
+      "text": "Then you're a fool, or she's good at it.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "danny",
+      "text": "Silence. That's an answer too.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "danny",
+      "text": "Does Ruth know I'm alive?",
+      "choices": [
+        {
+          "text": "She doesn't. I haven't told her.",
+          "next": "n03",
+          "effects": [
+            {
+              "set": "danny_secret_kept"
+            }
+          ]
+        },
+        {
+          "text": "I trust Ruth. She'd help you.",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "defended_ruth_to_danny"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "silent": true
+        }
+      ],
+      "timeout": 12,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "danny",
+      "text": "In my boot. A camera card. Hollis with the rifle, Grant's truck at the drill road. Take it.",
+      "effects": [
+        {
+          "clue": "danny_photos"
+        },
+        {
+          "clue": "danny_testimony"
+        }
+      ],
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "danny",
+      "text": "Thank you. God. Thank you.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "cal",
+      "text": "The claw wounds have gone green and swollen. I boil water, clean and wrap them.",
+      "next": "n07"
+    }
+  }
+}

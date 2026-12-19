@@ -1,0 +1,50 @@
+{
+  "id": "day07_priya",
+  "radio": true,
+  "start": "n07",
+  "nodes": {
+    "n01": {
+      "speaker": "priya",
+      "text": "Also, Ruth said not to tell anyone but Ruth about these. I'm telling you, because you gave me the poop.",
+      "end": true
+    },
+    "n02": {
+      "speaker": "priya",
+      "text": "The real wolf scat, the control, is just deer and hair. Healthy pack.",
+      "effects": [
+        {
+          "clue": "lab_report_scat"
+        },
+        {
+          "note": "Priya: the 'wolf' scat is grizzly, full of preservatives. Someone is feeding M-31 store-bought bait."
+        }
+      ],
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "priya",
+      "text": "A lot of it. Somebody is feeding that bear. Hard.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "So a bear ate treated meat.",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "priya",
+      "text": "And there's sodium nitrite and sulfites in it. Preservatives. Store-bought meat.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "priya",
+      "text": "The 'wolf' scat? Not wolf. DNA says grizzly, big male.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "priya",
+      "text": "Cal! Lab results. Sit down. Or stand up and pace, I don't care.",
+      "next": "n06"
+    }
+  }
+}

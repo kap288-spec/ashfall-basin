@@ -1,0 +1,222 @@
+{
+  "day": 9,
+  "date": "August 16",
+  "card": "Day 9 · August 16",
+  "subtitle": "The resupply",
+  "start_place": "helipad",
+  "start_hour": 8.5,
+  "end_hour": 22.0,
+  "weather": "haze",
+  "music": "tense",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "sample_kit"
+  ],
+  "on_start": [
+    {
+      "dialogue": "day09_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "npc",
+      "id": "silo",
+      "place": "helipad",
+      "talk": "day09_silo",
+      "look": "pilot"
+    },
+    {
+      "type": "npc",
+      "id": "grant",
+      "place": "helipad",
+      "talk": "day09_grant",
+      "look": "suit"
+    },
+    {
+      "type": "prop",
+      "scene": "supply_crate",
+      "place": "helipad",
+      "id": "supply_box",
+      "interact": "Open the resupply box",
+      "effects": [
+        {
+          "dialogue": "day09_crate"
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "helicopter",
+      "place": "helipad",
+      "id": "helo",
+      "interact": "Look at the helicopter",
+      "effects": [
+        {
+          "note": "Silo's helicopter, mud on the skids."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "npc",
+      "id": "june",
+      "place": "june_cabin",
+      "talk": "day09_june",
+      "look": "old_woman"
+    },
+    {
+      "type": "animal",
+      "kind": "raven_flock",
+      "id": "ravine_ravens",
+      "place": "ravine",
+      "state": "unaware"
+    },
+    {
+      "type": "subject",
+      "id": "ravine_subject",
+      "place": "ravine",
+      "scene": "wolf_carcasses",
+      "clue": "photo_ravine_dump"
+    },
+    {
+      "type": "prop",
+      "scene": "collar_sack",
+      "place": "ravine",
+      "id": "sack",
+      "interact": "Look at the sack",
+      "effects": [
+        {
+          "clue": "sack_of_collars"
+        }
+      ],
+      "once": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "resupply",
+      "text": "Meet the resupply flight",
+      "steps": [
+        {
+          "text": "Talk to Silo",
+          "trigger": {
+            "type": "talk",
+            "npc": "silo"
+          }
+        },
+        {
+          "text": "Open the resupply box",
+          "trigger": {
+            "type": "interact",
+            "target": "supply_box"
+          }
+        },
+        {
+          "text": "Talk to Grant",
+          "trigger": {
+            "type": "talk",
+            "npc": "grant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "june",
+      "text": "Visit June's cabin",
+      "steps": [
+        {
+          "text": "Walk to June's cabin",
+          "trigger": {
+            "type": "reach",
+            "place": "june_cabin",
+            "radius": 15
+          }
+        },
+        {
+          "text": "Talk to June",
+          "trigger": {
+            "type": "talk",
+            "npc": "june"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ravine",
+      "text": "Follow the mine route to the ravine",
+      "steps": [
+        {
+          "text": "Reach the ravine",
+          "trigger": {
+            "type": "reach",
+            "place": "ravine",
+            "radius": 25
+          },
+          "effects": [
+            {
+              "dialogue": "day09_ravine"
+            }
+          ]
+        },
+        {
+          "text": "Photograph the dump",
+          "trigger": {
+            "type": "photo",
+            "subject": "ravine_subject"
+          }
+        },
+        {
+          "text": "Examine the sack of collars",
+          "trigger": {
+            "type": "interact",
+            "target": "sack"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "heli",
+      "trigger": {
+        "type": "hour",
+        "hour": 8.6
+      },
+      "effects": [
+        {
+          "event": "helicopter_arrives"
+        }
+      ]
+    },
+    {
+      "id": "ravine_signs",
+      "trigger": {
+        "type": "reach",
+        "place": "ravine",
+        "radius": 100
+      },
+      "effects": [
+        {
+          "dialogue": "day09_signs"
+        }
+      ]
+    }
+  ],
+  "evening_call": "day09_evening",
+  "end": {
+    "text": "Sleep in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

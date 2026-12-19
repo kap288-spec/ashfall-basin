@@ -1,0 +1,104 @@
+{
+  "id": "day03_hollis",
+  "radio": false,
+  "start": "n11",
+  "nodes": {
+    "n01": {
+      "speaker": "hollis",
+      "text": "And if one of your collars ever slips, don't worry. Happens. Collars slip.",
+      "effects": [
+        {
+          "clue": "hollis_collars_slip"
+        },
+        {
+          "set": "invited_camp"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "hollis",
+      "text": "My nephew Jesse's running camp today. Come by for supper. He makes a mean chili.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "hollis",
+      "text": "Perfect. I'll stay well off those.",
+      "next": "n02"
+    },
+    "n05": {
+      "speaker": "hollis",
+      "text": "Fair enough. A tech with secrets. I like that.",
+      "next": "n02"
+    },
+    "n06": {
+      "speaker": "hollis",
+      "text": "Ha. Private. Alright.",
+      "next": "n02"
+    },
+    "n03": {
+      "speaker": "hollis",
+      "text": "Just so I know.",
+      "choices": [
+        {
+          "text": "Ledge, log crossing and the gravel bar below the falls.",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "told_hollis_cams"
+            },
+            {
+              "clue": "hollis_asked_cams"
+            }
+          ]
+        },
+        {
+          "text": "Just the usual spots.",
+          "next": "n05",
+          "effects": [
+            {
+              "clue": "hollis_asked_cams"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n06",
+          "effects": [
+            {
+              "clue": "hollis_asked_cams"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 8,
+      "timeout_next": "n06"
+    },
+    "n07": {
+      "speaker": "hollis",
+      "text": "You're putting cameras up? Where? I'll steer my clients clear. Wouldn't want to ruin your shots.",
+      "next": "n03"
+    },
+    "n08": {
+      "speaker": "hollis",
+      "text": "Ruth's a peach. Mind the log crossing up the gorge. Wet moss, and I've lost two cameras there.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "cal",
+      "text": "Ruth said you'd be around.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "hollis",
+      "text": "Elk, moose, sunsets, the occasional wolf track. Folks pay for the dream.",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "hollis",
+      "text": "Morning! You'll be Cal. Hollis Pike. I run photography trips through here.",
+      "next": "n10"
+    }
+  }
+}

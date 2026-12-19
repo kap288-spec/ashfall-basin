@@ -1,0 +1,86 @@
+{
+  "id": "day05_kessler",
+  "radio": true,
+  "start": "n10",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Three days out. Ruth said he's been three days out for weeks.",
+      "effects": [
+        {
+          "clue": "kessler_delay"
+        },
+        {
+          "note": "Kessler is slow. Is he busy, or is he looking away?"
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "kessler",
+      "text": "Do that. And Cal, don't go looking for trouble.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "kessler",
+      "text": "I know. It's all I've got.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "kessler",
+      "text": "Still there? I'll call back.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "kessler",
+      "text": "Send me everything you have.",
+      "choices": [
+        {
+          "text": "I'll send the photos tonight.",
+          "next": "n03",
+          "effects": [
+            {
+              "set": "sent_kessler_photos"
+            }
+          ]
+        },
+        {
+          "text": "Three days is too slow.",
+          "next": "n04"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "kessler",
+      "text": "I cover five counties alone, son. I can't open a case on a hunch.",
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "That's a long time for four paws in a bread bag.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "kessler",
+      "text": "I got Ruth's message. I'm three days out. Maybe four.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "cal",
+      "text": "Cal Navarro. I found a bait pile and a cut collar on the burn.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "kessler",
+      "text": "Warden Kessler. Dale Kessler. You're the tech Dr. Okafor mentioned?",
+      "next": "n09"
+    }
+  }
+}

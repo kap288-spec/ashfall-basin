@@ -1,0 +1,78 @@
+{
+  "id": "day04_evening",
+  "radio": true,
+  "start": "n09",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Tomorrow you collect the camera cards and some scat. Priya will walk you through the samples.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "I'll make the call. Leave Kessler to me.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "Ask the evidence first.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "I'm just asking.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Hollis? He's the best neighbor we have. Don't.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "Cal. I know. Me too.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "What do we do?",
+      "choices": [
+        {
+          "text": "We call Kessler tonight.",
+          "next": "n03",
+          "effects": [
+            {
+              "set": "pushed_kessler"
+            }
+          ]
+        },
+        {
+          "text": "Could it be Hollis?",
+          "next": "n06",
+          "effects": [
+            {
+              "set": "suspected_hollis_early"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n07",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n07"
+    },
+    "n08": {
+      "speaker": "cal",
+      "text": "Someone who wants the wolves gone and wants proof.",
+      "next": "n02"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "I've been looking at your photos for an hour. Paws in a bag. Who does that?",
+      "next": "n08"
+    }
+  }
+}

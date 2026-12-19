@@ -1,0 +1,106 @@
+{
+  "id": "day09_evening",
+  "radio": true,
+  "start": "n12",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Whatever you do next, be careful. Please.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "Because I was afraid of the answer.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Then why didn't you ask about Danny?",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Yes. The sponsor asked. I said fine. I didn't know about any killings. I swear on this project.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "I'll talk when you stop accusing.",
+      "next": "n01"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "That's not fair. And you know it.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "Cal? ... Good night, then.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "Silence. Then, carefully.",
+      "choices": [
+        {
+          "text": "Ruth, I read the emails. You agreed to hold the den.",
+          "next": "n05",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": 1
+            },
+            {
+              "set": "confronted_ruth"
+            }
+          ]
+        },
+        {
+          "text": "You helped bury Danny.",
+          "next": "n07",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": -2
+            },
+            {
+              "set": "accused_ruth"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n08",
+          "effects": [
+            {
+              "set": "kept_emails_secret"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 15,
+      "timeout_next": "n08"
+    },
+    "n09": {
+      "speaker": "cal",
+      "text": "And the emails in the binder.",
+      "next": "n02"
+    },
+    "n10": {
+      "speaker": "ruth",
+      "text": "...Oh my God.",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "cal",
+      "text": "I found the ravine. Five wolves.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "ruth",
+      "text": "Cal? You went quiet on the channel. Are you okay?",
+      "next": "n11"
+    }
+  }
+}

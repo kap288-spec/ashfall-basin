@@ -1,0 +1,22 @@
+{
+  "id": "day04_ravens",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Ravens circle like that over something dead.",
+      "effects": [
+        {
+          "note": "Ravens circling over the burn's edge. Something is dead out there."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Ravens. A dozen of them, circling low over the burn's edge.",
+      "next": "n01"
+    }
+  }
+}

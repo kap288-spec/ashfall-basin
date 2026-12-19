@@ -1,0 +1,32 @@
+{
+  "id": "day07_notebook",
+  "radio": false,
+  "start": "n04",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "The handwriting. I know it from the logbook. It isn't the same hand as 'Danny out Aug 14.'",
+      "effects": [
+        {
+          "note": "Danny's notebook: bait sites, an unreported den, 'H.P.?' and 'R. asked me to hold the den.' The logbook's last line is in a different hand."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "'H.P.?' beside two of the bait sites. 'R. asked me to hold the den until after the vote. Why?'",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "Maps. Bait sites marked in red. A den circled at Elk Wallow's north rim, with a question mark.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Behind the loose board: a waterproof notebook. D. AMES on the cover.",
+      "next": "n03"
+    }
+  }
+}

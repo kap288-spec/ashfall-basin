@@ -1,0 +1,27 @@
+{
+  "id": "day04_collar",
+  "radio": false,
+  "start": "n03",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "A bear doesn't carry a knife.",
+      "effects": [
+        {
+          "note": "AF-5's collar strap was cut, not chewed."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "It's cut. Straight through.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "AF-5's collar. The strap isn't chewed or torn.",
+      "next": "n02"
+    }
+  }
+}

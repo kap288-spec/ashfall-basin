@@ -1,0 +1,25 @@
+{
+  "id": "day02_cross",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "She's alive, she's moving, and she's got a den somewhere close.",
+      "effects": [
+        {
+          "clue": "af2_position"
+        },
+        {
+          "note": "AF-2's bearings cross near the north rim of Elk Wallow. The den is somewhere up there."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Three lines on my map, all crossing over the north rim of Elk Wallow.",
+      "next": "n01"
+    }
+  }
+}

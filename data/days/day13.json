@@ -1,0 +1,263 @@
+{
+  "day": 13,
+  "date": "September 27 to 28",
+  "card": "Day 13 · September 27 to 28",
+  "subtitle": "Widow's Pass",
+  "start_place": "june_cabin",
+  "start_hour": 6.0,
+  "end_hour": 22.0,
+  "weather": "blizzard",
+  "music": "tense",
+  "items": [
+    "map",
+    "compass",
+    "headlamp",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "satellite_messenger"
+  ],
+  "on_start": [
+    {
+      "dialogue": "day13_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "npc",
+      "id": "rook",
+      "place": "pass_trail",
+      "talk": "day13_rook",
+      "look": "hermit"
+    },
+    {
+      "type": "animal",
+      "kind": "grizzly",
+      "id": "m31",
+      "place": "frozen_elk",
+      "state": "feeding",
+      "encounter": "final_bear"
+    },
+    {
+      "type": "prop",
+      "scene": "snowed_elk",
+      "place": "frozen_elk",
+      "id": "elk",
+      "interact": "Look at the elk",
+      "effects": [
+        {
+          "note": "An elk frozen in the snow, half eaten."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "animal",
+      "kind": "raven_flock",
+      "id": "final_ravens",
+      "place": "frozen_elk",
+      "state": "unaware"
+    },
+    {
+      "type": "animal",
+      "kind": "elk",
+      "id": "wallow_elk",
+      "place": "elk_wallow",
+      "state": "unaware"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "pass",
+      "text": "Cross Widow's Pass",
+      "steps": [
+        {
+          "text": "Cross Elk Wallow in the whiteout",
+          "trigger": {
+            "type": "reach",
+            "place": "elk_wallow",
+            "radius": 40
+          }
+        },
+        {
+          "text": "Climb the switchbacks to the pass trail",
+          "trigger": {
+            "type": "reach",
+            "place": "pass_trail",
+            "radius": 20
+          }
+        },
+        {
+          "text": "Talk to Rook",
+          "trigger": {
+            "type": "talk",
+            "npc": "rook"
+          }
+        },
+        {
+          "text": "Pass the frozen elk",
+          "trigger": {
+            "type": "reach",
+            "place": "frozen_elk",
+            "radius": 70
+          }
+        },
+        {
+          "text": "Survive M-31",
+          "trigger": {
+            "type": "survive",
+            "encounter": "final_bear"
+          }
+        },
+        {
+          "text": "Cross the cornice",
+          "trigger": {
+            "type": "reach",
+            "place": "cornice",
+            "radius": 25
+          }
+        },
+        {
+          "text": "Reach the saddle",
+          "trigger": {
+            "type": "reach",
+            "place": "pass_top",
+            "radius": 15
+          },
+          "effects": [
+            {
+              "dialogue": "day13_report"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "elk_bugle",
+      "trigger": {
+        "type": "reach",
+        "place": "elk_wallow",
+        "radius": 120
+      },
+      "effects": [
+        {
+          "dialogue": "day13_elk_sign"
+        }
+      ]
+    },
+    {
+      "id": "tracks",
+      "trigger": {
+        "type": "reach",
+        "place": "pass_trail",
+        "radius": 90
+      },
+      "effects": [
+        {
+          "hint": "Huge bloody tracks cross the trail, and ravens circle ahead. M-31 is near."
+        }
+      ]
+    },
+    {
+      "id": "elk_scene",
+      "trigger": {
+        "type": "reach",
+        "place": "frozen_elk",
+        "radius": 90
+      },
+      "effects": [
+        {
+          "dialogue": "day13_elk"
+        }
+      ]
+    },
+    {
+      "id": "rook_bear",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day13_elk"
+      },
+      "effects": [
+        {
+          "dialogue": "day13_rook_bear"
+        }
+      ],
+      "if": {
+        "stat": "rook_trust",
+        "min": 4
+      }
+    },
+    {
+      "id": "bear_alone",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day13_elk"
+      },
+      "effects": [
+        {
+          "dialogue": "day13_bear_alone"
+        }
+      ],
+      "if": {
+        "stat": "rook_trust",
+        "min": 0,
+        "max": 3
+      }
+    },
+    {
+      "id": "cornice_roped",
+      "trigger": {
+        "type": "reach",
+        "place": "cornice",
+        "radius": 25
+      },
+      "effects": [
+        {
+          "event": "cornice_break"
+        },
+        {
+          "dialogue": "day13_cornice_roped"
+        }
+      ],
+      "if": {
+        "flag": "rook_guides"
+      }
+    },
+    {
+      "id": "cornice_slide",
+      "trigger": {
+        "type": "reach",
+        "place": "cornice",
+        "radius": 25
+      },
+      "effects": [
+        {
+          "event": "cornice_break"
+        },
+        {
+          "dialogue": "day13_cornice_slide"
+        }
+      ],
+      "if": {
+        "not_flags": [
+          "rook_guides"
+        ]
+      }
+    }
+  ],
+  "end": {
+    "text": "Send the report",
+    "trigger": {
+      "type": "dialogue_done",
+      "id": "day13_report"
+    },
+    "effects": [
+      {
+        "ending": true
+      }
+    ]
+  }
+}

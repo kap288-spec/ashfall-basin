@@ -1,0 +1,188 @@
+{
+  "day": 3,
+  "date": "July 3",
+  "card": "Day 3 · July 3",
+  "subtitle": "The gorge cameras",
+  "start_place": "cabin_porch",
+  "start_hour": 7.5,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "uneasy",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray"
+  ],
+  "on_start": [
+    {
+      "item": "camera"
+    },
+    {
+      "item": "bear_spray"
+    },
+    {
+      "dialogue": "day03_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "npc",
+      "id": "hollis",
+      "place": "gorge_mouth",
+      "talk": "day03_hollis",
+      "look": "outfitter"
+    },
+    {
+      "type": "npc",
+      "id": "jesse",
+      "place": "outfitter_camp",
+      "talk": "day03_jesse",
+      "look": "young_man"
+    },
+    {
+      "type": "prop",
+      "scene": "trail_camera",
+      "place": "gorge_cam_1",
+      "id": "cam1",
+      "interact": "Set the trail camera",
+      "effects": [
+        {
+          "set": "cam1_set"
+        },
+        {
+          "note": "Camera 1: lower gorge ledge. Chest height, angled across the game trail."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "trail_camera",
+      "place": "gorge_cam_2",
+      "id": "cam2",
+      "interact": "Set the trail camera",
+      "effects": [
+        {
+          "set": "cam2_set"
+        },
+        {
+          "note": "Camera 2: log crossing. Wet moss on everything."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "trail_camera",
+      "place": "gorge_cam_3",
+      "id": "cam3",
+      "interact": "Set the trail camera",
+      "effects": [
+        {
+          "set": "cam3_set"
+        },
+        {
+          "note": "Camera 3: gravel bar below the waterfall."
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "rifle_shell",
+      "place": "outfitter_camp",
+      "id": "shell_camp",
+      "interact": "Pick up the brass",
+      "effects": [
+        {
+          "dialogue": "day03_shell"
+        }
+      ],
+      "once": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "cameras",
+      "text": "Set three trail cameras in the gorge",
+      "steps": [
+        {
+          "text": "Say hello to Hollis at the gorge mouth",
+          "trigger": {
+            "type": "talk",
+            "npc": "hollis"
+          }
+        },
+        {
+          "text": "Set camera 1 on the lower ledge",
+          "trigger": {
+            "type": "interact",
+            "target": "cam1"
+          }
+        },
+        {
+          "text": "Set camera 2 at the log crossing",
+          "trigger": {
+            "type": "interact",
+            "target": "cam2"
+          }
+        },
+        {
+          "text": "Set camera 3 on the gravel bar",
+          "trigger": {
+            "type": "interact",
+            "target": "cam3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "supper",
+      "text": "Visit Hollis's outfitter camp",
+      "steps": [
+        {
+          "text": "Walk to the outfitter camp",
+          "trigger": {
+            "type": "reach",
+            "place": "outfitter_camp",
+            "radius": 25
+          }
+        },
+        {
+          "text": "Talk to Jesse",
+          "trigger": {
+            "type": "talk",
+            "npc": "jesse"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "mortality",
+      "trigger": {
+        "type": "hour",
+        "hour": 17.0
+      },
+      "effects": [
+        {
+          "dialogue": "day03_mortality"
+        }
+      ]
+    }
+  ],
+  "evening_call": "day03_evening",
+  "end": {
+    "text": "Sleep in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

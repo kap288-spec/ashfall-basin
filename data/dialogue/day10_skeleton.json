@@ -1,0 +1,25 @@
+{
+  "id": "day10_skeleton",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "1931. June's brother. He's been here the whole time.",
+      "effects": [
+        {
+          "clue": "miner_skeleton"
+        },
+        {
+          "note": "The miner under the timbers must be Walter Whitlock, June's brother. He has been here since 1931."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "A skeleton pinned under collapsed timbers, one hand still on a tin.",
+      "next": "n01"
+    }
+  }
+}

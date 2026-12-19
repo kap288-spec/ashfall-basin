@@ -1,0 +1,106 @@
+{
+  "id": "day05_theomara",
+  "radio": false,
+  "start": "n12",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Hang it high, away from the tent. If you see him, go slow and make noise.",
+      "effects": [
+        {
+          "note": "Theo has been feeding a bear granola to photograph it. Mara is scared."
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "theo",
+      "text": "Fine. Fine, you two ganging up on me.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "mara",
+      "text": "Thank you. See, Theo?",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "theo",
+      "text": "Relax, it's just a big dog.",
+      "next": "n01"
+    },
+    "n06": {
+      "speaker": "mara",
+      "text": "Please don't say that.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "mara",
+      "text": "You're not going to say anything?",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Theo grins.",
+      "choices": [
+        {
+          "text": "That bear isn't tame. Hang the food and move camp.",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "warned_theo"
+            },
+            {
+              "clue": "theo_feeding_bear"
+            }
+          ]
+        },
+        {
+          "text": "It's your funeral.",
+          "next": "n06",
+          "effects": [
+            {
+              "clue": "theo_feeding_bear"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n07",
+          "effects": [
+            {
+              "clue": "theo_feeding_bear"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n07"
+    },
+    "n08": {
+      "speaker": "mara",
+      "text": "I told him no. Every night I tell him no.",
+      "next": "n02"
+    },
+    "n09": {
+      "speaker": "theo",
+      "text": "Yeah, he's basically tame! There's a bear that comes by every evening. Great shots.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "cal",
+      "text": "I'm just checking in. I saw your tent from the trail. Your food is inside.",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "mara",
+      "text": "Hi. We're not doing anything wrong. We have a permit.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "theo",
+      "text": "Hey! Ranger? Wolf tech? Look, Mara, a real scientist.",
+      "next": "n11"
+    }
+  }
+}

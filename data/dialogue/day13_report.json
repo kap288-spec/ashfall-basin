@@ -1,0 +1,255 @@
+{
+  "id": "day13_report",
+  "radio": true,
+  "start": "n25",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "The storm is lifting off the basin.",
+      "effects": [
+        {
+          "note": "The storm broke over the pass. The valley is white and silent."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "danny",
+      "text": "The sky's clearing. Look.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "bo",
+      "text": "We have eyes on the saddle. Stay put.",
+      "if": {
+        "not_flags": [
+          "bo_late"
+        ]
+      },
+      "else": "n02",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "bo",
+      "text": "We're twenty minutes late. The road is a mess. Hold on.",
+      "effects": [
+        {
+          "set": "bo_late"
+        }
+      ],
+      "if": {
+        "flag": "saved_hollis",
+        "not_flags": [
+          "june_shelter"
+        ]
+      },
+      "else": "n03",
+      "next": "n03"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Cal, no...",
+      "if": {
+        "not_flags": [
+          "ruth_confessed"
+        ]
+      },
+      "else": "n04",
+      "next": "n04"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "...Right call. I'll resign.",
+      "if": {
+        "flag": "ruth_confessed"
+      },
+      "else": "n06",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "kessler",
+      "text": "Understood. I'll make the arrests.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "Thank you, Cal. I won't forget it.",
+      "next": "n04"
+    },
+    "n10": {
+      "speaker": "kessler",
+      "text": "Understood. The emails stay out of it.",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "cal",
+      "text": "Just come get us.",
+      "next": "n04"
+    },
+    "n12": {
+      "speaker": "kessler",
+      "text": "Cal? Say again?",
+      "next": "n11"
+    },
+    "n13": {
+      "speaker": "kessler",
+      "text": "Cal? Do you copy? Cal?",
+      "next": "n04"
+    },
+    "n05": {
+      "speaker": "kessler",
+      "text": "Choose.",
+      "choices": [
+        {
+          "text": "Everything. The evidence and Ruth's emails.",
+          "next": "n08",
+          "effects": [
+            {
+              "set": "report_hollis"
+            },
+            {
+              "set": "report_emails"
+            }
+          ],
+          "if": {
+            "clue": "ruth_emails"
+          }
+        },
+        {
+          "text": "The case against Hollis and Ridgeline. Leave Ruth's emails out.",
+          "next": "n10",
+          "effects": [
+            {
+              "set": "report_hollis"
+            },
+            {
+              "set": "kept_ruth_emails_out"
+            }
+          ]
+        },
+        {
+          "text": "Nothing. Get Danny home.",
+          "next": "n12",
+          "effects": [
+            {
+              "set": "go_silent"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n13",
+          "effects": [
+            {
+              "set": "go_silent"
+            },
+            {
+              "set": "froze_on_report"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 25,
+      "timeout_next": "n13"
+    },
+    "n14": {
+      "speaker": "kessler",
+      "text": "What do you want to report, Cal?",
+      "next": "n05"
+    },
+    "n15": {
+      "speaker": "ruth",
+      "text": "Do what you think is right.",
+      "if": {
+        "stat": "ruth_trust",
+        "min": 0,
+        "max": 1
+      },
+      "else": "n14",
+      "next": "n14"
+    },
+    "n16": {
+      "speaker": "ruth",
+      "text": "Cal... I'd ask you to leave my emails out. I don't deserve to ask.",
+      "if": {
+        "stat": "ruth_trust",
+        "min": 2,
+        "max": 3
+      },
+      "else": "n15",
+      "next": "n15"
+    },
+    "n17": {
+      "speaker": "ruth",
+      "text": "Cal, send all of it. The emails too. I'll stand behind every word.",
+      "effects": [
+        {
+          "set": "ruth_confessed"
+        }
+      ],
+      "if": {
+        "stat": "ruth_trust",
+        "min": 4
+      },
+      "else": "n16",
+      "next": "n16"
+    },
+    "n18": {
+      "speaker": "cal",
+      "text": "Silo Varga admits the flight log was faked.",
+      "if": {
+        "flag": "silo_confessed"
+      },
+      "else": "n17",
+      "next": "n17"
+    },
+    "n19": {
+      "speaker": "cal",
+      "text": "Caleb Ward gave me Ridgeline's emails.",
+      "if": {
+        "flag": "caleb_gave_emails"
+      },
+      "else": "n18",
+      "next": "n18"
+    },
+    "n20": {
+      "speaker": "cal",
+      "text": "Jesse Pike will testify.",
+      "if": {
+        "flag": "jesse_witness"
+      },
+      "else": "n19",
+      "next": "n19"
+    },
+    "n21": {
+      "speaker": "cal",
+      "text": "Hollis confessed on tape. Grant paid him.",
+      "if": {
+        "flag": "saved_hollis"
+      },
+      "else": "n20",
+      "next": "n20"
+    },
+    "n22": {
+      "speaker": "cal",
+      "text": "Paws in a bread bag. Bait piles. Preservatives in the scat. Danny's photos. He's alive. He's with me.",
+      "next": "n21"
+    },
+    "n23": {
+      "speaker": "kessler",
+      "text": "Cal. Dale Kessler. Tell me what you've got.",
+      "next": "n22"
+    },
+    "n24": {
+      "speaker": "bo",
+      "text": "Bo here. We're at the north gate. Kessler's with me. Ruth's on the relay.",
+      "next": "n23"
+    },
+    "n25": {
+      "speaker": "cal",
+      "text": "Messenger's got sky. One bar. Bo, Kessler, anyone?",
+      "next": "n24"
+    }
+  }
+}

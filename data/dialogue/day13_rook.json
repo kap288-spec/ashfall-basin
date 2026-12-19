@@ -1,0 +1,100 @@
+{
+  "id": "day13_rook",
+  "radio": false,
+  "start": "n09",
+  "nodes": {
+    "n01": {
+      "speaker": "rook",
+      "text": "Not my road. Mine is another.",
+      "if": {
+        "stat": "rook_trust",
+        "min": 0,
+        "max": 3
+      },
+      "end": true,
+      "else": "n_end"
+    },
+    "n02": {
+      "speaker": "rook",
+      "text": "If he comes, I will go to him.",
+      "if": {
+        "stat": "rook_trust",
+        "min": 4
+      },
+      "else": "n01",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "danny",
+      "text": "Rook. Come with us.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "rook",
+      "text": "His tracks circle the trail. Ravens are black on the snow. He is close.",
+      "effects": [
+        {
+          "hint": "Bloody tracks circle the trail. Ravens ahead. Ready your bear spray."
+        },
+        {
+          "music": "tense"
+        }
+      ],
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "rook",
+      "text": "Ahead, the old bear sits on an elk. Wounded. Starving. Dangerous.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "rook",
+      "text": "The trail is the only road. You will not get another.",
+      "if": {
+        "stat": "rook_trust",
+        "min": 0,
+        "max": 2
+      },
+      "else": "n05",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "rook",
+      "text": "Follow the rock, not the snow. I know a way along the shoulder.",
+      "if": {
+        "stat": "rook_trust",
+        "min": 3
+      },
+      "else": "n06",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "rook",
+      "text": "You did not. Good.",
+      "effects": [
+        {
+          "set": "rook_guides"
+        },
+        {
+          "clue": "rook_route_known"
+        }
+      ],
+      "if": {
+        "stat": "rook_trust",
+        "min": 3
+      },
+      "else": "n07",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "rook",
+      "text": "I said go home.",
+      "next": "n08"
+    },
+    "n_end": {
+      "speaker": "cal",
+      "text": "...",
+      "end": true
+    }
+  }
+}

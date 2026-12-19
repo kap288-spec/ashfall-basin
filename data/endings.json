@@ -1,0 +1,198 @@
+{
+  "endings": [
+    {
+      "id": "report_everything",
+      "title": "Report everything",
+      "if": {
+        "flags": [
+          "report_emails",
+          "report_hollis"
+        ]
+      },
+      "cards": [
+        "Cal sent it all: the paws, the lab report, Danny's photos and Ruth's emails.",
+        "Warden Kessler drove through the night. By morning he held Hollis's rifle and a warrant for Ridgeline's office.",
+        "The Elk Wallow den was listed. The lease died in committee.",
+        "Ruth resigned the day the emails went public. She called Cal once. 'Right call,' she said. It sounded like grief.",
+        "Grant Sorensen was arrested at the trailhead, in a pressed jacket, still smiling."
+      ]
+    },
+    {
+      "id": "protect_ruth",
+      "title": "Protect Ruth",
+      "if": {
+        "flags": [
+          "report_hollis"
+        ],
+        "not_flags": [
+          "report_emails"
+        ]
+      },
+      "cards": [
+        "Cal sent the case against Hollis and Ridgeline's fixer. The emails stayed in the notebook.",
+        "Hollis was charged. Ridgeline's lawyers called it a rogue contractor.",
+        "The project found new funding by spring. The den was never officially listed.",
+        "Grant shook Cal's hand at the trailhead. 'Good judgment,' he said.",
+        "Ruth never asked what was left out. Cal never said."
+      ]
+    },
+    {
+      "id": "go_silent",
+      "title": "Go silent",
+      "cards": [
+        "Cal sent nothing. Danny slept in a hospital bed, and no one asked how he was found.",
+        "Ridgeline's lease passed that winter.",
+        "Next spring, Cal turned a receiver toward the basin from the road and tuned to AF-2.",
+        "One long tone. A mortality signal.",
+        "Then nothing."
+      ]
+    }
+  ],
+  "epilogue": [
+    {
+      "if": {},
+      "card": "Danny walked again by spring. He and Cal never talk about the mine."
+    },
+    {
+      "if": {
+        "flag": "saved_hollis",
+        "not_flags": [
+          "go_silent"
+        ]
+      },
+      "card": "Hollis lived. He lost the use of an arm and told a judge everything."
+    },
+    {
+      "if": {
+        "flag": "hollis_dead",
+        "not_flags": [
+          "go_silent"
+        ]
+      },
+      "card": "Hollis never stood trial. M-31 was never seen again."
+    },
+    {
+      "if": {
+        "flag": "jesse_witness",
+        "not_flags": [
+          "go_silent"
+        ]
+      },
+      "card": "Jesse Pike testified. Cal wrote him a reference for the community college."
+    },
+    {
+      "if": {
+        "flag": "jesse_fled",
+        "not_flags": [
+          "go_silent",
+          "jesse_witness"
+        ]
+      },
+      "card": "Jesse left town before the trial. Nobody has found him."
+    },
+    {
+      "if": {
+        "flag": "caleb_gave_emails",
+        "not_flags": [
+          "go_silent"
+        ]
+      },
+      "card": "Caleb Ward's emails brought down Ridgeline's board."
+    },
+    {
+      "if": {
+        "flag": "caleb_tipped_hollis",
+        "not_flags": [
+          "go_silent"
+        ]
+      },
+      "card": "Caleb Ward kept quiet. He lost his job anyway."
+    },
+    {
+      "if": {
+        "flag": "silo_confessed"
+      },
+      "card": "Silo amended his flight log. He stopped talking about the moon for almost a month."
+    },
+    {
+      "if": {
+        "flag": "june_shelter"
+      },
+      "card": "June buried Walter beside her husband in the spring. She sang badly, on purpose."
+    },
+    {
+      "if": {
+        "flag": "june_refused"
+      },
+      "card": "June buried Walter in the spring. She did not invite Cal."
+    },
+    {
+      "if": {
+        "flag": "rook_sacrificed"
+      },
+      "card": "Rook's cabin stood empty. Ravens sat on the roof all winter. June rang his chimes."
+    },
+    {
+      "if": {
+        "not_flags": [
+          "rook_sacrificed"
+        ]
+      },
+      "card": "Rook came down once in spring, for tea. He still lives with the ravens."
+    },
+    {
+      "if": {
+        "flag": "bo_knows_truth"
+      },
+      "card": "Bo Tran's statement cleared Rook's name. The hiker's death was ruled an accident, thirty years late."
+    },
+    {
+      "if": {
+        "flag": "priya_data_safe",
+        "not_flags": [
+          "go_silent"
+        ]
+      },
+      "card": "Priya's lab report was the first thing the court read."
+    },
+    {
+      "if": {
+        "not_flags": [
+          "priya_data_safe",
+          "go_silent"
+        ]
+      },
+      "card": "Priya's files vanished. She started over, afraid."
+    },
+    {
+      "if": {
+        "flags": [
+          "ruth_confessed",
+          "report_emails"
+        ]
+      },
+      "card": "Ruth testified. She answered every question herself."
+    },
+    {
+      "if": {
+        "flag": "bo_late"
+      },
+      "card": "Bo's team reached the saddle after dark. Cal lost two toes. Danny lost none."
+    },
+    {
+      "if": {
+        "flag": "report_emails"
+      },
+      "card": "AF-2 raised four pups on a den that is protected for good."
+    },
+    {
+      "if": {
+        "flag": "report_hollis",
+        "not_flags": [
+          "report_emails"
+        ]
+      },
+      "card": "AF-2 raised four pups on a den that is still off the books."
+    }
+  ]
+}

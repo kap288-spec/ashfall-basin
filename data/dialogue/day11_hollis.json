@@ -1,0 +1,298 @@
+{
+  "id": "day11_hollis",
+  "radio": false,
+  "start": "n30",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "It's over for tonight.",
+      "effects": [
+        {
+          "set": "day11_resolved"
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "Three hours later, Silo's chopper lifts him out.",
+      "effects": [
+        {
+          "set": "saved_hollis"
+        },
+        {
+          "card": "Hours later"
+        },
+        {
+          "time": 23.5
+        },
+        {
+          "note": "I saved Hollis. He confessed. It cost me hours and gauze."
+        }
+      ],
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "hollis",
+      "text": "Don't hurt Jesse. He's just a kid.",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "Say it again. I'm recording.",
+      "effects": [
+        {
+          "clue": "hollis_confession"
+        }
+      ],
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "hollis",
+      "text": "I'd have shot you too. I'm sorry.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "hollis",
+      "text": "Grant paid me. Ridgeline. Five wolves, cash. I shot them.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "cal",
+      "text": "Pressure on what I can. I use gauze from my kit.",
+      "effects": [
+        {
+          "add": "supplies",
+          "value": -1
+        }
+      ],
+      "if": {
+        "stat": "supplies",
+        "min": 1
+      },
+      "else": "n07",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "cal",
+      "text": "Hollis! Stay with me. I've got you.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "cal",
+      "text": "Behind me the screaming stops.",
+      "effects": [
+        {
+          "set": "left_hollis"
+        },
+        {
+          "set": "hollis_dead"
+        },
+        {
+          "note": "I left Hollis. The bear took him."
+        }
+      ],
+      "next": "n01"
+    },
+    "n11": {
+      "speaker": "cal",
+      "text": "I run. I hate that I run.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "cal",
+      "text": "Then I run.",
+      "effects": [
+        {
+          "set": "left_hollis"
+        },
+        {
+          "set": "hollis_dead"
+        },
+        {
+          "note": "I froze. Then I ran. Hollis didn't make it."
+        }
+      ],
+      "next": "n01"
+    },
+    "n13": {
+      "speaker": "cal",
+      "text": "I can't move. The beam shakes.",
+      "next": "n12"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "He's breathing. I can hear it.",
+      "choices": [
+        {
+          "text": "Go to him.",
+          "next": "n09",
+          "effects": [
+            {
+              "set": "chose_save_hollis"
+            }
+          ]
+        },
+        {
+          "text": "Run.",
+          "next": "n11"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n13",
+          "silent": true
+        }
+      ],
+      "timeout": 12,
+      "timeout_next": "n13"
+    },
+    "n14": {
+      "speaker": "cal",
+      "text": "My flashlight finds a boot. A rifle. I stop looking.",
+      "next": "n02"
+    },
+    "n15": {
+      "speaker": "cal",
+      "text": "Then nothing. Just wind.",
+      "effects": [
+        {
+          "set": "m31_wounded"
+        }
+      ],
+      "next": "n14"
+    },
+    "n16": {
+      "speaker": "cal",
+      "text": "The bear roars. Branches snap. Hollis screams.",
+      "effects": [
+        {
+          "event": "hollis_mauled"
+        }
+      ],
+      "next": "n15"
+    },
+    "n17": {
+      "speaker": "hollis",
+      "text": "I'm not holding still for a bear.",
+      "effects": [
+        {
+          "event": "gunshot"
+        }
+      ],
+      "next": "n16"
+    },
+    "n18": {
+      "speaker": "cal",
+      "text": "It's the bait. It's him. M-31. Hold still, Hollis.",
+      "next": "n17"
+    },
+    "n19": {
+      "speaker": "hollis",
+      "text": "Quiet. What's that smell?",
+      "next": "n18"
+    },
+    "n20": {
+      "speaker": "cal",
+      "text": "Hollis. Don't shoot. Back away.",
+      "next": "n19"
+    },
+    "n21": {
+      "speaker": "cal",
+      "text": "Huff. Jaw popping. In the dark behind him.",
+      "next": "n20"
+    },
+    "n23": {
+      "speaker": "hollis",
+      "text": "Not tonight.",
+      "next": "n21"
+    },
+    "n24": {
+      "speaker": "hollis",
+      "text": "No he doesn't. He doesn't know a thing.",
+      "next": "n21"
+    },
+    "n25": {
+      "speaker": "hollis",
+      "text": "Smart.",
+      "next": "n21"
+    },
+    "n22": {
+      "speaker": "hollis",
+      "text": "I'd hate for this to be an accident.",
+      "choices": [
+        {
+          "text": "Put the rifle down, Hollis.",
+          "next": "n23",
+          "effects": [
+            {
+              "set": "confronted_hollis"
+            }
+          ]
+        },
+        {
+          "text": "Kessler knows everything.",
+          "next": "n24",
+          "effects": [
+            {
+              "set": "confronted_hollis"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing. Keep your hands up.",
+          "next": "n25",
+          "silent": true
+        }
+      ],
+      "timeout": 8,
+      "timeout_next": "n25"
+    },
+    "n26": {
+      "speaker": "hollis",
+      "text": "It was. Ridgeline pays me to keep this basin quiet. Wolves, techs, whatever's in the way.",
+      "next": "n22"
+    },
+    "n27": {
+      "speaker": "cal",
+      "text": "That was a warning shot.",
+      "next": "n26"
+    },
+    "n28": {
+      "speaker": "hollis",
+      "text": "Jesse says you've been asking questions.",
+      "if": {
+        "flag": "jesse_fled"
+      },
+      "else": "n27",
+      "next": "n27"
+    },
+    "n29": {
+      "speaker": "hollis",
+      "text": "Caleb tells me you've been busy.",
+      "effects": [
+        {
+          "add": "supplies",
+          "value": -1
+        },
+        {
+          "note": "Hollis hit me as he arrived. He knew I was coming."
+        }
+      ],
+      "if": {
+        "flag": "caleb_tipped_hollis"
+      },
+      "else": "n28",
+      "next": "n28"
+    },
+    "n30": {
+      "speaker": "hollis",
+      "text": "Evening, Cal. Funny place for a hike.",
+      "effects": [
+        {
+          "event": "gunshot"
+        }
+      ],
+      "next": "n29"
+    }
+  }
+}

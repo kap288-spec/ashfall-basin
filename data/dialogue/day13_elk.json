@@ -1,0 +1,34 @@
+{
+  "id": "day13_elk",
+  "radio": false,
+  "start": "n03",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "He lifts his head. Snow on his muzzle. Eyes on me.",
+      "effects": [
+        {
+          "clue": "frozen_elk_sign"
+        },
+        {
+          "hint": "Stand your ground. Spray when he's within 8 m. If he strikes, drop flat and cover your neck."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "M-31's bloody tracks circle it. A wound on his shoulder, from Hollis's bullet.",
+      "if": {
+        "flag": "m31_wounded"
+      },
+      "else": "n01",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "The elk is frozen mid-collapse in the snow, half-eaten.",
+      "next": "n02"
+    }
+  }
+}

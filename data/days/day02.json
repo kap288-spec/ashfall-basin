@@ -1,0 +1,232 @@
+{
+  "day": 2,
+  "date": "June 24",
+  "card": "Day 2 · June 24",
+  "subtitle": "Three ridges",
+  "start_place": "cabin_porch",
+  "start_hour": 7.0,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "calm",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn"
+  ],
+  "on_start": [
+    {
+      "item": "telemetry"
+    },
+    {
+      "item": "air_horn"
+    },
+    {
+      "dialogue": "day02_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "collar",
+      "id": "AF-2",
+      "place": "den",
+      "moving": true
+    },
+    {
+      "type": "animal",
+      "kind": "black_bear",
+      "id": "raid_bear",
+      "place": "meadow_creek",
+      "state": "unaware",
+      "encounter": "cabin_raid"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "telemetry",
+      "text": "Find AF-2 from three ridges",
+      "steps": [
+        {
+          "text": "Take three bearings on AF-2 from the ridges",
+          "trigger": {
+            "type": "telemetry",
+            "collar": "AF-2",
+            "bearings": 3
+          },
+          "effects": [
+            {
+              "dialogue": "day02_cross"
+            }
+          ]
+        },
+        {
+          "text": "Climb the north knoll to watch the wallow",
+          "trigger": {
+            "type": "reach",
+            "place": "ridge_north",
+            "radius": 20
+          }
+        },
+        {
+          "text": "Wait for dusk",
+          "trigger": {
+            "type": "hour",
+            "hour": 19.5
+          },
+          "effects": [
+            {
+              "event": "wolves_howl"
+            },
+            {
+              "dialogue": "day02_howl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "text": "Get through the night",
+      "steps": [
+        {
+          "text": "Turn in for the night",
+          "trigger": {
+            "type": "interact",
+            "target": "cabin_bed"
+          },
+          "effects": [
+            {
+              "card": "2 a.m."
+            },
+            {
+              "time": 2.0
+            },
+            {
+              "event": "black_bear_raid"
+            },
+            {
+              "dialogue": "day02_raid"
+            }
+          ]
+        },
+        {
+          "text": "Drive the black bear off",
+          "trigger": {
+            "type": "survive",
+            "encounter": "cabin_raid"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "west",
+      "trigger": {
+        "type": "reach",
+        "place": "ridge_west",
+        "radius": 30
+      },
+      "effects": [
+        {
+          "hint": "West bluff: take a bearing here. The beep is loudest toward the east."
+        }
+      ]
+    },
+    {
+      "id": "east",
+      "trigger": {
+        "type": "reach",
+        "place": "ridge_east",
+        "radius": 30
+      },
+      "effects": [
+        {
+          "hint": "East shoulder: heat shimmer off the burn. Take a second bearing, at least 40 m from the first."
+        }
+      ]
+    },
+    {
+      "id": "north",
+      "trigger": {
+        "type": "reach",
+        "place": "ridge_north",
+        "radius": 30
+      },
+      "effects": [
+        {
+          "hint": "North knoll: the last bearing. Look for where the lines cross on your map."
+        }
+      ]
+    },
+    {
+      "id": "bear_tracks",
+      "trigger": {
+        "type": "reach",
+        "place": "meadow_creek",
+        "radius": 45
+      },
+      "effects": [
+        {
+          "hint": "Fresh black bear tracks in the mud, wide pads and claws."
+        },
+        {
+          "note": "A black bear fishes the creek east of the cabin. Keep the porch clear."
+        }
+      ]
+    },
+    {
+      "id": "locker_scratches",
+      "trigger": {
+        "type": "reach",
+        "place": "food_locker",
+        "radius": 8
+      },
+      "effects": [
+        {
+          "note": "Fresh claw marks on the food locker's lid. It already checked."
+        }
+      ]
+    },
+    {
+      "id": "watcher",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day02_howl"
+      },
+      "effects": [
+        {
+          "event": "watcher_appears"
+        },
+        {
+          "dialogue": "day02_watcher"
+        }
+      ]
+    },
+    {
+      "id": "dusk_call",
+      "trigger": {
+        "type": "dialogue_done",
+        "id": "day02_watcher"
+      },
+      "effects": [
+        {
+          "dialogue": "day02_dusk"
+        }
+      ],
+      "if": {
+        "flag": "saw_watcher"
+      }
+    }
+  ],
+  "evening_call": "day02_night",
+  "end": {
+    "text": "Settle down after the raid",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "day03_shell",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Big caliber. The stamp on the base is worn, but readable.",
+      "effects": [
+        {
+          "clue": "rifle_shell_camp"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "A spent brass casing in the dirt by the corral.",
+      "next": "n01"
+    }
+  }
+}

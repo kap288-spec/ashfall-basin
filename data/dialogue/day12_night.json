@@ -1,0 +1,70 @@
+{
+  "id": "day12_night",
+  "radio": false,
+  "start": "n09",
+  "nodes": {
+    "n01": {
+      "speaker": "danny",
+      "text": "Then we've still got something to protect.",
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "AF-2. And the pups.",
+      "effects": [
+        {
+          "note": "Wolves howl close to the cabin in the storm. AF-2's pack still sings."
+        }
+      ],
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "danny",
+      "text": "Hear that? Wolves. They're close. They're still here.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Even then. I don't know yet.",
+      "effects": [
+        {
+          "event": "wolves_howl"
+        }
+      ],
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "danny",
+      "text": "Even if it's Ruth?",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "cal",
+      "text": "Then we tell the truth. Whatever it costs.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "danny",
+      "text": "It's freezing out here. My fingers don't work.",
+      "if": {
+        "flag": "night_in_cold"
+      },
+      "else": "n06",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "danny",
+      "text": "Tomorrow the pass. Rook's waiting. And then what?",
+      "if": {
+        "flag": "june_shelter"
+      },
+      "else": "n07",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "danny",
+      "text": "You gave me a bed. I haven't had one since August.",
+      "next": "n08"
+    }
+  }
+}

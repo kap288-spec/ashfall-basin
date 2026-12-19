@@ -1,0 +1,91 @@
+{
+  "id": "day03_jesse",
+  "radio": false,
+  "start": "n10",
+  "nodes": {
+    "n01": {
+      "speaker": "jesse",
+      "text": "Uncle Hollis will be back soon. You should probably go.",
+      "effects": [
+        {
+          "clue": "jesse_evasive"
+        },
+        {
+          "note": "Jesse won't meet my eyes. 'I don't go up the burn ridge anymore.'"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "jesse",
+      "text": "Forget it. I said nothing. Please.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "Anymore?",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "jesse",
+      "text": "I don't go up the burn ridge anymore.",
+      "next": "n03"
+    },
+    "n06": {
+      "speaker": "jesse",
+      "text": "Yeah. I do the horses. And the camp. Just that.",
+      "next": "n04"
+    },
+    "n07": {
+      "speaker": "jesse",
+      "text": "Fine. Just tired.",
+      "next": "n04"
+    },
+    "n08": {
+      "speaker": "jesse",
+      "text": "...",
+      "next": "n04"
+    },
+    "n05": {
+      "speaker": "jesse",
+      "text": "He stares into the pot.",
+      "choices": [
+        {
+          "text": "Long summer?",
+          "next": "n06",
+          "effects": [
+            {
+              "set": "kind_to_jesse"
+            }
+          ]
+        },
+        {
+          "text": "You okay?",
+          "next": "n07",
+          "effects": [
+            {
+              "set": "kind_to_jesse"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n08",
+          "silent": true
+        }
+      ],
+      "timeout": 8,
+      "timeout_next": "n08"
+    },
+    "n09": {
+      "speaker": "jesse",
+      "text": "Chili's on. It's, uh, not much.",
+      "next": "n05"
+    },
+    "n10": {
+      "speaker": "jesse",
+      "text": "Oh. Hi. Uncle Hollis said you might come.",
+      "next": "n09"
+    }
+  }
+}

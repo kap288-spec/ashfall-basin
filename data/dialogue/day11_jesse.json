@@ -1,0 +1,115 @@
+{
+  "id": "day11_jesse",
+  "radio": false,
+  "start": "n12",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Bait site by the drill road, tonight at dusk.",
+      "effects": [
+        {
+          "note": "Hollis re-baits a site beside the drill road tonight at dusk."
+        },
+        {
+          "set": "knows_bait_site_2"
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "jesse",
+      "text": "Tonight he's re-baiting a site by the drill road. Dusk. The bear isn't coming anymore.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "jesse",
+      "text": "I have nightmares. Every night.",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "jesse",
+      "text": "Mr. Sorensen paid cash in an envelope. Uncle Hollis shot. I carried.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "jesse",
+      "text": "I helped dump them. The wolves. In the ravine, under tarps.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "jesse",
+      "text": "...Okay. Okay.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "jesse",
+      "text": "I have to warn my uncle. I'm sorry!",
+      "next": "n01"
+    },
+    "n09": {
+      "speaker": "jesse",
+      "text": "Fine. The drill road. Dusk. Please go!",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "jesse",
+      "text": "No! You can't!",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "jesse",
+      "text": "...The drill road. Tonight. I didn't say that.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Jesse is shaking.",
+      "choices": [
+        {
+          "text": "I won't use your name unless you want me to.",
+          "next": "n07",
+          "effects": [
+            {
+              "set": "protected_jesse"
+            },
+            {
+              "set": "jesse_witness"
+            },
+            {
+              "clue": "jesse_testimony"
+            }
+          ]
+        },
+        {
+          "text": "Tell me, or I report you.",
+          "next": "n10",
+          "effects": [
+            {
+              "set": "jesse_fled"
+            },
+            {
+              "set": "threatened_jesse"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n11",
+          "effects": [
+            {
+              "set": "jesse_fled"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 12,
+      "timeout_next": "n11"
+    },
+    "n12": {
+      "speaker": "jesse",
+      "text": "You again. Please don't. He'll see you.",
+      "next": "n02"
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "day": 12,
+  "date": "September 26",
+  "card": "Day 12 · September 26",
+  "subtitle": "The storm",
+  "start_place": "cabin_porch",
+  "start_hour": 6.0,
+  "end_hour": 22.0,
+  "weather": "snow",
+  "music": "tense",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "satellite_messenger"
+  ],
+  "on_start": [
+    {
+      "dialogue": "day12_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "prop",
+      "scene": "raven_skull_note",
+      "place": "cabin_door",
+      "id": "rook_note",
+      "interact": "Read the note",
+      "effects": [
+        {
+          "dialogue": "day12_note"
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "npc",
+      "id": "danny",
+      "place": "waterfall_cave",
+      "talk": "day12_danny",
+      "look": "injured"
+    },
+    {
+      "type": "npc",
+      "id": "rook",
+      "place": "waterfall_cave",
+      "talk": "day12_danny",
+      "look": "hermit"
+    },
+    {
+      "type": "npc",
+      "id": "june",
+      "place": "june_cabin",
+      "talk": "day12_june",
+      "look": "old_woman"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "danny",
+      "text": "Reach Danny",
+      "steps": [
+        {
+          "text": "Read the note on the cabin door",
+          "trigger": {
+            "type": "interact",
+            "target": "rook_note"
+          }
+        },
+        {
+          "text": "Hike up the gorge to the waterfall cave",
+          "trigger": {
+            "type": "reach",
+            "place": "waterfall_cave",
+            "radius": 12
+          }
+        },
+        {
+          "text": "Talk to Danny",
+          "trigger": {
+            "type": "talk",
+            "npc": "danny"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "text": "Escape the gorge",
+      "steps": [
+        {
+          "text": "Head down the gorge",
+          "trigger": {
+            "type": "reach",
+            "place": "gorge_cam_3",
+            "radius": 25
+          }
+        },
+        {
+          "text": "Climb out at the gully",
+          "trigger": {
+            "type": "reach",
+            "place": "gorge_climb_out",
+            "radius": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "shelter",
+      "text": "Reach shelter",
+      "steps": [
+        {
+          "text": "Get out of the gorge",
+          "trigger": {
+            "type": "reach",
+            "place": "gorge_mouth",
+            "radius": 30
+          }
+        },
+        {
+          "text": "Check the helipad",
+          "trigger": {
+            "type": "reach",
+            "place": "helipad",
+            "radius": 20
+          },
+          "effects": [
+            {
+              "dialogue": "day12_helipad"
+            }
+          ]
+        },
+        {
+          "text": "Reach June's cabin",
+          "trigger": {
+            "type": "reach",
+            "place": "june_cabin",
+            "radius": 12
+          }
+        },
+        {
+          "text": "Talk to June",
+          "trigger": {
+            "type": "talk",
+            "npc": "june"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "flood",
+      "trigger": {
+        "type": "reach",
+        "place": "gorge_cam_3",
+        "radius": 25
+      },
+      "effects": [
+        {
+          "event": "flash_flood"
+        },
+        {
+          "dialogue": "day12_flood"
+        }
+      ]
+    },
+    {
+      "id": "radio_dies",
+      "trigger": {
+        "type": "reach",
+        "place": "gorge_mouth",
+        "radius": 60
+      },
+      "effects": [
+        {
+          "weather": "blizzard"
+        },
+        {
+          "event": "radio_dies"
+        },
+        {
+          "dialogue": "day12_radio_dies"
+        }
+      ]
+    },
+    {
+      "id": "snow_sign",
+      "trigger": {
+        "type": "reach",
+        "place": "waterfall",
+        "radius": 60
+      },
+      "effects": [
+        {
+          "hint": "Heavy snow. The wind is rising. Move fast."
+        }
+      ]
+    }
+  ],
+  "evening_call": "day12_night",
+  "end": {
+    "text": "Rest in June's cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "june_cabin_bed"
+    }
+  }
+}

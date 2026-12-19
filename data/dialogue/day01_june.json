@@ -1,0 +1,142 @@
+{
+  "id": "day01_june",
+  "radio": false,
+  "start": "n15",
+  "nodes": {
+    "n01": {
+      "speaker": "june",
+      "text": "Cabin's up the trail. The ravens are loud this year. Take that however you like.",
+      "effects": [
+        {
+          "note": "June Whitlock: goats, a shotgun in reach, and a hard warning about the old mine."
+        },
+        {
+          "clue": "june_mine_warning"
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "june",
+      "text": "Hm. We'll see what a promise is worth.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "june",
+      "text": "Careful is what the dead said too.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "june",
+      "text": "Silence. Honest, at least.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "",
+      "choices": [
+        {
+          "text": "I promise.",
+          "next": "n03",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": 1
+            },
+            {
+              "set": "promised_june"
+            }
+          ]
+        },
+        {
+          "text": "I'll be careful.",
+          "next": "n04"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "june",
+      "text": "Stay out of it. Promise me.",
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "june",
+      "text": "Rotten timber, bad air. My brother went in once.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "june",
+      "text": "Now listen. See that ridge to the west? The old Silver Hollow Mine sits under it.",
+      "next": "n07"
+    },
+    "n10": {
+      "speaker": "june",
+      "text": "That one's Biscuit. She bites. Don't turn your back.",
+      "next": "n08"
+    },
+    "n11": {
+      "speaker": "june",
+      "text": "Quit, they say. Folks say plenty in this valley.",
+      "next": "n08"
+    },
+    "n12": {
+      "speaker": "june",
+      "text": "Polite or scared. Either one's fine by me.",
+      "next": "n08"
+    },
+    "n09": {
+      "speaker": "june",
+      "text": "Well? Nothing to say?",
+      "choices": [
+        {
+          "text": "Nice goats.",
+          "next": "n10",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "What happened to the last tech?",
+          "next": "n11",
+          "effects": [
+            {
+              "set": "asked_june_danny"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n12",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n12"
+    },
+    "n13": {
+      "speaker": "june",
+      "text": "Navarro. The last one never stopped to say goodbye.",
+      "next": "n09"
+    },
+    "n14": {
+      "speaker": "cal",
+      "text": "Cal Navarro. The new wolf tech, headed up to the research cabin.",
+      "next": "n13"
+    },
+    "n15": {
+      "speaker": "june",
+      "text": "That's far enough, kid. This is my gate.",
+      "next": "n14"
+    }
+  }
+}

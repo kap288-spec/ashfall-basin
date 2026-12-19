@@ -1,0 +1,74 @@
+{
+  "id": "day01_evening",
+  "radio": true,
+  "start": "n08",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Keep your boots dry, Cal.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "Flatterer. I'm glad too.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "A text, from the road. Hon, I'd tell you more if I had it.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Sleep well, then.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "Anything before you sleep?",
+      "choices": [
+        {
+          "text": "I'm glad it's you on the radio.",
+          "next": "n03",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "Did Danny say goodbye to you?",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "asked_ruth_danny"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Good. Tomorrow's the fun part: you find AF-2 with an antenna and three ridges.",
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "Locked, latched and apologized to.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "Food locked up?",
+      "next": "n07"
+    }
+  }
+}

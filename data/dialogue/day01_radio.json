@@ -1,0 +1,99 @@
+{
+  "id": "day01_radio",
+  "radio": true,
+  "start": "n13",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Telemetry starts when you've got your legs under you. Evening call at seven.",
+      "end": true
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "Food goes in the locker by the cabin. Every can, every wrapper. Bears don't read signs.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "June! Harmless, mostly. Her goats get a lot of opinions.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "A woman at the gate with a shotgun told me to stay out of the old mine.",
+      "next": "n03"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "A stove is half of a home. The other half is coffee.",
+      "next": "n04"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "I should have mentioned it. Sorry.",
+      "next": "n04"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "Right. Danny. He decided the field wasn't for him.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "Cal? ...Static, I'll assume. Try again later.",
+      "next": "n04"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Be honest.",
+      "choices": [
+        {
+          "text": "Dusty, but it has a stove.",
+          "next": "n06",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "The logbook says 'Danny out Aug 14.'",
+          "next": "n08",
+          "effects": [
+            {
+              "set": "asked_ruth_danny"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n09",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n09"
+    },
+    "n10": {
+      "speaker": "ruth",
+      "text": "How's the cabin?",
+      "next": "n05"
+    },
+    "n11": {
+      "speaker": "ruth",
+      "text": "Excellent. Welcome to the basin. Dr. Ruth Okafor, your boss and your only friend for forty miles.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "cal",
+      "text": "Cal here. Radio works. No goats.",
+      "next": "n11"
+    },
+    "n13": {
+      "speaker": "ruth",
+      "text": "Ashfall base to Cal. Is this thing on, or am I talking to a goat?",
+      "next": "n12"
+    }
+  }
+}

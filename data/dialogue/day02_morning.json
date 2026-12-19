@@ -1,0 +1,104 @@
+{
+  "id": "day02_morning",
+  "radio": true,
+  "start": "n14",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Evening check-in at seven.",
+      "effects": [
+        {
+          "hint": "Hold up the antenna and sweep. The beep grows louder toward the collar."
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "West bluff, east shoulder, north knoll.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "Sweep slowly. Loudest beep is the true line. Take bearings at least forty meters apart.",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Famous last words. Fine. Radio if you get lost.",
+      "next": "n01"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Silent type. Okay. Boots dry.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "Any questions?",
+      "choices": [
+        {
+          "text": "Any tips?",
+          "next": "n04",
+          "effects": [
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "I've got this.",
+          "next": "n05"
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n06",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n06"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "Also: a black bear's been fishing the creek east of you. Keep the cabin tidy.",
+      "next": "n02"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "With a wolf who doesn't want to be found.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "cal",
+      "text": "Orienteering with a radio.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "ruth",
+      "text": "Three ridges, three bearings. Where the lines cross, that's her.",
+      "next": "n09"
+    },
+    "n11": {
+      "speaker": "ruth",
+      "text": "AF-2 is the breeding female. The whole project leans on her.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "ruth",
+      "text": "That's the good stuff. Today you learn telemetry.",
+      "next": "n11"
+    },
+    "n13": {
+      "speaker": "cal",
+      "text": "Instant. It tastes like a tire.",
+      "next": "n12"
+    },
+    "n14": {
+      "speaker": "ruth",
+      "text": "Morning, sunshine. Coffee yet?",
+      "next": "n13"
+    }
+  }
+}

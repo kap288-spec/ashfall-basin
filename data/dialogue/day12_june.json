@@ -1,0 +1,164 @@
+{
+  "id": "day12_june",
+  "radio": false,
+  "start": "n14",
+  "nodes": {
+    "n01": {
+      "speaker": "june",
+      "text": "It's cold, and I'm sorry. But the goats are warmer than I am.",
+      "if": {
+        "stat": "june_trust",
+        "min": 0,
+        "max": 2
+      },
+      "end": true,
+      "else": "n_end"
+    },
+    "n02": {
+      "speaker": "june",
+      "text": "I can't take strangers in tonight. The barn has a loft. Take blankets.",
+      "effects": [
+        {
+          "set": "june_refused"
+        },
+        {
+          "set": "night_in_cold"
+        }
+      ],
+      "if": {
+        "stat": "june_trust",
+        "min": 0,
+        "max": 2
+      },
+      "else": "n01",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "june",
+      "text": "Boots by the door. Eat what's on the table. Nobody sleeps on the floor.",
+      "if": {
+        "stat": "june_trust",
+        "min": 3
+      },
+      "else": "n02",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "june",
+      "text": "Get in. Quick. The stove's lit.",
+      "effects": [
+        {
+          "set": "june_shelter"
+        },
+        {
+          "set": "june_trusts"
+        }
+      ],
+      "if": {
+        "stat": "june_trust",
+        "min": 3
+      },
+      "else": "n03",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "june",
+      "text": "You broke your promise about the mine. I won't forget it.",
+      "effects": [
+        {
+          "add": "june_trust",
+          "value": -1
+        }
+      ],
+      "if": {
+        "flag": "promised_june"
+      },
+      "else": "n04",
+      "next": "n04"
+    },
+    "n07": {
+      "speaker": "june",
+      "text": "He wrote that? To me?",
+      "next": "n05"
+    },
+    "n08": {
+      "speaker": "june",
+      "text": "Give it here.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "june",
+      "text": "...Walter.",
+      "next": "n08"
+    },
+    "n10": {
+      "speaker": "june",
+      "text": "Please is a start.",
+      "next": "n05"
+    },
+    "n11": {
+      "speaker": "june",
+      "text": "Don't just stand there.",
+      "next": "n05"
+    },
+    "n06": {
+      "speaker": "cal",
+      "text": "June watches the snow.",
+      "choices": [
+        {
+          "text": "I found Walter. I have his letter.",
+          "next": "n09",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": 2
+            },
+            {
+              "set": "gave_june_letter"
+            }
+          ],
+          "if": {
+            "clue": "brother_letter"
+          }
+        },
+        {
+          "text": "We need shelter. Please.",
+          "next": "n10",
+          "effects": [
+            {
+              "add": "june_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n11",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n11"
+    },
+    "n12": {
+      "speaker": "danny",
+      "text": "Ma'am.",
+      "next": "n06"
+    },
+    "n13": {
+      "speaker": "june",
+      "text": "And a ghost. Is that the last tech? Danny?",
+      "next": "n12"
+    },
+    "n14": {
+      "speaker": "june",
+      "text": "Not another step. Oh. It's you.",
+      "next": "n13"
+    },
+    "n_end": {
+      "speaker": "cal",
+      "text": "...",
+      "end": true
+    }
+  }
+}

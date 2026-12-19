@@ -1,0 +1,212 @@
+{
+  "day": 4,
+  "date": "July 9",
+  "card": "Day 4 · July 9",
+  "subtitle": "The bait pile",
+  "start_place": "cabin_porch",
+  "start_hour": 8.0,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "uneasy",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit"
+  ],
+  "on_start": [
+    {
+      "item": "first_aid_kit"
+    },
+    {
+      "dialogue": "day04_morning"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "collar",
+      "id": "AF-5",
+      "place": "bait_site_1",
+      "mortality": true
+    },
+    {
+      "type": "animal",
+      "kind": "grizzly",
+      "id": "m31",
+      "place": "bait_site_1",
+      "state": "feeding",
+      "encounter": "bait_pile_bear"
+    },
+    {
+      "type": "animal",
+      "kind": "raven_flock",
+      "id": "ravens1",
+      "place": "bait_site_1",
+      "state": "unaware"
+    },
+    {
+      "type": "subject",
+      "id": "bait_pile_subject",
+      "place": "bait_site_1",
+      "scene": "bait_pile",
+      "clue": "photo_bait_pile"
+    },
+    {
+      "type": "subject",
+      "id": "paw_bag_subject",
+      "place": "bait_site_1",
+      "scene": "paw_bag",
+      "clue": "paws_in_bag"
+    },
+    {
+      "type": "prop",
+      "scene": "cut_collar",
+      "place": "bait_site_1",
+      "id": "cut_collar_prop",
+      "interact": "Look at the collar",
+      "effects": [
+        {
+          "clue": "cut_collar_strap"
+        },
+        {
+          "dialogue": "day04_collar"
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "prop",
+      "scene": "rifle_shell",
+      "place": "bait_site_1",
+      "id": "shell_bait",
+      "interact": "Pick up the brass",
+      "effects": [
+        {
+          "dialogue": "day04_shell"
+        }
+      ],
+      "once": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "af5",
+      "text": "Find AF-5's last location",
+      "steps": [
+        {
+          "text": "Hike to the edge of the burn",
+          "trigger": {
+            "type": "reach",
+            "place": "burn_edge",
+            "radius": 40
+          },
+          "effects": [
+            {
+              "dialogue": "day04_ravens"
+            }
+          ]
+        },
+        {
+          "text": "Find AF-5's signal",
+          "trigger": {
+            "type": "locate",
+            "collar": "AF-5",
+            "radius": 40
+          },
+          "effects": [
+            {
+              "dialogue": "day04_pile"
+            }
+          ]
+        },
+        {
+          "text": "Photograph the bait pile",
+          "trigger": {
+            "type": "photo",
+            "subject": "bait_pile_subject"
+          }
+        },
+        {
+          "text": "Photograph the bread bag",
+          "trigger": {
+            "type": "photo",
+            "subject": "paw_bag_subject"
+          }
+        },
+        {
+          "text": "Back away from the bear",
+          "trigger": {
+            "type": "survive",
+            "encounter": "bait_pile_bear"
+          },
+          "effects": [
+            {
+              "dialogue": "day04_after"
+            }
+          ]
+        },
+        {
+          "text": "Examine AF-5's collar",
+          "trigger": {
+            "type": "interact",
+            "target": "cut_collar_prop"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "hush",
+      "trigger": {
+        "type": "reach",
+        "place": "bait_site_1",
+        "radius": 140
+      },
+      "effects": [
+        {
+          "dialogue": "day04_hush"
+        }
+      ]
+    },
+    {
+      "id": "aware",
+      "trigger": {
+        "type": "reach",
+        "place": "bait_site_1",
+        "radius": 35
+      },
+      "effects": [
+        {
+          "dialogue": "day04_backaway"
+        }
+      ]
+    },
+    {
+      "id": "smell",
+      "trigger": {
+        "type": "reach",
+        "place": "burn_edge",
+        "radius": 100
+      },
+      "effects": [
+        {
+          "hint": "A faint smell of rotten meat on the wind. Stay upwind and keep making noise."
+        }
+      ]
+    }
+  ],
+  "evening_call": "day04_evening",
+  "end": {
+    "text": "Sleep in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

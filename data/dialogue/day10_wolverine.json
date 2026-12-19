@@ -1,0 +1,22 @@
+{
+  "id": "day10_wolverine",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Don't corner it. Back out. Slow.",
+      "effects": [
+        {
+          "hint": "Back away slowly with your light on it. Never turn your back."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "It explodes out of the dark, all teeth and snarl.",
+      "next": "n01"
+    }
+  }
+}

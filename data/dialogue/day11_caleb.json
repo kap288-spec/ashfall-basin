@@ -1,0 +1,116 @@
+{
+  "id": "day11_caleb",
+  "radio": false,
+  "start": "n12",
+  "nodes": {
+    "n01": {
+      "speaker": "caleb",
+      "text": "Be careful, Cal. They aren't nice people.",
+      "if": {
+        "flag": "caleb_gave_emails"
+      },
+      "end": true,
+      "else": "n_end"
+    },
+    "n03": {
+      "speaker": "caleb",
+      "text": "Here. The emails. Sorensen, the fixer, Hollis. Everything. Take them.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "caleb",
+      "text": "Hollis's truck. It's been on that road at night. I saw it. I kept quiet.",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "caleb",
+      "text": "What is... Oh God. Those are wolves.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "caleb",
+      "text": "Sorry. You should go.",
+      "next": "n01"
+    },
+    "n07": {
+      "speaker": "caleb",
+      "text": "I can't. I'd lose my job.",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "caleb",
+      "text": "Get off my site.",
+      "next": "n01"
+    },
+    "n09": {
+      "speaker": "caleb",
+      "text": "You wouldn't.",
+      "next": "n08"
+    },
+    "n02": {
+      "speaker": "caleb",
+      "text": "He avoids your eyes.",
+      "choices": [
+        {
+          "text": "Look at this.",
+          "next": "n05",
+          "effects": [
+            {
+              "set": "caleb_gave_emails"
+            },
+            {
+              "clue": "ridgeline_emails"
+            }
+          ],
+          "if": {
+            "clue": "photo_ravine_dump"
+          }
+        },
+        {
+          "text": "Just give me the company emails.",
+          "next": "n07",
+          "effects": [
+            {
+              "set": "caleb_tipped_hollis"
+            },
+            {
+              "set": "pressed_caleb"
+            }
+          ]
+        },
+        {
+          "text": "Hand them over, or I tell Grant you saw the truck.",
+          "next": "n09",
+          "effects": [
+            {
+              "set": "caleb_tipped_hollis"
+            },
+            {
+              "set": "threatened_caleb"
+            }
+          ]
+        }
+      ]
+    },
+    "n10": {
+      "speaker": "caleb",
+      "text": "About the drill road? I told you, I keep to my tent.",
+      "next": "n02"
+    },
+    "n11": {
+      "speaker": "cal",
+      "text": "Caleb. I need to ask you something.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "caleb",
+      "text": "Cal? Back so soon? Coffee?",
+      "next": "n11"
+    },
+    "n_end": {
+      "speaker": "cal",
+      "text": "...",
+      "end": true
+    }
+  }
+}

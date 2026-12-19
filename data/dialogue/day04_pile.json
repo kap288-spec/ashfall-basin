@@ -1,0 +1,50 @@
+{
+  "id": "day04_pile",
+  "radio": false,
+  "start": "n05",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "And something big is feeding on the far side. Huff. Jaw-pop. M-31.",
+      "effects": [
+        {
+          "hint": "Photograph the bait pile and the bag from a distance. Do not run."
+        },
+        {
+          "music": "tense"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Four paws, cut clean, in a bread bag.",
+      "effects": [
+        {
+          "note": "Four paws, cut clean, in a bread bag. A person did this."
+        }
+      ],
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "AF-5's signal comes from under the leaves, ten steps away.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Someone dragged this here. This is a bait pile.",
+      "effects": [
+        {
+          "set": "saw_bait_pile"
+        }
+      ],
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "Elk quarters, rotting, alive with maggots and flies.",
+      "next": "n04"
+    }
+  }
+}

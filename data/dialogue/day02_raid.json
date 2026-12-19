@@ -1,0 +1,73 @@
+{
+  "id": "day02_raid",
+  "radio": false,
+  "start": "n07",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Make noise. Look big. Black bears back down.",
+      "effects": [
+        {
+          "hint": "Use the air horn (R) or shout (V) to drive the bear off."
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "Noise. Big. Louder than the bear.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Hey! Hey, bear! Get out of here!",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "Bad idea. It tears the door off its frame.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "The screen door groans.",
+      "choices": [
+        {
+          "text": "Blast the air horn.",
+          "next": "n03",
+          "effects": [
+            {
+              "set": "raid_horn"
+            }
+          ]
+        },
+        {
+          "text": "Shout and bang the pot.",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "raid_shout"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n05",
+          "silent": true
+        }
+      ],
+      "timeout": 5,
+      "timeout_next": "n05"
+    },
+    "n06": {
+      "speaker": "cal",
+      "text": "Wet fur. That sour fish smell. And a deep huff, right through the wood.",
+      "next": "n02"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "Scraping at the door. Something heavy on the porch.",
+      "next": "n06"
+    }
+  }
+}

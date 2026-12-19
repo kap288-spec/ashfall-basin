@@ -1,0 +1,48 @@
+{
+  "id": "day13_rook_bear",
+  "radio": false,
+  "start": "n05",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "I don't look back. He told me not to.",
+      "effects": [
+        {
+          "music": "silent"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "The bear turns. The whiteout swallows them both.",
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "rook",
+      "text": "I have walked with ravens a long time. Tell June I rang her brother's bell.",
+      "next": "n02"
+    },
+    "n04": {
+      "speaker": "danny",
+      "text": "Rook, no!",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "rook",
+      "text": "Go. Now.",
+      "effects": [
+        {
+          "event": "rook_draws_bear"
+        },
+        {
+          "set": "rook_sacrificed"
+        },
+        {
+          "note": "Rook walked into the whiteout, toward the bear. I did not stop him."
+        }
+      ],
+      "next": "n04"
+    }
+  }
+}

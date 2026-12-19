@@ -1,0 +1,190 @@
+{
+  "day": 7,
+  "date": "July 27",
+  "card": "Day 7 · July 27",
+  "subtitle": "The note on the door",
+  "start_place": "cabin_porch",
+  "start_hour": 5.5,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "uneasy",
+  "items": [
+    "radio",
+    "map",
+    "compass",
+    "headlamp",
+    "telemetry",
+    "air_horn",
+    "camera",
+    "bear_spray",
+    "first_aid_kit",
+    "sample_kit"
+  ],
+  "spawns": [
+    {
+      "type": "prop",
+      "scene": "raven_skull_note",
+      "place": "cabin_door",
+      "id": "skull_note",
+      "interact": "Read the note",
+      "effects": [
+        {
+          "dialogue": "day07_note"
+        }
+      ],
+      "once": true
+    },
+    {
+      "type": "pickup",
+      "id": "danny_notebook",
+      "place": "cabin_wall",
+      "scene": "notebook",
+      "interact": "Pry the loose board",
+      "effects": [
+        {
+          "clue": "danny_notebook"
+        },
+        {
+          "clue": "danny_bait_map"
+        },
+        {
+          "clue": "unreported_den"
+        },
+        {
+          "clue": "logbook_wrong_hand"
+        },
+        {
+          "clue": "danny_notebook_ruth"
+        },
+        {
+          "set": "has_danny_notebook"
+        },
+        {
+          "dialogue": "day07_notebook"
+        }
+      ]
+    },
+    {
+      "type": "animal",
+      "kind": "raven_flock",
+      "id": "burn_ravens",
+      "place": "burn_survey_2",
+      "state": "unaware"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "note",
+      "text": "Deal with the note",
+      "steps": [
+        {
+          "text": "Read the note on the cabin door",
+          "trigger": {
+            "type": "interact",
+            "target": "skull_note"
+          }
+        },
+        {
+          "text": "Tell Ruth on the cabin radio",
+          "trigger": {
+            "type": "interact",
+            "target": "cabin_radio"
+          },
+          "effects": [
+            {
+              "dialogue": "day07_morning"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "survey",
+      "text": "Survey the burned ridge",
+      "steps": [
+        {
+          "text": "Check the first survey stake",
+          "trigger": {
+            "type": "reach",
+            "place": "burn_survey_1",
+            "radius": 15
+          },
+          "effects": [
+            {
+              "hint": "Record the stake. Note the regrowth."
+            }
+          ]
+        },
+        {
+          "text": "Check the ridge-top stake",
+          "trigger": {
+            "type": "reach",
+            "place": "burn_survey_2",
+            "radius": 15
+          }
+        },
+        {
+          "text": "Check the east slope stake",
+          "trigger": {
+            "type": "reach",
+            "place": "burn_survey_3",
+            "radius": 15
+          },
+          "effects": [
+            {
+              "dialogue": "day07_survey"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "text": "Check the loose board",
+      "steps": [
+        {
+          "text": "Pry the loose board in the cabin wall",
+          "trigger": {
+            "type": "interact",
+            "target": "danny_notebook"
+          }
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "priya",
+      "trigger": {
+        "type": "hour",
+        "hour": 12.0
+      },
+      "effects": [
+        {
+          "dialogue": "day07_priya"
+        }
+      ]
+    },
+    {
+      "id": "ravens",
+      "trigger": {
+        "type": "reach",
+        "place": "burn_survey_2",
+        "radius": 80
+      },
+      "effects": [
+        {
+          "hint": "Ravens perch on the dead trees. They watch. Some follow a hermit, folks say."
+        }
+      ]
+    }
+  ],
+  "evening_call": "day07_evening",
+  "end": {
+    "text": "Sleep in the cabin",
+    "trigger": {
+      "type": "interact",
+      "target": "cabin_bed"
+    }
+  }
+}

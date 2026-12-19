@@ -1,0 +1,77 @@
+{
+  "id": "day10_morning",
+  "radio": true,
+  "start": "n07",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "Whatever it is, come home.",
+      "end": true
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "I won't stop you. But I'll sit by this radio all day.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "ruth",
+      "text": "The mine? Cal, that's...",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "ruth",
+      "text": "Okay. Radio when you're done.",
+      "next": "n01"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Cal? ...Be careful where you step.",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "ruth",
+      "text": "Straight answer, please.",
+      "choices": [
+        {
+          "text": "The old Silver Hollow Mine. June gave me a map.",
+          "next": "n04",
+          "effects": [
+            {
+              "set": "told_ruth_mine"
+            },
+            {
+              "add": "ruth_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "Another burn survey.",
+          "next": "n05",
+          "effects": [
+            {
+              "set": "lied_ruth_mine"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n06",
+          "effects": [
+            {
+              "set": "lied_ruth_mine"
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n06"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "Morning, Cal. Smoke's thick again. Where are you headed?",
+      "next": "n02"
+    }
+  }
+}

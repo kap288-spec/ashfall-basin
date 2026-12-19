@@ -1,0 +1,22 @@
+{
+  "id": "day10_wolverine_signs",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "And a low, rasping growl from the side tunnel.",
+      "effects": [
+        {
+          "hint": "Gnawed bones, a musky smell and a growl: a wolverine cache. Back out slowly."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Gnawed bones, scattered like dice. A sharp, musky stink.",
+      "next": "n01"
+    }
+  }
+}

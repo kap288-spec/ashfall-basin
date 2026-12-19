@@ -1,0 +1,22 @@
+{
+  "id": "day13_elk_sign",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Give the herd a wide berth. Wide. Wide.",
+      "effects": [
+        {
+          "hint": "Keep away from the bulls. Move away from the herd's line."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "A bull bugles in the whiteout. It sounds like a scream.",
+      "next": "n01"
+    }
+  }
+}

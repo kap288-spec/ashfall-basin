@@ -1,0 +1,109 @@
+{
+  "id": "day09_silo",
+  "radio": false,
+  "start": "n13",
+  "nodes": {
+    "n01": {
+      "speaker": "silo",
+      "text": "Crate's by the chopper. And Cal? Don't trust a man who smiles in a canyon.",
+      "effects": [
+        {
+          "note": "Silo is scared of something. Maybe of Grant."
+        }
+      ],
+      "end": true
+    },
+    "n03": {
+      "speaker": "silo",
+      "text": "I'll hand you the log page. That's all I've got.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Will you say so on the record?",
+      "next": "n03"
+    },
+    "n05": {
+      "speaker": "silo",
+      "text": "Grant's office paid. Cash and a signed form. I'm sorry. I'm so sorry.",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "silo",
+      "text": "...Okay. Okay. I never flew him. The company paid me to log it.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "silo",
+      "text": "Where did you...?",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "silo",
+      "text": "Logs are logs. Don't read too much into them.",
+      "next": "n01"
+    },
+    "n09": {
+      "speaker": "silo",
+      "text": "Right. Well. Gotta go!",
+      "next": "n01"
+    },
+    "n02": {
+      "speaker": "silo",
+      "text": "He gets very interested in his boots.",
+      "choices": [
+        {
+          "text": "Show him Danny's notebook.",
+          "next": "n07",
+          "effects": [
+            {
+              "set": "silo_confessed"
+            },
+            {
+              "clue": "fake_flight_log"
+            }
+          ],
+          "if": {
+            "flag": "has_danny_notebook"
+          }
+        },
+        {
+          "text": "Ask about the flight log.",
+          "next": "n08",
+          "effects": [
+            {
+              "set": "pressed_silo"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n09",
+          "silent": true
+        }
+      ],
+      "timeout": 12,
+      "timeout_next": "n09"
+    },
+    "n10": {
+      "speaker": "silo",
+      "text": "Oh boy. Danny. I told you. Flew him out Aug 14.",
+      "next": "n02"
+    },
+    "n11": {
+      "speaker": "cal",
+      "text": "Silo, I need to ask about Danny.",
+      "next": "n10"
+    },
+    "n12": {
+      "speaker": "silo",
+      "text": "Did you know the moon landing was filmed in a valley just like this?",
+      "next": "n11"
+    },
+    "n13": {
+      "speaker": "silo",
+      "text": "Cal! Your favorite taxi. Fresh coffee, fresh socks, fresh conspiracies.",
+      "next": "n12"
+    }
+  }
+}

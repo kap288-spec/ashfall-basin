@@ -1,0 +1,248 @@
+{
+  "id": "day08_rook",
+  "radio": false,
+  "start": "n23",
+  "nodes": {
+    "n01": {
+      "speaker": "rook",
+      "text": "Go home before snow. Not for me. For you.",
+      "effects": [
+        {
+          "note": "Rook Abernathy, hermit, hand-built cabin, a rifle. He knows more about Danny than he says."
+        },
+        {
+          "clue": "rook_baiters_warning"
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "rook",
+      "text": "The mine under the west ridge has a chimney: an air shaft with a ladder, north drift. Remember that.",
+      "effects": [
+        {
+          "set": "knows_air_shaft"
+        },
+        {
+          "clue": "rook_air_shaft"
+        }
+      ],
+      "if": {
+        "stat": "rook_trust",
+        "min": 2
+      },
+      "else": "n01",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "rook",
+      "text": "I know a lot of ghosts.",
+      "next": "n02"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "You know Danny?",
+      "next": "n04"
+    },
+    "n06": {
+      "speaker": "rook",
+      "text": "Not here. Not now. But keep it close.",
+      "next": "n05"
+    },
+    "n07": {
+      "speaker": "rook",
+      "text": "...Where did you get that?",
+      "next": "n06"
+    },
+    "n08": {
+      "speaker": "rook",
+      "text": "That was me. Watching. Wanted to see if you'd run.",
+      "next": "n02"
+    },
+    "n09": {
+      "speaker": "rook",
+      "text": "You think loud. Even silent.",
+      "next": "n02"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "",
+      "choices": [
+        {
+          "text": "Show him Danny's notebook.",
+          "next": "n07",
+          "effects": [
+            {
+              "add": "rook_trust",
+              "value": 1
+            },
+            {
+              "set": "rook_saw_notebook"
+            },
+            {
+              "clue": "rook_saw_baiters"
+            }
+          ],
+          "if": {
+            "flag": "has_danny_notebook"
+          }
+        },
+        {
+          "text": "Ask him about the bearded man at the treeline.",
+          "next": "n08",
+          "effects": [
+            {
+              "set": "rook_admitted_watcher"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n09",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n09"
+    },
+    "n10": {
+      "speaker": "rook",
+      "text": "Men carry meat to the burn at night. Wolves die. I don't hold with it.",
+      "next": "n03"
+    },
+    "n12": {
+      "speaker": "rook",
+      "text": "Good. Folks who refuse my tea refuse me.",
+      "next": "n10"
+    },
+    "n13": {
+      "speaker": "rook",
+      "text": "Ravens carry. I only wrote.",
+      "next": "n10"
+    },
+    "n14": {
+      "speaker": "rook",
+      "text": "Not thirsty? Fine.",
+      "next": "n10"
+    },
+    "n11": {
+      "speaker": "cal",
+      "text": "He pours a tin cup.",
+      "choices": [
+        {
+          "text": "Accept the tea.",
+          "next": "n12",
+          "effects": [
+            {
+              "add": "rook_trust",
+              "value": 1
+            },
+            {
+              "set": "drank_rook_tea"
+            }
+          ]
+        },
+        {
+          "text": "Ask about the skull on my door.",
+          "next": "n13",
+          "effects": [
+            {
+              "set": "asked_rook_skull"
+            }
+          ]
+        },
+        {
+          "text": "Say nothing.",
+          "next": "n14",
+          "silent": true
+        }
+      ],
+      "timeout": 10,
+      "timeout_next": "n14"
+    },
+    "n15": {
+      "speaker": "rook",
+      "text": "Sit. Drink. It's pine needle and rosehip.",
+      "next": "n11"
+    },
+    "n17": {
+      "speaker": "rook",
+      "text": "Come in. Wipe your boots.",
+      "next": "n15"
+    },
+    "n18": {
+      "speaker": "rook",
+      "text": "...Polite. Rare.",
+      "next": "n17"
+    },
+    "n19": {
+      "speaker": "rook",
+      "text": "Do not tell me what to do on my own ground.",
+      "next": "n15"
+    },
+    "n20": {
+      "speaker": "rook",
+      "text": "Quiet. Ravens like quiet.",
+      "next": "n15"
+    },
+    "n16": {
+      "speaker": "rook",
+      "text": "The rifle doesn't move.",
+      "choices": [
+        {
+          "text": "I'm unarmed. May I come in?",
+          "next": "n18",
+          "effects": [
+            {
+              "add": "rook_trust",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "text": "Put the rifle down!",
+          "next": "n19",
+          "effects": [
+            {
+              "add": "rook_trust",
+              "value": -1
+            }
+          ]
+        },
+        {
+          "text": "Say nothing. Show your empty hands.",
+          "next": "n20",
+          "effects": [
+            {
+              "add": "rook_trust",
+              "value": 1
+            }
+          ],
+          "silent": true
+        }
+      ],
+      "timeout": 8,
+      "timeout_next": "n20"
+    },
+    "n21": {
+      "speaker": "rook",
+      "text": "I know. The ravens told me.",
+      "next": "n16"
+    },
+    "n22": {
+      "speaker": "cal",
+      "text": "I'm Cal Navarro, the wolf tech. A cougar is behind me.",
+      "next": "n21"
+    },
+    "n23": {
+      "speaker": "rook",
+      "text": "Stop. Hands where I can see them.",
+      "effects": [
+        {
+          "note": "Chimes of bone and metal, carved totems in a ring. A man with a rifle."
+        }
+      ],
+      "next": "n22"
+    }
+  }
+}

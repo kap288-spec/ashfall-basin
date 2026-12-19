@@ -1,0 +1,35 @@
+{
+  "id": "day02_watcher",
+  "radio": false,
+  "start": "n03",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "And now there's nobody there at all.",
+      "effects": [
+        {
+          "note": "A bearded man watched from the far treeline across Elk Wallow, then vanished."
+        }
+      ],
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "A tall man, a beard. Watching me.",
+      "effects": [
+        {
+          "clue": "bearded_watcher"
+        },
+        {
+          "set": "saw_watcher"
+        }
+      ],
+      "next": "n01"
+    },
+    "n03": {
+      "speaker": "cal",
+      "text": "Wait. Someone is standing at the far treeline.",
+      "next": "n02"
+    }
+  }
+}

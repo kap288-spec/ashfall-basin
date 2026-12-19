@@ -1,0 +1,22 @@
+{
+  "id": "day10_bats",
+  "radio": false,
+  "start": "n02",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "Wings in my face. Dust and noise and the lantern swinging.",
+      "end": true
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "A thin squeak overhead. Then a thousand.",
+      "effects": [
+        {
+          "hint": "Crouch and cover the lantern until the bats pass."
+        }
+      ],
+      "next": "n01"
+    }
+  }
+}
