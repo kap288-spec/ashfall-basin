@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scenes/player/footsteps.gd" id="5_steps"]
 [ext_resource type="Script" path="res://scenes/player/breathing.gd" id="6_breath"]
 [ext_resource type="Script" path="res://scenes/player/stamina_vignette.gd" id="7_vignette"]
-[ext_resource type="AudioStream" path="res://audio/sfx/player/breathing_loop.wav" id="8_breath_loop"]
+[ext_resource type="AudioStream" uid="uid://cmqo4ojdgidxb" path="res://audio/sfx/player/breathing_tired_loop.ogg" id="8_breath_loop"]
 [ext_resource type="Shader" path="res://art/shaders/vignette.gdshader" id="9_vignette_shader"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]

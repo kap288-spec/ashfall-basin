@@ -8,16 +8,16 @@ const FOOTSTEP_DIR := "res://audio/sfx/footsteps/"
 ## Per surface: [pitch, volume dB]. Evens out the different sound sources
 ## and makes ash a soft, muffled crunch.
 const TUNING: Dictionary[Surface.Type, Vector2] = {
-	Surface.Type.GRASS: Vector2(1.0, -4.0),
-	Surface.Type.DIRT: Vector2(1.0, -3.0),
-	Surface.Type.GRAVEL: Vector2(1.0, -9.0),
-	Surface.Type.ROCK: Vector2(0.9, -7.0),
-	Surface.Type.ASH: Vector2(0.75, -5.0),
-	Surface.Type.SNOW: Vector2(1.0, -3.0),
-	Surface.Type.WATER: Vector2(1.0, -8.0),
-	Surface.Type.WOOD: Vector2(1.0, -6.0),
+	Surface.Type.GRASS: Vector2(1.0, -10.0),
+	Surface.Type.DIRT: Vector2(1.0, -9.0),
+	Surface.Type.GRAVEL: Vector2(1.0, -15.0),
+	Surface.Type.ROCK: Vector2(0.9, -13.0),
+	Surface.Type.ASH: Vector2(0.75, -11.0),
+	Surface.Type.SNOW: Vector2(1.0, -9.0),
+	Surface.Type.WATER: Vector2(1.0, -14.0),
+	Surface.Type.WOOD: Vector2(1.0, -12.0),
 }
-const SPRINT_BOOST_DB := 3.0
+const SPRINT_BOOST_DB := 2.0
 
 @export var player: Player
 @export var probe: SurfaceProbe
@@ -59,7 +59,7 @@ func _on_landed(fall_speed: float) -> void:
 	if fall_speed < 2.0:
 		return
 	_play_step(probe.surface, 2.0)
-	_landing.volume_db = linear_to_db(clampf(fall_speed / 8.0, 0.2, 1.0)) - 4.0
+	_landing.volume_db = linear_to_db(clampf(fall_speed / 8.0, 0.2, 1.0)) - 9.0
 	_landing.play()
 
 

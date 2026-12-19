@@ -22,7 +22,7 @@ recorded sound later:
 - `ambience/wind_loop.wav`, `ambience/creek_loop.wav`, `ambience/crickets_loop.wav`
 - `animals/bird_song_00-05.wav`, `animals/owl_hoot_00-01.wav`
 - `sfx/footsteps/gravel/gravel_step_00-04.wav`, `sfx/footsteps/water/water_step_00-04.wav`
-- `sfx/player/breathing_loop.wav`
+- `sfx/player/breathing_loop.wav` (no longer used; replaced by `sfx/player/breathing_tired_loop.ogg`)
 
 ## Freesound (CC0)
 
@@ -38,6 +38,7 @@ Downloaded as Freesound high-quality previews (Ogg Vorbis) via the Freesound API
 | `ambience/forest_night_loop.ogg` | Forest At Night Ambience | fribergmusic2024 | https://freesound.org/s/719558/ | Creative Commons 0 | faded 0.08s/0.08s, normalized to -16 LUFS, converted to ogg |
 | `ambience/rain_loop.ogg` | Rain Indoor Cabin (loop) | PhilllChabbb | https://freesound.org/s/232731/ | Creative Commons 0 | faded 0.08s/0.08s, normalized to -16 LUFS, converted to ogg |
 | `ambience/river_loop.ogg` | River_01.wav | MarcMatthewsMusic | https://freesound.org/s/420554/ | Creative Commons 0 | faded 0.08s/0.08s, normalized to -16 LUFS, converted to ogg |
+| `sfx/player/breathing_tired_loop.ogg` | Male_Breath_Fast_Loop_Stereo.wav | Nox_Sound | https://freesound.org/s/554907/ | Creative Commons 0 | high-pass 90 Hz, low-pass 6.5 kHz, normalized to -22 LUFS, converted to ogg |
 | `ambience/stove_crackle_loop.ogg` | Fireplace Crackles | WavJunction.com | https://freesound.org/s/512685/ | Creative Commons 0 | faded 0.08s/0.08s, normalized to -16 LUFS, converted to ogg |
 | `ambience/thunder_01.ogg` | Rumble | WavJunction.com | https://freesound.org/s/512687/ | Creative Commons 0 | silence trimmed, faded 0.003s/0.04s, normalized to -16 LUFS, converted to ogg |
 | `ambience/thunder_02.ogg` | thunder.rumble.ogg | xUMR | https://freesound.org/s/486557/ | Creative Commons 0 | silence trimmed, faded 0.003s/0.04s, normalized to -16 LUFS, converted to ogg |

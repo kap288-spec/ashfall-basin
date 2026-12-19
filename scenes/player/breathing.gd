@@ -4,8 +4,8 @@ extends AudioStreamPlayer
 
 @export var stamina: Stamina
 ## Breathing starts to be heard below this stamina ratio.
-@export var start_ratio: float = 0.65
-@export var max_volume_db: float = -6.0
+@export var start_ratio: float = 0.35
+@export var max_volume_db: float = -17.0
 
 var _level: float = 0.0
 
