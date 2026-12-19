@@ -38,6 +38,9 @@ func _find() -> Interactable:
 		var it := node as Interactable
 		if it == null or not it.enabled or not it.is_visible_in_tree():
 			continue
+		# While a conversation runs E skips its lines, so no "Talk to" prompt.
+		if it.trigger_type == "talk" and DialogueRunner.is_running():
+			continue
 		var to := it.global_position - eye
 		var distance := to.length()
 		if distance > it.reach:

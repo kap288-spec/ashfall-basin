@@ -25,8 +25,14 @@ const CHECKPOINT_RANGE := 110.0
 @onready var pause_menu: PauseMenu = $PauseMenu
 @onready var life: AmbientLife = $AmbientLife
 
+## How near an NPC must be for a conversation to be face to face.
+const TALK_RANGE := 7.0
+
 ## The colour grade over the 3D view.
 var grade: DreadGrade
+## The NPC Cal is talking with face to face, if any.
+var _talk_partner: NpcFigure
+var _view_tween: Tween
 var camera: Camera3D
 var interactor: Interactor
 var hands: Hands
@@ -102,6 +108,7 @@ func _connect_signals() -> void:
 	ui.minigame_finished.connect(_on_minigame_finished)
 	DialogueRunner.line.connect(_on_line)
 	DialogueRunner.finished.connect(func(_id: String) -> void: _check_minigame_step())
+	DialogueRunner.finished.connect(_on_dialogue_finished)
 
 
 func _start() -> void:
@@ -452,6 +459,8 @@ func _process(delta: float) -> void:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
 	day_night.dread_fog = grade.current()
+	if player.hold_still and not DialogueRunner.is_running():
+		_end_conversation() # Stopped without finishing, e.g. by a checkpoint.
 	if _busy:
 		return
 	TaskManager.update_position(player.global_position)
@@ -485,10 +494,51 @@ func _face_npcs() -> void:
 func _on_line(speaker: String, _text: String, radio: bool) -> void:
 	if radio:
 		return
+	var speaking: NpcFigure = null
 	for node in get_tree().get_nodes_in_group(&"npc"):
 		var figure := node as NpcFigure
 		if figure:
-			figure.set_talking(str(figure.get_meta(&"npc_id", "")) == speaker)
+			var is_speaker := str(figure.get_meta(&"npc_id", "")) == speaker
+			figure.set_talking(is_speaker)
+			if is_speaker:
+				speaking = figure
+	# Face to face: Cal stops and turns to whoever speaks.
+	if speaking and speaking.global_position.distance_to(player.global_position) < TALK_RANGE:
+		_talk_partner = speaking
+		player.hold_still = true
+		_turn_view_to(speaking.head_position())
+
+
+func _on_dialogue_finished(_id: String) -> void:
+	for node in get_tree().get_nodes_in_group(&"npc"):
+		var figure := node as NpcFigure
+		if figure:
+			figure.set_talking(false)
+	_end_conversation()
+
+
+func _end_conversation() -> void:
+	_talk_partner = null
+	player.hold_still = false
+
+
+## Eases Cal's view to look at `point` over about half a second.
+func _turn_view_to(point: Vector3) -> void:
+	# From the body, not the camera, which follows a frame later.
+	var eye := player.global_position + Vector3.UP * player.eye_height
+	var to := point - eye
+	if to.length() < 0.2:
+		return
+	var yaw := atan2(-to.x, -to.z)
+	var neck: Node3D = player.neck
+	var head: Node3D = player.head
+	yaw = neck.rotation.y + wrapf(yaw - neck.rotation.y, -PI, PI)
+	var pitch := clampf(atan2(to.y, Vector2(to.x, to.z).length()), deg_to_rad(-60.0), deg_to_rad(60.0))
+	if _view_tween and _view_tween.is_valid():
+		_view_tween.kill()
+	_view_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_view_tween.tween_property(neck, "rotation:y", yaw, 0.55)
+	_view_tween.tween_property(head, "rotation:x", pitch, 0.55)
 
 
 ## Shakes the camera for `seconds` by up to `strength` meters.

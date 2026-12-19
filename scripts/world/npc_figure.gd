@@ -115,6 +115,13 @@ func setup(look: String) -> void:
 ## Turns the head toward a world point, eyes first, and the body too when the
 ## point is well off to the side. Call it every frame while someone is near;
 ## the head drifts back to rest a moment after the calls stop.
+## Where the face is, for the player's view to turn to in a conversation.
+func head_position() -> Vector3:
+	if _skull and _skull.is_inside_tree():
+		return _skull.global_position
+	return global_position + Vector3(0.0, 1.55, 0.0)
+
+
 func face(point: Vector3) -> void:
 	_target = point
 	_target_age = 0.0

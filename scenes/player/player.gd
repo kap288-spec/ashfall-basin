@@ -37,6 +37,9 @@ signal jumped
 @onready var surface_probe: SurfaceProbe = $SurfaceProbe
 
 var is_sprinting: bool = false
+## Set during a face-to-face conversation: Cal stands still (he can still
+## look around) until it ends.
+var hold_still: bool = false
 ## Horizontal speed on the ground, in m/s.
 var ground_speed: float = 0.0
 ## Counts up by one per step.
@@ -77,7 +80,8 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var input := Vector2.ZERO if hold_still else \
+		Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	var yaw_basis := Basis(Vector3.UP, neck.rotation.y)
 	var direction := yaw_basis * Vector3(input.x, 0.0, input.y)
 	var on_floor := is_on_floor()
@@ -100,7 +104,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.y
 
 	if on_floor:
-		if Input.is_action_just_pressed(&"jump") and stamina.try_spend(jump_stamina_cost):
+		if not hold_still and Input.is_action_just_pressed(&"jump") and stamina.try_spend(jump_stamina_cost):
 			velocity.y = jump_velocity
 			jumped.emit()
 	else:
