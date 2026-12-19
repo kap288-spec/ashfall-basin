@@ -71,7 +71,7 @@ func _rain_mesh() -> Mesh:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.015, 0.7)
 	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Lit, so rain and snow show in the light and vanish in the dark.
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(0.75, 0.8, 0.88, 0.35)
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -83,9 +83,8 @@ func _snow_mesh() -> Mesh:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.05, 0.05)
 	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1.0, 1.0, 1.0, 0.85)
+	mat.albedo_color = Color(0.92, 0.93, 0.95, 0.85)
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	quad.material = mat
 	return quad

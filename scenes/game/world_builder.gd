@@ -118,9 +118,8 @@ func _add_waterfall() -> void:
 	puff.radial_segments = 8
 	puff.rings = 4
 	var puff_mat := StandardMaterial3D.new()
-	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puff_mat.albedo_color = Color(0.92, 0.95, 0.97, 0.18)
+	puff_mat.albedo_color = Color(0.8, 0.83, 0.84, 0.16)
 	puff.material = puff_mat
 	mist.mesh = puff
 	add_child(mist)
@@ -144,13 +143,15 @@ func _falling_water_shader() -> Shader:
 	var shader := Shader.new()
 	shader.code = """
 shader_type spatial;
-render_mode cull_disabled, unshaded, blend_mix, depth_draw_opaque;
+render_mode cull_disabled, blend_mix, depth_draw_opaque;
 void fragment() {
 	float streak = sin(UV.x * 90.0 + sin(UV.x * 13.0) * 4.0) * 0.5 + 0.5;
 	float flow = fract(UV.y * 3.0 - TIME * 1.6 + streak * 0.35);
 	float foam = smoothstep(0.55, 1.0, flow) * 0.6 + smoothstep(0.75, 1.0, UV.y) * 0.5;
-	vec3 deep = vec3(0.42, 0.62, 0.72);
-	ALBEDO = mix(deep, vec3(0.95, 0.97, 1.0), clamp(foam + streak * 0.25, 0.0, 1.0));
+	vec3 deep = vec3(0.24, 0.32, 0.34);
+	ALBEDO = mix(deep, vec3(0.78, 0.8, 0.79), clamp(foam + streak * 0.25, 0.0, 1.0));
+	ROUGHNESS = 0.35;
+	SPECULAR = 0.3;
 	float edge = smoothstep(0.0, 0.12, UV.x) * smoothstep(1.0, 0.88, UV.x);
 	ALPHA = 0.82 * edge;
 }
