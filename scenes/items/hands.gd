@@ -39,10 +39,11 @@ func setup(p_ui: GameUI, p_player: Player, p_camera: Camera3D) -> void:
 	_headlamp = SpotLight3D.new()
 	_headlamp.name = "Headlamp"
 	_headlamp.light_color = Color("fff1d6")
-	_headlamp.light_energy = 3.0
-	_headlamp.spot_range = 38.0
-	_headlamp.spot_angle = 28.0
-	_headlamp.spot_attenuation = 0.8
+	_headlamp.light_energy = 6.0
+	_headlamp.spot_range = 50.0
+	_headlamp.spot_angle = 36.0
+	_headlamp.spot_angle_attenuation = 1.6
+	_headlamp.spot_attenuation = 0.55
 	_headlamp.shadow_enabled = true
 	_headlamp.visible = false
 	camera.add_child(_headlamp)
