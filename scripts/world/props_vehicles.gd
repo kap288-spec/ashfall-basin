@@ -46,7 +46,31 @@ static func _truck_mesh() -> ArrayMesh:
 	for side: float in [-1.0, 1.0]:
 		k.flat(MeshKit.xf(Vector3(side * 0.93, 0.66, -0.4), Vector3(0, 0, side * -90)), k.splotch(0.12, 7), RUST)
 		k.flat(MeshKit.xf(Vector3(side * 0.931, 0.72, 2.25), Vector3(0, 0, side * -90)), k.splotch(0.1, 7), RUST)
+	_mud(k, -2.55, 2.6, [-1.65, 1.6], 0.935)
 	return k.commit()
+
+
+## Mud thrown up along both flanks from z0 to z1 (at |x| = half), thick low
+## down and spattering higher, kept clear of the wheel arches at `wheels`.
+static func _mud(k: MeshKit, z0: float, z1: float, wheels: Array, half: float) -> void:
+	var mud := Color("4a3c2c")
+	for side: float in [-1.0, 1.0]:
+		var count := 0
+		var tries := 0
+		while count < 34 and tries < 200:
+			tries += 1
+			var z := k.rng.randf_range(z0, z1)
+			var y := 0.5 + pow(k.rng.randf(), 2.0) * 0.6
+			var clear := true
+			for w: float in wheels:
+				if Vector2(z - w, y - 0.42).length() < 0.56:
+					clear = false
+			if not clear:
+				continue
+			var r := lerpf(0.16, 0.03, (y - 0.5) / 0.6)
+			k.flat(MeshKit.xf(Vector3(side * (half + 0.002 + count * 0.00005), y, z), Vector3(0, 0, side * -90)), k.splotch(r, 7, 0.5),
+				mud.lerp(Color("6a5a44"), k.rng.randf() * 0.5))
+			count += 1
 
 
 static func _suv_mesh() -> ArrayMesh:
@@ -61,6 +85,7 @@ static func _suv_mesh() -> ArrayMesh:
 	for x: float in [-0.82, 0.82]:
 		k.box(MeshKit.xf(Vector3(x, 1.15, 2.26)), Vector3(0.12, 0.2, 0.03), Color("b02a22"))
 	k.box(MeshKit.xf(Vector3(0, 2.02, 0.6)), Vector3(1.5, 0.05, 2.4), Color("3a3836"))
+	_mud(k, -2.25, 2.2, [-1.45, 1.4], 0.927)
 	return k.commit()
 
 

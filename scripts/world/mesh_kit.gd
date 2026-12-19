@@ -9,8 +9,9 @@ extends RefCounted
 ## Shapes are drawn into "surfaces", one per material: SOLID (closed shapes),
 ## CLOTH (two-sided: cloth, paper, leaves), GLOW (unshaded: flames, screens,
 ## daylight, the black void), CLEAR (see-through plastic), BEAM (additive light
-## shafts) and FENCE (chain-link). commit() returns one ArrayMesh holding a
-## surface for each material used, so a whole prop is one MeshInstance3D.
+## shafts), FENCE (chain-link) and WEB (faint matte cobwebs). commit() returns
+## one ArrayMesh holding a surface for each material used, so a whole prop is
+## one MeshInstance3D.
 ##
 ## Every shape takes a Transform3D that places its local space in the mesh;
 ## build them with MeshKit.xf(). Triangles are oriented from the normals they
@@ -25,6 +26,7 @@ const GLOW := &"glow"
 const CLEAR := &"clear"
 const BEAM := &"beam"
 const FENCE := &"fence"
+const WEB := &"web"
 
 ## 3x5 pixel font for stenciled signs: rows top to bottom, "1" = paint.
 const FONT := {
@@ -105,6 +107,13 @@ static func material(surface: StringName) -> Material:
 			mat = beam
 		FENCE:
 			mat = _chain_link()
+		WEB:
+			var web := _unshaded(BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.BLEND_MODE_MIX)
+			web.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			web.roughness = 1.0
+			web.metallic_specular = 0.0
+			web.disable_receive_shadows = true
+			mat = web
 		_:
 			mat = _painterly(OBJECT_SHADER)
 	_materials[surface] = mat

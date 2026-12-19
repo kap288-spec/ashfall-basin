@@ -36,6 +36,7 @@ static func _portal_mesh() -> ArrayMesh:
 	_ore_cart(k, MeshKit.xf(Vector3(2.7, 0, -4.6), Vector3(0, 24, 18)))
 	_danger_sign(k, MeshKit.xf(Vector3(-2.4, 0, -1.1), Vector3(0, -12, 4)))
 	_rubble(k)
+	_portal_dressing(k)
 	return k.commit()
 
 
@@ -80,8 +81,10 @@ static func _cliff(k: MeshKit) -> void:
 			# Strata: wobbly horizontal bands of three tones.
 			var band := int(floor(cy * 1.1 + noise.get_noise_2d(cx * 0.6, 40.0) * 2.5)) % 3
 			var shade := [ROCK, ROCK.darkened(0.1), ROCK.lightened(0.06)][absi(band)] as Color
-			k.tri_facing(a, b, c, k.vary(shade, 0.05), Vector3.FORWARD)
-			k.tri_facing(a, c, d, k.vary(shade, 0.05), Vector3.FORWARD)
+			var wet := clampf(1.0 - absf(cx) / 3.2, 0.0, 1.0) * clampf((5.0 - cy) / 3.0, 0.0, 1.0)
+			shade = shade.darkened(wet * 0.25 + maxf(noise.get_noise_2d(cx * 2.0, cy * 0.4), 0.0) * 0.3)
+			k.tri_facing(a, b, c, k.vary(shade, 0.018), Vector3.FORWARD)
+			k.tri_facing(a, c, d, k.vary(shade, 0.018), Vector3.FORWARD)
 
 
 ## Big faceted boulders behind and beside the face, so it reads as the end
@@ -97,49 +100,6 @@ static func _mound(k: MeshKit) -> void:
 	# Grass and moss tufts along the ledges.
 	for p: Vector3 in [Vector3(-4.5, 5.7, 1.6), Vector3(3.0, 6.6, 2.2), Vector3(5.8, 4.2, 1.2), Vector3(-6.0, 3.2, 1.5)]:
 		k.blob(MeshKit.xf(p), Vector3(0.9, 0.25, 0.6), Color("5e6a3a"), 1, 0.25, true)
-
-
-## The adit's short tunnel: dirt floor, rock walls and ceiling growing darker
-## inward, lagging boards overhead and a black quad where the light gives up.
-static func _adit(k: MeshKit) -> void:
-	var slices := 6
-	for s in slices:
-		var z0 := DEPTH * s / slices
-		var z1 := DEPTH * (s + 1) / slices
-		var dark := float(s) / slices
-		var c0 := ROCK.darkened(0.25 + dark * 0.6)
-		var floor_c := Color("4a4034").darkened(0.1 + dark * 0.6)
-		for side: float in [-1.0, 1.0]:
-			k.quad_facing(Vector3(side * HALF_W, 0, z0), Vector3(side * HALF_W, 0, z1), Vector3(side * HALF_W, HEIGHT, z1),
-				Vector3(side * HALF_W, HEIGHT, z0), c0, Vector3(-side, 0, 0))
-		k.quad_facing(Vector3(-HALF_W, HEIGHT, z0), Vector3(HALF_W, HEIGHT, z0), Vector3(HALF_W, HEIGHT, z1),
-			Vector3(-HALF_W, HEIGHT, z1), c0.darkened(0.1), Vector3.DOWN)
-		k.quad_facing(Vector3(-HALF_W, 0.0, z0), Vector3(HALF_W, 0.0, z0), Vector3(HALF_W, 0.0, z1),
-			Vector3(-HALF_W, 0.0, z1), floor_c, Vector3.UP)
-	# The floor runs a little out of the opening.
-	k.quad_facing(Vector3(-HALF_W - 0.2, 0.0, -0.6), Vector3(HALF_W + 0.2, 0.0, -0.6), Vector3(HALF_W, 0.0, 0.0),
-		Vector3(-HALF_W, 0.0, 0.0), Color("4e4438"), Vector3.UP)
-	k.use(MeshKit.GLOW)
-	k.quad_facing(Vector3(-HALF_W, 0, DEPTH - 0.02), Vector3(HALF_W, 0, DEPTH - 0.02), Vector3(HALF_W, HEIGHT, DEPTH - 0.02),
-		Vector3(-HALF_W, HEIGHT, DEPTH - 0.02), Color.BLACK, Vector3.FORWARD)
-	k.use(MeshKit.SOLID)
-
-
-## Timber sets: the big portal frame and two sets inside, with lagging.
-static func _frame(k: MeshKit) -> void:
-	for z: float in [0.0, 1.5, 2.85]:
-		var c := TIMBER.darkened(z * 0.22)
-		var post := 0.28 if z == 0.0 else 0.2
-		for side: float in [-1.0, 1.0]:
-			var x := side * (HALF_W + post * 0.5 - 0.02)
-			k.box(MeshKit.xf(Vector3(x, HEIGHT * 0.5 + 0.05, z), Vector3(0, 0, side * 1.5)), Vector3(post, HEIGHT + 0.2, post), k.vary(c, 0.06))
-		var cap := Vector3(HALF_W * 2 + 0.9, 0.3, 0.32) if z == 0.0 else Vector3(HALF_W * 2 + 0.1, 0.2, 0.2)
-		k.box(MeshKit.xf(Vector3(0, HEIGHT + cap.y * 0.5 - 0.02, z), Vector3(0, 0, 1.2 if z == 0.0 else 0.0)), cap, k.vary(c, 0.06))
-	for i in 7:
-		var x := -HALF_W + 0.18 + i * 0.36
-		k.box(MeshKit.xf(Vector3(x, HEIGHT - 0.04, DEPTH * 0.5)), Vector3(0.3, 0.04, DEPTH), TIMBER.darkened(0.35 + (i % 2) * 0.08))
-	# A crooked brace and a plank nailed across the top corner.
-	k.box(MeshKit.xf(Vector3(-0.9, 2.2, -0.2), Vector3(0, 0, 38)), Vector3(0.9, 0.12, 0.05), TIMBER.lightened(0.06))
 
 
 ## Broken narrow-gauge track running out of the adit.
@@ -178,17 +138,130 @@ static func _ore_cart(k: MeshKit, t: Transform3D) -> void:
 	k.blob(t * MeshKit.xf(Vector3(0, 0.95, 0)), Vector3(0.5, 0.16, 0.38), Color("6a625a"), 1, 0.3, true)
 
 
-## A faded DANGER sign on a leaning post, facing -Z.
+## The adit's short tunnel: rough hacked rock (a displaced ring per slice,
+## pushed back from the collider) growing darker inward, a dirt floor, and a
+## black quad where the light gives up.
+static func _adit(k: MeshKit) -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = 23
+	noise.frequency = 1.3
+	var slices := 10
+	var ring := 12
+	var rings: Array[PackedVector3Array] = []
+	for s in slices + 1:
+		var z := DEPTH * s / slices
+		var pts := PackedVector3Array()
+		for r in ring + 1:
+			var u := float(r) / ring
+			var base: Vector3
+			var out: Vector3
+			if u < 0.3:
+				base = Vector3(-HALF_W, HEIGHT * u / 0.3, z)
+				out = Vector3.LEFT
+			elif u < 0.7:
+				base = Vector3(lerpf(-HALF_W, HALF_W, (u - 0.3) / 0.4), HEIGHT, z)
+				out = Vector3.UP
+			else:
+				base = Vector3(HALF_W, HEIGHT * (1.0 - u) / 0.3, z)
+				out = Vector3.RIGHT
+			var push := 0.0 if (r == 0 or r == ring or s == 0) else (noise.get_noise_3d(base.x, base.y, z) * 0.5 + 0.5) * 0.3
+			pts.append(base + out * push)
+		rings.append(pts)
+	for s in slices:
+		var dark := float(s) / slices
+		for r in ring:
+			var a := rings[s][r]
+			var b := rings[s][r + 1]
+			var c := rings[s + 1][r + 1]
+			var d := rings[s + 1][r]
+			var inward := -((a + c) * 0.5 - Vector3(0, HEIGHT * 0.45, (a.z + c.z) * 0.5)).normalized()
+			var shade := ROCK.darkened(0.25 + dark * 0.6 + k.rng.randf_range(0.0, 0.08))
+			k.tri_facing(a, b, c, shade, inward)
+			k.tri_facing(a, c, d, shade, inward)
+		var z0 := DEPTH * s / slices
+		var z1 := DEPTH * (s + 1) / slices
+		k.quad_facing(Vector3(-HALF_W, 0.0, z0), Vector3(HALF_W, 0.0, z0), Vector3(HALF_W, 0.0, z1),
+			Vector3(-HALF_W, 0.0, z1), Color("4a4034").darkened(0.1 + dark * 0.6), Vector3.UP)
+	k.quad_facing(Vector3(-HALF_W - 0.2, 0.0, -0.6), Vector3(HALF_W + 0.2, 0.0, -0.6), Vector3(HALF_W, 0.0, 0.0),
+		Vector3(-HALF_W, 0.0, 0.0), Color("4e4438"), Vector3.UP)
+	k.use(MeshKit.GLOW)
+	k.quad_facing(Vector3(-HALF_W - 0.4, 0, DEPTH - 0.02), Vector3(HALF_W + 0.4, 0, DEPTH - 0.02), Vector3(HALF_W + 0.4, HEIGHT + 0.4, DEPTH - 0.02),
+		Vector3(-HALF_W - 0.4, HEIGHT + 0.4, DEPTH - 0.02), Color.BLACK, Vector3.FORWARD)
+	k.use(MeshKit.SOLID)
+
+
+## Timber sets of rough round logs: the big portal frame and two inside,
+## lagging overhead, and a barricade of boards across the opening that has
+## been torn mostly away (two still hang from the left post). Roots dangle
+## over the cap and water stains run down the rock below it.
+static func _frame(k: MeshKit) -> void:
+	for z: float in [0.0, 1.5, 2.85]:
+		var c := TIMBER.darkened(z * 0.22)
+		var r := 0.15 if z == 0.0 else 0.11
+		for side: float in [-1.0, 1.0]:
+			var x := side * (HALF_W + r - 0.04)
+			Rustic.round_log(k, Vector3(x, -0.05, z), Vector3(x - side * 0.05, HEIGHT + 0.1, z + 0.02), r, Rustic.wood(k, c, 1.0), false)
+		var cap_r := 0.17 if z == 0.0 else 0.11
+		var sag := 0.06 if z == 0.0 else 0.0
+		Rustic.round_log(k, Vector3(-HALF_W - 0.55, HEIGHT + cap_r - 0.02, z), Vector3(HALF_W + 0.55, HEIGHT + cap_r - 0.02 - sag, z), cap_r, Rustic.wood(k, c), z == 0.0)
+	for i in 7:
+		if i == 4:
+			continue
+		var x := -HALF_W + 0.18 + i * 0.36
+		k.box(MeshKit.xf(Vector3(x, HEIGHT - 0.04, DEPTH * 0.5), Vector3(k.rng.randf_range(-1.0, 1.0), 0, 0)), Vector3(0.3, 0.04, DEPTH), TIMBER.darkened(0.35 + (i % 2) * 0.08))
+	k.box(MeshKit.xf(Vector3(-HALF_W + 0.18 + 4 * 0.36, HEIGHT - 0.5, 1.9), Vector3(-30, 0, 0)), Vector3(0.3, 0.04, 1.4), TIMBER.darkened(0.4))
+	# Barricade remains: two boards hanging off nails on the left post, one
+	# across the top corner, the rest kicked to the ground.
+	var post := Vector3(-HALF_W - 0.1, 0, -0.18)
+	for i in 2:
+		var hang := post + Vector3(0, 1.0 + i * 0.75, 0)
+		var ang := deg_to_rad(64.0 + i * 14.0)
+		var end := hang + Vector3(cos(ang) * 1.3, -sin(ang) * 1.3 * 0.6, -0.04 * i)
+		var t := Transform3D(Basis.looking_at(end - hang, Vector3.BACK).rotated(Vector3.UP, 0.0), (hang + end) * 0.5)
+		Rustic.board(k, t, Vector3(0.2, 0.03, 1.3), Color("7a6a52"))
+		Rustic.nails(k, MeshKit.xf(hang + Vector3(0, 0, -0.02)), PackedVector3Array([Vector3.ZERO]))
+	var top := MeshKit.xf(Vector3(0.75, HEIGHT - 0.25, -0.2), Vector3(0, 0, -32))
+	Rustic.board(k, top, Vector3(1.2, 0.2, 0.03), Color("8a7a62"))
+	k.text(top * MeshKit.xf(Vector3(0, 0, -0.02), Vector3(0, 180, 0)), "KEEP OUT", 0.018, Color("7a2a20"))
+	for i in 3:
+		Rustic.board(k, MeshKit.xf(Vector3(k.rng.randf_range(-1.6, 1.2), 0.03 + i * 0.03, k.rng.randf_range(-2.4, -1.0)), Vector3(0, k.rng.randf_range(-60, 60), 0)),
+			Vector3(0.2, 0.03, k.rng.randf_range(1.0, 1.4)), Color("6a5a46"), 0.0)
+	for i in 9:
+		var p := Vector3(k.rng.randf_range(-2.2, 2.2), HEIGHT + 0.35 + k.rng.randf_range(0.0, 0.3), k.rng.randf_range(-0.25, 0.1))
+		var drop := k.rng.randf_range(0.3, 1.0)
+		k.tube(PackedVector3Array([p, p + Vector3(k.rng.randf_range(-0.1, 0.1), -drop * 0.5, -0.06), p + Vector3(k.rng.randf_range(-0.15, 0.15), -drop, -0.04)]),
+			0.012, 3, Color("4a3a2a"), false, 0.003)
+	for i in 6:
+		var x := k.rng.randf_range(-3.5, 3.5)
+		if absf(x) < HALF_W + 0.4:
+			continue
+		var y := k.rng.randf_range(0.6, 2.4)
+		k.box(MeshKit.xf(Vector3(x, y, -0.05), Vector3(0, 0, k.rng.randf_range(-4, 4))), Vector3(k.rng.randf_range(0.1, 0.25), k.rng.randf_range(1.0, 2.0), 0.01), Color("2e2a24"))
+
+
+## A bucket rusted through, an old lamp, a deer's leg bone and a scatter of
+## smaller bones dragged out of the dark: something lives in there.
+static func _portal_dressing(k: MeshKit) -> void:
+	k.cyl(MeshKit.xf(Vector3(-1.9, 0.12, -2.6), Vector3(0, 0, 80)), 0.15, 0.13, 0.3, 10, RUST.darkened(0.2), true, true)
+	k.band(MeshKit.xf(Vector3(-1.75, 0.13, -2.6), Vector3(0, 0, 80)), 0.155, 0.015, 10, RUST.darkened(0.4))
+	var bone := Rustic.BONE.darkened(0.15)
+	PropsRemains.add_bone(k, Vector3(0.6, 0.04, -1.2), Vector3(1.0, 0.05, -1.65), 0.03, bone)
+	for i in 6:
+		var p := Vector3(k.rng.randf_range(-0.9, 0.9), 0.02, k.rng.randf_range(-1.8, 1.4))
+		var d := Vector3(k.rng.randf_range(-1, 1), 0, k.rng.randf_range(-1, 1)).normalized() * k.rng.randf_range(0.05, 0.12)
+		PropsRemains.add_bone(k, p - d, p + d, 0.01, bone.darkened(k.rng.randf_range(0.0, 0.3)))
+	k.tube(PackedVector3Array([Vector3(0.2, 0.01, 0.6), Vector3(0.1, 0.01, -0.2), Vector3(0.3, 0.01, -1.0), Vector3(0.6, 0.01, -1.5)]), 0.05, 4, Color("2a1e18"), false, 0.02)
+	Rustic.cobweb(k, Vector3(HALF_W + 0.02, HEIGHT - 0.02, 1.5), Vector3(HALF_W - 0.5, HEIGHT - 0.02, 1.45), Vector3(HALF_W + 0.02, HEIGHT - 0.55, 1.4))
+	Rustic.cobweb(k, Vector3(-HALF_W - 0.02, HEIGHT - 0.02, 0.15), Vector3(-HALF_W + 0.45, HEIGHT - 0.02, 0.2), Vector3(-HALF_W - 0.02, HEIGHT - 0.5, 0.2))
+
+
+## A faded DANGER sign on a leaning post, facing -Z, the paint peeling.
 static func _danger_sign(k: MeshKit, t: Transform3D) -> void:
-	k.box(t * MeshKit.xf(Vector3(0, 0.85, 0.05)), Vector3(0.11, 1.7, 0.11), TIMBER.darkened(0.1))
-	k.box(t * MeshKit.xf(Vector3(0, 1.4, 0)), Vector3(1.0, 0.56, 0.04), Color("ddd2bc"))
-	k.box(t * MeshKit.xf(Vector3(0, 1.57, -0.022)), Vector3(0.96, 0.18, 0.006), Color("b4645a"))
-	var face := t * MeshKit.xf(Vector3(0, 0, -0.027), Vector3(0, 180, 0))
-	k.text(face * MeshKit.xf(Vector3(0, 1.57, 0)), "DANGER", 0.026, Color("ece2cc"))
-	k.text(face * MeshKit.xf(Vector3(0, 1.36, 0)), "UNSAFE MINE", 0.018, Color("4a4038"))
-	k.text(face * MeshKit.xf(Vector3(0, 1.22, 0)), "KEEP OUT", 0.018, Color("4a4038"))
-	# A corner of the board has rotted off and the paint is flaking.
-	k.box(t * MeshKit.xf(Vector3(0.36, 1.2, -0.025), Vector3(0, 0, 30)), Vector3(0.2, 0.12, 0.01), Color("8a7a64"))
+	k.cyl_between(t * Vector3(0, 0, 0.05), t * Vector3(0, 1.7, 0.05), 0.06, 0.05, 7, Rustic.wood(k, TIMBER))
+	var board := t * MeshKit.xf(Vector3(0, 1.4, 0))
+	Rustic.sign_board(k, board, Vector2(1.0, 0.56), Color("c8bca4"), PackedStringArray(["DANGER", "UNSAFE MINE", "KEEP OUT"]), Color("6a2a20"), 0.02)
+	Rustic.nails(k, board * MeshKit.xf(Vector3(0, 0, -0.02)), PackedVector3Array([Vector3(0, 0.2, 0), Vector3(0, -0.2, 0)]))
+	k.box(board * MeshKit.xf(Vector3(0.38, -0.2, -0.02), Vector3(0, 0, 30)), Vector3(0.22, 0.14, 0.012), Color("2a2622"))
 
 
 ## Fallen rock and a scatter of tailings around the opening.

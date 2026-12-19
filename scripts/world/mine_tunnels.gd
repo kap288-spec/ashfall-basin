@@ -31,8 +31,8 @@ const SHAFT_RADIUS := 2.3
 const SHAFT_TOP := 28.0
 const SET_SPACING := 3.0
 ## Wall rows as fractions of the floor-to-ceiling height.
-const LEVELS: Array[float] = [0.0, 0.3, 0.6, 0.85, 1.0]
-const WALL_WOBBLE := 0.4
+const LEVELS: Array[float] = [0.0, 0.12, 0.3, 0.5, 0.7, 0.88, 1.0]
+const WALL_WOBBLE := 0.34
 const MARGIN := 4.0
 
 ## Drifts: [points (x, z), half width, ceiling height, timbered, railed].
@@ -228,7 +228,7 @@ static func _shell_mesh() -> ArrayMesh:
 			if f.d[ids[0]] >= 0.0 and f.d[ids[1]] >= 0.0 and f.d[ids[2]] >= 0.0 and f.d[ids[3]] >= 0.0:
 				continue
 			_cell(k, f, ids, noise)
-	_timbers(k)
+	_timbers(k, false)
 	return k.commit()
 
 
@@ -258,7 +258,7 @@ static func _cell(k: MeshKit, f: Field, ids: PackedInt32Array, noise: FastNoiseL
 	for m in poly.size():
 		var nxt := (m + 1) % poly.size()
 		if crossings[m] and crossings[nxt]:
-			_wall(k, poly[m], poly[nxt], Vector3(centroid.x, 0.0, centroid.z), noise)
+			_wall(k, f, poly[m], poly[nxt], Vector3(centroid.x, 0.0, centroid.z), noise)
 
 
 static func _floor_tri(k: MeshKit, a: Vector3, b: Vector3, c: Vector3, noise: FastNoiseLite) -> void:
@@ -287,9 +287,9 @@ static func _ceiling_tri(k: MeshKit, a: Vector3, b: Vector3, c: Vector3, noise: 
 
 ## A wall from contour point a to b (each carrying its ceiling height in y),
 ## in rows whose middle points wobble so the rock isn't a flat curtain.
-static func _wall(k: MeshKit, a: Vector3, b: Vector3, inside: Vector3, noise: FastNoiseLite) -> void:
-	var col_a := _wall_column(a, noise)
-	var col_b := _wall_column(b, noise)
+static func _wall(k: MeshKit, f: Field, a: Vector3, b: Vector3, inside: Vector3, noise: FastNoiseLite) -> void:
+	var col_a := _wall_column(a, _outward(f, a), noise)
+	var col_b := _wall_column(b, _outward(f, b), noise)
 	var mid := (a + b) * 0.5
 	var inward := inside - Vector3(mid.x, 0.0, mid.z)
 	for r in LEVELS.size() - 1:
@@ -298,17 +298,43 @@ static func _wall(k: MeshKit, a: Vector3, b: Vector3, inside: Vector3, noise: Fa
 
 
 ## The points of a wall column at contour point p: floor to ceiling, the
-## middle rows pushed about by noise (the same for every cell sharing p).
-static func _wall_column(p: Vector3, noise: FastNoiseLite) -> PackedVector3Array:
+## middle rows pushed about by two octaves of noise and mostly back into the
+## rock along `out`, so the walls bulge, overhang and recess like hacked
+## stone (the same for every cell sharing p).
+static func _wall_column(p: Vector3, out: Vector3, noise: FastNoiseLite) -> PackedVector3Array:
 	var col := PackedVector3Array()
 	for r in LEVELS.size():
 		var y := p.y * LEVELS[r]
 		var q := Vector3(p.x, y, p.z)
 		if r > 0 and r < LEVELS.size() - 1:
-			q.x += noise.get_noise_3d(p.x, r * 9.0, p.z) * WALL_WOBBLE
-			q.z += noise.get_noise_3d(p.x + 71.0, r * 9.0, p.z) * WALL_WOBBLE
+			var n1 := noise.get_noise_3d(p.x, r * 9.0, p.z)
+			var n2 := noise.get_noise_3d(p.x + 71.0, r * 9.0, p.z)
+			var fine := noise.get_noise_3d(p.x * 3.1 + 13.0, r * 17.0, p.z * 3.1)
+			q.x += n1 * WALL_WOBBLE
+			q.z += n2 * WALL_WOBBLE
+			q += out * (0.14 + noise.get_noise_3d(p.x * 0.6 + 40.0, r * 3.0, p.z * 0.6) * 0.32 + fine * 0.12)
+			q.y += fine * 0.1 * p.y * 0.3
 		col.append(q)
 	return col
+
+
+## The direction out of the tunnel into the rock at p: the gradient of the
+## distance field, interpolated over the grid cell holding p.
+static func _outward(f: Field, p: Vector3) -> Vector3:
+	var gx := floorf(p.x)
+	var gz := floorf(p.z)
+	var i := f.col(gx)
+	var j := f.row(gz)
+	i = mini(i, f.nx - 2)
+	j = mini(j, f.nz - 2)
+	var d00 := f.d[j * f.nx + i]
+	var d10 := f.d[j * f.nx + i + 1]
+	var d01 := f.d[(j + 1) * f.nx + i]
+	var d11 := f.d[(j + 1) * f.nx + i + 1]
+	var u := clampf(p.x - (f.x0 + i), 0.0, 1.0)
+	var v := clampf(p.z - (f.z0 + j), 0.0, 1.0)
+	var g := Vector3(lerpf(d10 - d00, d11 - d01, v), 0.0, lerpf(d01 - d00, d11 - d10, u))
+	return g.normalized() if g.length_squared() > 1e-8 else Vector3.ZERO
 
 
 static func _wall_tri(k: MeshKit, a: Vector3, b: Vector3, c: Vector3, inward: Vector3, noise: FastNoiseLite) -> void:
@@ -337,20 +363,23 @@ static func _floor_color(p: Vector3, noise: FastNoiseLite) -> Color:
 
 # --- Timber sets -------------------------------------------------------------
 
-## Posts and caps every 3 m along each timbered drift, kept out of rooms.
-static func _timbers(k: MeshKit) -> void:
+## Timber sets every 3 m along each timbered drift, kept out of rooms. The
+## posts and caps (`decor` false) go in the shell and its collider; lagging,
+## cobwebs and fallen pieces (`decor` true) go in the details mesh.
+static func _timbers(k: MeshKit, decor: bool) -> void:
 	k.color_jitter = 0.08
 	for drift: Array in DRIFTS:
 		if not drift[3]:
 			continue
 		var pts: Array = drift[0]
 		for i in pts.size() - 1:
-			_timber_piece(k, pts[i], pts[i + 1], drift[1], drift[2])
-	_daylight_frame(k)
+			_timber_piece(k, pts[i], pts[i + 1], drift[1], drift[2], decor)
+	if not decor:
+		_daylight_frame(k)
 	k.color_jitter = 0.0
 
 
-static func _timber_piece(k: MeshKit, a: Vector2, b: Vector2, w: float, h: float) -> void:
+static func _timber_piece(k: MeshKit, a: Vector2, b: Vector2, w: float, h: float, decor: bool) -> void:
 	var length := a.distance_to(b)
 	var dir := (b - a) / length
 	var count := floori(length / SET_SPACING)
@@ -358,26 +387,70 @@ static func _timber_piece(k: MeshKit, a: Vector2, b: Vector2, w: float, h: float
 		var p := a + dir * (s * SET_SPACING)
 		if length - s * SET_SPACING < 1.0 or _near_room(p, 1.0) or _near_blocker(p):
 			continue
-		_timber_set(k, p, dir, w, h, s)
+		_timber_set(k, p, dir, w, h, s, decor)
 
 
-static func _timber_set(k: MeshKit, p: Vector2, dir: Vector2, w: float, h: float, s: int) -> void:
+## One timber set: two rough round posts and a cap, lagging boards over the
+## 3 m back to the previous set, wedges at the joints. Every fifth set has a
+## post snapped and its cap sagging on that side, every seventh a cracked cap;
+## some carry cobwebs in the corners.
+static func _timber_set(k: MeshKit, p: Vector2, dir: Vector2, w: float, h: float, s: int, decor: bool) -> void:
 	var basis := _drift_basis(dir)
 	var side := basis.x
 	var center := Vector3(p.x, 0.0, p.y)
 	var top := h - 0.32
 	var lean := 3.0 if s % 2 == 0 else -2.0
+	var snapped := 1.0 if s % 10 == 2 else (-1.0 if s % 10 == 7 else 0.0)
+	var col := TIMBER.darkened(k.rng.randf_range(0.0, 0.25))
 	for sgn: float in [-1.0, 1.0]:
 		var foot := center + side * sgn * (w - 0.2)
-		k.box(Transform3D(basis, foot + Vector3(0, top * 0.5, 0)) * MeshKit.xf(Vector3.ZERO, Vector3(0, 0, sgn * lean)),
-			Vector3(0.22, top, 0.22), TIMBER)
+		var head := foot + Vector3(0, top, 0) + side * sgn * -0.02 * lean
+		if sgn == snapped:
+			var brk := foot + Vector3(0, top * 0.45, 0)
+			if decor:
+				k.cyl_between(brk + Vector3(0, -0.02, 0), brk + Vector3(0, 0.18, 0) + basis.z * 0.04, 0.06, 0.01, 4, col.lightened(0.15))
+				var lie := foot - side * sgn * 0.15 + basis.z * 0.5
+				k.cyl_between(lie + Vector3(0, 0.11, 0), lie + Vector3(0, 0.11, 0) + basis.z * 1.3 + side * sgn * 0.15, 0.11, 0.1, 7, col.darkened(0.1))
+			else:
+				k.cyl_between(foot, brk, 0.12, 0.11, 7, col)
+			continue
+		if not decor:
+			k.cyl_between(foot, head, 0.12, 0.105, 7, col)
+			k.box(Transform3D(basis, head + Vector3(0, -0.02, 0) - side * sgn * 0.13), Vector3(0.08, 0.12, 0.16), col.darkened(0.2))
 	var cap := Transform3D(basis, center + Vector3(0, top + 0.1, 0))
+	if snapped != 0.0:
+		cap = cap * MeshKit.xf(Vector3(0, -0.12, 0), Vector3(0, 0, -snapped * 9.0))
+		if decor:
+			_rubble(k, center + side * snapped * (w - 0.45) + basis.z * 0.3, 0.4, 0.5, 4)
+	if decor:
+		if s > 1 and not _near_room(p - dir * SET_SPACING, 1.0) and not _near_blocker(p - dir * SET_SPACING):
+			_lagging(k, cap, w)
+		if s % 3 == 0:
+			var sgn := 1.0 if s % 2 == 0 else -1.0
+			var corner := center + side * sgn * (w - 0.32) + Vector3(0, top - 0.02, 0)
+			Rustic.cobweb(k, corner, corner + basis.z * -0.5 + Vector3(0, 0.02, 0), corner + Vector3(0, -0.45, 0) - side * sgn * 0.05)
+		return
 	if s % 7 == 3:
-		# A cracked cap sagging in the middle.
 		for sgn: float in [-1.0, 1.0]:
-			k.box(cap * MeshKit.xf(Vector3(sgn * w * 0.48, -0.08, 0), Vector3(0, 0, -sgn * 7.0)), Vector3(w * 0.98, 0.2, 0.22), TIMBER.darkened(0.1))
+			k.box(cap * MeshKit.xf(Vector3(sgn * w * 0.48, -0.08, 0), Vector3(0, 0, -sgn * 7.0)), Vector3(w * 0.98, 0.2, 0.22), col.darkened(0.1))
 	else:
-		k.box(cap, Vector3(w * 2.0 - 0.1, 0.2, 0.24), TIMBER)
+		k.box(cap, Vector3(w * 2.0 - 0.1, 0.2, 0.24), col)
+
+
+## Lagging boards from a cap back to the previous set: some gone, one
+## hanging down where its nails gave.
+static func _lagging(k: MeshKit, cap: Transform3D, w: float) -> void:
+	var n := 5
+	for i in n:
+		var x := -w + 0.35 + i * (w * 2.0 - 0.7) / (n - 1)
+		var roll := k.rng.randf()
+		if roll < 0.18:
+			continue
+		var c := TIMBER.darkened(k.rng.randf_range(0.05, 0.35))
+		if roll > 0.93:
+			k.box(cap * MeshKit.xf(Vector3(x, -0.3, -0.9), Vector3(-38, 0, 0)), Vector3(0.18, 0.035, 1.9), c)
+			continue
+		k.box(cap * MeshKit.xf(Vector3(x, 0.12, -SET_SPACING * 0.5), Vector3(k.rng.randf_range(-1.5, 1.5), 0, 0)), Vector3(0.17, 0.04, SET_SPACING + 0.2), c)
 
 
 ## A frame of old timbers just in front of the daylight at the entrance.
@@ -419,6 +492,7 @@ static func _details_mesh() -> ArrayMesh:
 		var pts: Array = drift[0]
 		for i in pts.size() - 1:
 			_rails(k, pts[i], pts[i + 1])
+	_timbers(k, true)
 	_entrance(k)
 	_fork(k)
 	_wolverine_pocket(k)
@@ -427,7 +501,118 @@ static func _details_mesh() -> ArrayMesh:
 	_skeleton_room(k)
 	_danny_room(k)
 	_air_shaft(k)
+	_mine_signs(k)
+	_puddles(k)
+	_old_tools(k)
+	_claw_marks(k)
+	_skeleton_dressing(k)
 	return k.commit()
+
+
+## Centre and basis of timber set `s` on the drift segment a -> b.
+static func _set_frame(a: Vector2, b: Vector2, s: int) -> Transform3D:
+	var dir := (b - a).normalized()
+	var p := a + dir * (s * SET_SPACING)
+	return Transform3D(_drift_basis(dir), Vector3(p.x, 0.0, p.y))
+
+
+## Warning boards nailed to the timber posts, facing whoever comes from the
+## entrance; old planks broken off a barricade across the side tunnel.
+static func _mine_signs(k: MeshKit) -> void:
+	var red := Color("8a2a1e")
+	var white := Color("b8b0a0")
+	var signs := [[Vector2(0, 9), Vector2(0, -40), 2, -1.0, ["DANGER", "KEEP OUT"]],
+		[Vector2(0, -40), Vector2(-14, -50), 2, 1.0, ["BAD AIR"]],
+		[Vector2(-30, -60), Vector2(-38, -72), 3, -1.0, ["UNSAFE", "NO ENTRY"]],
+		[Vector2(0, 9), Vector2(0, -40), 9, 1.0, ["NO", "LIGHT", "BEYOND"]]]
+	for sg: Array in signs:
+		var frame := _set_frame(sg[0], sg[1], int(sg[2]))
+		var post := frame.origin + frame.basis.x * float(sg[3]) * 1.18 + Vector3(0, 1.45, 0) - frame.basis.z * 0.14
+		var lines := PackedStringArray(sg[4])
+		var t := Transform3D(frame.basis, post) * MeshKit.xf(Vector3.ZERO, Vector3(0, 0, k.rng.randf_range(-6, 6)))
+		Rustic.sign_board(k, t, Vector2(0.72, 0.16 + lines.size() * 0.1), white, lines, red, 0.013)
+		Rustic.nails(k, t * MeshKit.xf(Vector3(0, 0, -0.02)), PackedVector3Array([Vector3(-0.25, 0.08, 0), Vector3(0.25, -0.06, 0)]))
+	# A barricade on the skeleton's side tunnel, kicked through long ago.
+	var bar := _set_frame(Vector2(-45, -95), Vector2(-50, -101), 2)
+	var side := bar.basis.x
+	var post := bar.origin - side * 1.0
+	for i in 3:
+		var y := 0.6 + i * 0.55
+		var hang := post + Vector3(0, y, 0) - bar.basis.z * 0.14
+		var end := hang + side * 0.95 * cos(deg_to_rad(55.0 + i * 12.0)) + Vector3(0, -0.95 * sin(deg_to_rad(55.0 + i * 12.0)), 0)
+		k.box(Transform3D(Basis.looking_at(end - hang, bar.basis.z), (hang + end) * 0.5), Vector3(0.18, 0.03, 1.0), Rustic.wood(k, TIMBER.lightened(0.15)))
+	for i in 2:
+		var p := bar.origin + side * k.rng.randf_range(-0.5, 0.5) + bar.basis.z * k.rng.randf_range(0.3, 1.0) + Vector3(0, 0.03, 0)
+		k.box(MeshKit.xf(p, Vector3(0, k.rng.randf() * 180.0, 0)), Vector3(0.18, 0.03, k.rng.randf_range(0.6, 1.1)), Rustic.wood(k, TIMBER.lightened(0.1)))
+
+
+## Standing water, dripped from the roof, in low spots along the drifts.
+static func _puddles(k: MeshKit) -> void:
+	var spots := [Vector3(0.3, 0, -14.0), Vector3(-0.5, 0, -27.5), Vector3(-8.0, 0, -46.0), Vector3(-41.0, 0, -80.0),
+		Vector3(-36.0, 0, -100.5), Vector3(-15.0, 0, -110.5), Vector3(4.0, 0, -118.0), Vector3(18.0, 0, -126.0), Vector3(14.0, 0, -49.0)]
+	for p: Vector3 in spots:
+		var r := k.rng.randf_range(0.5, 1.0)
+		k.flat(MeshKit.xf(p + Vector3(0, 0.006, 0)), k.splotch(r * 1.2, 10, 0.3), Color("2a2622"))
+		k.flat(MeshKit.xf(p + Vector3(0, 0.009, 0)), k.splotch(r, 10, 0.3), Color("141818"))
+
+
+## Rusted leftovers: a bucket, a pick head, a shovel against a post, a coil
+## of cable, a smashed crate, a carbide lamp on its side.
+static func _old_tools(k: MeshKit) -> void:
+	k.cyl(MeshKit.xf(Vector3(1.0, 0, -19.6), Vector3(8, 0, 0)), 0.15, 0.13, 0.3, 10, RUST, true, true)
+	k.band(MeshKit.xf(Vector3(1.0, 0.31, -19.6)), 0.155, 0.015, 10, RUST.darkened(0.3))
+	k.box(MeshKit.xf(Vector3(-0.9, 0.03, -31.0), Vector3(0, 60, 0)), Vector3(0.5, 0.04, 0.05), RUST.darkened(0.2))
+	var sf := _set_frame(Vector2(-30, -60), Vector2(-38, -72), 3)
+	Rustic.lean_tool(k, "shovel", sf.origin + sf.basis.x * 1.0 + sf.basis.z * 0.35, sf.origin + sf.basis.x * 1.22 + sf.basis.z * 0.15 + Vector3(0, 1.3, 0))
+	var coil := Vector3(-20.0, 0.04, -112.0)
+	for i in 5:
+		k.band(MeshKit.xf(coil + Vector3(0, i * 0.03, 0), Vector3(0, 0, k.rng.randf_range(-6, 6))), 0.3 - i * 0.015, 0.02, 12, Color("2a2622"))
+	var crate := MeshKit.xf(Vector3(-27.0, 0, -102.6), Vector3(0, 25, 0))
+	for i in 5:
+		Rustic.board(k, crate * MeshKit.xf(Vector3(k.rng.randf_range(-0.5, 0.5), 0.03 + i * 0.035, k.rng.randf_range(-0.4, 0.4)), Vector3(0, k.rng.randf() * 180.0, k.rng.randf_range(-8, 8))),
+			Vector3(0.6, 0.025, 0.12), Color("6a5a44"), 0.0)
+	k.box(crate * MeshKit.xf(Vector3(0.1, 0.2, 0.0), Vector3(0, 0, 0)), Vector3(0.5, 0.4, 0.45), Color("4e4032"))
+	k.cyl(MeshKit.xf(Vector3(1.4, 0.05, -42.0), Vector3(0, 0, 80)), 0.04, 0.035, 0.12, 8, Color("6a6a5a"))
+	k.cyl(MeshKit.xf(Vector3(1.3, 0.06, -42.0), Vector3(0, 0, 80)), 0.06, 0.06, 0.02, 8, Color("8a8a7a"))
+
+
+## The wolverine's mark: a board torn from the lagging, gouged with claws,
+## and claw rakes dug into the floor at the pocket's mouth.
+static func _claw_marks(k: MeshKit) -> void:
+	var board := MeshKit.xf(Vector3(24.4, 0.55, -57.6), Vector3(-15, 25, 0))
+	Rustic.board(k, board, Vector3(0.3, 1.1, 0.04), TIMBER.lightened(0.1))
+	for i in 3:
+		Rustic.scratches(k, board * MeshKit.xf(Vector3(0.0, 0.2 - i * 0.25, -0.022), Vector3(0, 0, 70)), 1, 0.2, Color("b8a080"))
+	for i in 3:
+		var p := Vector3(23.6 + i * 0.6, 0.012, -54.8 + i * 0.3)
+		for j in 4:
+			k.box(MeshKit.xf(p + Vector3(j * 0.05, 0, 0), Vector3(0, 30 + k.rng.randf_range(-5, 5), 0)), Vector3(0.018, 0.008, 0.32), Color("1e1a16"))
+
+
+## The dead end where the miner lies: a board scratched with tally marks,
+## fingernail gouges in the plank wedged against the rubble, a candle stub,
+## a tin cup, an empty bottle, rat bones, cobwebs over the fallen timbers.
+static func _skeleton_dressing(k: MeshKit) -> void:
+	var tally := MeshKit.xf(Vector3(-55.0, 0.75, -103.4), Vector3(-12, 70, 0))
+	Rustic.board(k, tally, Vector3(0.9, 1.4, 0.05), TIMBER.darkened(0.05), 0.0)
+	Rustic.tally(k, tally * MeshKit.xf(Vector3(-0.38, 0.5, -0.03)), 47, Color("a8987a"))
+	var plank := MeshKit.xf(Vector3(-54.2, 0.6, -106.0), Vector3(-25, -30, 0))
+	Rustic.board(k, plank, Vector3(0.35, 1.2, 0.04), TIMBER, 0.0)
+	for i in 4:
+		Rustic.scratches(k, plank * MeshKit.xf(Vector3(0, 0.3 - i * 0.18, -0.022), Vector3(0, 0, 90)), 1, 0.16, Color("b8a888"))
+	k.cyl(MeshKit.xf(Vector3(-51.6, 0, -103.0)), 0.02, 0.02, 0.05, 6, Color("d8ccb0"))
+	k.flat(MeshKit.xf(Vector3(-51.6, 0.004, -103.0)), k.splotch(0.06, 7), Color("d8ccb0"))
+	k.cyl(MeshKit.xf(Vector3(-51.3, 0.04, -102.7), Vector3(90, 40, 0)), 0.04, 0.035, 0.08, 8, Color("6a6a62"))
+	k.cyl(MeshKit.xf(Vector3(-52.8, 0.04, -102.7), Vector3(0, 0, 87)), 0.035, 0.035, 0.2, 8, Color("2e3a2a"))
+	k.cyl(MeshKit.xf(Vector3(-52.65, 0.04, -102.7), Vector3(0, 0, 87)), 0.012, 0.012, 0.07, 6, Color("2e3a2a"))
+	var bone := Rustic.BONE.darkened(0.2)
+	for i in 6:
+		var p := Vector3(-53.4 + k.rng.randf_range(-0.8, 0.8), 0.02, -105.6 + k.rng.randf_range(-0.6, 0.6))
+		var d := Vector3(k.rng.randf_range(-1, 1), 0, k.rng.randf_range(-1, 1)).normalized() * 0.06
+		PropsRemains.add_bone(k, p - d, p + d, 0.006, bone)
+	Rustic.cobweb(k, Vector3(-54.6, 1.95, -107.0), Vector3(-53.8, 1.85, -107.1), Vector3(-54.5, 1.2, -106.5))
+	Rustic.cobweb(k, Vector3(-50.6, 0.55, -103.8), Vector3(-51.4, 0.95, -103.6), Vector3(-50.8, 0.1, -103.5))
+	Rustic.cobweb(k, Vector3(-55.2, 2.1, -104.0), Vector3(-54.6, 2.2, -103.2), Vector3(-55.1, 1.4, -103.8))
 
 
 static func _rails(k: MeshKit, a: Vector2, b: Vector2) -> void:
