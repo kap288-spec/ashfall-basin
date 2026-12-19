@@ -1,0 +1,313 @@
+# Story content format
+
+All story text lives in JSON under `data/`. The game reads it at run time;
+nothing here is compiled in. This file is the contract between the writing
+and the code: if a field is not listed here, the game ignores it.
+
+## Files
+
+```
+data/characters.json        who speaks, and their subtitle color
+data/clues.json             every clue and notebook question
+data/endings.json           the three endings and their epilogue cards
+data/days/dayNN.json        one per story day (day01.json ... day13.json)
+data/dialogue/<id>.json     one per conversation (radio call or face to face)
+data/places.md              (reference only) named places in the basin
+```
+
+## Conditions and effects
+
+Many objects take an `"if"` condition and an `"effects"` list.
+
+**Condition** (all keys optional; every key given must hold):
+
+```json
+{"flag": "june_trusts", "value": true}
+{"flags": ["saw_bait_pile", "has_danny_notebook"]}     // all set (truthy)
+{"not_flags": ["hollis_dead"]}                          // none set
+{"stat": "ruth_trust", "min": 2}                        // also "max"
+{"clue": "paws_in_bag"}                                 // clue found
+{"clues": ["a", "b"]}                                   // all found
+{"any": [ {...}, {...} ]}                               // any sub-condition holds
+```
+
+**Effects** (a list, run in order):
+
+```json
+{"set": "june_trusts"}                  // flag = true
+{"set": "met_hollis", "value": false}   // flag = value (bool, number or string)
+{"add": "ruth_trust", "value": 1}       // add to a number stat (may be negative)
+{"clue": "paws_in_bag"}                 // add a clue to the notebook
+{"item": "bear_spray"}                  // give the player an item
+{"remove_item": "first_aid_kit"}        // use up an item
+{"event": "helicopter_arrives"}         // fire a named world event (see below)
+{"dialogue": "day06_mara_scream"}       // start a conversation now
+{"note": "Danny's map shows a den above Elk Wallow."}   // a line in Cal's journal
+{"hint": "Hold up the antenna and sweep."}              // on-screen hint, once
+{"time": 2.0}                           // jump the clock forward to this hour (a cut)
+{"teleport": "theo_camp"}               // move Cal to a place (after a fade)
+{"weather": "storm"}                    // change the weather now
+{"music": "tense"}                      // change the music mood now
+{"card": "Two hours later"}             // a short title card over black
+{"ending": true}                        // the story is over: play the ending
+```
+
+### World events
+
+`{"event": ...}` names the game knows. Anything else is ignored with a
+warning.
+
+| Event | What happens |
+| --- | --- |
+| `wolves_howl` | The pack howls from the den direction; Cal can howl back (H) |
+| `watcher_appears` | A bearded figure stands at `far_treeline` until looked at through the camera or for 4 s, then is gone |
+| `black_bear_raid` | Night: a black bear tears at the cabin door; noise (air horn, shouting) drives it off |
+| `lightning_storm` | A storm hits the plateau: thunder, strikes closing in; get below the treeline |
+| `helicopter_arrives` / `helicopter_leaves` | Silo's helicopter lands at / leaves `helipad` |
+| `widowmakers` | Wind in the burn: dead trees creak, then fall near Cal |
+| `cougar_stalk` | The cougar starts stalking Cal (face it and shout to drive it back) |
+| `wolverine_charge` | The wolverine bursts out of `mine_wolverine` |
+| `bats_swarm` | Bats pour out of `mine_bats` |
+| `mine_collapse` | Timbers give way behind Cal: dust, falling rock, the way back blocked |
+| `gunshot` | A rifle shot close by |
+| `hollis_mauled` | Off screen in the dark: a charge, screams, silence |
+| `flash_flood` | The gorge floods: climb out at `gorge_climb_out` before the water rises |
+| `radio_dies` | The radio stops working for the rest of the day |
+| `cornice_break` | The snow edge breaks under Cal at `cornice`: a slide toward the drop |
+| `rook_draws_bear` | Rook appears in the whiteout and leads M-31 away |
+| `vomit` | Cal is sick: the screen swims, a long beat of silence |
+
+### Minigames
+
+`first_aid_theo` (pack the wound, splint the arm), `clean_danny_wound`
+(boil water, clean, dress). Each costs one `supplies`.
+
+Stats in use: `ruth_trust` (starts 0), `rook_trust`, `june_trust`,
+`supplies` (first aid uses left, starts 3).
+
+## Characters: `data/characters.json`
+
+```json
+{"characters": [
+  {"id": "ruth", "name": "Ruth", "color": "#f2c46d", "radio": true},
+  {"id": "cal", "name": "Cal", "color": "#e8e4da"}
+]}
+```
+
+`radio: true` puts static and a short delay on that speaker's lines.
+
+## Dialogue: `data/dialogue/<id>.json`
+
+A conversation is a graph of nodes. A node either says a line, offers
+choices, or both (the line is said, then the choices appear).
+
+```json
+{
+  "id": "day01_morning",
+  "radio": true,
+  "start": "hello",
+  "nodes": {
+    "hello": {"speaker": "ruth", "text": "Ashfall base to Cal, you on?", "next": "reply"},
+    "reply": {
+      "speaker": "cal", "text": "Here. Just reached the cabin.",
+      "next": "ask"
+    },
+    "ask": {
+      "speaker": "ruth", "text": "How's the place look?",
+      "choices": [
+        {"text": "Like nobody's been here for a year.", "next": "joke",
+         "effects": [{"add": "ruth_trust", "value": 1}]},
+        {"text": "Danny left in a hurry.", "next": "danny",
+         "effects": [{"set": "asked_about_danny"}]},
+        {"text": "Say nothing.", "silent": true, "next": "silence"}
+      ],
+      "timeout": 10, "timeout_next": "silence"
+    },
+    "joke": {"speaker": "ruth", "text": "...", "end": true},
+    "danny": {"speaker": "ruth", "text": "...", "next": "end_line",
+              "effects": [{"note": "Ruth changes the subject when Danny comes up."}]},
+    "silence": {"speaker": "ruth", "text": "Cal? ... Okay. Radio check at seven.", "end": true}
+  }
+}
+```
+
+Node fields: `speaker` (character id), `text`, `next` (node id), `end`
+(true ends the conversation), `choices`, `timeout` (seconds, for timed
+choices: running out picks `timeout_next`), `effects`, `if` (skip the node
+to `else` when the condition fails), `else`.
+
+Choice fields: `text`, `next`, `effects`, `if` (hidden unless it holds),
+`silent` (shown in italics; Cal says nothing).
+
+Keep lines short (one or two sentences): they are subtitles on a radio.
+
+## Days: `data/days/dayNN.json`
+
+```json
+{
+  "day": 1,
+  "date": "June 20",
+  "card": "Day 1 · June 20",
+  "subtitle": "Hike in",
+  "start_place": "trailhead",
+  "start_hour": 9.0,
+  "end_hour": 22.0,
+  "weather": "clear",
+  "music": "calm",
+  "items": ["radio", "map", "compass", "headlamp"],
+  "on_start": [{"dialogue": "day01_arrive"}],
+  "spawns": [
+    {"type": "npc", "id": "june", "place": "june_gate", "talk": "day01_june"},
+    {"type": "prop", "scene": "logbook", "place": "cabin_desk", "id": "logbook",
+     "interact": "Read the logbook", "effects": [{"clue": "danny_out_aug14"}]}
+  ],
+  "tasks": [
+    {
+      "id": "reach_cabin",
+      "text": "Hike the trail to the research cabin",
+      "steps": [
+        {"text": "Follow the trail north to the cabin", "trigger": {"type": "reach", "place": "cabin_porch"}},
+        {"text": "Call Ruth on the cabin radio", "trigger": {"type": "interact", "target": "cabin_radio"},
+         "effects": [{"dialogue": "day01_morning"}]}
+      ],
+      "effects": [{"set": "day01_done"}]
+    }
+  ],
+  "events": [
+    {"id": "june_waves", "trigger": {"type": "reach", "place": "june_gate", "radius": 15},
+     "effects": [{"dialogue": "day01_june"}]}
+  ],
+  "evening_call": "day01_evening",
+  "end": {"text": "Sleep in the cabin", "trigger": {"type": "interact", "target": "cabin_bed"}}
+}
+```
+
+Day fields:
+
+- `start_place`, `start_hour`: where and when Cal wakes up or arrives.
+- `end_hour`: if the clock reaches this before the day's end trigger, the
+  day still waits for the player; at night the world just gets dark.
+- `weather`: `clear`, `haze` (August smoke), `storm` (thunder, rain),
+  `snow`, `blizzard`.
+- `music`: starting music mood, `calm`, `uneasy`, `tense`, `silent`.
+- `items`: what Cal carries this day (see Items below).
+- `on_start`: effects when the day begins (after the title card).
+- `spawns`: things placed in the world for this day only.
+- `tasks`: shown in the notebook's task page, in order. Each task's steps
+  are done in order; only the current step's trigger is live. A task's
+  `effects` run when its last step is done.
+- `events`: one-shot reactions to triggers, live all day, in any order.
+  Optional `if` condition.
+- `evening_call`: dialogue played when the end trigger fires (before sleep).
+- `end`: the trigger that ends the day. It only works once every task is
+  done; before that the game says what is left.
+
+### Triggers
+
+```json
+{"type": "reach", "place": "cabin_porch", "radius": 6}       // walk within radius m (default 6)
+{"type": "interact", "target": "cabin_radio"}                // press E on a spawn or fixed object id
+{"type": "talk", "npc": "june"}                              // talk to a spawned npc
+{"type": "dialogue_done", "id": "day01_june"}                // a conversation ended
+{"type": "flag", "flag": "saw_bait_pile"}                    // a flag became true
+{"type": "photo", "subject": "night_figure_print"}           // take a photo with the subject in frame
+{"type": "collect", "target": "scat_sample_1"}               // pick up a spawned sample or item
+{"type": "telemetry", "collar": "AF-2", "bearings": 3}       // take N bearings on a collar from spots 40 m+ apart
+{"type": "locate", "collar": "AF-5", "radius": 40}           // reach a collar's real location
+{"type": "hour", "hour": 19.5}                               // the clock passes this hour
+{"type": "survive", "encounter": "bait_pile_bear"}           // an animal encounter ends with Cal alive
+{"type": "minigame", "id": "first_aid_theo"}                 // finish a minigame
+```
+
+### Spawn types
+
+```json
+{"type": "npc", "id": "hollis", "place": "outfitter_camp", "talk": "day03_hollis",
+ "look": "outfitter"}
+{"type": "prop", "scene": "trail_camera", "place": "gorge_cam_1", "id": "cam1",
+ "interact": "Set the trail camera", "effects": [...], "once": true}
+{"type": "collar", "id": "AF-2", "place": "den_area", "moving": true}
+{"type": "collar", "id": "AF-5", "place": "bait_site_1", "mortality": true}
+{"type": "animal", "kind": "grizzly", "id": "m31", "place": "bait_site_1",
+ "state": "feeding", "encounter": "bait_pile_bear"}
+{"type": "sample", "id": "scat_sample_1", "place": "gorge_scat_1", "clue": "fake_scat",
+ "label": "Wolf scat?"}
+{"type": "subject", "id": "hollis_truck", "place": "drill_road", "scene": "truck",
+ "clue": "photo_hollis_truck"}
+{"type": "pickup", "id": "danny_notebook", "place": "cabin_wall", "scene": "notebook",
+ "interact": "Pry the loose board", "effects": [{"clue": "danny_notebook"}]}
+```
+
+- `npc.look`: `ranger`, `outfitter`, `old_woman`, `hermit`, `hiker`,
+  `pilot`, `geologist`, `suit`, `young_man`, `injured`.
+- `animal.kind`: `grizzly`, `black_bear`, `cougar`, `wolf`, `wolf_pack`,
+  `elk`, `moose`, `raven_flock`, `mule_deer`, `wolverine`, `rattlesnake`,
+  `mountain_goat`.
+- `animal.state`: a starting state from the design doc's state tables
+  (`unaware`, `feeding`, `stalking`, `howling`, ...).
+- `prop.scene`: any scene name from the Props list below.
+
+### Fixed objects
+
+Always in the world, so `interact` triggers can name them without a spawn:
+`cabin_radio`, `cabin_bed`, `cabin_door`, `food_locker` (research cabin),
+`june_cabin_bed` (June's cabin), `rook_cabin_bed` (Rook's cabin),
+`mine_entrance` (walk in to enter the tunnels).
+
+### Props available
+
+`logbook`, `cabin_radio`, `bed`, `notebook`, `trail_camera`, `bait_pile`,
+`elk_carcass`, `deer_cache`, `wolf_carcasses`, `collar_sack`, `cut_collar`,
+`paw_bag`, `tent`, `torn_tent`, `campfire`, `food_cache`, `blood_trail`,
+`skeleton`, `letter`, `raven_skull_note`, `supply_crate`, `helicopter`,
+`truck`, `drill_rig`, `totem`, `wind_chimes`, `rifle_shell`, `sign`,
+`lantern`, `snowed_elk`.
+
+### Items
+
+`radio`, `map`, `compass`, `telemetry`, `camera`, `bear_spray`,
+`headlamp`, `first_aid_kit`, `sample_kit`, `air_horn`,
+`satellite_messenger`.
+
+## Clues: `data/clues.json`
+
+```json
+{
+  "clues": [
+    {"id": "paws_in_bag", "title": "Four wolf paws in a bread bag",
+     "kind": "photo", "text": "Found at the bait pile...", "points_to": ["poacher"]}
+  ],
+  "questions": [
+    {"id": "who_cut_collar", "text": "Who cut AF-5's collar?",
+     "answers": [
+       {"id": "hollis", "text": "Hollis Pike", "needs": ["photo_hollis_truck", "jesse_testimony"]},
+       {"id": "danny", "text": "Danny Ames", "needs": []}
+     ],
+     "correct": "hollis", "effects": [{"set": "solved_collar"}]}
+  ]
+}
+```
+
+`kind`: `photo`, `document`, `sample`, `data`, `testimony`, `object`.
+An answer can only be chosen once all its `needs` clues are found.
+
+## Endings: `data/endings.json`
+
+```json
+{
+  "endings": [
+    {"id": "report_everything", "title": "Report everything",
+     "if": {"flags": ["report_emails", "report_hollis"]},
+     "cards": ["The state wildlife agency...", "..."]},
+    {"id": "protect_ruth", "title": "Protect Ruth", "if": {...}, "cards": [...]},
+    {"id": "go_silent", "title": "Go silent", "cards": [...]}
+  ],
+  "epilogue": [
+    {"if": {"flag": "rook_sacrificed"}, "card": "..."},
+    {"if": {"flag": "saved_hollis"}, "card": "..."}
+  ]
+}
+```
+
+Endings are checked in order; the first whose `if` holds is played (the last
+should have no `if`). Epilogue cards whose `if` holds follow it.

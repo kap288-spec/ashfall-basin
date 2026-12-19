@@ -1,0 +1,389 @@
+{
+  "_about": "Named places in Ashfall Basin. x is east, z is south (north is -z), in meters; the basin spans -1024 to 1024 on both axes. Height comes from the terrain at run time. The basin generator shapes the land around these points and the game spawns things at them by name. Places in zone mine_interior are inside the mine's tunnels, reached through mine_entrance; their x and z are in the tunnels' own space.",
+  "places": {
+    "trailhead": {
+      "x": 60,
+      "z": 930,
+      "zone": "cabin_meadow",
+      "about": "Gravel parking pull-out and trail sign at the south end of the basin"
+    },
+    "june_gate": {
+      "x": -10,
+      "z": 860,
+      "zone": "cabin_meadow",
+      "about": "Gate of June Whitlock's goat farm, beside the trail"
+    },
+    "june_cabin": {
+      "x": -75,
+      "z": 845,
+      "zone": "cabin_meadow",
+      "about": "Porch of June's log cabin"
+    },
+    "cabin_porch": {
+      "x": 40,
+      "z": 628,
+      "zone": "cabin_meadow",
+      "about": "Porch of the research cabin"
+    },
+    "cabin_radio": {
+      "x": 36,
+      "z": 618,
+      "zone": "cabin_meadow",
+      "about": "Radio desk inside the research cabin"
+    },
+    "cabin_desk": {
+      "x": 44,
+      "z": 616,
+      "zone": "cabin_meadow",
+      "about": "Desk with the logbook inside the cabin"
+    },
+    "cabin_bed": {
+      "x": 46,
+      "z": 612,
+      "zone": "cabin_meadow",
+      "about": "Bunk inside the cabin"
+    },
+    "cabin_wall": {
+      "x": 32,
+      "z": 612,
+      "zone": "cabin_meadow",
+      "about": "Loose board in the cabin's back wall"
+    },
+    "cabin_door": {
+      "x": 40,
+      "z": 624,
+      "zone": "cabin_meadow",
+      "about": "The cabin's front door"
+    },
+    "food_locker": {
+      "x": 58,
+      "z": 632,
+      "zone": "cabin_meadow",
+      "about": "Bear-proof food locker beside the cabin"
+    },
+    "helipad": {
+      "x": 180,
+      "z": 700,
+      "zone": "cabin_meadow",
+      "about": "Flat clearing used for helicopter resupply drops"
+    },
+    "meadow_creek": {
+      "x": 120,
+      "z": 600,
+      "zone": "cabin_meadow",
+      "about": "Creek bank east of the cabin"
+    },
+    "outfitter_camp": {
+      "x": 430,
+      "z": 520,
+      "zone": "cabin_meadow",
+      "about": "Hollis Pike's outfitter camp: wall tents, horse corral, his truck"
+    },
+    "gorge_mouth": {
+      "x": -300,
+      "z": 260,
+      "zone": "gorge",
+      "about": "Where Hollow River leaves the gorge into the valley"
+    },
+    "gorge_cam_1": {
+      "x": -385,
+      "z": 140,
+      "zone": "gorge",
+      "about": "Game trail on a ledge in the lower gorge"
+    },
+    "gorge_cam_2": {
+      "x": -360,
+      "z": -10,
+      "zone": "gorge",
+      "about": "Log crossing in the middle gorge"
+    },
+    "gorge_cam_3": {
+      "x": -410,
+      "z": -190,
+      "zone": "gorge",
+      "about": "Gravel bar below the waterfall"
+    },
+    "gorge_scat_1": {
+      "x": -372,
+      "z": 60,
+      "zone": "gorge",
+      "about": "Trail junction in the gorge"
+    },
+    "gorge_scat_2": {
+      "x": -395,
+      "z": -90,
+      "zone": "gorge",
+      "about": "Sandy bench above the river"
+    },
+    "theo_camp": {
+      "x": -355,
+      "z": -120,
+      "zone": "gorge",
+      "about": "Theo and Mara's camp on a gravel bar"
+    },
+    "theo_blood": {
+      "x": -330,
+      "z": -150,
+      "zone": "gorge",
+      "about": "Brush above the camp where the blood trail ends"
+    },
+    "waterfall": {
+      "x": -420,
+      "z": -280,
+      "zone": "gorge",
+      "about": "Waterfall at the head of the gorge"
+    },
+    "waterfall_cave": {
+      "x": -428,
+      "z": -296,
+      "zone": "gorge",
+      "about": "Cave behind the waterfall"
+    },
+    "gorge_climb_out": {
+      "x": -330,
+      "z": -60,
+      "zone": "gorge",
+      "about": "Steep side gully where the gorge can be climbed out of"
+    },
+    "ridge_west": {
+      "x": -250,
+      "z": 300,
+      "zone": "cabin_meadow",
+      "about": "Bluff above the gorge mouth: telemetry viewpoint"
+    },
+    "ridge_east": {
+      "x": 330,
+      "z": 260,
+      "zone": "burn",
+      "about": "West shoulder of the burned ridge: telemetry viewpoint"
+    },
+    "ridge_north": {
+      "x": -60,
+      "z": -110,
+      "zone": "elk_wallow",
+      "about": "Knoll above Elk Wallow: telemetry viewpoint"
+    },
+    "far_treeline": {
+      "x": -200,
+      "z": -250,
+      "zone": "elk_wallow",
+      "about": "Treeline across the wallow where a watcher stands on day 2"
+    },
+    "burn_edge": {
+      "x": 260,
+      "z": 120,
+      "zone": "burn",
+      "about": "Where green forest gives way to the burn"
+    },
+    "bait_site_1": {
+      "x": 310,
+      "z": -110,
+      "zone": "burn",
+      "about": "Hollow at the burn's edge: the first bait pile (day 4)"
+    },
+    "burn_survey_1": {
+      "x": 420,
+      "z": 60,
+      "zone": "burn",
+      "about": "Survey stake in the burn"
+    },
+    "burn_survey_2": {
+      "x": 520,
+      "z": -60,
+      "zone": "burn",
+      "about": "Survey stake on the burned ridge top"
+    },
+    "burn_survey_3": {
+      "x": 600,
+      "z": 120,
+      "zone": "burn",
+      "about": "Survey stake on the burn's east slope"
+    },
+    "cougar_cache": {
+      "x": 560,
+      "z": -260,
+      "zone": "burn",
+      "about": "Mule deer cache under needles at the burn's north edge"
+    },
+    "deeps_edge": {
+      "x": 420,
+      "z": -380,
+      "zone": "lodgepole_deeps",
+      "about": "Where the burn meets the dark lodgepole forest"
+    },
+    "rook_totems": {
+      "x": 500,
+      "z": -560,
+      "zone": "lodgepole_deeps",
+      "about": "Ring of carved totems and bone wind chimes"
+    },
+    "rook_cabin": {
+      "x": 530,
+      "z": -600,
+      "zone": "lodgepole_deeps",
+      "about": "Rook Abernathy's hand-built cabin"
+    },
+    "rook_route": {
+      "x": 380,
+      "z": -880,
+      "zone": "lodgepole_deeps",
+      "about": "Start of Rook's hidden route toward the pass"
+    },
+    "elk_wallow": {
+      "x": 0,
+      "z": -300,
+      "zone": "elk_wallow",
+      "about": "Center of the boggy meadow"
+    },
+    "den_lookout": {
+      "x": 140,
+      "z": -430,
+      "zone": "elk_wallow",
+      "about": "Rocks overlooking the wolf den"
+    },
+    "den": {
+      "x": 185,
+      "z": -470,
+      "zone": "elk_wallow",
+      "about": "The Ashfall pack's den under a rock shelf"
+    },
+    "talus_foot": {
+      "x": -600,
+      "z": -40,
+      "zone": "talus",
+      "about": "Bottom of the talus fields"
+    },
+    "talus_top": {
+      "x": -720,
+      "z": -300,
+      "zone": "talus",
+      "about": "Top of the talus, the shortcut up to the plateau"
+    },
+    "plateau_rim": {
+      "x": -520,
+      "z": -450,
+      "zone": "plateau",
+      "about": "Rim of the Glass Lakes plateau"
+    },
+    "drill_camp": {
+      "x": -560,
+      "z": -640,
+      "zone": "plateau",
+      "about": "Ridgeline Minerals' drill camp: rig, trailer, core boxes"
+    },
+    "glass_lake": {
+      "x": -680,
+      "z": -760,
+      "zone": "plateau",
+      "about": "Largest of the Glass Lakes"
+    },
+    "drill_road": {
+      "x": -640,
+      "z": -400,
+      "zone": "plateau",
+      "about": "Jeep track below the drill camp"
+    },
+    "bait_site_2": {
+      "x": -610,
+      "z": -360,
+      "zone": "plateau",
+      "about": "Bait site in the trees beside the drill road (day 11)"
+    },
+    "ravine": {
+      "x": -430,
+      "z": 470,
+      "zone": "mine",
+      "about": "Narrow ravine on the route to the mine: the carcass dump"
+    },
+    "mine_entrance": {
+      "x": -640,
+      "z": 330,
+      "zone": "mine",
+      "about": "Timbered entrance of the Silver Hollow Mine"
+    },
+    "mine_tailings": {
+      "x": -600,
+      "z": 370,
+      "zone": "mine",
+      "about": "Rusty tailings pile and ore cart below the entrance"
+    },
+    "pass_trail": {
+      "x": -20,
+      "z": -700,
+      "zone": "pass",
+      "about": "Switchbacks climbing toward Widow's Pass"
+    },
+    "frozen_elk": {
+      "x": 10,
+      "z": -840,
+      "zone": "pass",
+      "about": "Where the trail narrows below the pass (the frozen elk, day 13)"
+    },
+    "cornice": {
+      "x": 70,
+      "z": -930,
+      "zone": "pass",
+      "about": "Snow cornice over the drop on the pass's east side"
+    },
+    "pass_top": {
+      "x": 0,
+      "z": -965,
+      "zone": "pass",
+      "about": "The saddle of Widow's Pass"
+    },
+    "pass_exit": {
+      "x": 0,
+      "z": -1005,
+      "zone": "pass",
+      "about": "Far side of the pass: out of the basin"
+    },
+    "mine_inside": {
+      "x": 0,
+      "z": 0,
+      "zone": "mine_interior",
+      "about": "Just inside the mine entrance, daylight behind"
+    },
+    "mine_fork": {
+      "x": 0,
+      "z": -40,
+      "zone": "mine_interior",
+      "about": "Where the main drift splits; an ore cart on rusted rails"
+    },
+    "mine_bats": {
+      "x": -30,
+      "z": -60,
+      "zone": "mine_interior",
+      "about": "High chamber where the bats roost"
+    },
+    "mine_wolverine": {
+      "x": 25,
+      "z": -55,
+      "zone": "mine_interior",
+      "about": "Low side tunnel where a wolverine keeps a cache"
+    },
+    "mine_collapse": {
+      "x": -45,
+      "z": -95,
+      "zone": "mine_interior",
+      "about": "Collapsed side tunnel with old timbers"
+    },
+    "mine_skeleton": {
+      "x": -52,
+      "z": -104,
+      "zone": "mine_interior",
+      "about": "The 1931 miner pinned under timbers"
+    },
+    "mine_danny": {
+      "x": 10,
+      "z": -120,
+      "zone": "mine_interior",
+      "about": "Danny's hideout: a bedroll, cans, a lamp, deep in the main drift"
+    },
+    "mine_air_shaft": {
+      "x": 40,
+      "z": -140,
+      "zone": "mine_interior",
+      "about": "Old air shaft with a ladder up to daylight"
+    }
+  }
+}

@@ -1,0 +1,282 @@
+class_name ContentValidator
+extends RefCounted
+## Checks the story data against docs/content-format.md: every reference
+## resolves (dialogue ids, nodes, places, clues, items, events), and every
+## flag that is read is set somewhere. Run it with
+## scripts/tools/validate_content.gd, or through the unit tests.
+
+var errors: PackedStringArray = []
+var warnings: PackedStringArray = []
+var _flags_set: Dictionary = {}
+var _flags_read: Dictionary = {} ## flag -> where it is read
+var _dialogues_used: Dictionary = {}
+var _clue_ids: Dictionary = {}
+var _characters: Dictionary = {}
+
+
+func run() -> bool:
+	Content.clear_cache()
+	errors.clear()
+	warnings.clear()
+	_characters = Content.characters()
+	if _characters.is_empty():
+		errors.append("data/characters.json: missing or empty")
+	for c: Dictionary in Content.clues().get("clues", []):
+		_clue_ids[c.get("id", "")] = true
+	if _clue_ids.is_empty():
+		errors.append("data/clues.json: no clues")
+	for day in range(1, Content.LAST_DAY + 1):
+		_check_day(day)
+	for id: String in _dialogues_used.keys():
+		_check_dialogue(id)
+	_check_questions()
+	_check_endings()
+	for flag: String in _flags_read:
+		if not _flags_set.has(flag):
+			errors.append("flag '%s' is read (%s) but never set" % [flag, _flags_read[flag]])
+	return errors.is_empty()
+
+
+func _check_day(day: int) -> void:
+	var where := "day%02d" % day
+	var data := Content.day(day)
+	if data.is_empty():
+		errors.append("%s: missing %s" % [where, Content.day_path(day)])
+		return
+	if int(data.get("day", -1)) != day:
+		errors.append("%s: \"day\" should be %d" % [where, day])
+	_check_place(data.get("start_place", ""), where + ".start_place")
+	for item: String in data.get("items", []):
+		if item not in Content.ITEMS:
+			errors.append("%s: unknown item '%s'" % [where, item])
+	if data.get("weather", "clear") not in Content.WEATHER:
+		errors.append("%s: unknown weather '%s'" % [where, data.get("weather")])
+	if data.get("music", "calm") not in Content.MUSIC:
+		errors.append("%s: unknown music '%s'" % [where, data.get("music")])
+	_check_effects(data.get("on_start", []), where + ".on_start")
+	var spawn_ids := {}
+	for spawn: Dictionary in data.get("spawns", []):
+		_check_spawn(spawn, where)
+		spawn_ids[spawn.get("id", "")] = spawn
+	for task: Dictionary in data.get("tasks", []):
+		var tw := "%s.task %s" % [where, task.get("id", "?")]
+		if (task.get("steps", []) as Array).is_empty():
+			errors.append(tw + ": no steps")
+		for step: Dictionary in task.get("steps", []):
+			_check_trigger(step.get("trigger", {}), tw, spawn_ids)
+			_check_effects(step.get("effects", []), tw)
+		_check_effects(task.get("effects", []), tw)
+	for event: Dictionary in data.get("events", []):
+		var ew := "%s.event %s" % [where, event.get("id", "?")]
+		_check_trigger(event.get("trigger", {}), ew, spawn_ids)
+		_check_condition(event.get("if", {}), ew)
+		_check_effects(event.get("effects", []), ew)
+	if data.has("evening_call"):
+		_use_dialogue(data["evening_call"], where + ".evening_call")
+	var end: Dictionary = data.get("end", {})
+	if end.is_empty():
+		errors.append(where + ": no \"end\"")
+	else:
+		_check_trigger(end.get("trigger", {}), where + ".end", spawn_ids)
+		_check_effects(end.get("effects", []), where + ".end")
+
+
+func _check_spawn(spawn: Dictionary, where: String) -> void:
+	var type: String = spawn.get("type", "")
+	var sw := "%s.spawn %s" % [where, spawn.get("id", type)]
+	if type not in Content.SPAWN_TYPES:
+		errors.append("%s: unknown spawn type '%s'" % [sw, type])
+	_check_place(spawn.get("place", ""), sw)
+	if spawn.has("scene") and spawn["scene"] not in Content.PROPS:
+		errors.append("%s: unknown prop scene '%s'" % [sw, spawn["scene"]])
+	if type == "prop" and not spawn.has("scene"):
+		errors.append(sw + ": prop without scene")
+	if type == "animal" and spawn.get("kind", "") not in Content.ANIMAL_KINDS:
+		errors.append("%s: unknown animal kind '%s'" % [sw, spawn.get("kind")])
+	if type == "npc":
+		if spawn.get("look", "hiker") not in Content.NPC_LOOKS:
+			errors.append("%s: unknown npc look '%s'" % [sw, spawn.get("look")])
+		if not _characters.has(spawn.get("id", "")):
+			warnings.append("%s: npc id '%s' is not in characters.json" % [sw, spawn.get("id")])
+		if spawn.has("talk"):
+			_use_dialogue(spawn["talk"], sw)
+	if spawn.has("clue"):
+		_check_clue(spawn["clue"], sw)
+	_check_effects(spawn.get("effects", []), sw)
+	_check_condition(spawn.get("if", {}), sw)
+
+
+func _check_trigger(trigger: Dictionary, where: String, spawn_ids: Dictionary) -> void:
+	var type: String = trigger.get("type", "")
+	if type not in Content.TRIGGER_TYPES:
+		errors.append("%s: unknown trigger type '%s'" % [where, type])
+		return
+	match type:
+		"reach":
+			_check_place(trigger.get("place", ""), where)
+		"interact", "collect":
+			var target: String = trigger.get("target", "")
+			if not spawn_ids.has(target) and target not in FIXED_TARGETS:
+				errors.append("%s: %s target '%s' is not spawned this day" % [where, type, target])
+		"talk":
+			if not spawn_ids.has(trigger.get("npc", "")):
+				errors.append("%s: talk npc '%s' is not spawned this day" % [where, trigger.get("npc")])
+		"dialogue_done":
+			_use_dialogue(trigger.get("id", ""), where)
+		"flag":
+			_read_flag(trigger.get("flag", ""), where)
+		"telemetry", "locate":
+			var collar: String = trigger.get("collar", "")
+			if not spawn_ids.has(collar):
+				errors.append("%s: collar '%s' is not spawned this day" % [where, collar])
+		"photo":
+			var subject: String = trigger.get("subject", "")
+			if not spawn_ids.has(subject):
+				warnings.append("%s: photo subject '%s' is not a spawn id this day" % [where, subject])
+		"minigame":
+			if trigger.get("id", "") not in Content.MINIGAMES:
+				errors.append("%s: unknown minigame '%s'" % [where, trigger.get("id")])
+
+
+## Objects that are always in the world, so days can use them without a spawn.
+const FIXED_TARGETS: Array[String] = ["cabin_radio", "cabin_bed", "cabin_door", "food_locker", "june_cabin_bed",
+	"rook_cabin_bed", "mine_entrance"]
+
+
+func _check_effects(effects: Variant, where: String) -> void:
+	if not effects is Array:
+		errors.append(where + ": effects must be a list")
+		return
+	for effect: Variant in effects:
+		if not effect is Dictionary:
+			errors.append(where + ": effect is not an object")
+			continue
+		var e: Dictionary = effect
+		var known := false
+		for key: String in e:
+			if key in Content.EFFECT_KEYS:
+				known = true
+		if not known:
+			errors.append("%s: unknown effect %s" % [where, JSON.stringify(e)])
+		if e.has("set"):
+			_flags_set[str(e["set"])] = true
+		if e.has("clue"):
+			_check_clue(e["clue"], where)
+		if e.has("item") and e["item"] not in Content.ITEMS:
+			errors.append("%s: unknown item '%s'" % [where, e["item"]])
+		if e.has("remove_item") and e["remove_item"] not in Content.ITEMS:
+			errors.append("%s: unknown item '%s'" % [where, e["remove_item"]])
+		if e.has("event") and e["event"] not in Content.EVENTS:
+			errors.append("%s: unknown event '%s'" % [where, e["event"]])
+		if e.has("dialogue"):
+			_use_dialogue(e["dialogue"], where)
+		if e.has("teleport"):
+			_check_place(e["teleport"], where)
+		if e.has("weather") and e["weather"] not in Content.WEATHER:
+			errors.append("%s: unknown weather '%s'" % [where, e["weather"]])
+		if e.has("music") and e["music"] not in Content.MUSIC:
+			errors.append("%s: unknown music '%s'" % [where, e["music"]])
+
+
+func _check_condition(condition: Variant, where: String) -> void:
+	if not condition is Dictionary:
+		errors.append(where + ": condition must be an object")
+		return
+	var c: Dictionary = condition
+	if c.has("flag"):
+		_read_flag(c["flag"], where)
+	for f: Variant in c.get("flags", []):
+		_read_flag(f, where)
+	if c.has("clue"):
+		_check_clue(c["clue"], where)
+	for clue_id: Variant in c.get("clues", []):
+		_check_clue(clue_id, where)
+	for sub: Variant in c.get("any", []):
+		_check_condition(sub, where)
+
+
+func _check_dialogue(id: String) -> void:
+	var where := "dialogue %s" % id
+	var data := Content.dialogue(id)
+	if data.is_empty():
+		errors.append("%s: missing %s (used by %s)" % [where, Content.dialogue_path(id), _dialogues_used[id]])
+		return
+	var nodes: Dictionary = data.get("nodes", {})
+	if not nodes.has(data.get("start", "")):
+		errors.append("%s: start node '%s' does not exist" % [where, data.get("start")])
+	var reached := {}
+	var ends := 0
+	for node_id: String in nodes:
+		var node: Dictionary = nodes[node_id]
+		var nw := "%s.%s" % [where, node_id]
+		if node.has("speaker") and not _characters.has(node["speaker"]):
+			errors.append("%s: unknown speaker '%s'" % [nw, node["speaker"]])
+		for key in ["next", "timeout_next", "else"]:
+			if node.has(key):
+				reached[node[key]] = true
+				if not nodes.has(node[key]):
+					errors.append("%s: %s '%s' does not exist" % [nw, key, node[key]])
+		if node.get("end", false):
+			ends += 1
+		if not node.has("next") and not node.has("choices") and not node.get("end", false):
+			errors.append(nw + ": no next, choices or end")
+		_check_effects(node.get("effects", []), nw)
+		_check_condition(node.get("if", {}), nw)
+		for choice: Dictionary in node.get("choices", []):
+			if not nodes.has(choice.get("next", "")):
+				errors.append("%s: choice '%s' goes to missing node '%s'" % [nw, choice.get("text", ""), choice.get("next")])
+			reached[choice.get("next", "")] = true
+			_check_effects(choice.get("effects", []), nw)
+			_check_condition(choice.get("if", {}), nw)
+	if ends == 0:
+		errors.append(where + ": no node ends the conversation")
+	for node_id: String in nodes:
+		if node_id != data.get("start", "") and not reached.has(node_id):
+			warnings.append("%s: node '%s' is never reached" % [where, node_id])
+
+
+func _check_questions() -> void:
+	for q: Dictionary in Content.questions():
+		var qw := "question %s" % q.get("id", "?")
+		var ids := []
+		for a: Dictionary in q.get("answers", []):
+			ids.append(a.get("id", ""))
+			for clue_id: Variant in a.get("needs", []):
+				_check_clue(clue_id, qw)
+		if q.get("correct", "") not in ids:
+			errors.append(qw + ": correct answer is not one of the answers")
+		_check_effects(q.get("effects", []), qw)
+
+
+func _check_endings() -> void:
+	var data := Content.endings()
+	var endings: Array = data.get("endings", [])
+	if endings.is_empty():
+		errors.append("data/endings.json: no endings")
+		return
+	if (endings.back() as Dictionary).has("if"):
+		errors.append("data/endings.json: the last ending must have no \"if\" (it is the fallback)")
+	for ending: Dictionary in endings:
+		_check_condition(ending.get("if", {}), "ending " + str(ending.get("id", "?")))
+	for card: Dictionary in data.get("epilogue", []):
+		_check_condition(card.get("if", {}), "epilogue card")
+
+
+func _check_place(place_name: Variant, where: String) -> void:
+	if Content.place(str(place_name)).is_empty():
+		errors.append("%s: unknown place '%s'" % [where, place_name])
+
+
+func _check_clue(clue_id: Variant, where: String) -> void:
+	if not _clue_ids.has(str(clue_id)):
+		errors.append("%s: unknown clue '%s'" % [where, clue_id])
+
+
+func _use_dialogue(id: Variant, where: String) -> void:
+	if not _dialogues_used.has(str(id)):
+		_dialogues_used[str(id)] = where
+
+
+func _read_flag(flag: Variant, where: String) -> void:
+	if not _flags_read.has(str(flag)):
+		_flags_read[str(flag)] = where

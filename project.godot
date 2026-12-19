@@ -19,6 +19,12 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 Settings="*res://autoload/settings.gd"
 TimeOfDay="*res://autoload/time_of_day.gd"
+Notebook="*res://autoload/notebook.gd"
+GameState="*res://autoload/game_state.gd"
+DialogueRunner="*res://autoload/dialogue_runner.gd"
+TaskManager="*res://autoload/task_manager.gd"
+SaveSystem="*res://autoload/save_system.gd"
+ThreatDirector="*res://autoload/threat_director.gd"
 AudioDirector="*res://autoload/audio_director.gd"
 
 [display]
