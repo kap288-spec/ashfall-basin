@@ -75,6 +75,15 @@ func _spot(place: String, radius: float = 0.7) -> Vector3:
 	var index: int = _per_place.get(place, 0)
 	_per_place[place] = index + 1
 	var in_building := Content.place(place).has("y")
+	if in_building or Places.in_mine(place):
+		# Inside a building or the mine the anchor is the spot: furniture and
+		# walls are all round it, so open ground can't be searched for (that
+		# pushed the logbook off the desk and into the wall). Later spawns at
+		# the same place sit just beside it.
+		if index == 0:
+			return center
+		var turn := float(index) * 2.39996
+		return center + Vector3(cos(turn), 0.0, sin(turn)) * (0.35 + 0.25 * sqrt(float(index)))
 	for attempt in 24:
 		var k := index + attempt
 		var p := center
@@ -164,10 +173,26 @@ func _prop(spec: Dictionary, place: String) -> Node3D:
 	var text := str(spec.get("interact", ""))
 	if text != "":
 		var effects: Array = spec.get("effects", [])
-		var it := _interactable(node, id, text, "interact", 0.8)
+		var it := _interactable(node, id, text, "interact", _middle_height(node))
 		it.once = bool(spec.get("once", not effects.is_empty()))
 		it.used.connect(func() -> void: GameState.apply(effects))
 	return node
+
+
+## The height of a prop's middle, so its prompt shows when Cal looks at the
+## thing itself: a logbook on a desk, the hood of a truck.
+func _middle_height(node: Node3D) -> float:
+	var box := AABB()
+	var found := false
+	var to_local := node.global_transform.affine_inverse()
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := child as MeshInstance3D
+		if mesh_node.mesh == null:
+			continue
+		var part := to_local * mesh_node.global_transform * mesh_node.get_aabb()
+		box = part if not found else box.merge(part)
+		found = true
+	return clampf(box.get_center().y, 0.05, 1.2) if found else 0.8
 
 
 func _collar(spec: Dictionary, place: String) -> Node3D:
