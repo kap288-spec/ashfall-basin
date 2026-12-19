@@ -34,7 +34,8 @@ Placeholders from milestone 2, no longer placed in the world:
 - `models/generated/burned_snag.tscn`: dead tree built by `scripts/tools/generate_test_woods.gd`.
 - `textures/terrain/*.png` (outside `ambientcg/`): the first placeholder terrain textures,
   made by `scripts/tools/generate_terrain_textures.gd`, no longer used.
-- `models/painterly/`: painterly-style trees, snag and boulders built by
+- `models/painterly/`: painterly-style conifers, aspens, snag, shrubs, ferns,
+  grass tufts, wildflowers, logs, stump and boulders built by
   `scripts/tools/generate_painted_models.gd` and `generate_rocks.gd -- --painterly`.
 - `styles/`: art style presets (sky, light, fog and terrain colors), written for this project.
 - `models/materials/`, `shaders/`: written for this project, except as noted below.

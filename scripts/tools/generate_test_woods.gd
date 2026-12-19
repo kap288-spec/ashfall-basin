@@ -8,11 +8,17 @@ extends SceneTree
 ##   scenes/zones/test_woods/terrain_material.tres
 ##   scenes/zones/test_woods/test_woods_generated.tscn  terrain, creek, trail,
 ##       footbridge, colliders, spawn point and boundary walls
-##   scenes/zones/test_woods/{tree,rock}_collision.res
+##   scenes/zones/test_woods/{tree,rock,log}_collision.res
 ##   scenes/zones/shared/terrain_assets.tres     textures and instanced meshes
-##   art/models/generated/burned_snag.tscn       dead tree for the burn
+##   art/models/generated/burned_snag.tscn       dead tree for the burn, in the
+##       realistic style (only if missing)
 ##
-## Run from the repo root (after pack_terrain_textures.gd and an import):
+## The instanced models are the painterly ones from generate_painted_models.gd
+## and generate_rocks.gd -- --painterly; ArtStyle swaps in the realistic ones
+## that exist when that style is picked.
+##
+## Run from the repo root (after pack_terrain_textures.gd, the model
+## generators and an import):
 ##   godot --headless --path . -s scripts/tools/generate_test_woods.gd
 ##
 ## Coordinates: x is east, -z is north, 1 terrain pixel = 1 m.
@@ -49,8 +55,47 @@ const TEXTURE_SETS: Array = [
 ## Reach, in meters, of the soft edge between two textures.
 const BLEND_RADIUS := 1
 
-## [scene in art/models/generated/, min scale, max scale, weight, trunk radius
-## at full scale]. The trees are real size (13 to 21 m), from generate_conifers.gd.
+const MODEL_DIR := "res://art/models/painterly/"
+## Detail level switch distances in meters: [LOD0 to LOD1, LOD1 to LOD2, cull].
+const TREE_LODS: Array[float] = [40.0, 130.0, 650.0]
+const ROCK_LODS: Array[float] = [30.0, 90.0, 400.0]
+const SHRUB_LODS: Array[float] = [35.0, 120.0]
+const LOG_LODS: Array[float] = [45.0, 250.0]
+## Ground cover fades into the painted ground well before the fog does.
+const GRASS_LODS: Array[float] = [22.0, 50.0]
+const FLOWER_LODS: Array[float] = [60.0]
+const FERN_LODS: Array[float] = [50.0]
+
+## Every instanced model, in mesh asset id order: [scene in MODEL_DIR, detail
+## level end distances, casts shadows]. Ground cover casts none: its shadows
+## would be specks, and it is the most numerous.
+const MODELS: Array = [
+	["conifer_spruce_a", TREE_LODS, true],
+	["conifer_spruce_b", TREE_LODS, true],
+	["conifer_fir_a", TREE_LODS, true],
+	["conifer_lodgepole_a", TREE_LODS, true],
+	["conifer_sapling_a", TREE_LODS, true],
+	["burned_snag", [650.0], true],
+	["rock_boulder", ROCK_LODS, true],
+	["rock_slab", ROCK_LODS, true],
+	["rock_block", ROCK_LODS, true],
+	["rock_tall", ROCK_LODS, true],
+	["aspen_a", TREE_LODS, true],
+	["aspen_b", TREE_LODS, true],
+	["shrub_a", SHRUB_LODS, true],
+	["shrub_b", SHRUB_LODS, true],
+	["fern_a", FERN_LODS, false],
+	["grass_tuft_a", GRASS_LODS, false],
+	["grass_tuft_b", GRASS_LODS, false],
+	["flower_fireweed", FLOWER_LODS, false],
+	["flower_lupine", FLOWER_LODS, false],
+	["flower_balsamroot", FLOWER_LODS, false],
+	["log_a", LOG_LODS, true],
+	["log_b", LOG_LODS, true],
+	["stump_a", SHRUB_LODS, true],
+]
+## Conifers: [model, min scale, max scale, weight, trunk radius at full scale].
+## The trees are real size (13 to 21 m).
 const TREES: Array = [
 	["conifer_spruce_a", 0.8, 1.15, 3.0, 0.3],
 	["conifer_spruce_b", 0.8, 1.2, 3.0, 0.24],
@@ -58,11 +103,13 @@ const TREES: Array = [
 	["conifer_lodgepole_a", 0.8, 1.1, 2.5, 0.24],
 	["conifer_sapling_a", 0.6, 1.5, 1.5, 0.05],
 ]
-## Boulders from generate_rocks.gd, about 2 m across at scale 1.
+## Aspens: [model, trunk radius at full scale]. 12 and 15 m tall.
+const ASPENS: Array = [["aspen_a", 0.14], ["aspen_b", 0.17]]
+## Boulders, about 2 m across at scale 1.
 const ROCKS: Array[String] = ["rock_boulder", "rock_slab", "rock_block", "rock_tall"]
-## Detail level switch distances in meters: [LOD0 to LOD1, LOD1 to LOD2, cull].
-const TREE_LODS: Array[float] = [40.0, 130.0, 650.0]
-const ROCK_LODS: Array[float] = [30.0, 90.0, 400.0]
+## Fallen logs: [model, length, thick end radius], lying along local x.
+const LOGS: Array = [["log_a", 7.0, 0.32], ["log_b", 8.5, 0.38]]
+const CHARRED := Color(0.2, 0.17, 0.16)
 
 ## Trail loop control points, starting and ending at the trailhead.
 const TRAIL_POINTS: Array[Vector2] = [
@@ -78,6 +125,10 @@ var detail := FastNoiseLite.new()
 var ridges := FastNoiseLite.new()
 var patches := FastNoiseLite.new()
 var forest := FastNoiseLite.new()
+var clumps := FastNoiseLite.new() ## Small gaps and thickets inside the forest.
+var groves := FastNoiseLite.new() ## Where aspen stands grow.
+var drifts := FastNoiseLite.new() ## Wildflower and fireweed patches.
+var ferns := FastNoiseLite.new()
 
 var heights := PackedFloat32Array()
 var creek_dist := PackedFloat32Array()
@@ -120,6 +171,18 @@ func _setup_noise() -> void:
 	forest.seed = 21
 	forest.frequency = 1.0 / 120.0
 	forest.fractal_octaves = 3
+	clumps.seed = 22
+	clumps.frequency = 1.0 / 28.0
+	clumps.fractal_octaves = 1
+	groves.seed = 23
+	groves.frequency = 1.0 / 85.0
+	groves.fractal_octaves = 2
+	drifts.seed = 24
+	drifts.frequency = 1.0 / 38.0
+	drifts.fractal_octaves = 2
+	ferns.seed = 25
+	ferns.frequency = 1.0 / 16.0
+	ferns.fractal_octaves = 1
 
 
 static func creek_x(z: float) -> float:
@@ -194,6 +257,18 @@ func height_at(x: float, z: float) -> float:
 	return heights[row * SIZE + col]
 
 
+## Ground height between pixels, as the terrain draws it, for small objects
+## that would float or sink with height_at's nearest pixel.
+func ground_at(x: float, z: float) -> float:
+	var fx := clampf(x + HALF, 0.0, SIZE - 1.001)
+	var fz := clampf(z + HALF, 0.0, SIZE - 1.001)
+	var c := int(fx)
+	var r := int(fz)
+	var top := lerpf(heights[r * SIZE + c], heights[r * SIZE + c + 1], fx - c)
+	var bottom := lerpf(heights[(r + 1) * SIZE + c], heights[(r + 1) * SIZE + c + 1], fx - c)
+	return lerpf(top, bottom, fz - r)
+
+
 func water_level(z: float) -> float:
 	return creek_profile[clampi(roundi(z) + HALF, 0, SIZE - 1)] - WATER_BELOW_BANK
 
@@ -216,6 +291,14 @@ func _burn(x: float, z: float) -> float:
 func _meadow(x: float, z: float) -> float:
 	var e := Vector2((x - 40.0) / 130.0, (z - 230.0) / 150.0).length()
 	return 1.0 - smoothstep(0.8, 1.1, e + patches.get_noise_2d(x + 500.0, z) * 0.2)
+
+
+## How much aspen grows here, 0 to 1: stands in the valley and along the
+## burn's edge, where aspen comes back first after a fire.
+func _aspen(x: float, z: float, h: float) -> float:
+	var grove := smoothstep(0.3, 0.52, groves.get_noise_2d(x, z))
+	var burn_edge := smoothstep(0.2, 0.45, _burn(x, z)) * (1.0 - smoothstep(0.5, 0.65, _burn(x, z)))
+	return maxf(grove, burn_edge * 0.8) * (1.0 - smoothstep(60.0, 80.0, h))
 
 
 ## Chance, 0 to 1, that a tree grows here (before trail, creek and slope rules).
@@ -371,15 +454,11 @@ func _build_assets() -> Terrain3DAssets:
 		ta.detiling_shift = 0.5
 		ta.albedo_color = set[3]
 		assets.set_texture_asset(i, ta)
-	var id := 0
-	for t in TREES:
-		assets.set_mesh_asset(id, _mesh_asset(t[0], load("res://art/models/generated/%s.tscn" % t[0]), TREE_LODS))
-		id += 1
-	assets.set_mesh_asset(id, _mesh_asset("burned_snag", _make_snag_scene(), [650.0]))
-	id += 1
-	for r in ROCKS:
-		assets.set_mesh_asset(id, _mesh_asset(r, load("res://art/models/generated/%s.tscn" % r), ROCK_LODS))
-		id += 1
+	if not ResourceLoader.exists(SNAG_PATH):
+		_make_snag_scene()
+	for id in MODELS.size():
+		var model: Array = MODELS[id]
+		assets.set_mesh_asset(id, _mesh_asset(model[0], load(MODEL_DIR + model[0] + ".tscn"), model[1], model[2]))
 	ResourceSaver.save(assets, ASSETS_PATH)
 	assets.take_over_path(ASSETS_PATH)
 	return assets
@@ -388,14 +467,16 @@ func _build_assets() -> Terrain3DAssets:
 ## Mesh asset whose detail levels end at each distance in `ranges`. With more
 ## than one level, the second level casts the shadows of the first (cheaper)
 ## and the last level casts none.
-func _mesh_asset(asset_name: String, scene: PackedScene, ranges: Array[float]) -> Terrain3DMeshAsset:
+func _mesh_asset(asset_name: String, scene: PackedScene, ranges: Array, shadows: bool) -> Terrain3DMeshAsset:
 	var ma := Terrain3DMeshAsset.new()
 	ma.name = asset_name
 	ma.scene_file = scene
 	ma.last_lod = ranges.size() - 1
 	for i in ranges.size():
-		ma.set("lod%d_range" % i, ranges[i])
-	if ranges.size() > 1:
+		ma.set_lod_range(i, ranges[i])
+	if not shadows:
+		ma.cast_shadows = RenderingServer.SHADOW_CASTING_SETTING_OFF
+	elif ranges.size() > 1:
 		ma.shadow_impostor = 1
 		ma.last_shadow_lod = ranges.size() - 2
 	else:
@@ -451,118 +532,361 @@ func _add_cone(st: SurfaceTool, base: Vector3, dir: Vector3, length: float, r0: 
 
 # --- Placement ------------------------------------------------------------------
 
-func _pick_tree() -> int:
+## Placed instances by mesh asset id: transforms and colors.
+var _xforms: Array[Array] = []
+var _colors: Array[Array] = []
+## Trunk positions in 4 m cells, so logs, stumps and rocks miss the trees.
+var _trunks: Dictionary[Vector2i, Array] = {}
+var _model_ids: Dictionary[String, int] = {}
+## The painterly ground colors, to tint grass like the ground it grows from.
+var _ground_colors: StylePreset
+
+
+func _id(model_name: String) -> int:
+	return _model_ids[model_name]
+
+
+func _put(model_name: String, xform: Transform3D, color: Color) -> void:
+	var id := _id(model_name)
+	_xforms[id].append(xform)
+	_colors[id].append(color)
+
+
+func _add_trunk(x: float, z: float, radius: float) -> void:
+	var key := Vector2i(floori(x / 4.0), floori(z / 4.0))
+	if not _trunks.has(key):
+		_trunks[key] = []
+	_trunks[key].append(Vector3(x, z, radius))
+
+
+## True when a trunk is within `clearance` of (x, z).
+func _near_trunk(x: float, z: float, clearance: float) -> bool:
+	var cx := floori(x / 4.0)
+	var cz := floori(z / 4.0)
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			for t: Vector3 in _trunks.get(Vector2i(cx + dx, cz + dz), []):
+				if Vector2(t.x - x, t.y - z).length() < clearance + t.z:
+					return true
+	return false
+
+
+## A random point in grid cell (gx, gz) of size `spacing`, or an empty array
+## if it is off the map or too close to the trail or the creek. Else
+## [x, z, map index].
+func _cell_point(gx: int, gz: int, spacing: float, trail_clear: float, creek_clear: float) -> Array:
+	var x := -HALF + (gx + rng.randf()) * spacing
+	var z := -HALF + (gz + rng.randf()) * spacing
+	if absf(x) > HALF - 4.0 or absf(z) > HALF - 4.0:
+		return []
+	var idx := clampi(roundi(z) + HALF, 1, SIZE - 2) * SIZE + clampi(roundi(x) + HALF, 1, SIZE - 2)
+	if trail_dist[idx] < trail_clear or creek_dist[idx] < creek_clear:
+		return []
+	return [x, z, idx]
+
+
+func _in_trailhead(x: float, z: float, grow: float) -> bool:
+	return Vector2((x - TRAILHEAD.x) / (14.0 + grow), (z - TRAILHEAD.y) / (20.0 + grow)).length() < 1.0
+
+
+func _pick_tree(x: float, z: float, h: float, idx: int) -> int:
+	var weights: Array[float] = []
 	var total := 0.0
 	for t in TREES:
-		total += t[3]
+		var w: float = t[3]
+		match t[0]:
+			"conifer_fir_a":
+				w *= 1.0 + smoothstep(55.0, 90.0, h) * 2.0
+			"conifer_lodgepole_a":
+				w *= 1.0 + smoothstep(0.05, 0.45, _burn(x, z)) * 3.0
+			"conifer_spruce_a", "conifer_spruce_b":
+				w *= 1.0 + (1.0 - smoothstep(10.0, 45.0, creek_dist[idx])) * 1.5
+		weights.append(w)
+		total += w
 	var roll := rng.randf() * total
 	for i in TREES.size():
-		roll -= TREES[i][3]
+		roll -= weights[i]
 		if roll <= 0.0:
 			return i
 	return 0
 
 
 func _place_instances(terrain: Terrain3D) -> Array[InstanceCollisionData]:
-	var tree_xforms: Array = []
-	var tree_colors: Array[PackedColorArray] = []
-	for t in TREES:
-		tree_xforms.append([] as Array[Transform3D])
-		tree_colors.append(PackedColorArray())
-	var snag_xforms: Array[Transform3D] = []
-	var snag_colors := PackedColorArray()
-	var rock_xforms: Array = []
-	var rock_colors: Array[PackedColorArray] = []
-	for r in ROCKS:
-		rock_xforms.append([] as Array[Transform3D])
-		rock_colors.append(PackedColorArray())
+	for i in MODELS.size():
+		_model_ids[MODELS[i][0]] = i
+		_xforms.append([] as Array[Transform3D])
+		_colors.append([])
+	_ground_colors = load("res://art/styles/painterly.tres")
 	var tree_cols := InstanceCollisionData.new()
 	tree_cols.shape_kind = InstanceCollisionData.ShapeKind.CYLINDER
 	var rock_cols := InstanceCollisionData.new()
 	rock_cols.shape_kind = InstanceCollisionData.ShapeKind.BOX
-	var rock_aabbs: Array[AABB] = []
-	for r in ROCKS:
-		rock_aabbs.append(_first_mesh_aabb(load("res://art/models/generated/%s.tscn" % r)))
+	var log_cols := InstanceCollisionData.new()
+	log_cols.shape_kind = InstanceCollisionData.ShapeKind.BOX
 
-	# Trees and snags on a jittered grid.
-	var spacing := 6.5
+	_place_trees(tree_cols)
+	_place_rocks(rock_cols)
+	_place_deadwood(tree_cols, log_cols)
+	_place_ground_cover()
+
+	var counts := []
+	for i in MODELS.size():
+		var xforms: Array[Transform3D] = []
+		xforms.assign(_xforms[i])
+		terrain.instancer.add_transforms(i, xforms, PackedColorArray(_colors[i]))
+		counts.append("%s %d" % [MODELS[i][0], xforms.size()])
+	print("placed: ", ", ".join(counts))
+	return [tree_cols, rock_cols, log_cols]
+
+
+## Conifers on a jittered grid, thinned by the forest noise into stands,
+## thickets and gaps; saplings in the gaps; aspen stands; snags and young
+## regrowth in the burn.
+func _place_trees(cols: InstanceCollisionData) -> void:
+	var spacing := 4.2
 	var cells := int(SIZE / spacing)
 	for gz in cells:
 		for gx in cells:
-			var x := -HALF + (gx + rng.randf()) * spacing
-			var z := -HALF + (gz + rng.randf()) * spacing
-			var col := clampi(roundi(x) + HALF, 1, SIZE - 2)
-			var row := clampi(roundi(z) + HALF, 1, SIZE - 2)
-			var idx := row * SIZE + col
+			var p := _cell_point(gx, gz, spacing, 3.5, 6.0)
+			if p.is_empty():
+				continue
+			var x: float = p[0]
+			var z: float = p[1]
+			var idx: int = p[2]
 			var h := heights[idx]
-			var slope := _slope_deg(col, row)
-			if trail_dist[idx] < 3.5 or creek_dist[idx] < 6.0 or slope > 32.0 or h > TREE_LINE:
-				continue
-			if Vector2((x - TRAILHEAD.x) / 22.0, (z - TRAILHEAD.y) / 28.0).length() < 1.0:
-				continue
-			if absf(x) > HALF - 4.0 or absf(z) > HALF - 4.0:
+			var slope := _slope_deg(idx % SIZE, idx / SIZE)
+			if slope > 32.0 or h > TREE_LINE or _in_trailhead(x, z, 8.0):
 				continue
 			var yaw := rng.randf() * TAU
-			if _burn(x, z) > 0.5:
-				if rng.randf() < 0.55:
-					var s := rng.randf_range(7.0, 14.0)
-					var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.08, 0.08), yaw, rng.randf_range(-0.08, 0.08)))
-					snag_xforms.append(Transform3D(tilt.scaled(Vector3.ONE * s), Vector3(x, h - 0.3, z)))
-					snag_colors.append(_shade(0.8, 1.25, 0.0))
-					tree_cols.add(Vector3(x, h + 2.5, z), Vector3(0.22, 5.0, 0.0))
-				continue
-			if rng.randf() > _forest_density(x, z, h):
-				continue
-			var kind := _pick_tree()
-			var scale := rng.randf_range(TREES[kind][1], TREES[kind][2])
 			var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.03, 0.03), yaw, rng.randf_range(-0.03, 0.03)))
-			var xform := Transform3D(tilt.scaled(Vector3.ONE * scale), Vector3(x, h - 0.4, z))
-			(tree_xforms[kind] as Array[Transform3D]).append(xform)
-			tree_colors[kind].append(_shade(0.82, 1.12, 0.06))
-			var radius: float = TREES[kind][4] * scale * 1.2
-			if radius > 0.1:
-				tree_cols.add(Vector3(x, h + 2.5, z), Vector3(radius, 6.0, 0.0))
-
-	# Boulders: thick on the western talus, scattered elsewhere.
-	var rock_spacing := 10.0
-	var rcells := int(SIZE / rock_spacing)
-	for gz in rcells:
-		for gx in rcells:
-			var x := -HALF + (gx + rng.randf()) * rock_spacing
-			var z := -HALF + (gz + rng.randf()) * rock_spacing
-			var col := clampi(roundi(x) + HALF, 1, SIZE - 2)
-			var row := clampi(roundi(z) + HALF, 1, SIZE - 2)
-			var idx := row * SIZE + col
-			if trail_dist[idx] < 3.0 or creek_dist[idx] < 4.5 or absf(x) > HALF - 6.0 or absf(z) > HALF - 6.0:
+			var burn := _burn(x, z)
+			if burn > 0.5:
+				var roll := rng.randf()
+				if roll < 0.3:
+					var s := rng.randf_range(7.0, 14.0)
+					var lean := Basis.from_euler(Vector3(rng.randf_range(-0.08, 0.08), yaw, rng.randf_range(-0.08, 0.08)))
+					_put("burned_snag", Transform3D(lean.scaled(Vector3.ONE * s), Vector3(x, h - 0.3, z)), _shade(0.8, 1.25, 0.0))
+					cols.add(Vector3(x, h + 2.5, z), Vector3(0.22, 5.0, 0.0))
+					_add_trunk(x, z, 0.2)
+				elif roll < 0.38:
+					# Lodgepole seedlings: their cones open in the heat of a fire.
+					var s := rng.randf_range(0.12, 0.3)
+					_put("conifer_sapling_a", Transform3D(tilt.scaled(Vector3.ONE * s), Vector3(x, ground_at(x, z) - 0.05, z)),
+						_shade(0.95, 1.15, 0.06))
 				continue
-			var slope := _slope_deg(col, row)
+			var density := _forest_density(x, z, h) * lerpf(0.55, 1.25, clumps.get_noise_2d(x, z) * 0.5 + 0.5)
+			var aspen := _aspen(x, z, h)
+			if rng.randf() < density:
+				if rng.randf() < aspen * 0.7:
+					_place_aspen(cols, x, z, h, tilt, rng.randf_range(0.8, 1.2))
+				else:
+					var kind := _pick_tree(x, z, h, idx)
+					var scale := rng.randf_range(TREES[kind][1], TREES[kind][2])
+					_put(TREES[kind][0], Transform3D(tilt.scaled(Vector3.ONE * scale), Vector3(x, h - 0.4, z)),
+						_shade(0.82, 1.12, 0.06))
+					var radius: float = TREES[kind][4] * scale * 1.2
+					if radius > 0.1:
+						cols.add(Vector3(x, h + 2.5, z), Vector3(radius, 6.0, 0.0))
+					_add_trunk(x, z, maxf(radius, 0.1))
+			elif aspen > 0.3 and rng.randf() < aspen * 0.3:
+				# Aspen stands reach out past the conifers into meadows.
+				_place_aspen(cols, x, z, h, tilt, rng.randf_range(0.55, 1.1))
+			elif density > 0.2 and rng.randf() < 0.22:
+				# Young trees waiting in the gaps.
+				var s := rng.randf_range(0.25, 0.7)
+				_put("conifer_sapling_a", Transform3D(tilt.scaled(Vector3.ONE * s), Vector3(x, ground_at(x, z) - 0.1, z)),
+					_shade(0.9, 1.15, 0.06))
+				_add_trunk(x, z, 0.1)
+
+
+func _place_aspen(cols: InstanceCollisionData, x: float, z: float, h: float, tilt: Basis, scale: float) -> void:
+	var kind: Array = ASPENS[rng.randi() % ASPENS.size()]
+	# One stand is one clone, so its leaves share a shade: warmer or cooler by stand.
+	var clone := groves.get_noise_2d(x * 3.0 + 400.0, z * 3.0)
+	var tint := Color(1.0 + clone * 0.12, 1.0, 1.0 - clone * 0.25)
+	var v := rng.randf_range(0.92, 1.08)
+	_put(kind[0], Transform3D(tilt.scaled(Vector3.ONE * scale), Vector3(x, h - 0.2, z)),
+		Color(tint.r * v, tint.g * v, tint.b * v))
+	var radius: float = kind[1] * scale * 1.3
+	cols.add(Vector3(x, h + 2.5, z), Vector3(radius, 6.0, 0.0))
+	_add_trunk(x, z, radius)
+
+
+## Boulders: thick on the western talus, scattered elsewhere, more and mossier
+## in the forest.
+func _place_rocks(cols: InstanceCollisionData) -> void:
+	var aabbs: Array[AABB] = []
+	for r in ROCKS:
+		aabbs.append(_first_mesh_aabb(load(MODEL_DIR + r + ".tscn")))
+	var spacing := 10.0
+	var cells := int(SIZE / spacing)
+	for gz in cells:
+		for gx in cells:
+			var p := _cell_point(gx, gz, spacing, 3.0, 4.5)
+			if p.is_empty():
+				continue
+			var x: float = p[0]
+			var z: float = p[1]
+			var idx: int = p[2]
+			var slope := _slope_deg(idx % SIZE, idx / SIZE)
 			var talus := x < -220.0 and slope > 18.0
-			if rng.randf() > (0.45 if talus else 0.025):
+			var woods := _forest_density(x, z, heights[idx]) if not talus else 0.0
+			if rng.randf() > (0.45 if talus else 0.025 + woods * 0.09):
 				continue
 			var kind := rng.randi() % ROCKS.size()
-			var scale := rng.randf_range(0.8, 2.2) if talus else rng.randf_range(0.4, 1.3)
-			var aabb := rock_aabbs[kind]
+			var scale := rng.randf_range(0.8, 2.2) if talus else rng.randf_range(0.4, 1.2)
+			var aabb := aabbs[kind]
 			var size := aabb.size * scale
+			if not talus and _near_trunk(x, z, maxf(size.x, size.z) * 0.5 + 0.2):
+				continue
 			var sink := size.y * rng.randf_range(0.2, 0.4)
 			var yaw := rng.randf() * TAU
 			var pos := Vector3(x, heights[idx] - sink, z)
 			var basis := Basis.from_euler(Vector3(rng.randf_range(-0.2, 0.2), yaw, rng.randf_range(-0.2, 0.2)))
-			(rock_xforms[kind] as Array[Transform3D]).append(Transform3D(basis.scaled(Vector3.ONE * scale), pos))
-			rock_colors[kind].append(_shade(0.85, 1.1, 0.03))
+			var color := _shade(0.85, 1.1, 0.03)
+			# Alpha is how mossy: shady damp woods most, open ground a little, talus none.
+			var moist := 1.0 - smoothstep(10.0, 50.0, creek_dist[idx])
+			color.a = 0.0 if talus else clampf(0.25 + woods * 0.9 + moist * 0.3, 0.0, 1.0)
+			_put(ROCKS[kind], Transform3D(basis.scaled(Vector3.ONE * scale), pos), color)
 			var center := Basis(Vector3.UP, yaw) * (aabb.get_center() * scale)
-			rock_cols.add(pos + center, size, yaw)
+			cols.add(pos + center, size, yaw)
 
-	var count := 0
-	for i in TREES.size():
-		terrain.instancer.add_transforms(i, tree_xforms[i], tree_colors[i])
-		count += (tree_xforms[i] as Array).size()
-	terrain.instancer.add_transforms(TREES.size(), snag_xforms, snag_colors)
-	var rock_count := 0
-	for i in ROCKS.size():
-		terrain.instancer.add_transforms(TREES.size() + 1 + i, rock_xforms[i], rock_colors[i])
-		rock_count += (rock_xforms[i] as Array).size()
-	print("placed %d trees, %d snags, %d rocks" % [count, snag_xforms.size(), rock_count])
-	return [tree_cols, rock_cols]
+
+## Fallen logs and stumps on the forest floor, charred black in the burn.
+func _place_deadwood(trunk_cols: InstanceCollisionData, log_cols: InstanceCollisionData) -> void:
+	var spacing := 8.0
+	var cells := int(SIZE / spacing)
+	for gz in cells:
+		for gx in cells:
+			var p := _cell_point(gx, gz, spacing, 4.5, 5.0)
+			if p.is_empty():
+				continue
+			var x: float = p[0]
+			var z: float = p[1]
+			var idx: int = p[2]
+			var h := heights[idx]
+			if _slope_deg(idx % SIZE, idx / SIZE) > 16.0 or _in_trailhead(x, z, 6.0):
+				continue
+			var charred := _burn(x, z) > 0.5
+			if rng.randf() > (0.14 if charred else _forest_density(x, z, h) * 0.17):
+				continue
+			var color := _shade(0.85, 1.1, 0.05)
+			if charred:
+				color = CHARRED * rng.randf_range(0.85, 1.2)
+				color.a = 1.0
+			if rng.randf() < 0.35:
+				var s := rng.randf_range(0.8, 1.3)
+				if _near_trunk(x, z, 0.6 * s):
+					continue
+				var yaw := rng.randf() * TAU
+				_put("stump_a", Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(x, ground_at(x, z) - 0.05, z)), color)
+				trunk_cols.add(Vector3(x, ground_at(x, z) + 0.3, z), Vector3(0.42 * s, 1.2, 0.0))
+				_add_trunk(x, z, 0.45 * s)
+			else:
+				_place_log(log_cols, x, z, color)
+
+
+func _place_log(cols: InstanceCollisionData, x: float, z: float, color: Color) -> void:
+	var kind: Array = LOGS[rng.randi() % LOGS.size()]
+	var s := rng.randf_range(0.8, 1.15)
+	var length: float = kind[1] * s
+	var radius: float = kind[2] * s
+	var yaw := rng.randf() * TAU
+	var dir := Basis(Vector3.UP, yaw) * Vector3.RIGHT
+	var a := Vector2(x, z) - Vector2(dir.x, dir.z) * length * 0.5
+	var b := Vector2(x, z) + Vector2(dir.x, dir.z) * length * 0.5
+	for k in 6:
+		var q := a.lerp(b, k / 5.0)
+		if _near_trunk(q.x, q.y, radius + 0.3):
+			return
+	var ha := ground_at(a.x, a.y)
+	var hb := ground_at(b.x, b.y)
+	var mid := maxf((ha + hb) * 0.5, ground_at(x, z) - 0.15)
+	var pitch := atan2(hb - ha, length)
+	var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, pitch)
+	var center := Vector3(x, mid + radius * 0.55, z)
+	_put(kind[0], Transform3D(basis.scaled(Vector3.ONE * s), center), color)
+	# Boxes only turn about the vertical, so a sloping log gets three, stepped.
+	for k in 3:
+		var t := (k + 0.5) / 3.0 - 0.5
+		var c := center + basis * Vector3(length * t, 0.0, 0.0)
+		cols.add(c, Vector3(length / 3.0, radius * 1.8, radius * 1.8), yaw)
+	_add_trunk(x, z, 0.0)
+
+
+## Ground cover on a fine grid, by what the ground is: grass and wildflower
+## drifts in the open, ferns, shrubs and a little grass under the trees,
+## fireweed and green shoots in the burn, willows on the creek banks.
+func _place_ground_cover() -> void:
+	var spacing := 1.5
+	var cells := int(SIZE / spacing)
+	var grass: Color = _ground_colors.terrain_colors[Tex.GRASS]
+	var grass_second: Color = _ground_colors.terrain_second_colors[Tex.GRASS]
+	for gz in cells:
+		for gx in cells:
+			var p := _cell_point(gx, gz, spacing, 1.4, 2.6)
+			if p.is_empty():
+				continue
+			var x: float = p[0]
+			var z: float = p[1]
+			var idx: int = p[2]
+			var tex := _texture_at(idx % SIZE, idx / SIZE)
+			var roll := rng.randf()
+			var model := ""
+			var color := _shade(0.9, 1.1, 0.04)
+			var scale := rng.randf_range(0.85, 1.3)
+			var tint := grass.lerp(grass_second, rng.randf()).lightened(rng.randf_range(0.0, 0.1))
+			match tex:
+				Tex.GRASS:
+					if _in_trailhead(x, z, 1.0):
+						continue
+					var drift := drifts.get_noise_2d(x, z)
+					var bloom := smoothstep(0.12, 0.4, absf(drift)) * (0.35 + _meadow(x, z) * 0.65)
+					if roll < bloom * 0.4:
+						model = "flower_lupine" if drift > 0.0 else "flower_balsamroot"
+					elif roll < 0.62:
+						model = "grass_tuft_a" if rng.randf() < 0.6 else "grass_tuft_b"
+						color = tint
+						scale = rng.randf_range(0.8, 1.4)
+					elif roll < 0.645 and _forest_density(x, z, heights[idx]) > 0.2:
+						model = "shrub_a" if rng.randf() < 0.7 else "shrub_b"
+				Tex.FOREST_FLOOR:
+					var moist := 1.0 - smoothstep(10.0, 60.0, creek_dist[idx])
+					var fern := smoothstep(-0.25, 0.3, ferns.get_noise_2d(x, z)) * (0.45 + moist * 0.45)
+					if roll < fern * 0.7:
+						model = "fern_a"
+						scale = rng.randf_range(1.1, 2.1)
+					elif roll < fern * 0.7 + 0.06:
+						model = "shrub_a" if rng.randf() < 0.7 else "shrub_b"
+						scale = rng.randf_range(0.7, 1.3)
+					elif roll < fern * 0.7 + 0.2:
+						model = "grass_tuft_b"
+						color = tint.darkened(0.15)
+				Tex.ASH:
+					var fireweed := smoothstep(-0.25, 0.3, drifts.get_noise_2d(x, z))
+					if roll < fireweed * 0.3:
+						model = "flower_fireweed"
+						scale = rng.randf_range(0.8, 1.3)
+					elif roll < fireweed * 0.3 + 0.12:
+						model = "grass_tuft_a"
+						color = tint.lerp(_ground_colors.terrain_colors[Tex.ASH], 0.3)
+				Tex.GRAVEL:
+					if _in_trailhead(x, z, 1.0):
+						continue
+					if roll < 0.25:
+						model = "grass_tuft_a"
+						color = tint
+					elif roll < 0.32 and creek_dist[idx] > 4.0:
+						model = "shrub_a"
+						scale = rng.randf_range(0.8, 1.4)
+				Tex.ROCK:
+					if roll < 0.05:
+						model = "grass_tuft_b"
+						color = tint.lerp(_ground_colors.terrain_colors[Tex.ROCK], 0.3)
+			if model == "":
+				continue
+			var yaw := rng.randf() * TAU
+			_put(model, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale), Vector3(x, ground_at(x, z) - 0.04, z)), color)
 
 
 ## A random brightness, with a small warm or cool shift, for instance colors.
@@ -631,6 +955,7 @@ func _build_scene() -> void:
 
 	_add_colliders("TreeColliders", colliders[0], "wood", ZONE_DIR + "tree_collision.res")
 	_add_colliders("RockColliders", colliders[1], "rock", ZONE_DIR + "rock_collision.res")
+	_add_colliders("LogColliders", colliders[2], "wood", ZONE_DIR + "log_collision.res")
 	_add_creek()
 	_add_trail_path()
 	_add_footbridge()
@@ -696,6 +1021,7 @@ func _add_creek() -> void:
 	mat.set_shader_parameter("normal_noise", noise_tex)
 	water.material_override = mat
 	_own(water, scene_root)
+	water.add_to_group(&"water", true)
 
 	var sound := AudioStreamPlayer3D.new()
 	sound.name = "CreekSound"

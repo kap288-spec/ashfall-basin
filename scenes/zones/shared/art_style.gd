@@ -8,6 +8,8 @@ extends Node
 var terrain: Terrain3D
 ## Mesh assets as the zone loaded them, by id.
 var _original_assets: Dictionary[int, Terrain3DMeshAsset] = {}
+## Water material each water surface had when the zone loaded.
+var _original_water: Dictionary[GeometryInstance3D, Material] = {}
 ## Mesh assets made for each preset, kept for the zone's lifetime: freeing the
 ## meshes of a swapped-out asset while Terrain3D still draws them logs errors
 ## every frame.
@@ -22,6 +24,10 @@ func _ready() -> void:
 		return
 	for id in terrain.assets.get_mesh_count():
 		_original_assets[id] = terrain.assets.get_mesh_asset(id)
+	for node in get_tree().get_nodes_in_group(&"water"):
+		var surface := node as GeometryInstance3D
+		if surface:
+			_original_water[surface] = surface.material_override
 	Settings.changed.connect(func(key: StringName, value: Variant) -> void:
 		if key == &"art_style":
 			apply(value))
@@ -35,6 +41,8 @@ func apply(style: int) -> void:
 	var preset := StylePreset.for_style(style)
 	_apply_terrain(preset)
 	_apply_models(preset)
+	for water in _original_water:
+		water.material_override = preset.water_material if preset.water_material else _original_water[water]
 
 
 func _apply_terrain(preset: StylePreset) -> void:
@@ -88,7 +96,8 @@ func _assets_for(preset: StylePreset) -> Dictionary:
 		if preset.model_dir == "":
 			continue
 		var path := preset.model_dir.path_join(original.name + ".tscn")
-		if ResourceLoader.exists(path):
+		var current := original.scene_file.resource_path if original.scene_file else ""
+		if path != current and ResourceLoader.exists(path):
 			var copy := original.duplicate() as Terrain3DMeshAsset
 			copy.scene_file = load(path)
 			result[id] = copy

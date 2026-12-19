@@ -41,16 +41,24 @@ func test_painted_terrain_has_a_color_for_every_texture() -> void:
 		assert_eq(preset.terrain_second_colors.size(), preset.terrain_colors.size(), preset.resource_name)
 
 
-func test_every_instanced_model_has_a_painted_version() -> void:
+func test_every_instanced_model_has_a_painterly_version() -> void:
+	# The zone is built with the painterly models. Other styles may leave
+	# some out (the realistic style has no aspens or ground cover): those
+	# keep the painterly model.
 	var assets: Terrain3DAssets = load(ASSETS_PATH)
-	for style in Settings.ArtStyle.values():
-		var preset := StylePreset.for_style(style)
-		if preset.model_dir == "":
-			continue
-		for id in assets.get_mesh_count():
-			var asset_name := assets.get_mesh_asset(id).name
-			assert_true(ResourceLoader.exists(preset.model_dir.path_join(asset_name + ".tscn")),
-				"%s has no %s model" % [preset.resource_name, asset_name])
+	var preset := StylePreset.for_style(Settings.ArtStyle.PAINTERLY)
+	for id in assets.get_mesh_count():
+		var asset := assets.get_mesh_asset(id)
+		assert_not_null(asset.scene_file, "%s has a scene" % asset.name)
+		assert_true(ResourceLoader.exists(preset.model_dir.path_join(asset.name + ".tscn")),
+			"painterly style has no %s model" % asset.name)
+
+
+func test_realistic_style_has_its_own_trees_and_rocks() -> void:
+	var preset := StylePreset.for_style(Settings.ArtStyle.REALISTIC)
+	for model in ["conifer_spruce_a", "conifer_fir_a", "burned_snag", "rock_boulder"]:
+		assert_true(ResourceLoader.exists(preset.model_dir.path_join(model + ".tscn")),
+			"realistic style has no %s model" % model)
 
 
 func test_palette_texture_puts_each_texture_in_its_own_column() -> void:
@@ -65,5 +73,5 @@ func test_palette_texture_puts_each_texture_in_its_own_column() -> void:
 	assert_eq(image.get_pixel(1, 1), Color.GREEN, "no second tone falls back to the main color")
 
 
-func test_realistic_is_the_default_style() -> void:
-	assert_eq(Settings.DEFAULTS[&"art_style"], Settings.ArtStyle.REALISTIC)
+func test_painterly_is_the_default_style() -> void:
+	assert_eq(Settings.DEFAULTS[&"art_style"], Settings.ArtStyle.PAINTERLY)

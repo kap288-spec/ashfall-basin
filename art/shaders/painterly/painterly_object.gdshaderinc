@@ -10,6 +10,14 @@ uniform vec4 base_color : source_color = vec4(1.0);
 uniform float wind_sway = 0.0;
 uniform float wind_speed = 0.6;
 uniform float sway_height = 18.0;
+// Thin open shapes (leaves, blades) light the back face like the front by
+// default. Grass and ferns turn this off: their normals point up, like the
+// ground under them, so they shade as one with it.
+uniform bool flip_back_normals = true;
+// Moss on upward faces, scaled by the vertex/instance color alpha (rocks
+// placed in the forest get a high alpha, rocks on bare talus zero).
+uniform vec4 moss_color : source_color = vec4(0.37, 0.5, 0.23, 1.0);
+uniform float moss_strength = 0.0;
 
 void vertex() {
 	if (wind_sway > 0.0) {
@@ -31,7 +39,12 @@ void fragment() {
 	ALBEDO = srgb_to_linear(COLOR.rgb) * base_color.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	if (!FRONT_FACING) {
+	if (!FRONT_FACING && flip_back_normals) {
 		NORMAL = -NORMAL;
+	}
+	if (moss_strength > 0.0) {
+		vec3 world_normal = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		float moss = smoothstep(0.4, 0.7, world_normal.y) * COLOR.a * moss_strength;
+		ALBEDO = mix(ALBEDO, moss_color.rgb, moss);
 	}
 }

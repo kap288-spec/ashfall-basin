@@ -86,6 +86,8 @@ func _painterly_material() -> ShaderMaterial:
 	mat.resource_name = "painterly_rock"
 	mat.shader = load(PAINTERLY_SHADER)
 	mat.set_shader_parameter("base_color", Color("8c8377"))
+	mat.set_shader_parameter("moss_strength", 1.0)
+	mat.set_shader_parameter("moss_color", Color("5c7a38"))
 	ResourceSaver.save(mat, PAINTERLY_MATERIAL_PATH)
 	mat.take_over_path(PAINTERLY_MATERIAL_PATH)
 	return mat

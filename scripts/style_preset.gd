@@ -69,9 +69,11 @@ const PATHS: Array[String] = ["res://art/styles/realistic.tres", "res://art/styl
 @export var terrain_colors: Array[Color] = []
 @export var terrain_second_colors: Array[Color] = []
 @export var patch_noise: Texture2D
-## Folder of models that replace the instanced trees, snags and rocks with the
-## same names. Empty keeps the realistic models.
+## Folder of models for the instanced trees, snags, rocks and plants: each
+## replaces the model of the same name. Empty keeps the models as generated.
 @export_dir var model_dir: String = ""
+## Material for water surfaces (nodes in the "water" group). Null keeps theirs.
+@export var water_material: Material
 
 
 static func for_style(style: int) -> StylePreset:

@@ -19,3 +19,4 @@ fog_color = Array[Color]([Color(0.039215688, 0.05490196, 0.101960786, 1), Color(
 fog_density = Array[float]([0.0035, 0.004, 0.004, 0.0036, 0.003, 0.0025, 0.0023])
 saturation = Array[float]([1.08, 1.08, 1.08, 1.08, 1.08, 1.08, 1.08])
 sky_material = SubResource("ProceduralSkyMaterial_2wmh2")
+model_dir = "res://art/models/generated/"

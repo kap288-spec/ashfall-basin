@@ -245,7 +245,7 @@ Each state change is driven by distance, the player’s noise and movement, line
 
 ## Look, sound and feel
 
-The look is grounded realism: photo-scanned ground, rock and bark textures, natural-looking conifer forests, grass and ground cover, and heavy atmospheric fog. It should read as a real Rocky Mountain valley at a glance without chasing photoreal close-ups, which keeps it achievable for one person with Claude Code and free CC0 assets, and lets it hold 60 frames per second on a MacBook Air.
+The look is painterly and illustrated, in the spirit of Firewatch: flat or gently graded colors with soft cel-style light bands, big gradient skies with simple painted clouds and a glowing sun, colored shadows, and strong height and distance fog that flattens far ridges into layered silhouettes. The forests are dense and alive: mixed conifers and aspen stands over ferns, shrubs, grass, wildflower drifts, fallen logs and mossy rocks. It should read as a real Rocky Mountain valley at a glance; simple shapes and untextured surfaces keep it achievable for one person with Claude Code and let it hold 60 frames per second on a MacBook Air. An earlier realistic look (photo-scanned textures) stays available as a setting.
 
 **Visual style**
 
@@ -281,7 +281,7 @@ Build it in Godot 4 with GDScript. Godot is free, its scenes and scripts are pla
 | Engine | Godot 4, pinned to the newest version the terrain addon supports. Godot 4.8 came out on Dec 10, 2026 ([Linux Compatible](https://www.linuxcompatible.org/story/godot-48-stable-release-putting-all-the-pieces-together-lands-december-10-2026/)); if the addon lags, use 4.7. | Free, MIT licensed, text-based project files |
 | Language | GDScript | Simple, well documented, quick for Claude Code to iterate on |
 | Terrain | [Terrain3D](https://godotengine.org/asset-library/asset/5572), version 1.1.0 for Godot 4.5 and later | Sculpting, texture painting and foliage instancing for a 40-square-mile-feel valley |
-| Renderer | Forward+ | Best lighting, fog and shadows for the realistic look |
+| Renderer | Forward+ | Best lighting, fog and shadows for the painted look |
 | Dialogue | A small custom JSON dialogue system | Full control, easy for Claude Code to generate and test |
 | Version control | Git and GitHub, with Git LFS for large art and audio files | Undo any mistake Claude Code makes |
 

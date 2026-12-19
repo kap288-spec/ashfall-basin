@@ -1,36 +1,49 @@
-[gd_resource type="Terrain3DAssets" format=3 uid="uid://k1ly52kxujvt"]
+[gd_resource type="Terrain3DAssets" format=3]
 
-[ext_resource type="PackedScene" path="res://art/models/generated/conifer_spruce_a.tscn" id="1_f2wot"]
-[ext_resource type="PackedScene" path="res://art/models/generated/conifer_spruce_b.tscn" id="2_ibxr3"]
-[ext_resource type="PackedScene" path="res://art/models/generated/conifer_fir_a.tscn" id="3_tro4g"]
-[ext_resource type="PackedScene" path="res://art/models/generated/conifer_lodgepole_a.tscn" id="4_lislh"]
-[ext_resource type="PackedScene" path="res://art/models/generated/conifer_sapling_a.tscn" id="5_tkxeo"]
-[ext_resource type="PackedScene" path="res://art/models/generated/burned_snag.tscn" id="6_7gm76"]
-[ext_resource type="PackedScene" path="res://art/models/generated/rock_boulder.tscn" id="7_plv4u"]
-[ext_resource type="PackedScene" path="res://art/models/generated/rock_slab.tscn" id="8_tf43b"]
-[ext_resource type="PackedScene" path="res://art/models/generated/rock_block.tscn" id="9_7ouc4"]
-[ext_resource type="PackedScene" path="res://art/models/generated/rock_tall.tscn" id="10_ggv7c"]
-[ext_resource type="Texture2D" uid="uid://nkuuj2b0y4g5" path="res://art/textures/terrain/ambientcg/Grass003_alb_ht.png" id="11_kpc1t"]
-[ext_resource type="Texture2D" uid="uid://bq8g7woyco1ht" path="res://art/textures/terrain/ambientcg/Grass003_nrm_rgh.png" id="12_gjlbe"]
-[ext_resource type="Texture2D" uid="uid://ddnjgrck2bjrr" path="res://art/textures/terrain/ambientcg/Ground071_alb_ht.png" id="13_pohup"]
-[ext_resource type="Texture2D" uid="uid://n7v4cw0nt7gt" path="res://art/textures/terrain/ambientcg/Ground071_nrm_rgh.png" id="14_s2gri"]
-[ext_resource type="Texture2D" uid="uid://cnymefee1o8oo" path="res://art/textures/terrain/ambientcg/Gravel022_alb_ht.png" id="15_lfhwr"]
-[ext_resource type="Texture2D" uid="uid://wcb3ycncjy3d" path="res://art/textures/terrain/ambientcg/Gravel022_nrm_rgh.png" id="16_jwalg"]
-[ext_resource type="Texture2D" uid="uid://4g37paysmefu" path="res://art/textures/terrain/ambientcg/Rock030_alb_ht.png" id="17_dy30i"]
-[ext_resource type="Texture2D" uid="uid://dvj7nweg5efln" path="res://art/textures/terrain/ambientcg/Rock030_nrm_rgh.png" id="18_5rhur"]
-[ext_resource type="Texture2D" uid="uid://chtae0bx72jj3" path="res://art/textures/terrain/ambientcg/Ground038_alb_ht.png" id="19_4q8n2"]
-[ext_resource type="Texture2D" uid="uid://2yxui7riajmg" path="res://art/textures/terrain/ambientcg/Ground038_nrm_rgh.png" id="20_6cdho"]
-[ext_resource type="Texture2D" uid="uid://cwdjp0epk38uf" path="res://art/textures/terrain/ambientcg/Snow010A_alb_ht.png" id="21_sfrsd"]
-[ext_resource type="Texture2D" uid="uid://k1kebcqpldpj" path="res://art/textures/terrain/ambientcg/Snow010A_nrm_rgh.png" id="22_3ck8b"]
-[ext_resource type="Texture2D" uid="uid://27txxlbuvedb" path="res://art/textures/terrain/ambientcg/Gravel020_alb_ht.png" id="23_82cg0"]
-[ext_resource type="Texture2D" uid="uid://bln53uqjvwcfd" path="res://art/textures/terrain/ambientcg/Gravel020_nrm_rgh.png" id="24_utbqx"]
-[ext_resource type="Texture2D" uid="uid://iggctxqyob4" path="res://art/textures/terrain/ambientcg/Ground082S_alb_ht.png" id="25_ghpsh"]
-[ext_resource type="Texture2D" uid="uid://bp5ri5lafyj0o" path="res://art/textures/terrain/ambientcg/Ground082S_nrm_rgh.png" id="26_aqoda"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/conifer_spruce_a.tscn" id="1_s2gri"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/conifer_spruce_b.tscn" id="2_lfhwr"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/conifer_fir_a.tscn" id="3_jwalg"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/conifer_lodgepole_a.tscn" id="4_dy30i"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/conifer_sapling_a.tscn" id="5_5rhur"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/burned_snag.tscn" id="6_4q8n2"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/rock_boulder.tscn" id="7_6cdho"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/rock_slab.tscn" id="8_sfrsd"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/rock_block.tscn" id="9_3ck8b"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/rock_tall.tscn" id="10_82cg0"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/aspen_a.tscn" id="11_utbqx"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/aspen_b.tscn" id="12_ghpsh"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/shrub_a.tscn" id="13_aqoda"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/shrub_b.tscn" id="14_q6b3w"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/fern_a.tscn" id="15_kj0n3"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/grass_tuft_a.tscn" id="16_feie4"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/grass_tuft_b.tscn" id="17_3h72o"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/flower_fireweed.tscn" id="18_6aexf"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/flower_lupine.tscn" id="19_dp31a"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/flower_balsamroot.tscn" id="20_on7gt"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/log_a.tscn" id="21_gohrr"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/log_b.tscn" id="22_meli4"]
+[ext_resource type="PackedScene" path="res://art/models/painterly/stump_a.tscn" id="23_088p0"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Grass003_alb_ht.png" id="24_33q0j"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Grass003_nrm_rgh.png" id="25_xtsau"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Ground071_alb_ht.png" id="26_4nmvs"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Ground071_nrm_rgh.png" id="27_haihn"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Gravel022_alb_ht.png" id="28_y8eeu"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Gravel022_nrm_rgh.png" id="29_72b4n"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Rock030_alb_ht.png" id="30_cwkrc"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Rock030_nrm_rgh.png" id="31_on2nf"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Ground038_alb_ht.png" id="32_27b7q"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Ground038_nrm_rgh.png" id="33_w2et1"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Snow010A_alb_ht.png" id="34_tnv13"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Snow010A_nrm_rgh.png" id="35_70ka7"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Gravel020_alb_ht.png" id="36_aayih"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Gravel020_nrm_rgh.png" id="37_venbk"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Ground082S_alb_ht.png" id="38_jjptt"]
+[ext_resource type="Texture2D" path="res://art/textures/terrain/ambientcg/Ground082S_nrm_rgh.png" id="39_w81wi"]
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_q6b3w"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_3lxsk"]
 name = "conifer_spruce_a"
-scene_file = ExtResource("1_f2wot")
-density = 0.01
+scene_file = ExtResource("1_s2gri")
+density = 0.012046389
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -38,11 +51,11 @@ lod0_range = 40.0
 lod1_range = 130.0
 lod2_range = 650.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_kj0n3"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_ss60t"]
 name = "conifer_spruce_b"
 id = 1
-scene_file = ExtResource("2_ibxr3")
-density = 0.015117621
+scene_file = ExtResource("2_lfhwr")
+density = 0.022328729
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -50,11 +63,11 @@ lod0_range = 40.0
 lod1_range = 130.0
 lod2_range = 650.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_feie4"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_8oyty"]
 name = "conifer_fir_a"
 id = 2
-scene_file = ExtResource("3_tro4g")
-density = 0.0401926
+scene_file = ExtResource("3_jwalg")
+density = 0.05890988
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -62,11 +75,11 @@ lod0_range = 40.0
 lod1_range = 130.0
 lod2_range = 650.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_3h72o"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_y5hkq"]
 name = "conifer_lodgepole_a"
 id = 3
-scene_file = ExtResource("4_lislh")
-density = 0.04208851
+scene_file = ExtResource("4_dy30i")
+density = 0.024866214
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -74,11 +87,11 @@ lod0_range = 40.0
 lod1_range = 130.0
 lod2_range = 650.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_6aexf"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_g0fie"]
 name = "conifer_sapling_a"
 id = 4
-scene_file = ExtResource("5_tkxeo")
-density = 0.4584811
+scene_file = ExtResource("5_5rhur")
+density = 0.5741672
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -86,20 +99,20 @@ lod0_range = 40.0
 lod1_range = 130.0
 lod2_range = 650.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_dp31a"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_j2l2g"]
 name = "burned_snag"
 id = 5
-scene_file = ExtResource("6_7gm76")
+scene_file = ExtResource("6_4q8n2")
 density = 10.0
 last_lod = 0
 last_shadow_lod = 0
 lod0_range = 650.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_on7gt"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_17rb1"]
 name = "rock_boulder"
 id = 6
-scene_file = ExtResource("7_plv4u")
-density = 2.659125
+scene_file = ExtResource("7_6cdho")
+density = 2.8038862
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -107,11 +120,11 @@ lod0_range = 30.0
 lod1_range = 90.0
 lod2_range = 400.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_gohrr"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_bd0l8"]
 name = "rock_slab"
 id = 7
-scene_file = ExtResource("8_tf43b")
-density = 3.2411046
+scene_file = ExtResource("8_sfrsd")
+density = 3.453796
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -119,11 +132,11 @@ lod0_range = 30.0
 lod1_range = 90.0
 lod2_range = 400.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_meli4"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_4vqdi"]
 name = "rock_block"
 id = 8
-scene_file = ExtResource("9_7ouc4")
-density = 3.2955825
+scene_file = ExtResource("9_3ck8b")
+density = 3.439186
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -131,11 +144,11 @@ lod0_range = 30.0
 lod1_range = 90.0
 lod2_range = 400.0
 
-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_088p0"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_fdno2"]
 name = "rock_tall"
 id = 9
-scene_file = ExtResource("10_ggv7c")
-density = 3.2155647
+scene_file = ExtResource("10_82cg0")
+density = 3.5059283
 last_lod = 2
 last_shadow_lod = 1
 shadow_impostor = 1
@@ -143,84 +156,220 @@ lod0_range = 30.0
 lod1_range = 90.0
 lod2_range = 400.0
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_33q0j"]
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_pxg80"]
+name = "aspen_a"
+id = 10
+scene_file = ExtResource("11_utbqx")
+density = 0.026505323
+last_lod = 2
+last_shadow_lod = 1
+shadow_impostor = 1
+lod0_range = 40.0
+lod1_range = 130.0
+lod2_range = 650.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_dyyy3"]
+name = "aspen_b"
+id = 11
+scene_file = ExtResource("12_ghpsh")
+density = 0.020227332
+last_lod = 2
+last_shadow_lod = 1
+shadow_impostor = 1
+lod0_range = 40.0
+lod1_range = 130.0
+lod2_range = 650.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_ydjdk"]
+name = "shrub_a"
+id = 12
+scene_file = ExtResource("13_aqoda")
+density = 3.0602684
+last_lod = 1
+last_shadow_lod = 0
+lod0_range = 35.0
+lod1_range = 120.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_k5y0e"]
+name = "shrub_b"
+id = 13
+scene_file = ExtResource("14_q6b3w")
+density = 3.4495494
+last_lod = 1
+last_shadow_lod = 0
+lod0_range = 35.0
+lod1_range = 120.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_phhfr"]
+name = "fern_a"
+id = 14
+scene_file = ExtResource("15_kj0n3")
+density = 10.0
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 50.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_0cuhb"]
+name = "grass_tuft_a"
+id = 15
+scene_file = ExtResource("16_feie4")
+density = 10.0
+cast_shadows = 0
+last_lod = 1
+last_shadow_lod = 1
+lod0_range = 22.0
+lod1_range = 50.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_3ix0w"]
+name = "grass_tuft_b"
+id = 16
+scene_file = ExtResource("17_3h72o")
+density = 10.0
+cast_shadows = 0
+last_lod = 1
+last_shadow_lod = 1
+lod0_range = 22.0
+lod1_range = 50.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_v5akl"]
+name = "flower_fireweed"
+id = 17
+scene_file = ExtResource("18_6aexf")
+density = 10.0
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 60.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_sd106"]
+name = "flower_lupine"
+id = 18
+scene_file = ExtResource("19_dp31a")
+density = 10.0
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 60.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_egecp"]
+name = "flower_balsamroot"
+id = 19
+scene_file = ExtResource("20_on7gt")
+density = 10.0
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 60.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_hp0ys"]
+name = "log_a"
+id = 20
+scene_file = ExtResource("21_gohrr")
+density = 1.8001077
+last_lod = 1
+last_shadow_lod = 0
+lod0_range = 45.0
+lod1_range = 250.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_ejvu3"]
+name = "log_b"
+id = 21
+scene_file = ExtResource("22_meli4")
+density = 0.25328502
+last_lod = 1
+last_shadow_lod = 0
+lod0_range = 45.0
+lod1_range = 250.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_3yl6s"]
+name = "stump_a"
+id = 22
+scene_file = ExtResource("23_088p0")
+density = 10.0
+last_lod = 1
+last_shadow_lod = 0
+lod0_range = 35.0
+lod1_range = 120.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_lrv4g"]
 name = "grass"
 albedo_color = Color(0.92, 0.95, 0.85, 1)
-albedo_texture = ExtResource("11_kpc1t")
-normal_texture = ExtResource("12_gjlbe")
+albedo_texture = ExtResource("24_33q0j")
+normal_texture = ExtResource("25_xtsau")
 uv_scale = 0.45
 detiling_rotation = 0.5
 detiling_shift = 0.5
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_xtsau"]
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_ndcdw"]
 name = "dirt"
 id = 1
 albedo_color = Color(0.85, 0.83, 0.8, 1)
-albedo_texture = ExtResource("13_pohup")
-normal_texture = ExtResource("14_s2gri")
+albedo_texture = ExtResource("26_4nmvs")
+normal_texture = ExtResource("27_haihn")
 uv_scale = 0.5
 detiling_rotation = 0.3
 detiling_shift = 0.5
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_4nmvs"]
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_miot2"]
 name = "gravel"
 id = 2
 albedo_color = Color(0.78, 0.76, 0.72, 1)
-albedo_texture = ExtResource("15_lfhwr")
-normal_texture = ExtResource("16_jwalg")
+albedo_texture = ExtResource("28_y8eeu")
+normal_texture = ExtResource("29_72b4n")
 uv_scale = 0.35
 detiling_rotation = 0.5
 detiling_shift = 0.5
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_haihn"]
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_qc7vb"]
 name = "rock"
 id = 3
 albedo_color = Color(0.95, 0.95, 0.95, 1)
-albedo_texture = ExtResource("17_dy30i")
-normal_texture = ExtResource("18_5rhur")
+albedo_texture = ExtResource("30_cwkrc")
+normal_texture = ExtResource("31_on2nf")
 uv_scale = 0.14
 detiling_rotation = 0.15
 detiling_shift = 0.5
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_y8eeu"]
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_6j3k1"]
 name = "ash"
 id = 4
 albedo_color = Color(0.62, 0.6, 0.58, 1)
-albedo_texture = ExtResource("19_4q8n2")
-normal_texture = ExtResource("20_6cdho")
+albedo_texture = ExtResource("32_27b7q")
+normal_texture = ExtResource("33_w2et1")
 uv_scale = 0.45
 detiling_rotation = 0.5
 detiling_shift = 0.5
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_72b4n"]
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_vth6f"]
 name = "snow"
 id = 5
-albedo_texture = ExtResource("21_sfrsd")
-normal_texture = ExtResource("22_3ck8b")
+albedo_texture = ExtResource("34_tnv13")
+normal_texture = ExtResource("35_70ka7")
 uv_scale = 0.25
 detiling_rotation = 0.5
 detiling_shift = 0.5
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_cwkrc"]
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_63lfy"]
 name = "creek_bed"
 id = 6
 albedo_color = Color(0.85, 0.85, 0.82, 1)
-albedo_texture = ExtResource("23_82cg0")
-normal_texture = ExtResource("24_utbqx")
+albedo_texture = ExtResource("36_aayih")
+normal_texture = ExtResource("37_venbk")
 uv_scale = 0.6
 detiling_rotation = 0.5
 detiling_shift = 0.5
 
-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_on2nf"]
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_imy1s"]
 name = "forest_floor"
 id = 7
 albedo_color = Color(0.52, 0.55, 0.6, 1)
-albedo_texture = ExtResource("25_ghpsh")
-normal_texture = ExtResource("26_aqoda")
+albedo_texture = ExtResource("38_jjptt")
+normal_texture = ExtResource("39_w81wi")
 uv_scale = 0.45
 detiling_rotation = 0.5
 detiling_shift = 0.5
 
 [resource]
-mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_q6b3w"), SubResource("Terrain3DMeshAsset_kj0n3"), SubResource("Terrain3DMeshAsset_feie4"), SubResource("Terrain3DMeshAsset_3h72o"), SubResource("Terrain3DMeshAsset_6aexf"), SubResource("Terrain3DMeshAsset_dp31a"), SubResource("Terrain3DMeshAsset_on7gt"), SubResource("Terrain3DMeshAsset_gohrr"), SubResource("Terrain3DMeshAsset_meli4"), SubResource("Terrain3DMeshAsset_088p0")])
-texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_33q0j"), SubResource("Terrain3DTextureAsset_xtsau"), SubResource("Terrain3DTextureAsset_4nmvs"), SubResource("Terrain3DTextureAsset_haihn"), SubResource("Terrain3DTextureAsset_y8eeu"), SubResource("Terrain3DTextureAsset_72b4n"), SubResource("Terrain3DTextureAsset_cwkrc"), SubResource("Terrain3DTextureAsset_on2nf")])
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_3lxsk"), SubResource("Terrain3DMeshAsset_ss60t"), SubResource("Terrain3DMeshAsset_8oyty"), SubResource("Terrain3DMeshAsset_y5hkq"), SubResource("Terrain3DMeshAsset_g0fie"), SubResource("Terrain3DMeshAsset_j2l2g"), SubResource("Terrain3DMeshAsset_17rb1"), SubResource("Terrain3DMeshAsset_bd0l8"), SubResource("Terrain3DMeshAsset_4vqdi"), SubResource("Terrain3DMeshAsset_fdno2"), SubResource("Terrain3DMeshAsset_pxg80"), SubResource("Terrain3DMeshAsset_dyyy3"), SubResource("Terrain3DMeshAsset_ydjdk"), SubResource("Terrain3DMeshAsset_k5y0e"), SubResource("Terrain3DMeshAsset_phhfr"), SubResource("Terrain3DMeshAsset_0cuhb"), SubResource("Terrain3DMeshAsset_3ix0w"), SubResource("Terrain3DMeshAsset_v5akl"), SubResource("Terrain3DMeshAsset_sd106"), SubResource("Terrain3DMeshAsset_egecp"), SubResource("Terrain3DMeshAsset_hp0ys"), SubResource("Terrain3DMeshAsset_ejvu3"), SubResource("Terrain3DMeshAsset_3yl6s")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_lrv4g"), SubResource("Terrain3DTextureAsset_ndcdw"), SubResource("Terrain3DTextureAsset_miot2"), SubResource("Terrain3DTextureAsset_qc7vb"), SubResource("Terrain3DTextureAsset_6j3k1"), SubResource("Terrain3DTextureAsset_vth6f"), SubResource("Terrain3DTextureAsset_63lfy"), SubResource("Terrain3DTextureAsset_imy1s")])

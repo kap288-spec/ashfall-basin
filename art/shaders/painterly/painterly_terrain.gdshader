@@ -67,6 +67,16 @@ uniform float patch_scale = 0.012;
 uniform float patch_amount : hint_range(0.0, 1.0) = 0.55;
 // Darkens steep ground a little, like a painter's shadow side of a slope.
 uniform float slope_darkening : hint_range(0.0, 1.0) = 0.15;
+// Width of the edge between two surfaces, as a fraction of a map texel
+// (0.5 = smooth bilinear blend, small = crisp).
+uniform float edge_softness : hint_range(0.02, 0.5) = 0.18;
+// How far, in meters, edges wander so they don't follow the 1 m map grid.
+uniform float edge_wobble = 0.9;
+// Far away, colors come from a coarser grid so mountains read as a few broad
+// patches instead of fine mottling.
+uniform float far_cell = 8.0;
+uniform float far_start = 110.0;
+uniform float far_end = 320.0;
 group_uniforms;
 
 vec3 palette_color(uint id, float row) {
@@ -80,6 +90,7 @@ vec4 corner_colors(ivec3 coord) {
 	float blend = float(control >> 14u & 0xFFu) / 255.0;
 	return vec4(float(base), float(over), blend, 0.0);
 }
+
 
 // Varyings & Types
 // Some are required for editor functions
@@ -209,6 +220,28 @@ void vertex() {
 // Fragment
 ////////////////////////
 
+// Main and second palette colors at map position `p` (meters), read on a grid
+// of `cell` meters. The bilinear weights are sharpened, so each surface keeps
+// a crisp, painted edge instead of a soft smear.
+void painted_colors(vec2 p, float cell, out vec3 main, out vec3 second) {
+	vec2 g = p / cell;
+	vec2 id = floor(g);
+	vec2 f = smoothstep(0.5 - edge_softness, 0.5 + edge_softness, fract(g));
+	vec4 w = vec4((1.0 - f.x) * f.y, f.x * f.y, f.x * (1.0 - f.y), (1.0 - f.x) * (1.0 - f.y));
+	const vec2 offs[4] = { vec2(0.0, 1.0), vec2(1.0, 1.0), vec2(1.0, 0.0), vec2(0.0, 0.0) };
+	main = vec3(0.0);
+	second = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		vec4 c = corner_colors(get_index_coord((id + offs[i]) * cell));
+		uint base = uint(c.x);
+		uint over = uint(c.y);
+		// Overlay blends are soft by nature; keep only a hint of them.
+		float b = smoothstep(0.2, 0.5, c.z) * 0.45;
+		main += mix(palette_color(base, 0.25), palette_color(over, 0.25), b) * w[i];
+		second += mix(palette_color(base, 0.75), palette_color(over, 0.75), b) * w[i];
+	}
+}
+
 void fragment() {
 	// Recover UVs
 	vec2 uv = UV;
@@ -307,18 +340,25 @@ void fragment() {
 		BINORMAL = normalize(cross(NORMAL, TANGENT));
 	}
 
-	// Palette colors at the four surrounding control map texels, blended
-	// bilinearly so edges between surfaces are soft.
+	// Palette colors with crisp, wandering edges; coarser far away.
+	float dist = length(v_vertex - v_camera_pos);
+	vec2 wuv = v_vertex.xz * patch_scale;
+	float wobble_n = texture(patch_noise, v_vertex.xz * 0.11).r - 0.5;
+	float wobble_m = texture(patch_noise, v_vertex.zx * 0.11 + 0.5).r - 0.5;
+	vec2 p = uv + vec2(wobble_n, wobble_m) * edge_wobble * 2.0;
 	vec3 main = vec3(0.0);
 	vec3 second = vec3(0.0);
-	for (int i = 0; i < 4; i++) {
-		vec4 c = corner_colors(index[i]);
-		uint base = uint(c.x);
-		uint over = uint(c.y);
-		main += mix(palette_color(base, 0.25), palette_color(over, 0.25), c.z) * weights[i];
-		second += mix(palette_color(base, 0.75), palette_color(over, 0.75), c.z) * weights[i];
+	float far_mix = smoothstep(far_start, far_end, dist);
+	if (far_mix < 1.0) {
+		painted_colors(p, 1.0, main, second);
 	}
-	vec2 wuv = v_vertex.xz * patch_scale;
+	if (far_mix > 0.0) {
+		vec3 far_main;
+		vec3 far_second;
+		painted_colors(p, far_cell, far_main, far_second);
+		main = far_mix < 1.0 ? mix(main, far_main, far_mix) : far_main;
+		second = far_mix < 1.0 ? mix(second, far_second, far_mix) : far_second;
+	}
 	float n = texture(patch_noise, wuv).r * 0.7 + texture(patch_noise, wuv * 4.3).r * 0.3;
 	float patches = smoothstep(0.47, 0.53, n) * patch_amount;
 	vec3 color = mix(main, second, patches);

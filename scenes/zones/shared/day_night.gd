@@ -114,9 +114,16 @@ func _apply_style(style: int) -> void:
 	if preset.has_ambient_color():
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		# Nothing lights or reflects from the sky's cubemap now, but Godot
+		# still renders it, every frame at full size if the sky shader moves
+		# with TIME: keep it tiny and updated a little each frame instead.
+		env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		env.sky.radiance_size = Sky.RADIANCE_SIZE_32
 	else:
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+		env.sky.process_mode = Sky.PROCESS_MODE_AUTOMATIC
+		env.sky.radiance_size = Sky.RADIANCE_SIZE_256
 	env.tonemap_mode = preset.tonemap_mode
 	env.tonemap_white = preset.tonemap_white
 	env.glow_intensity = preset.glow_intensity
