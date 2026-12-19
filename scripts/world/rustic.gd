@@ -46,6 +46,59 @@ static func round_log(k: MeshKit, a: Vector3, b: Vector3, r: float, color: Color
 	log_end(k, b, dir, r)
 
 
+## A round log from a to b that is weathered `outer` outside and keeps a
+## warmer `inner` tone on the side facing `inward` (a cabin's interior). The
+## inner tone drifts along the log, and `shade` (point -> darkening, 0 to 1)
+## adds soot and grime where it says.
+static func two_tone_log(k: MeshKit, a: Vector3, b: Vector3, r: float, outer: Color, inner: Color,
+		inward: Vector3, shade: Callable) -> void:
+	var length := a.distance_to(b)
+	if length < 0.0001:
+		return
+	var frame := MeshKit.along(a, b)
+	var steps := maxi(1, ceili(length / 0.75))
+	var r1 := r * k.rng.randf_range(0.9, 1.0)
+	var out_c := k.vary(outer)
+	var rings: Array[Array] = []
+	for j in steps + 1:
+		var f := float(j) / steps
+		var tone := inner.darkened(k.rng.randf_range(0.0, 0.18)).lightened(k.rng.randf_range(0.0, 0.06))
+		rings.append(_log_ring(frame, f * length, lerpf(r, r1, f), out_c, tone, inward, shade))
+	for j in steps:
+		var lo: Array = rings[j]
+		var hi: Array = rings[j + 1]
+		for i in LOG_SIDES:
+			var i1 := (i + 1) % LOG_SIDES
+			k.tri_n(lo[0][i], lo[0][i1], hi[0][i1], lo[1][i], lo[1][i1], hi[1][i1], lo[2][i], lo[2][i1], hi[2][i1])
+			k.tri_n(lo[0][i], hi[0][i1], hi[0][i], lo[1][i], hi[1][i1], hi[1][i], lo[2][i], hi[2][i1], hi[2][i])
+	var dir := (b - a) / length
+	log_end(k, a, -dir, r)
+	log_end(k, b, dir, r1)
+
+
+const LOG_SIDES := 9
+
+
+## One ring of a two-tone log at `h` along `frame`'s +Y: [points, normals,
+## colors], blending from outer to inner as the surface turns inward.
+static func _log_ring(frame: Transform3D, h: float, r: float, outer: Color, inner: Color,
+		inward: Vector3, shade: Callable) -> Array:
+	var pts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	for i in LOG_SIDES:
+		var ang := TAU * i / LOG_SIDES
+		var d := Vector3(cos(ang), 0, sin(ang))
+		var p := frame * (d * r + Vector3(0, h, 0))
+		var n := (frame.basis * d).normalized()
+		var w := smoothstep(-0.3, 0.35, n.dot(inward))
+		var c := inner.darkened(clampf(shade.call(p), 0.0, 0.85))
+		pts.append(p)
+		normals.append(n)
+		colors.append(outer.lerp(c, w))
+	return [pts, normals, colors]
+
+
 ## The cut end of a log at p facing `out`: pale rings and a dark check.
 static func log_end(k: MeshKit, p: Vector3, out: Vector3, r: float) -> void:
 	var grain := k.vary(END_GRAIN, 0.12).darkened(k.rng.randf_range(0.0, 0.25))
@@ -168,9 +221,9 @@ static func tin_plane(k: MeshKit, t: Transform3D, span: float, depth: float, pai
 ## A window in a wall. `t` sits at the opening's bottom centre in the wall's
 ## middle plane with +Z pointing outdoors. Frame, casing, sloped sill, a
 ## mullion cross, dirty panes; `broken` knocks one pane out and leaves
-## shards, `cracked` scores another.
+## shards, `cracked` scores another, `clear` makes the panes see-through.
 static func window(k: MeshKit, t: Transform3D, half: float, height: float, depth: float, frame: Color,
-		broken: bool = false, cracked: bool = true) -> void:
+		broken: bool = false, cracked: bool = true, clear: bool = false) -> void:
 	var fc := wood(k, frame)
 	k.box(t * MeshKit.xf(Vector3(-half - 0.05, height * 0.5, 0)), Vector3(0.1, height + 0.2, depth), fc)
 	k.box(t * MeshKit.xf(Vector3(half + 0.05, height * 0.5, 0)), Vector3(0.1, height + 0.2, depth), fc)
@@ -194,7 +247,9 @@ static func window(k: MeshKit, t: Transform3D, half: float, height: float, depth
 			_broken_pane(k, t, x0, x1, y0, y1)
 			continue
 		var c := GLASS_DIRTY.lerp(Color("7a8478"), k.rng.randf_range(0.0, 0.5)).darkened(k.rng.randf_range(0.0, 0.2))
-		k.use(MeshKit.CLOTH)
+		if clear:
+			c = Color(c.darkened(0.2), 0.2)
+		k.use(MeshKit.CLEAR if clear else MeshKit.CLOTH)
 		k.quad_facing(t * Vector3(x0, y0, 0), t * Vector3(x1, y0, 0), t * Vector3(x1, y1, 0), t * Vector3(x0, y1, 0), c, t.basis.z)
 		k.use(MeshKit.SOLID)
 		if cracked and i == 1:
@@ -391,15 +446,17 @@ static func hide(k: MeshKit, t: Transform3D, w: float, h: float, color: Color) -
 # --- Signs, marks and webs ---------------------------------------------------
 
 ## A painted board facing -Z at t with peeling paint: `lines` of text over a
-## faded ground, flakes showing the grey wood beneath.
-static func sign_board(k: MeshKit, t: Transform3D, size: Vector2, ground: Color, lines: PackedStringArray, ink: Color, px: float) -> void:
+## faded ground, flakes showing the grey wood beneath (`peel` of them per
+## square metre).
+static func sign_board(k: MeshKit, t: Transform3D, size: Vector2, ground: Color, lines: PackedStringArray, ink: Color, px: float,
+		peel: float = 40.0) -> void:
 	k.box(t, Vector3(size.x, size.y, 0.035), wood(k, SILVER))
 	k.box(t * MeshKit.xf(Vector3(0, 0, -0.019)), Vector3(size.x - 0.04, size.y - 0.04, 0.004), ground)
 	var face := t * MeshKit.xf(Vector3(0, 0, -0.023), Vector3(0, 180, 0))
 	for i in lines.size():
 		var y := (lines.size() - 1) * 0.5 * px * 7.0 - i * px * 7.0
 		k.text(face * MeshKit.xf(Vector3(0, y, 0)), lines[i], px, ink)
-	for i in int(size.x * size.y * 40.0):
+	for i in int(size.x * size.y * peel):
 		var p := Vector3(k.rng.randf_range(-size.x, size.x) * 0.46, k.rng.randf_range(-size.y, size.y) * 0.46, -0.026)
 		k.box(t * MeshKit.xf(p, Vector3(0, 0, k.rng.randf() * 180.0)), Vector3(k.rng.randf_range(0.02, 0.07), k.rng.randf_range(0.01, 0.03), 0.003),
 			SILVER.darkened(k.rng.randf_range(0.0, 0.3)))

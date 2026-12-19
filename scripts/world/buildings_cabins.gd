@@ -38,10 +38,19 @@ class CabinSpec:
 	## Index of a window with a pane knocked out (-1: none).
 	var broken_window := -1
 	var trim_color := Color("a89e88")
+	## See-through window panes (else dirty and opaque).
+	var clear_glass := false
 	## Curtain color inside the windows (alpha 0: none).
 	var curtains := Color(0, 0, 0, 0)
 	## How far the roof sags between the gables (m).
 	var sag := 0.05
+	## The logs' tone on the inside (alpha 0: the same as outside).
+	var inner_log := Color(0, 0, 0, 0)
+	## Where soot gathers on the inside of the walls (over the stove).
+	var soot_at := Vector3(0, -100, 0)
+	## Paths worn dark into the floor, as PackedVector2Array polylines of
+	## (x, z). Empty: a plain floor.
+	var wear: Array = []
 
 
 # --- research cabin ----------------------------------------------------------
@@ -80,9 +89,12 @@ static func research_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_locker", Vector3(5.3, 0, 4.0), 180)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)
 	PropKit.marker(root, "Anchor_porch", Vector3(0, f, spec.hz + 1.0), 180)
-	var light := PropKit.omni(root, "CabinLight", Vector3(0, f + 2.0, -0.3), Color("ffc88a"), 1.6, 9.0, true)
-	light.omni_attenuation = 0.9
+	_research_lights(root, spec)
 	return root
+
+
+## The kerosene lamp on the research cabin's desk, above the floor.
+const RESEARCH_LAMP := Vector3(-1.05, 0.77, -2.5)
 
 
 static func _research_spec() -> CabinSpec:
@@ -91,7 +103,24 @@ static func _research_spec() -> CabinSpec:
 	s.floor_y = 0.55
 	s.sag = 0.04
 	s.windows = [[0, -2.4, 0.5], [0, 2.4, 0.5], [1, 1.5, 0.45], [2, -0.2, 0.45], [3, -0.5, 0.45]]
+	s.clear_glass = true
+	s.inner_log = Color("7a5536")
+	s.soot_at = Vector3(3.5, 0, 0.85)
+	var door := Vector2(0, 3.0)
+	var hub := Vector2(0.15, 0.9)
+	s.wear = [
+		PackedVector2Array([door, hub, Vector2(-0.4, -1.75)]),
+		PackedVector2Array([hub, Vector2(-2.5, -0.45)]),
+		PackedVector2Array([hub, Vector2(2.4, -1.5)]),
+		PackedVector2Array([hub, Vector2(2.45, 0.8)]),
+		PackedVector2Array([door, Vector2(1.7, 2.15)]),
+	]
 	return s
+
+
+## Where the research cabin's stove stands: on the east side, facing the room.
+static func _research_stove_xf(s: CabinSpec) -> Transform3D:
+	return MeshKit.xf(Vector3(3.1, s.floor_y, 0.8), Vector3(0, 90, 0))
 
 
 static func _research_mesh() -> ArrayMesh:
@@ -106,7 +135,7 @@ static func _research_mesh() -> ArrayMesh:
 	table(k, Vector3(-3.35, f, -0.5), Vector3(0.7, 0.76, 1.5), Color("7a5a3a"))
 	_add_radio(k, MeshKit.xf(Vector3(-3.32, f + 0.78, -0.5), Vector3(0, -90, 0)))
 	_chair(k, MeshKit.xf(Vector3(-2.55, f, -0.4), Vector3(0, -80, 0)))
-	k.box(MeshKit.xf(Vector3(-3.6, f + 1.25, 0.05)), Vector3(0.05, 0.35, 0.28), Color("e8e0c8"))
+	_frequency_chart(k, MeshKit.xf(Vector3(-s.hx + LOG_R * 2.0 + 0.01, f + 1.3, 0.1), Vector3(0, 90, 2)))
 	# Desk on the north wall: papers, a mug, a lamp, a map above.
 	table(k, Vector3(-0.4, f, -2.62), Vector3(1.6, 0.76, 0.65), Color("8a6a44"))
 	_chair(k, MeshKit.xf(Vector3(-0.4, f, -1.85), Vector3(0, 180, 0)))
@@ -123,30 +152,31 @@ static func _research_mesh() -> ArrayMesh:
 	# Bunk bed in the north-east corner.
 	_bunk(k, MeshKit.xf(Vector3(3.27, f, -1.95)))
 	# Wood stove, stovepipe to the chimney, firewood.
-	_stove(k, MeshKit.xf(Vector3(3.1, f, 0.8), Vector3(0, -90, 0)), s)
+	_firebox_stove(k, _research_stove_xf(s), s)
 	for i in 6:
 		var y := f + 0.08 + (i / 3) * 0.15
 		var z := 1.55 + (i % 3) * 0.16
 		k.cyl_between(Vector3(3.0, y, z), Vector3(3.6, y, z), 0.07, 0.07, 6, Color("7a5434"))
 	# Shelves on the west wall by the door.
-	_shelves(k, MeshKit.xf(Vector3(-3.5, f, 1.8), Vector3(0, 90, 0)), 1.6, 2.1)
-	# Counter with a wash basin under the front window, coat hooks, a rug.
+	_station_shelves(k, MeshKit.xf(Vector3(-3.5, f, 1.8), Vector3(0, 90, 0)), 1.6, 2.1)
+	# Counter with a wash basin under the front window, a rug.
 	table(k, Vector3(2.0, f, 2.67), Vector3(1.4, 0.88, 0.55), Color("7a5a3a"))
 	k.cyl(MeshKit.xf(Vector3(1.75, f + 0.88, 2.65)), 0.2, 0.24, 0.12, 12, Color("8a9096"))
 	k.cyl(MeshKit.xf(Vector3(2.4, f + 0.88, 2.7)), 0.1, 0.1, 0.3, 10, Color("3a5a8a"))
-	k.box(MeshKit.xf(Vector3(1.0, f + 1.7, 2.93)), Vector3(0.7, 0.06, 0.06), PLANK.darkened(0.2))
-	k.blob(MeshKit.xf(Vector3(0.85, f + 1.35, 2.85)), Vector3(0.18, 0.38, 0.07), Color("c8642e"), 1)
 	_rug(k, MeshKit.xf(Vector3(0.4, f + 0.005, 0.1)), 1.3, 0.9, Color("8a3a2a"), Color("d8b46a"))
 	_hanging_lamp(k, Vector3(0, f + 2.15, -0.3), s.floor_y + s.wall_h)
 	_food_locker(k, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	_research_outside(k, s)
 	_research_clutter(k, s)
+	_research_gear(k, s)
+	_research_home(k, s)
 	return k.commit()
 
 
 ## Outside the research cabin: a woodpile under the west eave, an axe in the
 ## chopping block, a rain barrel, the radio mast with its guy wires and
-## feed line, tools on the porch, antlers over the door and a peeling sign.
+## feed line, tools on the porch, antlers over the door and the station's
+## name on the front gable, well above anyone's head.
 static func _research_outside(k: MeshKit, s: CabinSpec) -> void:
 	var f := s.floor_y
 	Rustic.woodpile(k, MeshKit.xf(Vector3(-4.78, 0, -0.6), Vector3(0, 90, 0)), 3.6, 8)
@@ -157,11 +187,13 @@ static func _research_outside(k: MeshKit, s: CabinSpec) -> void:
 	Rustic.lean_tool(k, "snowshoe", Vector3(1.2, f + 0.05, s.hz + 0.2), Vector3(1.25, f + 1.05, s.hz + 0.03))
 	Rustic.lean_tool(k, "snowshoe", Vector3(1.55, f + 0.05, s.hz + 0.2), Vector3(1.6, f + 1.05, s.hz + 0.03))
 	PropsRemains.add_antlers(k, MeshKit.xf(Vector3(0, f + s.door_h + 0.17, s.hz + 0.05), Vector3(0, 90, 0), Vector3(0.5, 0.5, 0.5)), Color("c8b894"))
-	var beam_y := f + s.wall_h - 0.55 - 0.08
-	Rustic.sign_board(k, MeshKit.xf(Vector3(0, beam_y - 0.32, s.hz + s.porch_depth - 0.02), Vector3(0, 180, 2)), Vector2(1.5, 0.36),
-		Color("c8bca0"), PackedStringArray(["FIELD STATION"]), Color("3a4a3e"), 0.035)
-	for sx: float in [-0.6, 0.6]:
-		k.cyl_between(Vector3(sx, beam_y - 0.14, s.hz + s.porch_depth - 0.04), Vector3(sx, beam_y - 0.06, s.hz + s.porch_depth - 0.08), 0.006, 0.006, 3, Rustic.IRON, false)
+	# 13 letters of 4 font pixels less one: 51 pixels of 0.034 m, 1.73 m,
+	# on a 2 m board, bolted to the gable logs above the porch roof.
+	var sign_y := f + s.wall_h + 0.72
+	Rustic.sign_board(k, MeshKit.xf(Vector3(0, sign_y, s.hz + 0.035), Vector3(0, 180, 1.2)), Vector2(2.0, 0.42),
+		Color("c8bca0"), PackedStringArray(["FIELD STATION"]), Color("3a4a3e"), 0.034, 12.0)
+	for sx: float in [-0.92, 0.92]:
+		k.cyl(MeshKit.xf(Vector3(sx, sign_y + sx * 0.02, s.hz + 0.05), Vector3(90, 0, 0)), 0.016, 0.014, 0.012, 6, Rustic.RUST)
 	# A thermometer on the porch post, a boot scraper by the steps.
 	k.box(MeshKit.xf(Vector3(s.porch_half - 0.1, f + 1.5, s.hz + s.porch_depth - 0.2)), Vector3(0.06, 0.3, 0.02), Color("d8d0bc"))
 	k.box(MeshKit.xf(Vector3(1.0, 0.1, s.hz + s.porch_depth + 1.1)), Vector3(0.4, 0.2, 0.02), Rustic.RUST)
@@ -196,7 +228,7 @@ static func _radio_mast(k: MeshKit, base: Vector3, s: CabinSpec) -> void:
 
 ## Inside the research cabin: the corkboard of photos and string, a second
 ## map and a calendar on the west wall, the empty gun rack, pots on the
-## stove, a kerosene lamp and books on the desk, boots by the door, cobwebs.
+## stove, a kerosene lamp on the desk, books, a crate and cobwebs.
 static func _research_clutter(k: MeshKit, s: CabinSpec) -> void:
 	var f := s.floor_y
 	var north := -s.hz + LOG_R * 2.0 + 0.02
@@ -204,27 +236,594 @@ static func _research_clutter(k: MeshKit, s: CabinSpec) -> void:
 	_wall_map(k, MeshKit.xf(Vector3(-s.hx + LOG_R * 2.0 + 0.02, f + 1.5, -2.05), Vector3(0, 90, 0), Vector3(0.7, 0.9, 1)))
 	_calendar(k, MeshKit.xf(Vector3(-s.hx + LOG_R * 2.0 + 0.02, f + 1.45, 0.7), Vector3(0, 90, 0)))
 	_gun_rack(k, MeshKit.xf(Vector3(-1.3, f + 1.35, s.hz - LOG_R * 2.0 - 0.02), Vector3(0, 180, 0)))
-	# Pots on the stove, a pan on the wall.
+	# A pot on the stove, a pan on the wall.
 	k.cyl(MeshKit.xf(Vector3(2.98, f + 0.79, 0.62)), 0.13, 0.12, 0.15, 12, Color("1e1c1a"))
 	k.cyl(MeshKit.xf(Vector3(2.98, f + 0.94, 0.62)), 0.135, 0.03, 0.03, 12, Color("2a2826"))
 	k.cyl_between(Vector3(2.85, f + 0.92, 0.62), Vector3(2.72, f + 0.95, 0.62), 0.012, 0.012, 4, Color("1e1c1a"))
-	k.cyl(MeshKit.xf(Vector3(3.73 - 0.03, f + 1.35, 1.55), Vector3(0, 0, 90)), 0.13, 0.13, 0.03, 12, Color("1e1c1a"))
-	k.cyl_between(Vector3(3.68, f + 1.5, 1.55), Vector3(3.68, f + 1.82, 1.55), 0.015, 0.015, 4, Color("1e1c1a"))
-	_kerosene_lamp(k, Vector3(-1.05, f + 0.77, -2.5))
-	_book_stack(k, MeshKit.xf(Vector3(0.2, f + 0.77, -2.45), Vector3(0, 20, 0)), 4)
+	k.cyl(MeshKit.xf(Vector3(3.73 - 0.03, f + 1.35, 1.6), Vector3(0, 0, 90)), 0.13, 0.13, 0.03, 12, Color("1e1c1a"))
+	k.cyl_between(Vector3(3.68, f + 1.5, 1.6), Vector3(3.68, f + 1.82, 1.6), 0.015, 0.015, 4, Color("1e1c1a"))
+	_kerosene_lamp(k, RESEARCH_LAMP + Vector3(0, f, 0), false)
 	_book_stack(k, MeshKit.xf(Vector3(-3.4, f + 0.77, 0.05), Vector3(0, -5, 0)), 3)
-	k.cyl(MeshKit.xf(Vector3(-0.55, f + 0.79, -2.4), Vector3(0, 0, 90)), 0.035, 0.035, 0.11, 8, Color("2a2a2a"))
-	k.cyl(MeshKit.xf(Vector3(-0.55, f + 0.79, -2.32), Vector3(0, 0, 90)), 0.035, 0.035, 0.11, 8, Color("2a2a2a"))
-	# Boots by the door, a crate and a jerry can under the counter.
-	for x: float in [0.85, 1.05]:
-		k.box(MeshKit.xf(Vector3(x, f + 0.1, 2.62)), Vector3(0.11, 0.2, 0.14), Color("4a3626"))
-		k.box(MeshKit.xf(Vector3(x, f + 0.05, 2.5)), Vector3(0.11, 0.1, 0.14), Color("4a3626"))
+	# A crate and a jerry can under the counter.
 	k.box(MeshKit.xf(Vector3(1.6, f + 0.2, 2.6), Vector3(0, 8, 0)), Vector3(0.5, 0.4, 0.4), Color("8a7050"))
 	k.box(MeshKit.xf(Vector3(2.45, f + 0.25, 2.65)), Vector3(0.18, 0.5, 0.34), Color("5a6a3a"))
 	var ceiling := f + s.wall_h - 0.05
 	Rustic.cobweb(k, Vector3(3.7, ceiling, -2.95), Vector3(3.1, ceiling + 0.05, -2.95), Vector3(3.7, ceiling - 0.5, -2.4))
 	Rustic.cobweb(k, Vector3(-3.7, ceiling, 2.95), Vector3(-3.1, ceiling + 0.05, 2.95), Vector3(-3.7, ceiling - 0.4, 2.45))
 	Rustic.cobweb(k, Vector3(-3.7, f + 0.05, -2.95), Vector3(-3.3, f + 0.02, -2.95), Vector3(-3.7, f + 0.4, -2.95))
+
+
+## Danny's field gear: the telemetry yagi on pegs over the woodpile, the
+## receiver and headphones by the radio, a GPS collar on the desk (clear of
+## the logbook's place), the crew photo by the map and coffee on the stove.
+static func _research_gear(k: MeshKit, s: CabinSpec) -> void:
+	var f := s.floor_y
+	_yagi(k, MeshKit.xf(Vector3(s.hx - LOG_R * 2.0 - 0.07, f + 1.85, 2.38), Vector3(0, -90, 0)))
+	_receiver(k, MeshKit.xf(Vector3(-3.42, f + 0.76, -1.02), Vector3(0, -90, 0)))
+	PropsItems.add_collar(k, MeshKit.xf(Vector3(0.13, f + 0.785, -2.46), Vector3(0, 160, 0)), false, Color("5a4a32"))
+	_team_photo(k, MeshKit.xf(Vector3(0.6, f + 1.55, -s.hz + LOG_R * 2.0 + 0.012), Vector3(0, 0, -2)))
+	_coffee_pot(k, MeshKit.xf(Vector3(2.98, f + 0.79, 1.0), Vector3(0, 150, 0)))
+
+
+## Living in the station: coats, binoculars and a camera on pegs by the
+## door, boots on a mat, the bag on the bunk thrown back, herbs drying on the
+## tie beam, a pack, mouse traps, a bucket under the leak, mud and ash.
+static func _research_home(k: MeshKit, s: CabinSpec) -> void:
+	var f := s.floor_y
+	var south := s.hz - LOG_R * 2.0
+	_peg_rail(k, f + 1.7, south)
+	_boots(k, f)
+	_rumpled_bag(k, MeshKit.xf(Vector3(3.27, f, -1.95)))
+	for i in 4:
+		_herbs(k, Vector3(1.75 + i * 0.32, f + s.wall_h - 0.07, k.rng.randf_range(-0.03, 0.03)), i)
+	_backpack(k, MeshKit.xf(Vector3(-1.2, f, south - 0.15), Vector3(8, 6, 0)))
+	_mouse_trap(k, MeshKit.xf(Vector3(1.0, f, -2.88), Vector3(0, 5, 0)), false)
+	_mouse_trap(k, MeshKit.xf(Vector3(-3.05, f, 2.88), Vector3(0, -12, 0)), true)
+	_mouse_trap(k, MeshKit.xf(Vector3(-1.95, f, -2.9), Vector3(0, 84, 0)), false)
+	_drip_bucket(k, s, Vector3(2.35, f, -2.7))
+	for i in 6:
+		var p := Vector3(k.rng.randf_range(-0.45, 0.45), f + 0.003, k.rng.randf_range(2.15, 2.85))
+		k.flat(MeshKit.xf(p, Vector3(0, k.rng.randf() * 180.0, 0)), k.splotch(k.rng.randf_range(0.05, 0.13), 7, 0.5), Color("33291f"))
+	k.flat(_research_stove_xf(s) * MeshKit.xf(Vector3(0.06, 0.014, -0.55)), k.splotch(0.2, 9, 0.5), Color("6a6660"))
+
+
+# --- research cabin lights -----------------------------------------------------
+
+static var _dust_material: StandardMaterial3D
+
+
+## The research cabin's lights: the bulb under its tin shade over the room
+## (the one light with shadows), the kerosene lamp on the desk and the fire
+## in the stove, both flickering, light through every window that turns to
+## cool moonlight at night, and dust drifting in the lamplight.
+## The painterly shader lights a surface fully where a light's attenuation
+## is over one half and not at all beyond, so range and attenuation set the
+## size of each pool: the bulb's reaches about 3.5 m (a brighter 2.3 m
+## core under it), the lamp's 1.4 m and the stove's 1.55 m, short of the
+## unshadowed lights' way out through the walls.
+static func _research_lights(root: Node3D, s: CabinSpec) -> void:
+	var f := s.floor_y
+	var bulb := Vector3(0, f + 2.05, -0.3)
+	var light := PropKit.omni(root, "CabinLight", bulb, Color("ffb468"), 1.15, 5.4, true)
+	light.omni_attenuation = 0.25
+	var pool := PropKit.omni(root, "LampPool", bulb, Color("ffc27e"), 0.5, 3.38)
+	pool.omni_attenuation = 0.25
+	var lamp_at := RESEARCH_LAMP + Vector3(0, f, 0)
+	var flame := PropKit.add_mesh(root, PropKit.mesh("research_lamp_flame", _lamp_flame_mesh), "LampFlame",
+		MeshKit.xf(lamp_at + Vector3(0, 0.155, 0)), false)
+	var lamp := _flicker_light(root, "LampLight", lamp_at + Vector3(0, 0.2, 0.25), Color("ff9a46"), 1.6, 2.0, [flame])
+	lamp.amount = 0.1
+	lamp.speed = 0.7
+	var stove := _research_stove_xf(s)
+	var fire := PropKit.add_mesh(root, PropKit.mesh("research_stove_fire", _stove_fire_mesh), "StoveFlames",
+		stove * MeshKit.xf(Vector3(0, 0.375, -0.2)), false)
+	var glow := _flicker_light(root, "StoveFire", stove * Vector3(0, 0.3, -0.7), Color("ff6e26"), 1.8, 1.5, [fire])
+	glow.amount = 0.35
+	glow.speed = 1.3
+	for i in s.windows.size():
+		var w: Array = s.windows[i]
+		root.add_child(_window_light(s, int(w[0]), float(w[1]), i))
+	root.add_child(_dust(Vector3(-0.3, f + 1.3, -1.1), Vector3(1.7, 0.8, 1.5)))
+
+
+## A warm flickering light (no shadows: the cabin's bulb has the only ones)
+## whose pool ends where d^-decay falls to one half, making `flames`
+## dance with it.
+static func _flicker_light(root: Node3D, node_name: String, pos: Vector3, color: Color, energy: float,
+		decay: float, flames: Array[Node3D]) -> FlickerLight:
+	var light := FlickerLight.new()
+	light.name = node_name
+	light.position = pos
+	light.light_color = color
+	light.omni_range = 4.0
+	light.omni_attenuation = decay
+	light.base_energy = energy
+	light.light_energy = energy
+	light.flames = flames
+	root.add_child(light)
+	return light
+
+
+## Light through one of s.windows: a soft spot just inside it, angled down
+## into the room. The front windows face south, where the moon rides.
+static func _window_light(s: CabinSpec, wall: int, center: float, index: int) -> WindowLight:
+	var inward: Vector3 = [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT][wall]
+	var plane := (s.hz if wall < 2 else s.hx) - LOG_R * 2.0
+	var along := Vector3(center, 0, 0) if wall < 2 else Vector3(0, 0, center)
+	var pos := along - inward * (plane - 0.15) + Vector3(0, s.floor_y + 1.85, 0)
+	var light := WindowLight.new()
+	light.name = "WindowLight%d" % index
+	light.transform = Transform3D(Basis.looking_at(inward + Vector3(0, -1.6, 0), Vector3.UP), pos)
+	light.spot_range = 6.0
+	light.spot_angle = 16.0
+	light.spot_angle_attenuation = 0.3
+	light.spot_attenuation = 0.2
+	light.night_energy = 1.4 if wall == 0 else 0.8
+	light.day_energy = 2.0 if wall == 0 else 1.3
+	light.light_energy = light.day_energy
+	return light
+
+
+## Light through a window: soft daylight by day, dim cool moonlight at
+## night, following the TimeOfDay clock when the game has one.
+class WindowLight extends SpotLight3D:
+	var day_energy := 0.8
+	var night_energy := 0.4
+	var day_color := Color("e6ecf2")
+	var night_color := Color("6f88d0")
+	var _clock: Node
+
+	func _ready() -> void:
+		_clock = get_node_or_null("/root/TimeOfDay")
+		if _clock == null:
+			return
+		_clock.connect("time_changed", _on_time_changed)
+		_on_time_changed(0.0)
+
+	func _on_time_changed(_hour: float) -> void:
+		var elevation: float = _clock.call("sun_elevation_deg")
+		var day := smoothstep(-8.0, 4.0, elevation)
+		light_color = night_color.lerp(day_color, day)
+		light_energy = lerpf(night_energy, day_energy, day)
+
+
+## A few motes of dust drifting slowly through the lamplight: lit, additive
+## specks, so they only show where a light falls on them.
+static func _dust(at: Vector3, extents: Vector3) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.name = "Dust"
+	p.position = at
+	p.amount = 40
+	p.lifetime = 14.0
+	p.preprocess = 14.0
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(-extents - Vector3.ONE, (extents + Vector3.ONE) * 2.0)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = extents
+	pm.direction = Vector3.UP
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.005
+	pm.initial_velocity_max = 0.03
+	pm.gravity = Vector3(0, -0.004, 0)
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.5
+	pm.turbulence_noise_scale = 3.0
+	pm.turbulence_influence_min = 0.01
+	pm.turbulence_influence_max = 0.04
+	pm.scale_min = 0.6
+	pm.scale_max = 1.5
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.25, Color(1, 1, 1, 1))
+	fade.add_point(0.75, Color(1, 1, 1, 1))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	pm.color_ramp = ramp
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.012, 0.012)
+	if _dust_material == null:
+		_dust_material = StandardMaterial3D.new()
+		_dust_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_dust_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		_dust_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		# Unemitted particles have a zero transform; keep_scale hides them.
+		_dust_material.billboard_keep_scale = true
+		_dust_material.vertex_color_use_as_albedo = true
+		_dust_material.albedo_color = Color(1.0, 0.95, 0.85)
+		_dust_material.albedo_texture = _puff_texture()
+		_dust_material.disable_receive_shadows = true
+	quad.material = _dust_material
+	p.draw_pass_1 = quad
+	return p
+
+
+## The kerosene lamp's little flame (its own mesh, so it can flicker).
+static func _lamp_flame_mesh() -> ArrayMesh:
+	var k := MeshKit.new(62)
+	k.color_jitter = 0.0
+	k.use(MeshKit.GLOW)
+	k.lathe(MeshKit.xf(Vector3.ZERO), PackedVector2Array([Vector2(0, 0), Vector2(0.008, 0.005), Vector2(0.01, 0.016),
+		Vector2(0.006, 0.032), Vector2(0, 0.046)]), 6, Color("ffc060"),
+		PackedColorArray([Color("ffe6a0"), Color("fff0c4"), Color("ffd27a"), Color("ffa040"), Color("ff7a28")]))
+	return k.commit()
+
+
+## Flames licking up from the logs in the stove (their own mesh, so they
+## flicker).
+static func _stove_fire_mesh() -> ArrayMesh:
+	var k := MeshKit.new(63)
+	k.color_jitter = 0.0
+	k.use(MeshKit.GLOW)
+	var tongues: Array[Vector3] = [Vector3(-0.08, 0, 0.02), Vector3(0.02, 0, -0.02), Vector3(0.1, 0, 0.03)]
+	var heights: Array[float] = [0.13, 0.17, 0.1]
+	for i in tongues.size():
+		var h := heights[i]
+		k.lathe(MeshKit.xf(tongues[i]), PackedVector2Array([Vector2(0, 0), Vector2(0.045, 0.02), Vector2(0.04, h * 0.45),
+			Vector2(0.018, h * 0.8), Vector2(0, h)]), 6, Color("ff8a2a"),
+			PackedColorArray([Color("ffd070"), Color("ffb850"), Color("ff8a2a"), Color("e8561a"), Color("c8401a")]))
+	return k.commit()
+
+
+# --- research cabin furnishings ------------------------------------------------
+
+## A cast-iron box stove facing -Z at t: its door ajar on the fire, the
+## draft vent glowing, a stone hearth under it, a tin heat shield on the wall
+## behind and the pipe up and out into the chimney.
+static func _firebox_stove(k: MeshKit, t: Transform3D, s: CabinSpec) -> void:
+	var iron := Color("262422")
+	k.box(t * MeshKit.xf(Vector3(0, 0.5, 0.125)), Vector3(0.6, 0.5, 0.45), iron)
+	k.box(t * MeshKit.xf(Vector3(0, 0.775, 0)), Vector3(0.66, 0.04, 0.74), iron.lightened(0.08))
+	for sx: float in [-1.0, 1.0]:
+		k.box(t * MeshKit.xf(Vector3(sx * 0.235, 0.5, -0.21)), Vector3(0.13, 0.5, 0.24), iron)
+	k.box(t * MeshKit.xf(Vector3(0, 0.31, -0.21)), Vector3(0.34, 0.12, 0.24), iron)
+	k.box(t * MeshKit.xf(Vector3(0, 0.67, -0.21)), Vector3(0.34, 0.16, 0.24), iron)
+	for sx: float in [-0.25, 0.25]:
+		for sz: float in [-0.27, 0.28]:
+			k.box(t * MeshKit.xf(Vector3(sx, 0.125, sz)), Vector3(0.06, 0.25, 0.06), iron)
+	# The fire: a glowing back, embers and two charred logs.
+	k.use(MeshKit.GLOW)
+	k.box(t * MeshKit.xf(Vector3(0, 0.48, -0.095)), Vector3(0.34, 0.22, 0.01), Color("7a240c"))
+	for i in 7:
+		var p := Vector3(k.rng.randf_range(-0.13, 0.13), 0.38, k.rng.randf_range(-0.3, -0.12))
+		k.blob(t * MeshKit.xf(p), Vector3(0.04, 0.018, 0.03), Color("ff6a1e").lerp(Color("9a2a0c"), k.rng.randf()), 0, 0.2)
+	for x: float in [-0.06, 0.0, 0.06]:
+		k.box(t * MeshKit.xf(Vector3(x, 0.31, -0.332)), Vector3(0.035, 0.012, 0.004), Color("ff7426"))
+	k.use(MeshKit.SOLID)
+	k.cyl_between(t * Vector3(-0.14, 0.4, -0.15), t * Vector3(0.13, 0.42, -0.25), 0.03, 0.028, 6, Color("1a1512"))
+	k.cyl_between(t * Vector3(-0.12, 0.43, -0.27), t * Vector3(0.12, 0.4, -0.14), 0.028, 0.025, 6, Color("2a1c14"))
+	# The door, ajar on its left hinge, with a coil handle.
+	var door := t * MeshKit.xf(Vector3(-0.18, 0.48, -0.345), Vector3(0, 38, 0))
+	k.box(door * MeshKit.xf(Vector3(0.185, 0, 0)), Vector3(0.37, 0.25, 0.02), iron.lightened(0.05))
+	k.box(door * MeshKit.xf(Vector3(0.185, 0, -0.012)), Vector3(0.29, 0.17, 0.006), Color("1c1a18"))
+	k.cyl_between(door * Vector3(0.33, 0.0, -0.01), door * Vector3(0.33, 0.0, -0.06), 0.008, 0.008, 5, Color("8a8a86"))
+	k.cyl_between(door * Vector3(0.31, 0.0, -0.06), door * Vector3(0.4, 0.0, -0.06), 0.013, 0.013, 6, Color("9a9a94"))
+	# Hearth stone under it, then the pipe with its damper.
+	k.box(t * MeshKit.xf(Vector3(0, 0.006, -0.2)), Vector3(1.0, 0.012, 1.15), Color("5a5650"))
+	var pipe_base := t * Vector3(0, 0.79, 0.2)
+	var top_y := s.floor_y + s.wall_h - 0.35
+	var elbow := Vector3(pipe_base.x, top_y, pipe_base.z)
+	k.cyl_between(pipe_base, elbow, 0.08, 0.08, 10, Color("2e2a28"))
+	k.cyl_between(elbow, Vector3(s.hx, top_y, s.chimney_z), 0.08, 0.08, 10, Color("2e2a28"))
+	k.cyl_between(pipe_base + Vector3(-0.12, 0.45, 0), pipe_base + Vector3(0.0, 0.45, 0), 0.008, 0.008, 4, Color("8a8a86"))
+	_heat_shield(k, s)
+
+
+## A galvanized sheet on standoffs on the wall behind the stove, sooted
+## black along its top.
+static func _heat_shield(k: MeshKit, s: CabinSpec) -> void:
+	var x := s.hx - LOG_R * 2.0 - 0.03
+	var c := Vector3(x, s.floor_y + 0.95, s.chimney_z + 0.05)
+	k.box(MeshKit.xf(c), Vector3(0.012, 1.3, 0.95), Color("8a8e8a"))
+	k.box(MeshKit.xf(c + Vector3(-0.008, 0.48, 0)), Vector3(0.004, 0.34, 0.93), Color("3a3634"))
+	k.box(MeshKit.xf(c + Vector3(-0.008, 0.25, 0)), Vector3(0.004, 0.14, 0.93), Color("5e5c58"))
+	for y: float in [-0.55, 0.55]:
+		for z: float in [-0.4, 0.4]:
+			k.cyl_between(c + Vector3(-0.007, y, z), c + Vector3(-0.015, y, z), 0.012, 0.012, 5, Color("4a4844"))
+
+
+## Open shelves (width along t's x, front toward +Z) stocked like a field
+## station's pantry: cans and jars below, a row of books, boxes on top.
+static func _station_shelves(k: MeshKit, t: Transform3D, width: float, height: float) -> void:
+	var wood := Color("6e5034")
+	for sx: float in [-1.0, 1.0]:
+		k.box(t * MeshKit.xf(Vector3(sx * width * 0.5, height * 0.5, 0)), Vector3(0.04, height, 0.34), wood.darkened(0.1))
+	for level in 4:
+		var y := 0.1 + level * (height - 0.2) / 3.0
+		k.box(t * MeshKit.xf(Vector3(0, y, 0)), Vector3(width, 0.03, 0.34), wood.darkened(k.rng.randf_range(0.0, 0.18)))
+		var x := -width * 0.5 + 0.04
+		while x < width * 0.5 - 0.16:
+			x += _shelf_item(k, t, Vector3(x, y + 0.015, 0), level)
+
+
+## One thing on a shelf with its left edge at `at`; returns how much shelf
+## it took.
+static func _shelf_item(k: MeshKit, t: Transform3D, at: Vector3, level: int) -> float:
+	var pick := k.rng.randf()
+	if level == 2:
+		return _book_run(k, t, at) if pick < 0.75 else _jar(k, t, at, 0.16)
+	if level == 3:
+		return _shelf_box(k, t, at) if pick < 0.7 else _can_stack(k, t, at, 1)
+	if pick < 0.45:
+		return _can_stack(k, t, at, 2 if level == 0 else 1)
+	return _jar(k, t, at, k.rng.randf_range(0.12, 0.2))
+
+
+## A glass jar with a screw lid, part full of beans, rice, coffee or jam.
+static func _jar(k: MeshKit, t: Transform3D, at: Vector3, h: float) -> float:
+	var r := 0.042
+	var p := at + Vector3(r + 0.008, 0, k.rng.randf_range(-0.07, 0.07))
+	var fills: Array[Color] = [Color("c89a4a"), Color("7a2a1e"), Color("e2dac4"), Color("4a2e1c"), Color("6a7a3a")]
+	k.cyl(t * MeshKit.xf(p), r - 0.006, r - 0.006, h * k.rng.randf_range(0.45, 0.85), 8, fills[k.rng.randi() % fills.size()])
+	k.cyl(t * MeshKit.xf(p + Vector3(0, h, 0)), r * 0.85, r * 0.85, 0.018, 8, Color("8a8070"))
+	k.use(MeshKit.CLEAR)
+	k.cyl(t * MeshKit.xf(p), r, r * 0.88, h, 8, Color(0.82, 0.86, 0.8, 0.22), false)
+	k.use(MeshKit.SOLID)
+	return r * 2.0 + 0.016
+
+
+## Cans with paper labels, `n` stacked.
+static func _can_stack(k: MeshKit, t: Transform3D, at: Vector3, n: int) -> float:
+	var r := 0.037
+	var p := at + Vector3(r + 0.006, 0, k.rng.randf_range(-0.06, 0.08))
+	var labels: Array[Color] = [Color("b8352a"), Color("d8b440"), Color("3e6a3a"), Color("e8e0cc"), Color("2e4a7a")]
+	var label := labels[k.rng.randi() % labels.size()]
+	for i in n:
+		var base := p + Vector3(0, i * 0.112, 0)
+		k.cyl(t * MeshKit.xf(base), r, r, 0.11, 8, Color("9a9a96"))
+		k.cyl(t * MeshKit.xf(base + Vector3(0, 0.016, 0)), r + 0.002, r + 0.002, 0.078, 8, label, false)
+	return r * 2.0 + 0.012
+
+
+## A run of books standing on a shelf, the last one sometimes leaning.
+static func _book_run(k: MeshKit, t: Transform3D, at: Vector3) -> float:
+	var spines: Array[Color] = [Color("5a2a22"), Color("2a3a4a"), Color("3a4a32"), Color("8a7a5a"), Color("1e1e22"), Color("6a5a3a"), Color("7a3a2a")]
+	var x := at.x
+	var n := k.rng.randi_range(4, 9)
+	for i in n:
+		var w := k.rng.randf_range(0.025, 0.05)
+		var h := k.rng.randf_range(0.17, 0.25)
+		var c := spines[k.rng.randi() % spines.size()].darkened(k.rng.randf_range(0.0, 0.2))
+		var lean := deg_to_rad(16.0) if i == n - 1 and k.rng.randf() < 0.6 else 0.0
+		var center := Vector3(x + w * 0.5 + h * 0.5 * sin(lean), at.y + h * 0.5 * cos(lean) + w * 0.5 * sin(lean), 0.0)
+		k.box(t * MeshKit.xf(center, Vector3(0, 0, rad_to_deg(lean))), Vector3(w, h, k.rng.randf_range(0.15, 0.2)), c)
+		x += w + 0.002 + h * sin(lean)
+	return x - at.x + 0.03
+
+
+## A cardboard box with a paper label on its front.
+static func _shelf_box(k: MeshKit, t: Transform3D, at: Vector3) -> float:
+	var size := Vector3(k.rng.randf_range(0.14, 0.26), k.rng.randf_range(0.08, 0.2), k.rng.randf_range(0.18, 0.28))
+	var c := at + Vector3(size.x * 0.5, size.y * 0.5, 0)
+	k.box(t * MeshKit.xf(c), size, Color("9a7a52").darkened(k.rng.randf_range(0.0, 0.3)))
+	k.box(t * MeshKit.xf(c + Vector3(0, size.y * 0.05, size.z * 0.5 + 0.001)), Vector3(size.x * 0.5, size.y * 0.35, 0.002), Color("ddd4c0"))
+	return size.x + 0.02
+
+
+## A hand-held telemetry yagi hung on two pegs (boom along t's x, elements
+## along y, the wall behind at -z), its coax looped over a peg.
+static func _yagi(k: MeshKit, t: Transform3D) -> void:
+	var alu := Color("b4b6b2")
+	k.box(t, Vector3(0.82, 0.018, 0.018), alu)
+	for e: Vector2 in [Vector2(-0.36, 0.42), Vector2(-0.02, 0.38), Vector2(0.32, 0.34)]:
+		k.cyl_between(t * Vector3(e.x, -e.y, 0), t * Vector3(e.x, e.y, 0), 0.005, 0.005, 4, alu, false)
+		k.box(t * MeshKit.xf(Vector3(e.x, 0, 0)), Vector3(0.035, 0.035, 0.03), Color("2a2a2a"))
+	k.box(t * MeshKit.xf(Vector3(-0.2, -0.075, 0), Vector3(0, 0, -10)), Vector3(0.035, 0.12, 0.03), Color("1e1e1e"))
+	for x: float in [-0.27, 0.22]:
+		k.cyl_between(t * Vector3(x, -0.025, -0.07), t * Vector3(x, -0.02, 0.03), 0.012, 0.012, 6, Color("5a3e26"))
+	k.tube(PackedVector3Array([t * Vector3(-0.02, -0.02, 0.012), t * Vector3(0.02, -0.25, 0.02), t * Vector3(0.12, -0.36, 0.015),
+		t * Vector3(0.2, -0.22, 0.01), t * Vector3(0.22, -0.035, 0.03)]), 0.004, 4, Color("1a1a1a"), false)
+
+
+## The telemetry receiver (front toward t's -z) with headphones beside it.
+static func _receiver(k: MeshKit, t: Transform3D) -> void:
+	k.box(t * MeshKit.xf(Vector3(0, 0.04, 0)), Vector3(0.2, 0.08, 0.16), Color("4a4e48"))
+	k.box(t * MeshKit.xf(Vector3(-0.04, 0.045, -0.081)), Vector3(0.08, 0.035, 0.003), Color("8a9a7a"))
+	for i in 2:
+		var x := 0.04 + i * 0.04
+		k.cyl_between(t * Vector3(x, 0.04, -0.08), t * Vector3(x, 0.04, -0.1), 0.011, 0.01, 8, Color("1a1a1a"))
+	k.cyl_between(t * Vector3(0.07, 0.08, 0.05), t * Vector3(0.07, 0.11, 0.05), 0.008, 0.008, 6, Color("c8c0a8"))
+	for sx: float in [-1.0, 1.0]:
+		k.cyl(t * MeshKit.xf(Vector3(0.2 + sx * 0.08, 0.0, -0.02)), 0.04, 0.04, 0.03, 10, Color("1e1e1e"))
+	k.tube(PackedVector3Array([t * Vector3(0.12, 0.02, -0.02), t * Vector3(0.14, 0.09, 0.0), t * Vector3(0.2, 0.11, 0.01),
+		t * Vector3(0.26, 0.09, 0.0), t * Vector3(0.28, 0.02, -0.02)]), 0.007, 5, Color("2a2a2a"))
+
+
+## A framed photo (facing +Z at t) of Danny and his crew in a mountain
+## meadow, Danny in his teal jacket holding up a yagi.
+static func _team_photo(k: MeshKit, t: Transform3D) -> void:
+	k.box(t, Vector3(0.32, 0.24, 0.02), Color("3a2a1c"))
+	var face := t * MeshKit.xf(Vector3(0, 0, 0.011))
+	var out := face.basis.z
+	k.box(face, Vector3(0.28, 0.2, 0.002), Color("a8b8c4"))
+	k.tri_facing(face * Vector3(-0.14, -0.02, 0.002), face * Vector3(-0.04, 0.075, 0.002), face * Vector3(0.06, -0.02, 0.002), Color("6a7a8a"), out)
+	k.tri_facing(face * Vector3(0.0, -0.02, 0.002), face * Vector3(0.09, 0.05, 0.002), face * Vector3(0.14, -0.02, 0.002), Color("7a8898"), out)
+	k.box(face * MeshKit.xf(Vector3(0, -0.06, 0.003)), Vector3(0.28, 0.08, 0.002), Color("6a7a42"))
+	var jackets: Array[Color] = [Color("c8642e"), Color("8fd9c5"), Color("b83a2e"), Color("a89a6a")]
+	for i in 4:
+		var p := face * MeshKit.xf(Vector3(-0.075 + i * 0.05, -0.045, 0.004))
+		k.box(p * MeshKit.xf(Vector3(0, -0.015, 0)), Vector3(0.016, 0.03, 0.001), Color("2e3034"))
+		k.box(p * MeshKit.xf(Vector3(0, 0.017, 0)), Vector3(0.024, 0.036, 0.001), jackets[i])
+		k.box(p * MeshKit.xf(Vector3(0, 0.043, 0)), Vector3(0.011, 0.013, 0.001), Color("d8b090"))
+	var held := face * MeshKit.xf(Vector3(-0.012, 0.0, 0.005))
+	k.box(held * MeshKit.xf(Vector3(0, 0.03, 0)), Vector3(0.003, 0.05, 0.001), Color("e0e0d8"))
+	for y: float in [0.04, 0.05]:
+		k.box(held * MeshKit.xf(Vector3(0, y, 0)), Vector3(0.036, 0.003, 0.001), Color("e0e0d8"))
+
+
+## A speckled enamel coffee pot at t: tapered body, spout, handle, knob.
+static func _coffee_pot(k: MeshKit, t: Transform3D) -> void:
+	var enamel := Color("34506a")
+	k.lathe(t, PackedVector2Array([Vector2(0, 0), Vector2(0.075, 0), Vector2(0.078, 0.012), Vector2(0.062, 0.15),
+		Vector2(0.048, 0.168), Vector2(0, 0.172)]), 12, enamel)
+	for i in 10:
+		var a := k.rng.randf() * TAU
+		var y := k.rng.randf_range(0.02, 0.14)
+		var r := lerpf(0.078, 0.062, y / 0.15) + 0.001
+		k.box(t * MeshKit.xf(Vector3(cos(a) * r, y, sin(a) * r), Vector3(0, -rad_to_deg(a), 0)), Vector3(0.002, 0.006, 0.006), Color("d8dcd8"))
+	k.cyl_between(t * Vector3(0.06, 0.05, 0), t * Vector3(0.115, 0.15, 0), 0.016, 0.008, 6, enamel)
+	k.tube(PackedVector3Array([t * Vector3(-0.065, 0.14, 0), t * Vector3(-0.11, 0.12, 0), t * Vector3(-0.11, 0.05, 0),
+		t * Vector3(-0.07, 0.03, 0)]), 0.007, 5, enamel.darkened(0.2))
+	k.use(MeshKit.CLEAR).blob(t * MeshKit.xf(Vector3(0, 0.185, 0)), Vector3(0.018, 0.02, 0.018), Color(0.8, 0.82, 0.8, 0.5), 0)
+	k.use(MeshKit.SOLID)
+
+
+## A peg rail on the wall east of the door at height y: a rain shell, a
+## wool coat, binoculars and a camera hanging by their straps.
+static func _peg_rail(k: MeshKit, y: float, wall_z: float) -> void:
+	k.box(MeshKit.xf(Vector3(1.35, y, wall_z - 0.02)), Vector3(0.95, 0.08, 0.03), Color("5e4430"))
+	var pegs: Array[Vector3] = []
+	for i in 4:
+		var p := Vector3(0.98 + i * 0.25, y, wall_z - 0.03)
+		k.cyl_between(p, p + Vector3(0, 0.02, -0.08), 0.012, 0.014, 6, Color("4e3622"))
+		pegs.append(p + Vector3(0, 0.015, -0.07))
+	_hung_coat(k, pegs[0], Color("b85a2c"))
+	_hung_coat(k, pegs[1] + Vector3(0, 0, -0.03), Color("5e2622"))
+	_hung_binoculars(k, pegs[2])
+	_hung_camera(k, pegs[3])
+
+
+## A coat hung from a peg by its collar, sleeves hanging at its sides (the
+## wall is toward +Z).
+static func _hung_coat(k: MeshKit, peg: Vector3, color: Color) -> void:
+	var top := peg + Vector3(0, -0.04, 0)
+	k.use(MeshKit.CLOTH)
+	k.blob(MeshKit.xf(top + Vector3(0, -0.33, 0.03)), Vector3(0.2, 0.34, 0.07), color, 1, 0.14)
+	k.blob(MeshKit.xf(top + Vector3(0, -0.03, 0.02)), Vector3(0.1, 0.07, 0.06), color.darkened(0.12), 1, 0.1)
+	for sx: float in [-1.0, 1.0]:
+		k.blob(MeshKit.xf(top + Vector3(sx * 0.17, -0.38, 0.0), Vector3(0, 0, sx * 6.0)), Vector3(0.06, 0.3, 0.06), color.darkened(0.1), 1, 0.1)
+	k.use(MeshKit.SOLID)
+
+
+## Binoculars hanging from a peg by their neck strap.
+static func _hung_binoculars(k: MeshKit, peg: Vector3) -> void:
+	var body := peg + Vector3(0, -0.28, 0.025)
+	for sx: float in [-1.0, 1.0]:
+		k.cyl_between(peg, body + Vector3(sx * 0.07, 0.07, 0), 0.004, 0.004, 3, Color("1a1a1a"), false)
+		var a := body + Vector3(sx * 0.036, -0.07, 0)
+		k.cyl_between(a, a + Vector3(0, 0.12, 0), 0.031, 0.027, 8, Color("2c2e2c"))
+		k.cyl_between(a + Vector3(0, 0.12, 0), a + Vector3(0, 0.15, 0), 0.017, 0.017, 6, Color("141414"))
+	k.box(MeshKit.xf(body + Vector3(0, 0.03, 0)), Vector3(0.05, 0.035, 0.03), Color("1e1e1e"))
+
+
+## A camera hanging by its strap, its lens pointing down.
+static func _hung_camera(k: MeshKit, peg: Vector3) -> void:
+	var body := peg + Vector3(0, -0.32, 0.02)
+	for sx: float in [-1.0, 1.0]:
+		k.cyl_between(peg, body + Vector3(sx * 0.065, 0.04, 0), 0.004, 0.004, 3, Color("1a1a1a"), false)
+	k.box(MeshKit.xf(body), Vector3(0.14, 0.09, 0.065), Color("232323"))
+	k.box(MeshKit.xf(body + Vector3(-0.03, 0.055, 0)), Vector3(0.045, 0.025, 0.045), Color("1a1a1a"))
+	k.cyl_between(body + Vector3(0.012, -0.044, 0), body + Vector3(0.012, -0.17, 0), 0.034, 0.03, 10, Color("2a2a2a"))
+	k.cyl(MeshKit.xf(body + Vector3(0.012, -0.172, 0)), 0.026, 0.026, 0.003, 10, Color("3a4a5a"))
+
+
+## Boots on a rubber mat inside the door: a muddy leather pair and a pair of
+## tall rubber ones.
+static func _boots(k: MeshKit, f: float) -> void:
+	k.box(MeshKit.xf(Vector3(1.06, f + 0.005, 2.66)), Vector3(0.58, 0.01, 0.42), Color("2a2a28"))
+	for i in 2:
+		var yaw := 180.0 + k.rng.randf_range(-14.0, 14.0)
+		_boot(k, MeshKit.xf(Vector3(0.86 + i * 0.13, f + 0.01, 2.68), Vector3(0, yaw, 0)), Color("5a3e28"), 0.2)
+		_boot(k, MeshKit.xf(Vector3(1.14 + i * 0.13, f + 0.01, 2.7), Vector3(0, yaw + 8.0, 0)), Color("3a4632"), 0.32)
+
+
+## A boot at t, toe toward -Z: sole, rounded foot, a shaft `shaft` high
+## open at the top, mud on the toe.
+static func _boot(k: MeshKit, t: Transform3D, color: Color, shaft: float) -> void:
+	k.box(t * MeshKit.xf(Vector3(0, 0.015, -0.05)), Vector3(0.1, 0.03, 0.29), Color("1e1a16"))
+	k.blob(t * MeshKit.xf(Vector3(0, 0.06, -0.11)), Vector3(0.05, 0.05, 0.1), color, 1, 0.05)
+	k.cyl(t * MeshKit.xf(Vector3(0, 0.03, 0.03)), 0.056, 0.05, shaft, 9, color, false)
+	k.cyl(t * MeshKit.xf(Vector3(0, 0.025 + shaft, 0.03)), 0.046, 0.046, 0.004, 8, Color("120e0c"))
+	k.blob(t * MeshKit.xf(Vector3(0, 0.035, -0.17)), Vector3(0.05, 0.025, 0.04), Color("4a3e30"), 0, 0.3)
+
+
+## The bottom bunk slept in (t as the bunk): the bag's flap thrown back, a
+## heap at the foot, a wool blanket slipping off the side and a paperback.
+static func _rumpled_bag(k: MeshKit, t: Transform3D) -> void:
+	k.use(MeshKit.CLOTH)
+	k.blob(t * MeshKit.xf(Vector3(0.1, 0.54, 0.18), Vector3(0, 8, -10)), Vector3(0.27, 0.05, 0.3), Color("b89a66"), 1, 0.2)
+	k.blob(t * MeshKit.xf(Vector3(-0.04, 0.56, -0.65), Vector3(0, 20, 0)), Vector3(0.33, 0.1, 0.25), Color("8a3424"), 1, 0.3)
+	k.blob(t * MeshKit.xf(Vector3(-0.38, 0.36, -0.2), Vector3(0, 0, 78)), Vector3(0.16, 0.03, 0.42), Color("4e5a44"), 1, 0.15)
+	k.use(MeshKit.SOLID)
+	k.box(t * MeshKit.xf(Vector3(0.12, 0.6, 0.42), Vector3(0, 30, 8)), Vector3(0.11, 0.02, 0.17), Color("c8b48a"))
+
+
+## A bundle of herbs hung upside down to dry from a string at `top`.
+static func _herbs(k: MeshKit, top: Vector3, kind: int) -> void:
+	var colors: Array[Color] = [Color("6e7a52"), Color("8a7a48"), Color("6a5a78"), Color("b8ae84")]
+	var leaf := colors[kind % colors.size()]
+	var tie := top - Vector3(0, k.rng.randf_range(0.1, 0.18), 0)
+	k.cyl_between(top, tie, 0.003, 0.003, 3, Color("b8a882"), false)
+	k.cyl(MeshKit.xf(tie - Vector3(0, 0.03, 0)), 0.013, 0.013, 0.03, 6, Color("a8946a"))
+	for j in 7:
+		var a := TAU * j / 7.0 + k.rng.randf() * 0.5
+		var tip := tie + Vector3(cos(a) * 0.06, -k.rng.randf_range(0.2, 0.3), sin(a) * 0.06)
+		k.cyl_between(tie, tip, 0.003, 0.002, 3, Color("6a5a3a"), false)
+		k.blob(MeshKit.xf(tie.lerp(tip, 0.68)), Vector3(0.035, 0.07, 0.035), leaf.darkened(k.rng.randf_range(0.0, 0.25)), 0, 0.3)
+
+
+## A field pack leaning on the wall (front toward -Z), a foam pad on top.
+static func _backpack(k: MeshKit, t: Transform3D) -> void:
+	var c := Color("3e4a56")
+	k.use(MeshKit.CLOTH)
+	k.blob(t * MeshKit.xf(Vector3(0, 0.3, 0)), Vector3(0.17, 0.3, 0.12), c, 1, 0.1)
+	k.blob(t * MeshKit.xf(Vector3(0, 0.6, 0.01)), Vector3(0.16, 0.06, 0.13), c.darkened(0.15), 1, 0.1)
+	k.blob(t * MeshKit.xf(Vector3(0, 0.22, -0.11)), Vector3(0.12, 0.12, 0.05), c.lightened(0.08), 1, 0.1)
+	for sx: float in [-1.0, 1.0]:
+		k.blob(t * MeshKit.xf(Vector3(sx * 0.17, 0.25, 0)), Vector3(0.04, 0.12, 0.07), c.darkened(0.08), 0)
+	k.use(MeshKit.SOLID)
+	k.cyl_between(t * Vector3(-0.2, 0.7, 0.02), t * Vector3(0.2, 0.7, 0.02), 0.07, 0.07, 10, Color("b8962e"))
+
+
+## A wooden snap trap at t, set with a crumb of cheese or sprung shut.
+static func _mouse_trap(k: MeshKit, t: Transform3D, sprung: bool) -> void:
+	k.box(t * MeshKit.xf(Vector3(0, 0.006, 0)), Vector3(0.1, 0.012, 0.045), Color("c8a878"))
+	k.box(t * MeshKit.xf(Vector3(0.0, 0.014, 0)), Vector3(0.012, 0.006, 0.04), Color("6a6a66"))
+	var bar_x := 0.03 if sprung else -0.035
+	k.box(t * MeshKit.xf(Vector3(bar_x, 0.015, 0)), Vector3(0.003, 0.004, 0.04), Color("9a9a96"))
+	if not sprung:
+		k.blob(t * MeshKit.xf(Vector3(0.028, 0.016, 0)), Vector3(0.009, 0.006, 0.009), Color("d8b440"), 0)
+
+
+## A galvanized bucket catching a leak: water in it, a wet ring on the
+## floor around it and the stain on the roof boards above.
+static func _drip_bucket(k: MeshKit, s: CabinSpec, at: Vector3) -> void:
+	k.flat(MeshKit.xf(at + Vector3(0, 0.003, 0)), k.splotch(0.26, 9, 0.4), s.floor_color.darkened(0.5))
+	k.lathe(MeshKit.xf(at), PackedVector2Array([Vector2(0, 0), Vector2(0.11, 0), Vector2(0.14, 0.26), Vector2(0.133, 0.262),
+		Vector2(0.104, 0.012), Vector2(0, 0.012)]), 12, Color("8e928e"))
+	k.use(MeshKit.CLEAR).cyl(MeshKit.xf(at + Vector3(0, 0.15, 0)), 0.12, 0.12, 0.002, 12, Color(0.18, 0.22, 0.24, 0.85))
+	k.use(MeshKit.SOLID)
+	var bail := PackedVector3Array()
+	for i in 9:
+		var a := PI * i / 8.0
+		bail.append(at + Vector3(cos(a) * 0.14, 0.25 + sin(a) * 0.05, sin(a) * 0.03))
+	k.tube(bail, 0.003, 4, Color("6a6c6a"), false)
+	_ceiling_stain(k, s, at.x, at.z)
+
+
+## A dark water stain on the underside of the roof deck over (x, z), worked
+## out from the same planes _roof lays.
+static func _ceiling_stain(k: MeshKit, s: CabinSpec, x: float, z: float) -> void:
+	var over := 0.6
+	var theta := atan2(s.rise, s.hx)
+	var span := (s.hx + over) / cos(theta)
+	var depth := (s.hz + over) * 2.0
+	var side := signf(x)
+	var up_slope := Vector3(-side * cos(theta), sin(theta), 0)
+	var normal := Vector3(side * sin(theta), cos(theta), 0)
+	var basis := Basis(up_slope, normal, up_slope.cross(normal))
+	var ridge := s.floor_y + s.wall_h + s.rise
+	var eave := Vector3(side * (s.hx + over), ridge - tan(theta) * (s.hx + over), 0) - basis.z * depth * 0.5
+	var t := Transform3D(basis, eave + normal * 0.1)
+	var u := (s.hx + over - absf(x)) / cos(theta)
+	var v := (t.affine_inverse() * Vector3(x, 0, z)).z
+	var p := t * Vector3(u, Rustic.sag(u / span, v / depth, s.sag) - 0.075, v)
+	var down := Transform3D(Basis(up_slope, -normal, up_slope.cross(-normal)), p)
+	k.flat(down, k.splotch(0.3, 10, 0.4), Color("3e3022"))
+	k.flat(down * MeshKit.xf(Vector3(0.02, 0.002, 0.01)), k.splotch(0.16, 8, 0.4), Color("24201a"))
 
 
 ## A corkboard (facing +Z at t) pinned with photos and notes, red string
@@ -263,6 +862,22 @@ static func _calendar(k: MeshKit, t: Transform3D) -> void:
 			k.box(t * MeshKit.xf(p + Vector3(0, 0, 0.001), Vector3(0, 0, -45)), Vector3(0.04, 0.004, 0.001), Color("8a2a22"))
 
 
+## A radio frequency chart pinned up (facing +Z at t): a column of call
+## signs and channels, one ringed in red.
+static func _frequency_chart(k: MeshKit, t: Transform3D) -> void:
+	k.box(t, Vector3(0.24, 0.32, 0.003), Color("e4dcc6"))
+	k.box(t * MeshKit.xf(Vector3(0, 0.13, 0.002)), Vector3(0.2, 0.03, 0.001), Color("3a4a5a"))
+	for i in 9:
+		var y := 0.08 - i * 0.026
+		k.box(t * MeshKit.xf(Vector3(-0.05, y, 0.002)), Vector3(0.09 * k.rng.randf_range(0.6, 1.0), 0.008, 0.001), Color("4a4a50"))
+		k.box(t * MeshKit.xf(Vector3(0.06, y, 0.002)), Vector3(0.05, 0.008, 0.001), Color("4a4a50"))
+	for j in 10:
+		var a := TAU * j / 10.0
+		k.box(t * MeshKit.xf(Vector3(0.06 + cos(a) * 0.04, 0.028 + sin(a) * 0.014, 0.003), Vector3(0, 0, rad_to_deg(a) + 90.0)),
+			Vector3(0.014, 0.003, 0.001), Color("b02a22"))
+	k.blob(t * MeshKit.xf(Vector3(0, 0.145, 0.004)), Vector3(0.008, 0.008, 0.005), Color("2e5a9a"), 0)
+
+
 ## An empty two-gun rack (facing +Z at t): pale shadows where the rifles hung.
 static func _gun_rack(k: MeshKit, t: Transform3D) -> void:
 	var c := Color("5a4028")
@@ -276,12 +891,14 @@ static func _gun_rack(k: MeshKit, t: Transform3D) -> void:
 	k.box(t * MeshKit.xf(Vector3(-0.1, -0.33, 0.07)), Vector3(0.12, 0.07, 0.08), Color("b8452e"))
 
 
-## A kerosene lamp: brass base, glass font and chimney, a low flame.
-static func _kerosene_lamp(k: MeshKit, at: Vector3) -> void:
+## A kerosene lamp: brass base, glass font and chimney, and a low flame
+## unless the flame is a separate mesh (`flame` false).
+static func _kerosene_lamp(k: MeshKit, at: Vector3, flame: bool = true) -> void:
 	k.cyl(MeshKit.xf(at), 0.07, 0.05, 0.03, 10, Color("8a6a2e"))
 	k.lathe(MeshKit.xf(at + Vector3(0, 0.03, 0)), PackedVector2Array([Vector2(0.03, 0), Vector2(0.07, 0.04), Vector2(0.06, 0.08), Vector2(0.025, 0.1)]), 10, Color("9a8a4a"))
 	k.cyl(MeshKit.xf(at + Vector3(0, 0.13, 0)), 0.03, 0.03, 0.03, 8, Color("8a6a2e"))
-	k.use(MeshKit.GLOW).blob(MeshKit.xf(at + Vector3(0, 0.175, 0)), Vector3(0.008, 0.02, 0.008), Color("ffcf7a"), 0)
+	if flame:
+		k.use(MeshKit.GLOW).blob(MeshKit.xf(at + Vector3(0, 0.175, 0)), Vector3(0.008, 0.02, 0.008), Color("ffcf7a"), 0)
 	k.use(MeshKit.CLEAR)
 	k.lathe(MeshKit.xf(at + Vector3(0, 0.15, 0)), PackedVector2Array([Vector2(0.03, 0), Vector2(0.045, 0.05), Vector2(0.025, 0.14)]), 10, Color(0.9, 0.86, 0.7, 0.3))
 	k.use(MeshKit.SOLID)
@@ -915,7 +1532,10 @@ const LOG_OVERHANG := 0.42
 static func _log_cabin(k: MeshKit, s: CabinSpec) -> void:
 	var top := s.floor_y + s.wall_h
 	_footing(k, s)
-	_floor(k, s)
+	if s.wear.is_empty():
+		_floor(k, s)
+	else:
+		_worn_floor(k, s)
 	for wall in 4:
 		var y := s.floor_y - 0.06 + (0.0 if wall < 2 else LOG_STEP * 0.5)
 		while y < top:
@@ -957,6 +1577,60 @@ static func _floor(k: MeshKit, s: CabinSpec) -> void:
 		k.flat(MeshKit.xf(p), k.splotch(k.rng.randf_range(0.15, 0.4), 8), s.floor_color.darkened(0.3))
 
 
+## A floor of staggered boards, each its own tone, worn dark along the
+## paths walked every day (s.wear), nailed at the joints.
+static func _worn_floor(k: MeshKit, s: CabinSpec) -> void:
+	var x0 := -s.hx + 0.15
+	var z0 := -s.hz + 0.15
+	var z1 := s.hz - 0.15
+	var boards := int((s.hx * 2.0 - 0.3) / 0.2)
+	for i in boards:
+		var x := x0 + (i + 0.5) * 0.2
+		var z := z0
+		while z < z1 - 0.01:
+			var length := minf(k.rng.randf_range(0.8, 2.6), z1 - z)
+			if z1 - z - length < 0.5:
+				length = z1 - z
+			_floor_board(k, s, x, z, z + length - 0.007)
+			z += length
+	k.box_span(Transform3D.IDENTITY, Vector3(x0, s.floor_y - 0.12, z0), Vector3(-x0, s.floor_y - 0.05, z1), Color("1a1410"))
+
+
+## The top of one floor board from za to zb at x, shaded vertex by vertex
+## so the worn paths run smoothly across the boards.
+static func _floor_board(k: MeshKit, s: CabinSpec, x: float, za: float, zb: float) -> void:
+	var base := s.floor_color.lerp(Rustic.SILVER, k.rng.randf_range(0.0, 0.2)).darkened(k.rng.randf_range(0.0, 0.24)).lightened(k.rng.randf_range(0.0, 0.07))
+	var hw := 0.093
+	var y := s.floor_y - k.rng.randf_range(0.0, 0.004)
+	var steps := maxi(1, ceili((zb - za) / 0.3))
+	var up := Vector3.UP
+	var prev: Array = []
+	for j in steps + 1:
+		var z := lerpf(za, zb, float(j) / steps)
+		var l := Vector3(x - hw, y, z)
+		var r := Vector3(x + hw, y, z)
+		var cur := [l, r, base.darkened(_floor_wear(s, l) + k.rng.randf_range(0.0, 0.05)),
+			base.darkened(_floor_wear(s, r) + k.rng.randf_range(0.0, 0.05))]
+		if j > 0:
+			k.tri_n(prev[0], prev[1], r, up, up, up, prev[2], prev[3], cur[3])
+			k.tri_n(prev[0], r, l, up, up, up, prev[2], cur[3], cur[2])
+		prev = cur
+	var nail := PackedVector2Array([Vector2(-0.006, -0.006), Vector2(0.006, -0.006), Vector2(0.006, 0.006), Vector2(-0.006, 0.006)])
+	for z: float in [za + 0.04, zb - 0.04]:
+		for dx: float in [-0.05, 0.05]:
+			k.flat(MeshKit.xf(Vector3(x + dx, y + 0.001, z)), nail, Color("1e1a16"))
+
+
+## How dark the floor is worn at p: up to about a third darker on the paths.
+static func _floor_wear(s: CabinSpec, p: Vector3) -> float:
+	var q := Vector2(p.x, p.z)
+	var d := 99.0
+	for path: PackedVector2Array in s.wear:
+		for i in path.size() - 1:
+			d = minf(d, Geometry2D.get_closest_point_to_segment(q, path[i], path[i + 1]).distance_to(q))
+	return (1.0 - smoothstep(0.12, 0.7, d)) * 0.36
+
+
 ## Openings in a course at height y on a wall: [[u0, u1], ...] sorted.
 static func _course_gaps(s: CabinSpec, wall: int, y: float) -> Array:
 	var gaps: Array = []
@@ -983,9 +1657,9 @@ static func _log_course(k: MeshKit, s: CabinSpec, wall: int, y: float, chink: bo
 	var start := -inner - LOG_OVERHANG + k.rng.randf_range(-0.08, 0.08)
 	var finish := inner + LOG_OVERHANG + k.rng.randf_range(-0.08, 0.08)
 	for g: Array in gaps:
-		_log_piece(k, along_x, plane, y, start, float(g[0]), r, col)
+		_log_piece(k, along_x, plane, y, start, float(g[0]), r, col, s)
 		start = float(g[1])
-	_log_piece(k, along_x, plane, y, start, finish, r, col)
+	_log_piece(k, along_x, plane, y, start, finish, r, col, s)
 	if chink:
 		_chinking(k, s, along_x, plane, y + LOG_STEP * 0.5, _course_gaps(s, wall, y + LOG_STEP * 0.5), inner)
 	if y < s.floor_y + 0.45 and k.rng.randf() < 0.5:
@@ -997,12 +1671,33 @@ static func _log_course(k: MeshKit, s: CabinSpec, wall: int, y: float, chink: bo
 			k.cyl(MeshKit.xf(p + out * 0.06 + Vector3(0, 0.05, 0)), 0.07, 0.06, 0.025, 8, Color("c8b48e"))
 
 
-static func _log_piece(k: MeshKit, along_x: bool, plane: float, y: float, u0: float, u1: float, r: float, col: Color) -> void:
+## One log of a wall or gable. With s.inner_log set, its inside face keeps
+## a warmer tone, sooty and grimy where _grime says.
+static func _log_piece(k: MeshKit, along_x: bool, plane: float, y: float, u0: float, u1: float, r: float, col: Color,
+		s: CabinSpec = null) -> void:
 	if u1 - u0 < 0.05:
 		return
 	var a := Vector3(u0, y, plane) if along_x else Vector3(plane, y, u0)
 	var b := Vector3(u1, y, plane) if along_x else Vector3(plane, y, u1)
-	Rustic.round_log(k, a, b, r, col)
+	if s == null or s.inner_log.a == 0.0:
+		Rustic.round_log(k, a, b, r, col)
+		return
+	var inward := Vector3(0, 0, -signf(plane)) if along_x else Vector3(-signf(plane), 0, 0)
+	var inner := s.inner_log.lerp(Color("3a2a1c"), k.rng.randf_range(0.0, 0.5)).lightened(k.rng.randf_range(0.0, 0.1))
+	Rustic.two_tone_log(k, a, b, r, col, inner, inward, _grime(s))
+
+
+## How much darker the inside of the walls is at a point: soot over the
+## stove, smoke under the roof, scuffs and grime near the floor.
+static func _grime(s: CabinSpec) -> Callable:
+	var f := s.floor_y
+	var soot := Vector2(s.soot_at.x, s.soot_at.z)
+	return func(p: Vector3) -> float:
+		var near := 1.0 - clampf(Vector2(p.x, p.z).distance_to(soot) / 1.5, 0.0, 1.0)
+		var dark := near * near * smoothstep(f + 0.7, f + 2.3, p.y) * 0.8
+		dark += clampf((p.y - f - 1.9) * 0.2, 0.0, 0.25)
+		dark += clampf((f + 0.4 - p.y) * 0.6, 0.0, 0.2)
+		return dark
 
 
 ## Pale chinking in the seam between two courses, skipping the openings.
@@ -1032,7 +1727,7 @@ static func _gables(k: MeshKit, s: CabinSpec, top: float) -> void:
 		while y < top + s.rise - 0.15:
 			var half := s.hx * (1.0 - (y - top + LOG_R) / s.rise)
 			if half > 0.2:
-				_log_piece(k, true, side * (s.hz - LOG_R), y, -half, half, LOG_R, Rustic.wood(k, s.log_color))
+				_log_piece(k, true, side * (s.hz - LOG_R), y, -half, half, LOG_R, Rustic.wood(k, s.log_color), s)
 			y += LOG_STEP
 		var tri := PackedVector2Array([Vector2(-s.hx, 0), Vector2(s.hx, 0), Vector2(0, s.rise)])
 		k.prism(MeshKit.xf(Vector3(0, top, side * (s.hz - LOG_R))), tri, 0.12, s.log_color.darkened(0.35))
@@ -1126,7 +1821,7 @@ static func _window(k: MeshKit, s: CabinSpec, wall: int, center: float, half: fl
 	var pos := Vector3(center, s.floor_y + 0.95, plane) if along_x else Vector3(plane, s.floor_y + 0.95, center)
 	var yaw := (0.0 if side > 0.0 else 180.0) if along_x else (90.0 if side > 0.0 else -90.0)
 	var t := MeshKit.xf(pos, Vector3(0, yaw, 0))
-	Rustic.window(k, t, half, 1.0, 0.34, s.trim_color, broken, k.rng.randf() < 0.6)
+	Rustic.window(k, t, half, 1.0, 0.34, s.trim_color, broken, k.rng.randf() < 0.6, s.clear_glass)
 	if s.curtains.a > 0.0:
 		k.use(MeshKit.CLOTH)
 		for sx: float in [-1.0, 1.0]:
@@ -1402,8 +2097,22 @@ static func _wall_map(k: MeshKit, t: Transform3D) -> void:
 	for i in 8:
 		river.append(t * Vector3(-0.45 + i * 0.13, 0.2 - i * 0.05 + sin(i * 1.3) * 0.05, 0.012))
 	k.tube(river, 0.008, 3, Color("3a6aa8"), false)
-	for p: Vector3 in [Vector3(-0.2, 0.05, 0.013), Vector3(0.15, -0.1, 0.013), Vector3(0.3, 0.15, 0.013)]:
-		k.blob(t * MeshKit.xf(p), Vector3(0.015, 0.015, 0.008), Color("c8302a"), 0)
+	for i in 3:
+		var line := PackedVector3Array()
+		var y0 := -0.18 + i * 0.13 + k.rng.randf_range(-0.03, 0.03)
+		for j in 8:
+			line.append(t * Vector3(-0.46 + j * 0.13, y0 + sin(j * 0.9 + i * 1.7) * 0.05, 0.009))
+		k.tube(line, 0.0018, 3, Color("8a6a4a"), false)
+	var heads: Array[Color] = [Color("c8302a"), Color("d8b42e"), Color("2e5a9a"), Color("3a8a4a"), Color("c8302a")]
+	for i in 9:
+		var p := Vector3(k.rng.randf_range(-0.42, 0.42), k.rng.randf_range(-0.27, 0.27), 0.012)
+		k.cyl_between(t * p, t * (p + Vector3(0, 0, 0.012)), 0.002, 0.002, 3, Color("b0b0b0"), false)
+		k.blob(t * MeshKit.xf(p + Vector3(0, 0, 0.017)), Vector3(0.011, 0.011, 0.008), heads[i % heads.size()], 0)
+	# A ring pencilled round one draw.
+	for j in 12:
+		var a := TAU * j / 12.0
+		k.box(t * MeshKit.xf(Vector3(0.18 + cos(a) * 0.07, -0.08 + sin(a) * 0.05, 0.009), Vector3(0, 0, rad_to_deg(a) + 90.0)),
+			Vector3(0.022, 0.003, 0.001), Color("2a2a30"))
 
 
 ## Bear-proof food locker: a green steel box, front with latches facing -Z at t.
