@@ -46,7 +46,7 @@ uniform int _region_map[1024];
 //uniform vec4 _texture_color_array[32];
 uniform highp sampler2DArray _height_maps : repeat_disable;
 uniform highp sampler2DArray _control_maps : repeat_disable;
-//uniform highp sampler2DArray _color_maps : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform highp sampler2DArray _color_maps : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 //uniform highp sampler2DArray _texture_array_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 //uniform highp sampler2DArray _texture_array_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 group_uniforms;
@@ -77,6 +77,13 @@ uniform float edge_wobble = 0.9;
 uniform float far_cell = 8.0;
 uniform float far_start = 110.0;
 uniform float far_end = 320.0;
+// Rock strata: steep ground is banded in layers this many meters thick,
+// some lighter, some darker.
+uniform float strata_height = 2.3;
+uniform float strata_amount : hint_range(0.0, 1.0) = 0.8;
+// Small crisp dabs of lighter and darker ground near the camera, so flat
+// ground isn't one flat sheet.
+uniform float dab_amount : hint_range(0.0, 0.3) = 0.07;
 group_uniforms;
 
 vec3 palette_color(uint id, float row) {
@@ -223,7 +230,8 @@ void vertex() {
 // Main and second palette colors at map position `p` (meters), read on a grid
 // of `cell` meters. The bilinear weights are sharpened, so each surface keeps
 // a crisp, painted edge instead of a soft smear.
-void painted_colors(vec2 p, float cell, out vec3 main, out vec3 second) {
+// `tint` is the color map's ground tint (generate_basin.gd), on the same grid.
+void painted_colors(vec2 p, float cell, out vec3 main, out vec3 second, out vec3 tint) {
 	vec2 g = p / cell;
 	vec2 id = floor(g);
 	vec2 f = smoothstep(0.5 - edge_softness, 0.5 + edge_softness, fract(g));
@@ -231,8 +239,11 @@ void painted_colors(vec2 p, float cell, out vec3 main, out vec3 second) {
 	const vec2 offs[4] = { vec2(0.0, 1.0), vec2(1.0, 1.0), vec2(1.0, 0.0), vec2(0.0, 0.0) };
 	main = vec3(0.0);
 	second = vec3(0.0);
+	tint = vec3(0.0);
 	for (int i = 0; i < 4; i++) {
-		vec4 c = corner_colors(get_index_coord((id + offs[i]) * cell));
+		ivec3 coord = get_index_coord((id + offs[i]) * cell);
+		vec4 c = corner_colors(coord);
+		tint += (coord.z >= 0 ? texelFetch(_color_maps, coord, 0).rgb : vec3(1.0)) * w[i];
 		uint base = uint(c.x);
 		uint over = uint(c.y);
 		// Overlay blends are soft by nature; keep only a hint of them.
@@ -348,21 +359,42 @@ void fragment() {
 	vec2 p = uv + vec2(wobble_n, wobble_m) * edge_wobble * 2.0;
 	vec3 main = vec3(0.0);
 	vec3 second = vec3(0.0);
+	vec3 tint = vec3(1.0);
 	float far_mix = smoothstep(far_start, far_end, dist);
 	if (far_mix < 1.0) {
-		painted_colors(p, 1.0, main, second);
+		painted_colors(p, 1.0, main, second, tint);
 	}
 	if (far_mix > 0.0) {
 		vec3 far_main;
 		vec3 far_second;
-		painted_colors(p, far_cell, far_main, far_second);
+		vec3 far_tint;
+		painted_colors(p, far_cell, far_main, far_second, far_tint);
 		main = far_mix < 1.0 ? mix(main, far_main, far_mix) : far_main;
 		second = far_mix < 1.0 ? mix(second, far_second, far_mix) : far_second;
+		tint = far_mix < 1.0 ? mix(tint, far_tint, far_mix) : far_tint;
 	}
 	float n = texture(patch_noise, wuv).r * 0.7 + texture(patch_noise, wuv * 4.3).r * 0.3;
 	float patches = smoothstep(0.47, 0.53, n) * patch_amount;
-	vec3 color = mix(main, second, patches);
+	vec3 color = mix(main, second, patches) * tint;
 	color *= 1.0 - slope_darkening * smoothstep(0.85, 0.6, w_normal.y);
+
+	// Strata on steep ground: flat bands that wander a little up and down.
+	float steep = smoothstep(0.84, 0.66, w_normal.y);
+	if (steep > 0.0) {
+		float wander = (texture(patch_noise, v_vertex.xz * 0.004).r - 0.5) * 14.0;
+		float layer = floor((v_vertex.y + wander) / strata_height);
+		float hash = fract(sin(layer * 12.9898 + 4.1) * 43758.5453);
+		float tone = hash < 0.33 ? 0.8 : (hash < 0.7 ? 1.0 : 1.14);
+		color *= mix(1.0, tone, steep * strata_amount);
+	}
+
+	// Crisp dabs near the camera.
+	float near_fade = 1.0 - smoothstep(35.0, 80.0, dist);
+	if (near_fade > 0.0) {
+		float dn = texture(patch_noise, v_vertex.xz * 0.047).r * 0.5 + texture(patch_noise, v_vertex.zx * 0.131 + 0.37).r * 0.5;
+		float dab = step(0.6, dn) - step(dn, 0.4) * 0.85;
+		color *= 1.0 + dab * dab_amount * near_fade;
+	}
 
 	ALBEDO = color;
 	ROUGHNESS = 1.0;

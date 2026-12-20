@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/painterly/painterly_object.gdshader" id="1_mvghg"]
+
+[resource]
+resource_name = "painterly_wild_stone"
+render_priority = 0
+shader = ExtResource("1_mvghg")
+shader_parameter/base_color = null
+shader_parameter/wind_sway = null
+shader_parameter/wind_speed = null
+shader_parameter/sway_height = null
+shader_parameter/flip_back_normals = null
+shader_parameter/moss_color = Color(0.33, 0.45, 0.2, 1)
+shader_parameter/moss_strength = 1.0
+shader_parameter/back_shade = null

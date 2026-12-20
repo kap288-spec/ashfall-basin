@@ -18,6 +18,9 @@ uniform bool flip_back_normals = true;
 // placed in the forest get a high alpha, rocks on bare talus zero).
 uniform vec4 moss_color : source_color = vec4(0.37, 0.5, 0.23, 1.0);
 uniform float moss_strength = 0.0;
+// Back faces of open shapes (the undersides of branches and leaves) are this
+// much darker, so a single sheet reads as lit on top and shaded below.
+uniform float back_shade : hint_range(0.0, 1.0) = 1.0;
 
 void vertex() {
 	if (wind_sway > 0.0) {
@@ -39,8 +42,11 @@ void fragment() {
 	ALBEDO = srgb_to_linear(COLOR.rgb) * base_color.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	if (!FRONT_FACING && flip_back_normals) {
-		NORMAL = -NORMAL;
+	if (!FRONT_FACING) {
+		ALBEDO *= back_shade;
+		if (flip_back_normals) {
+			NORMAL = -NORMAL;
+		}
 	}
 	if (moss_strength > 0.0) {
 		vec3 world_normal = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;

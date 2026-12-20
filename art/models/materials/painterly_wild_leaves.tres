@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/painterly/painterly_object_two_sided.gdshader" id="1_eoush"]
+
+[resource]
+resource_name = "painterly_wild_leaves"
+render_priority = 0
+shader = ExtResource("1_eoush")
+shader_parameter/base_color = null
+shader_parameter/wind_sway = 0.3
+shader_parameter/wind_speed = 0.8
+shader_parameter/sway_height = 18.0
+shader_parameter/flip_back_normals = null
+shader_parameter/moss_color = null
+shader_parameter/moss_strength = null
+shader_parameter/back_shade = 0.7
