@@ -1,6 +1,6 @@
 class_name RiverCurrent
 extends Node
-## Pushes Cal downstream while he wades the river, harder where it is deep
+## Pushes Cal downstream while they wade the river, harder where it is deep
 ## and where the river drops steeply.
 ## Reads the river's centre line (the basin's World/River path, whose points
 ## sit at the water level); hands the result to the player each physics frame.

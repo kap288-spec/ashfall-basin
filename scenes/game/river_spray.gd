@@ -2,8 +2,8 @@ class_name RiverSpray
 extends Node3D
 ## Splashes of white water jumping off the river: droplets thrown up from the
 ## surface along the stretch nearest Cal, more where the river drops faster.
-## Follows him along the river's centre line (the basin's World/River path)
-## and goes quiet when he is far from it.
+## Follows Cal along the river's centre line (the basin's World/River path)
+## and goes quiet when Cal is far from it.
 
 ## How far from the river (metres) the spray still shows.
 const REACH := 45.0

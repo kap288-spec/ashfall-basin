@@ -1,8 +1,8 @@
 class_name Presence
 extends Node
-## Rare unseen sounds around Cal when he is out alone, mostly at night:
+## Rare unseen sounds around Cal when they are out alone, mostly at night:
 ## trees creaking, an owl, wolves far off, a gust, ravens by day, and on
-## later nights a few footsteps behind him that stop when he turns round.
+## later nights a few footsteps behind them that stop when they turn round.
 ## None of them is an animal's warning sign (branch snaps, huffs, birds
 ## falling silent), so they never muddy the signs the player learns to read.
 
@@ -79,7 +79,7 @@ func _day_sound() -> void:
 
 
 ## A few footsteps somewhere behind Cal, keeping pace, that stop as soon as
-## he looks their way.
+## Cal looks their way.
 func _follow() -> void:
 	_following = true
 	var surface := "grass" if _rng.randf() < 0.5 else "dirt"

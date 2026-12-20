@@ -37,11 +37,11 @@ signal jumped
 @onready var surface_probe: SurfaceProbe = $SurfaceProbe
 
 var is_sprinting: bool = false
-## Set during a face-to-face conversation: Cal stands still (he can still
+## Set during a face-to-face conversation: Cal stands still (they can still
 ## look around) until it ends.
 var hold_still: bool = false
 ## Set each physics frame by RiverCurrent: how the water pushes Cal (m/s)
-## and how deep he is wading (0 dry, 1 deep). Walking in water is already
+## and how deep Cal is wading (0 dry, 1 deep). Walking in water is already
 ## slowed by its surface type.
 var current_push: Vector3 = Vector3.ZERO
 var wading: float = 0.0

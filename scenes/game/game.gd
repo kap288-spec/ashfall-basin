@@ -4,7 +4,7 @@ extends Node3D
 ## items, where Cal wakes, what is spawned), saves at the start of every day,
 ## presents world effects in order (title cards, time jumps, teleports,
 ## dialogue, events, weather, music, the ending), keeps a checkpoint before
-## each animal encounter and puts Cal back there if an animal catches him, and
+## each animal encounter and puts Cal back there if an animal catches them, and
 ## moves to the next day after the evening call.
 
 ## Real seconds per game hour: a field day of 14 hours is about half an hour.
@@ -420,7 +420,7 @@ func take_checkpoint() -> void:
 	}
 
 
-## An animal (or the flood) caught Cal: black out and put him back at the
+## An animal (or the flood) caught Cal: black out and put them back at the
 ## last checkpoint, a little later in the day, with the animal calmed.
 func caught_by(kind: String, animal: Node3D) -> void:
 	if _restoring:
