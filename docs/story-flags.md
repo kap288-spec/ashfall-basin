@@ -42,7 +42,8 @@ Generated from the content in `data/`. Locations are day or dialogue ids (a dial
 | `drank_rook_tea` | day08_rook | - | Cal accepted Rook's tea. Flavor. |
 | `faced_cougar` | day08_stalk | - | Cal faced the cougar. Flavor. |
 | `faced_m31_alone` | day13_bear_alone | - | Cal faced M-31 without Rook. Flavor. |
-| `food_stored` | day01 | day02_night | Cal stored his food in the locker on day 1. Read by the day 2 night call. |
+| `food_bag_taken` | day01 | day01 | Cal picked up their food bag in the cabin. Completes a day 1 task step. |
+| `food_stored` | day01 (the food locker) | day01, day02_night | Cal put their food bag in the locker on day 1 (set by the locker when it takes the bag). Read by the day 2 night call. |
 | `froze_on_report` | day13_report | - | The day 13 report timer ran out with Cal silent (counts as go_silent). Flavor. |
 | `gave_june_letter` | day12_june | - | Cal gave June Walter's letter. Flavor. |
 | `gave_rook_gear` | day12_danny | - | Cal gave Rook a blanket and food. Flavor. |

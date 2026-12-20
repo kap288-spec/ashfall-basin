@@ -8,7 +8,7 @@ const NAMES: Dictionary[String, String] = {
 	"radio": "Radio", "map": "Map", "compass": "Compass", "telemetry": "Telemetry receiver",
 	"camera": "Camera", "bear_spray": "Bear spray", "headlamp": "Headlamp",
 	"first_aid_kit": "First aid kit", "sample_kit": "Sample kit", "air_horn": "Air horn",
-	"satellite_messenger": "Satellite messenger",
+	"satellite_messenger": "Satellite messenger", "food_bag": "Food bag",
 }
 
 @export var item_id: String = "":
@@ -34,6 +34,17 @@ func _draw() -> void:
 	draw_set_transform((size - Vector2(32, 32) * s) * 0.5, 0.0, Vector2(s, s))
 	var w := 1.8
 	match item_id:
+		"food_bag":
+			var sack := PackedVector2Array([Vector2(13, 9), Vector2(8, 14), Vector2(7, 22), Vector2(9, 28),
+				Vector2(23, 28), Vector2(25, 22), Vector2(24, 14), Vector2(19, 9)])
+			draw_colored_polygon(sack, accent.lerp(UIStyle.PARCHMENT, 0.55))
+			sack.append(sack[0])
+			draw_polyline(sack, ink, w, true)
+			draw_polyline(PackedVector2Array([Vector2(13, 9), Vector2(14, 5), Vector2(16, 4), Vector2(18, 5), Vector2(19, 9)]), ink, w, true)
+			draw_line(Vector2(12.5, 9), Vector2(19.5, 9), ink, w + 0.6, true)
+			draw_polyline(PackedVector2Array([Vector2(18, 9), Vector2(22, 12), Vector2(23, 16)]), ink, 1.2, true)
+			draw_rect(Rect2(12, 17, 8, 5), UIStyle.PARCHMENT, true)
+			_rect(Rect2(12, 17, 8, 5), 1.2)
 		"radio":
 			draw_line(Vector2(20, 4), Vector2(20, 11), ink, w, true)
 			draw_circle(Vector2(20, 4), 1.4, ink, true, -1.0, true)

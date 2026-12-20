@@ -262,6 +262,41 @@ static func add_collar(k: MeshKit, t: Transform3D, cut: bool, belt: Color) -> vo
 		t * Vector3(0.25, 0.006, r + 0.12)]), 0.003, 4, Color("222222"))
 
 
+# --- food bag ----------------------------------------------------------------
+
+## Cal's food: a green nylon stuff sack, drawstring cinched, with a smaller
+## orange sack strapped to it. About 0.45 m tall; no collider (it is carried).
+static func food_bag() -> Node3D:
+	var root := PropKit.root("food_bag")
+	PropKit.add_mesh(root, PropKit.mesh("food_bag", _food_bag_mesh))
+	return root
+
+
+static func _food_bag_mesh() -> ArrayMesh:
+	var k := MeshKit.new(37)
+	var nylon := Color("3f5a3c")
+	var orange := Color("b8612e")
+	var cord := Color("1e1d1a")
+	# The main sack: lumpy with tins and packets, flat on the bottom.
+	k.blob(MeshKit.xf(Vector3(0, 0.19, 0)), Vector3(0.15, 0.2, 0.13), nylon, 2, 0.1, false, -0.85)
+	# Gathered neck and the puckered top above the cinch.
+	k.cyl(MeshKit.xf(Vector3(0, 0.36, 0)), 0.1, 0.045, 0.06, 10, nylon.darkened(0.08))
+	k.blob(MeshKit.xf(Vector3(0, 0.425, 0)), Vector3(0.06, 0.04, 0.055), nylon.lightened(0.05), 1, 0.25)
+	k.band(MeshKit.xf(Vector3(0, 0.395, 0)), 0.048, 0.012, 10, cord)
+	# Drawstring tails and the toggle.
+	k.tube(PackedVector3Array([Vector3(0.04, 0.395, 0.03), Vector3(0.08, 0.36, 0.08), Vector3(0.09, 0.3, 0.1)]), 0.006, 5, cord)
+	k.tube(PackedVector3Array([Vector3(0.03, 0.395, 0.04), Vector3(0.05, 0.34, 0.1), Vector3(0.04, 0.27, 0.12)]), 0.006, 5, cord)
+	k.cyl(MeshKit.xf(Vector3(0.075, 0.34, 0.09), Vector3(30, 0, 20)), 0.014, 0.014, 0.03, 6, Color("2a2a2a"))
+	# A white label patch and a carry loop.
+	k.box(MeshKit.xf(Vector3(0, 0.2, 0.128), Vector3(-6, 0, 0)), Vector3(0.09, 0.06, 0.006), Color("d8d2c0"))
+	k.band(MeshKit.xf(Vector3(0, 0.455, 0), Vector3(90, 0, 0)), 0.03, 0.012, 8, cord.lightened(0.1), PI)
+	# The smaller orange sack strapped to its side.
+	k.blob(MeshKit.xf(Vector3(-0.15, 0.1, 0.02), Vector3(0, 0, 8)), Vector3(0.075, 0.1, 0.07), orange, 1, 0.12, false, -0.9)
+	k.band(MeshKit.xf(Vector3(-0.15, 0.2, 0.02)), 0.035, 0.01, 8, cord)
+	k.band(MeshKit.xf(Vector3(-0.05, 0.12, 0), Vector3(0, 0, 90)), 0.15, 0.018, 12, Color("2b2b2b"))
+	return k.commit()
+
+
 # --- paw bag -----------------------------------------------------------------
 
 ## Clear plastic bread bag with four dark wolf paws inside.

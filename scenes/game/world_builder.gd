@@ -31,6 +31,7 @@ const ANCHORED_PLACES: Array = [
 	["research_cabin", "Anchor_wall", "cabin_wall"],
 	["research_cabin", "Anchor_door", "cabin_door"],
 	["research_cabin", "Anchor_locker", "food_locker"],
+	["research_cabin", "Anchor_food", "cabin_food"],
 	["june_cabin", "Anchor_spawn", "june_cabin"],
 	["rook_cabin", "Anchor_spawn", "rook_cabin"],
 	["mine_tunnels", "Anchor_mine_inside", "mine_inside"],
@@ -47,6 +48,8 @@ var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
 var _locker_busy: bool = false
 var _door_tween: Tween
+## True while the food locker is taking Cal's food bag.
+var storing_food: bool = false
 
 
 func build() -> void:
@@ -219,6 +222,8 @@ func _add_fixtures() -> void:
 			set_cabin_door(false, true))
 	var locker := _fixture("food_locker", "research_cabin", "Anchor_locker", "Open the food locker", true)
 	locker.used.connect(_open_locker)
+	GameState.items_changed.connect(func() -> void:
+		locker.prompt = "Put the food bag in the locker" if GameState.has_item("food_bag") else "Open the food locker")
 	var door := _fixture("cabin_door", "research_cabin", "Anchor_door", "Close the door", true)
 	door.used.connect(_toggle_cabin_door)
 	_fixture("june_cabin_bed", "june_cabin", "Anchor_bed", "Sleep", true)
@@ -266,18 +271,44 @@ func _open_locker() -> void:
 	if left == null or right == null:
 		return
 	_locker_busy = true
+	var storing := GameState.has_item("food_bag")
+	storing_food = storing
+	if storing:
+		# Cal's food goes in: out of their hands at once, so the task moves on.
+		GameState.remove_item("food_bag")
+		GameState.set_flag("food_stored")
 	var at := left.global_position
 	AudioDirector.play_sfx_at("sfx/door_creak_01", at, -4.0, 4.0)
 	var open := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	open.tween_property(left, "rotation:y", deg_to_rad(105.0), 0.7)
 	open.tween_property(right, "rotation:y", deg_to_rad(-105.0), 0.7)
-	await get_tree().create_timer(2.6).timeout
+	if storing:
+		await open.finished
+		await _push_food_in(cabin)
+		await get_tree().create_timer(0.6).timeout
+	else:
+		await get_tree().create_timer(2.6).timeout
 	var shut := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	shut.tween_property(left, "rotation:y", 0.0, 0.45)
 	shut.tween_property(right, "rotation:y", 0.0, 0.45)
 	await shut.finished
 	AudioDirector.play_sfx_at("sfx/metal_clink_01", at, -2.0, 4.0)
 	_locker_busy = false
+	storing_food = false
+
+
+## The food bag slides off the locker's lip into the dark inside.
+func _push_food_in(cabin: Node3D) -> void:
+	var bag := PropFactory.build("food_bag")
+	bag.name = "StoredFood"
+	cabin.add_child(bag)
+	bag.position = Vector3(5.25, 0.27, 4.8)
+	bag.rotation_degrees.y = 160.0
+	AudioDirector.play_sfx_at("sfx/cloth_rustle_01", bag.global_position, -6.0, 4.0)
+	var slide := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	slide.tween_property(bag, "position:z", 4.05, 1.1)
+	await slide.finished
+	bag.queue_free()
 
 
 ## The research cabin's door, open or shut whenever Cal likes.

@@ -22,6 +22,11 @@ var blocked: bool = false
 var sprays_left: int = SPRAYS_PER_DAY
 var _headlamp: SpotLight3D
 var _shout_cooldown: float = 0.0
+## Items Cal carries in their arms, shown in view while held.
+const CARRIED := ["food_bag"]
+var _carried: Node3D
+var _carried_id: String = ""
+var _had: Array[String] = []
 
 
 func setup(p_ui: GameUI, p_player: Player, p_camera: Camera3D) -> void:
@@ -90,7 +95,13 @@ func new_day() -> void:
 
 
 func _refresh() -> void:
+	# Something carried in the arms is taken in hand the moment it's picked up.
+	for id: String in CARRIED:
+		if GameState.has_item(id) and id not in _had:
+			selected = items().find(id)
+	_had = items().duplicate()
 	var item := held()
+	_show_carried(item if item in CARRIED else "")
 	receiver.set_active(item == "telemetry")
 	ui.show_compass(item == "compass")
 	if item != "camera":
@@ -98,6 +109,27 @@ func _refresh() -> void:
 	ui.set_hotbar(items(), clampi(selected, 0, maxi(items().size() - 1, 0)))
 	if not GameState.has_item("headlamp"):
 		_headlamp.visible = false
+
+
+## Shows `id` held low in front of Cal (or nothing for "").
+func _show_carried(id: String) -> void:
+	if id == _carried_id:
+		return
+	if _carried:
+		_carried.queue_free()
+		_carried = null
+	_carried_id = id
+	if id == "" or camera == null:
+		return
+	_carried = PropFactory.build(id)
+	_carried.name = "Carried"
+	camera.add_child(_carried)
+	# Low at the right, the top of it in view, the rest below the frame.
+	_carried.position = Vector3(0.34, -0.6, -0.72)
+	_carried.rotation_degrees = Vector3(8.0, -30.0, 6.0)
+	_carried.scale = Vector3.ONE * 0.85
+	for mesh: MeshInstance3D in _carried.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _process(delta: float) -> void:

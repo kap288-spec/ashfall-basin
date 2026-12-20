@@ -21,12 +21,14 @@ const PROPS: Array[String] = [
 	"deer_cache", "wolf_carcasses", "collar_sack", "cut_collar", "paw_bag", "tent", "torn_tent",
 	"campfire", "food_cache", "blood_trail", "skeleton", "letter", "raven_skull_note",
 	"supply_crate", "helicopter", "truck", "drill_rig", "totem", "wind_chimes", "rifle_shell",
-	"sign", "lantern", "snowed_elk",
+	"sign", "lantern", "snowed_elk", "food_bag",
 ]
 const ITEMS: Array[String] = [
 	"radio", "map", "compass", "telemetry", "camera", "bear_spray", "headlamp",
-	"first_aid_kit", "sample_kit", "air_horn", "satellite_messenger",
+	"first_aid_kit", "sample_kit", "air_horn", "satellite_messenger", "food_bag",
 ]
+## Flags the game's code sets, not the story data (see docs/story-flags.md).
+const CODE_FLAGS: Array[String] = ["food_stored"]
 const ANIMAL_KINDS: Array[String] = [
 	"grizzly", "black_bear", "cougar", "wolf", "wolf_pack", "elk", "moose", "raven_flock",
 	"mule_deer", "wolverine", "rattlesnake", "mountain_goat",

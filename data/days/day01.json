@@ -42,6 +42,22 @@
         }
       ],
       "once": true
+    },
+    {
+      "type": "pickup",
+      "id": "food_bag",
+      "place": "cabin_food",
+      "scene": "food_bag",
+      "interact": "Pick up your food bag",
+      "sound": "sfx/cloth_rustle_01",
+      "effects": [
+        {
+          "item": "food_bag"
+        },
+        {
+          "set": "food_bag_taken"
+        }
+      ]
     }
   ],
   "tasks": [
@@ -102,15 +118,19 @@
           ]
         },
         {
-          "text": "Store your food in the food locker",
+          "text": "Pick up your food bag inside the door",
           "trigger": {
-            "type": "interact",
-            "target": "food_locker"
+            "type": "flag",
+            "flag": "food_bag_taken"
+          }
+        },
+        {
+          "text": "Put the food bag in the bear locker outside",
+          "trigger": {
+            "type": "flag",
+            "flag": "food_stored"
           },
           "effects": [
-            {
-              "set": "food_stored"
-            },
             {
               "note": "Food locked away. Ruth would be proud."
             }

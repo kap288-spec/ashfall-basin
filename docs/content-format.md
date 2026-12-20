@@ -240,6 +240,8 @@ Day fields:
 
 - `npc.look`: `ranger`, `outfitter`, `old_woman`, `hermit`, `hiker`,
   `pilot`, `geologist`, `suit`, `young_man`, `injured`.
+- `pickup.sound`: optional, the sound played on pick-up (default
+  `sfx/paper_page_01`).
 - `animal.kind`: `grizzly`, `black_bear`, `cougar`, `wolf`, `wolf_pack`,
   `elk`, `moose`, `raven_flock`, `mule_deer`, `wolverine`, `rattlesnake`,
   `mountain_goat`.
@@ -261,13 +263,14 @@ Always in the world, so `interact` triggers can name them without a spawn:
 `paw_bag`, `tent`, `torn_tent`, `campfire`, `food_cache`, `blood_trail`,
 `skeleton`, `letter`, `raven_skull_note`, `supply_crate`, `helicopter`,
 `truck`, `drill_rig`, `totem`, `wind_chimes`, `rifle_shell`, `sign`,
-`lantern`, `snowed_elk`.
+`lantern`, `snowed_elk`, `food_bag`.
 
 ### Items
 
 `radio`, `map`, `compass`, `telemetry`, `camera`, `bear_spray`,
 `headlamp`, `first_aid_kit`, `sample_kit`, `air_horn`,
-`satellite_messenger`.
+`satellite_messenger`, `food_bag` (carried in Cal's hands until it goes in
+the food locker, which takes it and sets `food_stored`).
 
 ## Clues: `data/clues.json`
 

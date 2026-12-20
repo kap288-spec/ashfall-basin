@@ -45,5 +45,6 @@
   "storm_hint": "Lightning on the open plateau. Get below the treeline.",
   "widowmaker_hint": "Dead trees are creaking in the wind. Keep moving and watch the tops.",
   "headlamp_hint": "It's getting dark. Press F for your headlamp.",
-  "locker_idle": "Everything that smells is locked away. Nothing in there for a bear tonight."
+  "locker_idle": "Everything that smells is locked away. Nothing in there for a bear tonight.",
+  "locker_empty": "The locker stands empty. Your food bag is still in the cabin."
 }

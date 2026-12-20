@@ -49,6 +49,12 @@
       "zone": "cabin_meadow",
       "about": "Loose board in the cabin's back wall"
     },
+    "cabin_food": {
+      "x": 39,
+      "z": 621,
+      "zone": "cabin_meadow",
+      "about": "Cal's food bag on the cabin floor, inside the door"
+    },
     "cabin_door": {
       "x": 40,
       "z": 624,

@@ -87,6 +87,7 @@ static func research_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_wall", Vector3(-2.6, f + 0.6, -2.86), 180)
 	PropKit.marker(root, "Anchor_door", Vector3(0, f, spec.hz - 0.15), 180)
 	PropKit.marker(root, "Anchor_locker", Vector3(5.3, 0, 4.0), 180)
+	PropKit.marker(root, "Anchor_food", Vector3(-1.3, f, 2.3), 200)
 	_locker_doors(root, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	_hinged_door(root, Vector3(0.6, f, spec.hz - 0.3), 1.2, spec.door_h)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)

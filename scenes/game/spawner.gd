@@ -261,7 +261,7 @@ func _pickup(spec: Dictionary, place: String) -> Node3D:
 	it.once = true
 	it.used.connect(func() -> void:
 		GameState.apply(effects)
-		AudioDirector.play_sfx("sfx/paper_page_01", -4.0)
+		AudioDirector.play_sfx(str(spec.get("sound", "sfx/paper_page_01")), -4.0)
 		node.hide())
 	return node
 

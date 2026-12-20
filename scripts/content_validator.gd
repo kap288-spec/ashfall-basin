@@ -32,7 +32,7 @@ func run() -> bool:
 	_check_questions()
 	_check_endings()
 	for flag: String in _flags_read:
-		if not _flags_set.has(flag):
+		if not _flags_set.has(flag) and flag not in Content.CODE_FLAGS:
 			errors.append("flag '%s' is read (%s) but never set" % [flag, _flags_read[flag]])
 	return errors.is_empty()
 
