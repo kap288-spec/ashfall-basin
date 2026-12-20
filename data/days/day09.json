@@ -99,6 +99,13 @@
         }
       ],
       "once": true
+    },
+    {
+      "type": "animal",
+      "kind": "black_bear",
+      "id": "roaming_bear",
+      "place": "meadow_creek",
+      "state": "unaware"
     }
   ],
   "tasks": [

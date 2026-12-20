@@ -107,6 +107,13 @@
       "id": "theo",
       "place": "theo_blood",
       "look": "injured"
+    },
+    {
+      "type": "animal",
+      "kind": "black_bear",
+      "id": "roaming_bear",
+      "place": "ridge_west",
+      "state": "unaware"
     }
   ],
   "tasks": [

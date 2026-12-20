@@ -70,6 +70,13 @@
       "id": "burn_ravens",
       "place": "burn_survey_2",
       "state": "unaware"
+    },
+    {
+      "type": "animal",
+      "kind": "black_bear",
+      "id": "roaming_bear",
+      "place": "meadow_creek",
+      "state": "unaware"
     }
   ],
   "tasks": [

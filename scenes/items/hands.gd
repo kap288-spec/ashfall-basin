@@ -9,7 +9,7 @@ signal first_aid_used
 
 const SPRAY_RANGE := 9.0
 const SPRAY_CONE_DEG := 32.0
-const SPRAYS_PER_DAY := 3
+const SPRAYS_PER_DAY := 10
 
 var ui: GameUI
 var camera: Camera3D

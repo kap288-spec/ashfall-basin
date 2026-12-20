@@ -27,7 +27,7 @@ saved day from its beginning, because the game saves at the start of every day.
 
 - **Telemetry receiver.** Hold it and turn slowly. The beeps get louder when the antenna points at the collar. A mortality collar beeps twice as fast. Click to take a bearing. Bearings from spots at least 40 m apart cross on the map where the collar is.
 - **Camera.** Right mouse raises it, left mouse takes the photo. The photo counts if the subject is in frame, in range and not hidden.
-- **Bear spray.** You get three bursts a day. Spray when a charging bear is within about 8 m.
+- **Bear spray.** You get ten bursts a day. Spray when a charging bear is within about 8 m.
 - **Air horn.** Loud. It drives off black bears and stops most animals.
 - **First aid kit.** When someone needs treatment, the kit is put in your hand. Click to start.
 

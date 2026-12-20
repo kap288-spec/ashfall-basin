@@ -104,6 +104,13 @@
         }
       ],
       "once": true
+    },
+    {
+      "type": "animal",
+      "kind": "black_bear",
+      "id": "roaming_bear",
+      "place": "gorge_scat_1",
+      "state": "unaware"
     }
   ],
   "tasks": [
