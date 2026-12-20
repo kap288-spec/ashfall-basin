@@ -70,7 +70,7 @@
           }
         },
         {
-          "text": "Wait for dusk",
+          "text": "Wait on the knoll for dusk",
           "trigger": {
             "type": "hour",
             "hour": 19.5
@@ -83,6 +83,14 @@
               "dialogue": "day02_howl"
             }
           ]
+        },
+        {
+          "text": "Head back to the cabin before dark",
+          "trigger": {
+            "type": "reach",
+            "place": "cabin_porch",
+            "radius": 8
+          }
         }
       ]
     },

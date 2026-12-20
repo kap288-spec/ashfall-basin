@@ -32,6 +32,7 @@ const TALK_RANGE := 7.0
 var grade: DreadGrade
 ## The NPC Cal is talking with face to face, if any.
 var _talk_partner: NpcFigure
+var _orphan_check: float = 2.0
 var _view_tween: Tween
 var camera: Camera3D
 var interactor: Interactor
@@ -441,8 +442,12 @@ func caught_by(kind: String, animal: Node3D) -> void:
 		SaveSystem.restore(_checkpoint["state"])
 		_set_mine(bool(_checkpoint["in_mine"]))
 		var back: Vector3 = _checkpoint["position"]
-		if animal and is_instance_valid(animal) and back.distance_to(animal.global_position) < 40.0:
-			var away := back - animal.global_position
+		# Keep clear of where the animal will be: home, if it goes back there.
+		var threat_at := Vector3.INF
+		if animal and is_instance_valid(animal):
+			threat_at = animal.get_meta(&"home") if animal.has_meta(&"home") else animal.global_position
+		if threat_at != Vector3.INF and back.distance_to(threat_at) < 40.0:
+			var away := back - threat_at
 			away.y = 0.0
 			back += away.normalized() * 40.0
 			back.y = Places.ground(back.x, back.z) + 0.2
@@ -464,6 +469,41 @@ func caught_by(kind: String, animal: Node3D) -> void:
 	ui.fade_from_black(1.2)
 	await ui.fade_finished
 	_restoring = false
+	_restart_evented_encounters()
+
+
+## Encounters a world event starts (the cabin raid) don't start again by
+## themselves after a checkpoint, so their "survive" step could never finish:
+## start them again.
+func _restart_evented_encounters() -> void:
+	for entry: Dictionary in TaskManager.current_steps():
+		var trigger: Dictionary = (entry.get("step", {}) as Dictionary).get("trigger", {})
+		if str(trigger.get("type", "")) == "survive" and str(trigger.get("encounter", "")) == "cabin_raid":
+			await get_tree().create_timer(4.0).timeout
+			if not _restoring:
+				events.fire("black_bear_raid")
+			return
+
+
+## Safety net: a "survive" step whose animal is gone (freed, or the day's
+## spawns changed) can't be finished by the animal, so it counts as survived.
+func _check_orphan_encounters() -> void:
+	if _busy or _restoring:
+		return
+	for entry: Dictionary in TaskManager.current_steps():
+		var trigger: Dictionary = (entry.get("step", {}) as Dictionary).get("trigger", {})
+		if str(trigger.get("type", "")) != "survive":
+			continue
+		var enc := str(trigger.get("encounter", ""))
+		var found := false
+		for node in get_tree().get_nodes_in_group(&"animal"):
+			var holder := node.get_parent()
+			if str(node.get_meta(&"encounter", "")) == enc or (holder and str(holder.get_meta(&"encounter", "")) == enc):
+				found = true
+				break
+		if not found:
+			push_warning("Game: no animal left for encounter '%s'; counting it as survived" % enc)
+			TaskManager.notify("survive", {"encounter": enc})
 
 
 func _process(delta: float) -> void:
@@ -476,6 +516,10 @@ func _process(delta: float) -> void:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0
 	day_night.dread_fog = grade.current()
+	_orphan_check -= delta
+	if _orphan_check <= 0.0:
+		_orphan_check = 2.0
+		_check_orphan_encounters()
 	if player.hold_still and not DialogueRunner.is_running():
 		_end_conversation() # Stopped without finishing, e.g. by a checkpoint.
 	if _busy:
