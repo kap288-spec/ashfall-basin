@@ -46,6 +46,7 @@ const ANCHORED_PLACES: Array = [
 var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
 var _locker_busy: bool = false
+var _door_tween: Tween
 
 
 func build() -> void:
@@ -211,10 +212,15 @@ func _place_building(kind: String, place: String, facing: String, anchor_name: S
 
 func _add_fixtures() -> void:
 	_fixture("cabin_radio", "research_cabin", "Anchor_radio", "Use the radio", true)
-	_fixture("cabin_bed", "research_cabin", "Anchor_bed", "Sleep", true)
+	var bed := _fixture("cabin_bed", "research_cabin", "Anchor_bed", "Sleep", true)
+	# Cal shuts the door before turning in.
+	bed.use_finished.connect(func(mattered: bool) -> void:
+		if mattered and cabin_door_open():
+			set_cabin_door(false, true))
 	var locker := _fixture("food_locker", "research_cabin", "Anchor_locker", "Open the food locker", true)
 	locker.used.connect(_open_locker)
-	_fixture("cabin_door", "research_cabin", "Anchor_door", "Door", true).enabled = false
+	var door := _fixture("cabin_door", "research_cabin", "Anchor_door", "Close the door", true)
+	door.used.connect(_toggle_cabin_door)
 	_fixture("june_cabin_bed", "june_cabin", "Anchor_bed", "Sleep", true)
 	_fixture("rook_cabin_bed", "rook_cabin", "Anchor_bed", "Sleep", true)
 	var entrance := _fixture("mine_entrance", "mine_portal", "Anchor_inside", "Enter the mine", true)
@@ -230,8 +236,6 @@ func _add_fixtures() -> void:
 		inside.add_child(exit)
 		exit.position = Vector3(0.0, 1.2, 1.0)
 	exit.used.connect(func() -> void: leave_mine_requested.emit())
-	TaskManager.tasks_changed.connect(_refresh_optional)
-	TaskManager.day_started.connect(func(_day: int) -> void: _refresh_optional())
 
 
 func _fixture(id: String, building: String, anchor_name: String, prompt: String, from_step: bool) -> Interactable:
@@ -276,13 +280,39 @@ func _open_locker() -> void:
 	_locker_busy = false
 
 
-## The door only matters when a step asks for it.
-func _refresh_optional() -> void:
-	var door: Interactable = fixtures.get("cabin_door")
-	if door == null:
+## The research cabin's door, open or shut whenever Cal likes.
+func _toggle_cabin_door() -> void:
+	set_cabin_door(not cabin_door_open())
+
+
+## True while the research cabin's door stands open.
+func cabin_door_open() -> bool:
+	var hinge := _door_hinge()
+	return hinge != null and absf(hinge.rotation_degrees.y) > 45.0
+
+
+## Swings the research cabin's door open or shut, with a creak or a thud.
+func set_cabin_door(open: bool, instant: bool = false) -> void:
+	var hinge := _door_hinge()
+	if hinge == null:
 		return
-	door.enabled = false
-	for entry: Dictionary in TaskManager.current_steps():
-		var trigger: Dictionary = (entry.get("step", {}) as Dictionary).get("trigger", {})
-		if trigger.get("target", "") == "cabin_door":
-			door.enabled = true
+	var target := deg_to_rad(BuildingsCabins.DOOR_OPEN_DEG if open else 0.0)
+	if _door_tween and _door_tween.is_valid():
+		_door_tween.kill()
+	if instant:
+		hinge.rotation.y = target
+	else:
+		_door_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_door_tween.tween_property(hinge, "rotation:y", target, 0.6 if open else 0.5)
+		AudioDirector.play_sfx_at("sfx/door_creak_01", hinge.global_position, -6.0, 4.0)
+		if not open:
+			_door_tween.tween_callback(func() -> void:
+				AudioDirector.play_sfx_at("sfx/door_close_01", hinge.global_position, -4.0, 4.0))
+	var door: Interactable = fixtures.get("cabin_door")
+	if door:
+		door.prompt = "Open the door" if not open else "Close the door"
+
+
+func _door_hinge() -> Node3D:
+	var cabin: Node3D = buildings.get("research_cabin")
+	return cabin.get_node_or_null("DoorHinge") as Node3D if cabin else null

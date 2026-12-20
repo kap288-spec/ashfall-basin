@@ -88,6 +88,7 @@ static func research_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_door", Vector3(0, f, spec.hz - 0.15), 180)
 	PropKit.marker(root, "Anchor_locker", Vector3(5.3, 0, 4.0), 180)
 	_locker_doors(root, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
+	_hinged_door(root, Vector3(0.6, f, spec.hz - 0.3), 1.2, spec.door_h)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)
 	PropKit.marker(root, "Anchor_porch", Vector3(0, f, spec.hz + 1.0), 180)
 	_research_lights(root, spec)
@@ -129,7 +130,7 @@ static func _research_mesh() -> ArrayMesh:
 	var k := MeshKit.new(61)
 	_log_cabin(k, s)
 	var f := s.floor_y
-	_door_leaf(k, MeshKit.xf(Vector3(-0.6, f, s.hz - 0.3), Vector3(0, -95, 0)), 1.2, s.door_h)
+	# The door leaf is its own hinged node (see _hinged_door).
 	_porch(k, s)
 	_porch_steps(k, s)
 	# Radio table on the west wall with the radio and a chair.
@@ -2057,6 +2058,43 @@ static func _stove(k: MeshKit, t: Transform3D, s: CabinSpec) -> void:
 
 
 ## A plank door hinged at t's origin, opening along +X (Rustic.plank_door).
+## The research cabin's door hinge angle when open (swung into the cabin, so
+## opening it from the porch doesn't shove Cal); 0 is shut.
+const DOOR_OPEN_DEG := -95.0
+
+
+## The research cabin's door as its own hinged leaf with a collider, so it can
+## open and shut: DoorHinge (rotation.y 0 shut, DOOR_OPEN_DEG open) holding
+## Leaf (the planks) and Body (what blocks Cal and animals). The hinge is on
+## the right-hand jamb (seen from the porch), the leaf reaching across the
+## doorway toward -X. Starts open.
+static func _hinged_door(root: Node3D, hinge_at: Vector3, width: float, height: float) -> void:
+	var hinge := Node3D.new()
+	hinge.name = "DoorHinge"
+	hinge.position = hinge_at
+	hinge.rotation_degrees.y = DOOR_OPEN_DEG
+	root.add_child(hinge)
+	var leaf := MeshInstance3D.new()
+	leaf.name = "Leaf"
+	leaf.mesh = PropKit.mesh("research_door_leaf", func() -> ArrayMesh:
+		var k := MeshKit.new(29)
+		_door_leaf(k, MeshKit.xf(Vector3.ZERO, Vector3(0, 180, 0)), width, height)
+		return k.commit())
+	hinge.add_child(leaf)
+	var body := AnimatableBody3D.new()
+	body.name = "Body"
+	body.set_meta(&"surface", "wood")
+	# Follow the hinge (and the cabin being placed) straight away.
+	body.sync_to_physics = false
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(width - 0.04, height - 0.02, 0.08)
+	shape.shape = box
+	shape.position = Vector3(-width * 0.5, height * 0.5, 0.0)
+	body.add_child(shape)
+	hinge.add_child(body)
+
+
 static func _door_leaf(k: MeshKit, t: Transform3D, width: float, height: float) -> void:
 	Rustic.plank_door(k, t, width, height, Color("6e5038"))
 
