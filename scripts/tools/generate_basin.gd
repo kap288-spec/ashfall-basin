@@ -2154,18 +2154,10 @@ func _add_colliders(node_name: String, data: InstanceCollisionData, surface: Str
 	print("%s: %d shapes" % [node_name, data.count()])
 
 
+## The realistic water (scripts/tools/make_water_materials.gd writes it); the
+## art style swaps in its own water material at run time.
 func _water_material() -> Material:
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://art/shaders/creek_water.gdshader")
-	var noise_tex := NoiseTexture2D.new()
-	noise_tex.seamless = true
-	noise_tex.as_normal_map = true
-	noise_tex.bump_strength = 4.0
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.02
-	noise_tex.noise = noise
-	mat.set_shader_parameter("normal_noise", noise_tex)
-	return mat
+	return load("res://art/models/materials/river_water.tres")
 
 
 func _add_river() -> void:
@@ -2195,7 +2187,8 @@ func _add_river() -> void:
 		var r := Vector3(p.x + normal.x * half_width, y, p.y + normal.y * half_width)
 		var v := along / (half_width * 2.0)
 		if i > 0:
-			for pair in [[prev_l, 0.0, prev_v], [r, 1.0, v], [prev_r, 1.0, prev_v], [prev_l, 0.0, prev_v], [l, 0.0, v], [r, 1.0, v]]:
+			# Wound to face up (clockwise seen from above).
+			for pair in [[prev_l, 0.0, prev_v], [prev_r, 1.0, prev_v], [r, 1.0, v], [prev_l, 0.0, prev_v], [r, 1.0, v], [l, 0.0, v]]:
 				st.set_normal(Vector3.UP)
 				st.set_uv(Vector2(pair[1], pair[2]))
 				st.add_vertex(pair[0])
@@ -2239,6 +2232,7 @@ func _add_lakes() -> void:
 		water.position = Vector3(c.x, lake_levels[i], c.y)
 		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		water.material_override = _water_material()
+		water.set_instance_shader_parameter(&"flow", 0.0)
 		_own(water, scene_root)
 		water.add_to_group(&"water", true)
 

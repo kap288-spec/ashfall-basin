@@ -40,6 +40,11 @@ var is_sprinting: bool = false
 ## Set during a face-to-face conversation: Cal stands still (he can still
 ## look around) until it ends.
 var hold_still: bool = false
+## Set each physics frame by RiverCurrent: how the water pushes Cal (m/s)
+## and how deep he is wading (0 dry, 1 deep). Walking in water is already
+## slowed by its surface type.
+var current_push: Vector3 = Vector3.ZERO
+var wading: float = 0.0
 ## Horizontal speed on the ground, in m/s.
 var ground_speed: float = 0.0
 ## Counts up by one per step.
@@ -94,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	if on_floor and direction.length_squared() > 0.0:
 		var uphill := -direction.normalized().dot(get_floor_normal())
 		target_speed *= 1.0 - clampf(uphill, 0.0, 1.0) * uphill_slowdown
-	var target := Vector2(direction.x, direction.z) * target_speed
+	var target := Vector2(direction.x, direction.z) * target_speed + Vector2(current_push.x, current_push.z)
 	var horizontal := Vector2(velocity.x, velocity.z)
 	var rate := air_control
 	if on_floor:

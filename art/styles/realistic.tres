@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="StylePreset" format=3]
 
 [ext_resource type="Script" path="res://scripts/style_preset.gd" id="1_n1lem"]
+[ext_resource type="Material" path="res://art/models/materials/river_water.tres" id="2_2wmh2"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_2wmh2"]
 sky_curve = 0.12
@@ -20,3 +21,4 @@ fog_density = Array[float]([0.0035, 0.004, 0.004, 0.0036, 0.003, 0.0025, 0.0023]
 saturation = Array[float]([1.08, 1.08, 1.08, 1.08, 1.08, 1.08, 1.08])
 sky_material = SubResource("ProceduralSkyMaterial_2wmh2")
 model_dir = "res://art/models/generated/"
+water_material = ExtResource("2_2wmh2")

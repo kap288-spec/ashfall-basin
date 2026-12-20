@@ -62,6 +62,19 @@ func build() -> void:
 			Places.override(spec[2], anchor.global_position)
 	_add_fixtures()
 	_add_waterfall()
+	_still_lakes()
+
+
+## Lakes share the river's water material but have no current. The river's
+## strip is subdivided so its surface can carry waves.
+func _still_lakes() -> void:
+	var river := get_parent().get_node_or_null("World/RiverWater") as MeshInstance3D
+	if river and river.mesh:
+		river.mesh = RiverSurface.densify(river.mesh)
+	for node in get_tree().get_nodes_in_group(&"water"):
+		var surface := node as GeometryInstance3D
+		if surface and String(surface.name).begins_with("Lake"):
+			surface.set_instance_shader_parameter(&"flow", 0.0)
 
 
 ## The waterfall: a falling sheet of water where Hollow River steps down at

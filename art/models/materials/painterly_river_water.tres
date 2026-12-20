@@ -1,0 +1,59 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/shaders/painterly/painterly_river.gdshader" id="1_nd820"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_q2qlg"]
+seed = 23
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_snksg"]
+noise = SubResource("FastNoiseLite_q2qlg")
+seamless = true
+as_normal_map = true
+bump_strength = 2.5
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_bxw52"]
+seed = 37
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_nrgpc"]
+noise = SubResource("FastNoiseLite_bxw52")
+seamless = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_2pe7g"]
+seed = 11
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_1utu0"]
+noise = SubResource("FastNoiseLite_2pe7g")
+seamless = true
+as_normal_map = true
+bump_strength = 5.0
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nd820")
+shader_parameter/ripple_normal = SubResource("NoiseTexture2D_1utu0")
+shader_parameter/detail_normal = SubResource("NoiseTexture2D_snksg")
+shader_parameter/foam_noise = SubResource("NoiseTexture2D_nrgpc")
+shader_parameter/deep_color = Color(0.05, 0.12, 0.11, 1)
+shader_parameter/bed_tint = Color(0.62, 0.78, 0.7, 1)
+shader_parameter/foam_color = Color(0.84, 0.88, 0.82, 1)
+shader_parameter/clarity = 0.5
+shader_parameter/absorb = 2.6
+shader_parameter/uv_metres = null
+shader_parameter/flow_speed = null
+shader_parameter/ripple_strength = null
+shader_parameter/refraction = null
+shader_parameter/foam_width = null
+shader_parameter/streak_amount = 0.5
+shader_parameter/water_roughness = 0.08
+shader_parameter/sky_reflect = 0.6
+shader_parameter/body_tint = Color(0.1, 0.24, 0.22, 1)
+shader_parameter/tint_amount = 0.4
+shader_parameter/wave_height = 0.22
+shader_parameter/wave_length = 2.2
+shader_parameter/whitecaps = 0.85

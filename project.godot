@@ -920,3 +920,7 @@ paint_band_softness={
 "type": "float",
 "value": 0.06
 }
+water_sky_color={
+"type": "color",
+"value": Color(0.55, 0.6, 0.62, 1)
+}

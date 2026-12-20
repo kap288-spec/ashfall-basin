@@ -149,6 +149,7 @@ func _apply_weather(elevation: float) -> void:
 		_environment.fog_light_color = Color(0.02, 0.02, 0.025)
 		_environment.fog_density = 0.08
 		_environment.volumetric_fog_density = 0.0
+		RenderingServer.global_shader_parameter_set(&"water_sky_color", _environment.fog_light_color)
 		return
 	var day := smoothstep(-6.0, 6.0, elevation)
 	sun.light_energy *= 1.0 - overcast * 0.8
@@ -165,6 +166,8 @@ func _apply_weather(elevation: float) -> void:
 	_environment.fog_light_color = _environment.fog_light_color.lerp(grey, overcast * 0.7)
 	_environment.fog_light_color = _environment.fog_light_color.lerp(HAZE_COLOR * lerpf(0.2, 1.0, day), haze * 0.75)
 	_environment.ambient_light_energy *= 1.0 + overcast * 0.2
+	# Water reflects the horizon, which the fog colour follows.
+	RenderingServer.global_shader_parameter_set(&"water_sky_color", _environment.fog_light_color)
 	var sky_material := _environment.sky.sky_material
 	if sky_material is ShaderMaterial and (overcast > 0.0 or haze > 0.0):
 		var painted := sky_material as ShaderMaterial

@@ -78,6 +78,16 @@ func _ready() -> void:
 	presence.name = "Presence"
 	presence.game = self
 	add_child(presence)
+	var current := RiverCurrent.new()
+	current.name = "RiverCurrent"
+	current.river = get_node_or_null("World/River") as Path3D
+	current.player = player
+	add_child(current)
+	var spray := RiverSpray.new()
+	spray.name = "RiverSpray"
+	spray.river = current.river
+	spray.player = player
+	add_child(spray)
 	var overlay := get_node_or_null("DebugOverlay") as CanvasLayer
 	if overlay:
 		overlay.hide()
