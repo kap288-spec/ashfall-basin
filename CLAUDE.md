@@ -50,6 +50,7 @@ godot --headless --path . -s scripts/tools/generate_painted_models.gd       # tr
 godot --headless --path . -s scripts/tools/generate_wild_trees.gd           # old-growth, snags, larch, aspens
 godot --headless --path . -s scripts/tools/generate_wild_ground.gd          # understory, deadwood, outcrops, bones
 godot --headless --path . -s scripts/tools/generate_rocks.gd -- --painterly
+godot --headless --path . -s scripts/tools/make_water_materials.gd         # river and lake water, both styles
 godot --headless --path . --import
 godot --headless --path . -s scripts/tools/generate_test_woods.gd           # terrain, placement, colliders
 ```
@@ -58,6 +59,7 @@ godot --headless --path . -s scripts/tools/generate_test_woods.gd           # te
 
 - `scenes/game/game.tscn` is the game: the basin (`scenes/zones/basin/basin_generated.tscn`), day and night, weather, ambient life, the player, and the director `scenes/game/game.gd`. The director starts each day from `data/days/dayNN.json`, saves at the start of every day, and plays world effects in order. It keeps a checkpoint before each animal encounter and moves to the next day after the evening call. `scenes/ui/main_menu.tscn` is the main scene.
 - Named places are in `data/places.json`. `Places` gives their world position. Places inside buildings are moved onto the buildings' anchors, and the mine's tunnels sit at `Places.MINE_ORIGIN`.
+- The river's water is subdivided at load time (`RiverSurface`) so the water shader can carry waves; `RiverCurrent` pushes Cal downstream while he wades and `RiverSpray` throws droplets near him. Both follow the basin's `World/River` path.
 - `DreadGrade` is the colour grade over the 3D view; it follows `ThreatDirector`, and so does the fog (`DayNight.dread_fog`). `Presence` plays rare unseen sounds when Cal is alone, never an animal's warning signs.
 - `WorldBuilder` places the buildings and the fixed objects. `Spawner` builds each day's spawns. `WorldEvents` runs the named world events. `Interactable` and `Interactor` handle E. `scenes/items/` has the hand-held items.
 - Props, buildings and people are built in code by `PropFactory` (`scripts/world/`), and the animals by `Animals` (`scenes/animals/`). Neither writes art files.
