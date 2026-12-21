@@ -70,6 +70,23 @@ static func materials(model: String) -> Array[ShaderMaterial]:
 	return _materials[model]
 
 
+## Copies of `model`'s coat and eye materials for a look of its own (a farm
+## goat's coat on the mountain goat's body): made once per `key`, handed to
+## `setup` to change, and kept in step with the art style like the rest.
+static func variant_materials(model: String, key: String, setup: Callable) -> Array[ShaderMaterial]:
+	var id := model + "/" + key
+	if not _materials.has(id):
+		var list: Array[ShaderMaterial] = []
+		for m in materials(model):
+			var copy := m.duplicate() as ShaderMaterial
+			copy.resource_name = m.resource_name + "_" + key
+			list.append(copy)
+		setup.call(list)
+		_materials[id] = list
+		_apply_style(list, _realistic())
+	return _materials[id]
+
+
 ## The Settings autoload, looked up at run time (this script also runs in
 ## tools and tests that load before the autoloads).
 static func _settings() -> Node:

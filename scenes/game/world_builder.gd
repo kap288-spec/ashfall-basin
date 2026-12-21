@@ -1,11 +1,12 @@
 class_name WorldBuilder
 extends Node3D
 ## Puts the basin's buildings in place (the research cabin, June's and Rook's
-## cabins, Hollis's camp, the drill camp, the helipad, the trailhead and the
-## mine with its tunnels) and the fixed objects the story's triggers can name:
-## cabin_radio, cabin_bed, cabin_door, food_locker, june_cabin_bed,
-## rook_cabin_bed and mine_entrance. Anchors inside buildings override the
-## matching places, so "cabin_desk" is wherever the desk really is.
+## cabins, Hollis's camp, the drill camp, the helipad, the trailhead, the mine
+## with its tunnels, and June's goat pen with her goats) and the fixed objects
+## the story's triggers can name: cabin_radio, cabin_bed, cabin_door,
+## food_locker, june_cabin_bed, rook_cabin_bed and mine_entrance. Anchors
+## inside buildings override the matching places, so "cabin_desk" is wherever
+## the desk really is.
 
 signal enter_mine_requested
 signal leave_mine_requested
@@ -89,6 +90,22 @@ func build() -> void:
 	_add_fixtures()
 	_add_waterfall()
 	_still_lakes()
+	_add_goat_pen()
+
+
+## June's goats in their pen behind her gate, there every day.
+func _add_goat_pen() -> void:
+	if not Places.exists("june_pen") or not Places.exists("june_gate"):
+		return
+	var pen := GoatPen.new()
+	pen.name = "GoatPen"
+	add_child(pen)
+	pen.place_at(Places.position("june_pen"), Places.position("june_gate"))
+	pen.build()
+	buildings["goat_pen"] = pen
+	var goats := JuneGoats.new(pen)
+	goats.name = "JuneGoats"
+	pen.add_child(goats)
 
 
 ## Lakes share the river's water material but have no current. The river's

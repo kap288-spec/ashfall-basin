@@ -13,6 +13,7 @@ shader_type spatial;
 render_mode cull_back, depth_draw_opaque;
 
 #include "res://art/shaders/animals/animal_coat_detail.gdshaderinc"
+#include "res://art/shaders/animals/animal_coat_recolor.gdshaderinc"
 
 global uniform float paint_band_softness;
 
@@ -94,6 +95,10 @@ void fragment() {
 	float mw = max(fwidth(UV.y), 0.0007);
 	float mark = smoothstep(mw, -mw, UV.y + jit * 0.08);
 	vec3 alb = mix(COLOR.rgb, v_pat.rgb, spot);
+	if (recolor) {
+		// A coat of its own over the baked one (FarmGoatLook).
+		alb = recolor_part(alb, mat, v_rest);
+	}
 	alb = mix(alb, mark_color, mark);
 
 	float rough = 0.8;

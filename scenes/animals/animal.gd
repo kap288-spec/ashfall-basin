@@ -578,6 +578,10 @@ func _update_body(delta: float) -> void:
 	body.speed = current_speed() / model_scale
 	var n := get_floor_normal() if is_on_floor() else Vector3.UP
 	var local_n := (global_basis.inverse() * n).normalized()
+	if local_n.y < 0.05:
+		# No usable floor normal (physics can report a zero one when bodies
+		# press into each other): stand upright.
+		local_n = Vector3.UP
 	if local_n.angle_to(Vector3.UP) > deg_to_rad(28.0):
 		local_n = Vector3.UP.slerp(local_n, deg_to_rad(28.0) / local_n.angle_to(Vector3.UP))
 	var target := Basis(Quaternion(Vector3.UP, local_n))

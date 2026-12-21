@@ -271,6 +271,10 @@ was taken within 40 m of it. The validator checks that every id is a place.
 - `animal.kind`: `grizzly`, `black_bear`, `cougar`, `wolf`, `wolf_pack`,
   `elk`, `moose`, `raven_flock`, `mule_deer`, `wolverine`, `rattlesnake`,
   `mountain_goat`.
+- June's farm goats are always in their pen at `june_pen` and are not a
+  spawn kind. A photo of them has the subjects `goat` and `farm_goat`;
+  `goat` is shared with the wild goats, so a photo task about the wild ones
+  names `mountain_goat` or the spawn's id.
 - `animal.state`: a starting state from the design doc's state tables
   (`unaware`, `feeding`, `stalking`, `howling`, ...).
 - `prop.scene`: any scene name from the Props list below.
