@@ -175,7 +175,11 @@ class Voices:
 
     def use(self, who):
         if who not in self.conds:
-            self.model.prepare_conditionals(self.refs[who])
+            import torch
+            # Without inference mode the speaker embedding keeps its encoder's
+            # autograd graph: about 0.3 GB of GPU memory per speaker, for good.
+            with torch.inference_mode():
+                self.model.prepare_conditionals(self.refs[who])
             self.conds[who] = self.model.conds
         self.model.conds = self.conds[who]
 
@@ -389,7 +393,7 @@ class Session:
             json.dump(dict(sorted(self.manifest.items())), f, indent=1)
         self.report.write(json.dumps({"key": line["key"], "say": line["say"], "kept": best["path"], "takes": rows}) + "\n")
         self.report.flush()
-        if best["wer"] > 0.2:
+        if best["wer"] > 0.2 and words(line["say"]):
             self.checks.append(f"{line['key']}: heard {best['heard']!r} for {line['say']!r}")
         for r in rows:
             if os.path.exists(r["path"]):

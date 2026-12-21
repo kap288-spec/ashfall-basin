@@ -39,11 +39,13 @@ carries on where it left off and editing one line costs seconds, not hours.
 The tool caps PyTorch's GPU memory cache
 (`PYTORCH_MPS_HIGH_WATERMARK_RATIO`, `PYTORCH_MPS_LOW_WATERMARK_RATIO`).
 Without the cap the cache fills a 16 GB Mac within one line and every take
-after the first is about six times slower. It also empties the cache after
-each line and prints how much GPU memory is in use: a full run once ran out
-after about 200 lines. If a run stops with "MPS backend out of memory", run
-it again; it carries on from the last line. Lines with a sound tag are kept
-only at the end of a run, so those are recorded again after a stop.
+after the first is about six times slower. It also prepares each speaker's
+voice in inference mode (otherwise every speaker kept about 0.3 GB of GPU
+memory and a full run ran out after about 200 lines), empties the cache
+after each line, and prints how much GPU memory is in use. If a run stops
+anyway, run it again: it carries on from the last line. Lines with a sound
+tag are kept only at the end of a run, so those are recorded again after a
+stop.
 
 ## Setup (once)
 
