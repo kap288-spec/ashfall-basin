@@ -9,6 +9,8 @@ var camera: Camera3D
 var focused: Interactable
 ## Set while menus, cards or choices are up.
 var blocked: bool = false
+## Nothing can be used while this player's hands are busy (Player.busy).
+var player: Player
 var _prompt: String = ""
 
 
@@ -18,7 +20,7 @@ func _physics_process(_delta: float) -> void:
 		if camera == null:
 			return
 	var best: Interactable = null
-	if not blocked:
+	if not blocked and not _hands_busy():
 		best = _find()
 	var text := ""
 	if best:
@@ -56,8 +58,12 @@ func _find() -> Interactable:
 	return best
 
 
+func _hands_busy() -> bool:
+	return player != null and player.busy
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if blocked or focused == null or not event.is_action_pressed(&"interact"):
+	if blocked or _hands_busy() or focused == null or not event.is_action_pressed(&"interact"):
 		return
 	if focused.trigger_type == "talk" and DialogueRunner.is_running():
 		return

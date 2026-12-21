@@ -365,6 +365,11 @@ static func woodpile(k: MeshKit, t: Transform3D, length: float, rows: int, depth
 			Vector3(length * 0.36, 0.03, depth + 0.1), wood(k, DARK_WOOD))
 
 
+## One split round at t (`size` across, `depth` long along t's z).
+static func split_log(k: MeshKit, t: Transform3D, size: float, depth: float) -> void:
+	_split_log(k, t, size, depth)
+
+
 ## One split round: a wedge of log, pale split faces and bark on the round.
 static func _split_log(k: MeshKit, t: Transform3D, size: float, depth: float) -> void:
 	var outline := PackedVector2Array([Vector2(0, -size * 0.55), Vector2(size * 0.55, -size * 0.1), Vector2(size * 0.45, size * 0.38),

@@ -11,6 +11,9 @@ extends OmniLight3D
 @export var speed := 1.0
 ## Flame meshes to stretch and sway with the flicker.
 @export var flames: Array[Node3D] = []
+## How far the fire has caught, 0 to 1: scales the light and the flames, so a
+## fire can grow from a lick of flame instead of popping on.
+@export var strength := 1.0
 
 var _time := 0.0
 var _phase := 0.0
@@ -27,12 +30,14 @@ func _process(delta: float) -> void:
 	_time += delta * speed
 	var t := _time + _phase
 	var wobble := sin(t * 7.3) * 0.5 + sin(t * 13.1 + 1.3) * 0.3 + sin(t * 23.7 + 2.1) * 0.2
-	light_energy = base_energy * (1.0 + amount * wobble)
+	var grown := clampf(strength, 0.02, 1.0)
+	light_energy = base_energy * grown * (1.0 + amount * wobble)
+	var girth := lerpf(0.45, 1.0, grown)
 	for i in flames.size():
 		var flame := flames[i]
 		var k := float(i) * 1.7
 		var stretch := 1.0 + 0.18 * sin(t * 9.0 + k) + 0.08 * sin(t * 17.0 + k * 2.0)
 		var base := _flame_scales[i]
-		flame.scale = Vector3(base.x * (1.0 - 0.06 * sin(t * 11.0 + k)), base.y * stretch, base.z)
+		flame.scale = Vector3(base.x * girth * (1.0 - 0.06 * sin(t * 11.0 + k)), base.y * stretch * grown, base.z * girth)
 		flame.rotation.z = 0.08 * sin(t * 5.0 + k)
 		flame.rotation.x = 0.06 * sin(t * 6.3 + k * 1.3)

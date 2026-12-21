@@ -40,6 +40,9 @@ var is_sprinting: bool = false
 ## Set during a face-to-face conversation: Cal stands still (they can still
 ## look around) until it ends.
 var hold_still: bool = false
+## Set while Cal's hands are busy on screen (FirstPersonArms): no walking,
+## jumping or looking around, and no items or E, until it's done.
+var busy: bool = false
 ## Set each physics frame by RiverCurrent: how the water pushes Cal (m/s)
 ## and how deep Cal is wading (0 dry, 1 deep). Walking in water is already
 ## slowed by its surface type.
@@ -85,7 +88,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var input := Vector2.ZERO if hold_still else \
+	var input := Vector2.ZERO if hold_still or busy else \
 		Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	var yaw_basis := Basis(Vector3.UP, neck.rotation.y)
 	var direction := yaw_basis * Vector3(input.x, 0.0, input.y)
@@ -109,7 +112,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal.y
 
 	if on_floor:
-		if not hold_still and Input.is_action_just_pressed(&"jump") and stamina.try_spend(jump_stamina_cost):
+		if not hold_still and not busy and Input.is_action_just_pressed(&"jump") and stamina.try_spend(jump_stamina_cost):
 			velocity.y = jump_velocity
 			jumped.emit()
 	else:
@@ -143,6 +146,8 @@ func _advance_stride(delta: float, surface: Surface.Type) -> void:
 
 
 func _look(yaw_deg: float, pitch_deg: float) -> void:
+	if busy:
+		return
 	if Settings.get_value(&"invert_y"):
 		pitch_deg = -pitch_deg
 	neck.rotation.y += deg_to_rad(yaw_deg)

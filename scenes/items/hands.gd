@@ -27,6 +27,9 @@ const CARRIED := ["food_bag"]
 var _carried: Node3D
 var _carried_id: String = ""
 var _had: Array[String] = []
+## Set while Cal's hands are busy with something else: what they carry is
+## put out of view.
+var _stowed: bool = false
 
 
 func setup(p_ui: GameUI, p_player: Player, p_camera: Camera3D) -> void:
@@ -88,6 +91,14 @@ func set_headlamp(on: bool) -> void:
 	_headlamp.visible = on and GameState.has_item("headlamp")
 
 
+## Puts what Cal carries out of view while their hands do something else
+## (FirstPersonArms), and back after.
+func set_stowed(on: bool) -> void:
+	_stowed = on
+	if _carried:
+		_carried.visible = not on
+
+
 func new_day() -> void:
 	sprays_left = SPRAYS_PER_DAY
 	selected = 0
@@ -128,6 +139,7 @@ func _show_carried(id: String) -> void:
 	_carried.position = Vector3(0.34, -0.6, -0.72)
 	_carried.rotation_degrees = Vector3(8.0, -30.0, 6.0)
 	_carried.scale = Vector3.ONE * 0.85
+	_carried.visible = not _stowed
 	for mesh: MeshInstance3D in _carried.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -137,7 +149,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if blocked or get_tree().paused:
+	if blocked or get_tree().paused or (player and player.busy):
 		return
 	for i in 9:
 		if event.is_action_pressed(StringName("item_%d" % (i + 1))):

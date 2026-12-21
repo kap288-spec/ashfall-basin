@@ -11,6 +11,10 @@ extends Node3D
 signal enter_mine_requested
 signal leave_mine_requested
 signal fixture_used(id: String, mattered: bool)
+## Cal asked to build up the dead stove fire while feeding_stove_by_hand is
+## on: whoever listens shows them doing it and lights it with
+## set_cabin_light("cabin_stove", true, false, seconds).
+signal stove_feeding_requested
 
 ## [building kind, place, place it faces ("" keeps +Z/-Z as built), anchor to
 ## put on the place ("" = the building's origin)].
@@ -65,6 +69,12 @@ const ANCHORED_PLACES: Array = [
 	["mine_tunnels", "Anchor_mine_air_shaft", "mine_air_shaft"],
 ]
 
+## Meters from Cal's eyes within which the basin and the stove can be used:
+## close, as Cal's hands have to reach them.
+const HANDS_REACH: Dictionary = {"cabin_basin": 1.5, "cabin_stove": 1.6}
+## The stove's crackle at full fire.
+const CRACKLE_DB := -12.0
+
 var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
 var _locker_busy: bool = false
@@ -73,6 +83,11 @@ var _lights_on: Dictionary = {}
 var _crackle: AudioStreamPlayer3D
 ## True while the food locker is taking Cal's food bag.
 var storing_food: bool = false
+## When on, "Build up the fire" emits stove_feeding_requested instead of
+## lighting the stove at once (the game shows Cal's hands doing it).
+var feeding_stove_by_hand: bool = false
+var _fire_tween: Tween
+var _restock_check: float = 0.0
 
 
 func build() -> void:
@@ -261,14 +276,15 @@ func _add_fixtures() -> void:
 			set_cabin_door(false, true))
 	var locker := _fixture("food_locker", "research_cabin", "Anchor_locker", "Open the food locker", true)
 	locker.used.connect(_open_locker)
-	GameState.items_changed.connect(func() -> void:
-		locker.prompt = "Put the food bag in the locker" if GameState.has_item("food_bag") else "Open the food locker")
+	# A method, not a lambda, so the connection goes when the builder does.
+	GameState.items_changed.connect(_update_locker_prompt)
 	var door := _fixture("cabin_door", "research_cabin", "Anchor_door", "Close the door", true)
 	door.used.connect(_toggle_cabin_door)
 	for thing: Array in CABIN_THINGS:
 		var it := _fixture(thing[0], "research_cabin", thing[1], thing[2], false)
+		it.reach = float(HANDS_REACH.get(thing[0], it.reach))
 		if CABIN_LIGHTS.has(thing[0]):
-			it.used.connect(func() -> void: set_cabin_light(thing[0], not cabin_light_on(thing[0])))
+			it.used.connect(_use_cabin_light.bind(thing[0]))
 	_stove_crackle()
 	for id: String in CABIN_LIGHTS:
 		set_cabin_light(id, true, true)
@@ -357,6 +373,20 @@ func _push_food_in(cabin: Node3D) -> void:
 	bag.queue_free()
 
 
+func _update_locker_prompt() -> void:
+	var locker: Interactable = fixtures.get("food_locker")
+	if locker:
+		locker.prompt = "Put the food bag in the locker" if GameState.has_item("food_bag") else "Open the food locker"
+
+
+func _use_cabin_light(id: String) -> void:
+	var on := not cabin_light_on(id)
+	if id == "cabin_stove" and on and feeding_stove_by_hand:
+		stove_feeding_requested.emit()
+	else:
+		set_cabin_light(id, on)
+
+
 ## Which of CABIN_LIGHTS are lit: id -> bool.
 func cabin_lights() -> Dictionary:
 	return _lights_on.duplicate()
@@ -368,7 +398,10 @@ func cabin_light_on(id: String) -> bool:
 
 
 ## Lights or puts out one of CABIN_LIGHTS (the stove burns down to embers).
-func set_cabin_light(id: String, on: bool, quiet: bool = false) -> void:
+## A stove lit with `grow_seconds` catches slowly: its flames, glow and
+## crackle come up over that long. The sounds of lighting it are left to
+## the caller then (they go with Cal's hands).
+func set_cabin_light(id: String, on: bool, quiet: bool = false, grow_seconds: float = 0.0) -> void:
 	var cabin: Node3D = buildings.get("research_cabin")
 	if cabin == null or not CABIN_LIGHTS.has(id):
 		return
@@ -381,11 +414,20 @@ func set_cabin_light(id: String, on: bool, quiet: bool = false) -> void:
 	var it: Interactable = fixtures.get(id)
 	if it:
 		it.prompt = str(spec[1] if on else spec[2])
-	if id == "cabin_stove" and _crackle:
-		if on:
-			_crackle.play()
-		else:
-			_crackle.stop()
+	if id == "cabin_stove":
+		_grow_fire(cabin, grow_seconds if on else 0.0)
+		if _crackle:
+			if on:
+				_crackle.play()
+			else:
+				_crackle.stop()
+		if not on:
+			# The log Cal fed it burns away with the fire.
+			var burnt := cabin.get_node_or_null("StoveLog")
+			if burnt:
+				burnt.queue_free()
+		if grow_seconds > 0.0:
+			return
 	if quiet or it == null:
 		return
 	var at := it.global_position
@@ -401,6 +443,49 @@ func set_cabin_light(id: String, on: bool, quiet: bool = false) -> void:
 			AudioDirector.play_sfx_at("sfx/metal_clink_01", at, -18.0, 2.0)
 
 
+## Brings the stove's flames, glow and crackle up from almost nothing over
+## `seconds` (0: at full strength at once).
+func _grow_fire(cabin: Node3D, seconds: float) -> void:
+	var glow := cabin.get_node_or_null("StoveFire") as FlickerLight
+	if _fire_tween and _fire_tween.is_valid():
+		_fire_tween.kill()
+	if glow:
+		glow.strength = 1.0
+	if _crackle:
+		_crackle.volume_db = CRACKLE_DB
+	if seconds <= 0.0 or glow == null:
+		return
+	glow.strength = 0.05
+	_fire_tween = create_tween().set_parallel()
+	_fire_tween.tween_property(glow, "strength", 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _crackle:
+		_crackle.volume_db = CRACKLE_DB - 24.0
+		_fire_tween.tween_property(_crackle, "volume_db", CRACKLE_DB, seconds * 0.8).set_ease(Tween.EASE_OUT)
+
+
+## Puts a fresh split log back on the stove wood once Cal has taken it,
+## while they aren't looking that way.
+func _process(delta: float) -> void:
+	_restock_check -= delta
+	if _restock_check > 0.0:
+		return
+	_restock_check = 1.0
+	var cabin: Node3D = buildings.get("research_cabin")
+	if cabin == null or cabin.get_node_or_null("StoveWood") != null:
+		return
+	var at := anchor_of("research_cabin", "Anchor_stove_wood")
+	if at == null:
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera and camera.is_position_in_frustum(at.global_position) \
+			and camera.global_position.distance_to(at.global_position) < 12.0:
+		return
+	var wood := BuildingsCabins.firewood()
+	wood.name = "StoveWood"
+	wood.transform = at.transform
+	cabin.add_child(wood)
+
+
 ## The stove's crackle, heard close to it while the fire burns.
 func _stove_crackle() -> void:
 	var it: Interactable = fixtures.get("cabin_stove")
@@ -412,7 +497,7 @@ func _stove_crackle() -> void:
 	_crackle.name = "StoveCrackle"
 	_crackle.stream = stream
 	_crackle.bus = &"SFX"
-	_crackle.volume_db = -12.0
+	_crackle.volume_db = CRACKLE_DB
 	_crackle.unit_size = 2.0
 	_crackle.max_distance = 14.0
 	it.add_child(_crackle)

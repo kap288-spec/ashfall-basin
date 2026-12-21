@@ -71,6 +71,7 @@ static func research_cabin() -> Node3D:
 	PropKit.box_span(sb, Vector3(-1.25, f, -2.95), Vector3(0.45, f + 0.8, -2.3))
 	PropKit.box_span(sb, Vector3(2.85, f, -2.95), Vector3(3.7, f + 1.95, -0.95))
 	PropKit.box_span(sb, Vector3(2.75, f, 0.45), Vector3(3.45, f + 0.85, 1.15))
+	PropKit.box_span(sb, Vector3(3.02, f, 1.45), Vector3(3.5, f + 0.56, 1.95))
 	PropKit.box_span(sb, Vector3(-3.7, f, 1.0), Vector3(-3.3, f + 2.1, 2.6))
 	PropKit.box_span(sb, Vector3(1.3, f, 2.4), Vector3(2.7, f + 0.9, 2.95))
 	PropKit.box_span(sb, Vector3(-1.75, f, 2.75), Vector3(-0.55, f + 2.1, 2.95))
@@ -97,6 +98,21 @@ static func research_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_shelves", Vector3(-3.3, f + 0.3, 1.8))
 	PropKit.marker(root, "Anchor_chart", Vector3(-spec.hx + LOG_R * 2.0 + 0.08, f + 0.4, 0.1))
 	PropKit.marker(root, "Anchor_wallmap", Vector3(-0.4, f + 0.72, -2.86))
+	# Where Cal's hands work (FirstPersonArms): where they stand for the
+	# basin and the stove (-Z toward it), the water's surface, where a log
+	# lands in the firebox and the loose log on top of the stove wood.
+	PropKit.marker(root, "Anchor_basin_stand", Vector3(1.75, f, 2.02), 180)
+	PropKit.marker(root, "Anchor_basin_water", Vector3(BASIN.x, f + BASIN_WATER, BASIN.z), 180)
+	PropKit.marker(root, "Anchor_stove_stand", Vector3(2.35, f, 1.25), -90)
+	var stove := _research_stove_xf(spec)
+	var mouth := PropKit.marker(root, "Anchor_stove_mouth", stove * Vector3(0, 0.43, -0.1))
+	mouth.basis = stove.basis
+	var wood_at := PropKit.marker(root, "Anchor_stove_wood", STOVE_WOOD + Vector3(0, f, 0), 90)
+	var wood := firewood()
+	wood.name = "StoveWood"
+	wood.transform = wood_at.transform
+	root.add_child(wood)
+	_stove_door(root, stove)
 	_locker_doors(root, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	_hinged_door(root, Vector3(0.6, f, spec.hz - 0.3), 1.2, spec.door_h)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)
@@ -107,6 +123,15 @@ static func research_cabin() -> Node3D:
 
 ## The kerosene lamp on the research cabin's desk, above the floor.
 const RESEARCH_LAMP := Vector3(-1.05, 0.77, -2.5)
+## The wash basin on the counter (its foot, above the floor), and how high
+## its water stands above the floor.
+const BASIN := Vector3(1.75, 0.88, 2.65)
+const BASIN_WATER := 0.975
+## The loose split log lying on top of the stove wood, above the floor.
+const STOVE_WOOD := Vector3(3.22, 0.6, 1.64)
+## How far the stove's door stands open at rest, in degrees (it swings out on
+## its left hinge, away from the stove wood; more negative is wider).
+const STOVE_DOOR_AJAR := -38.0
 
 
 static func _research_spec() -> CabinSpec:
@@ -165,15 +190,12 @@ static func _research_mesh() -> ArrayMesh:
 	_bunk(k, MeshKit.xf(Vector3(3.27, f, -1.95)))
 	# Wood stove, stovepipe to the chimney, firewood.
 	_firebox_stove(k, _research_stove_xf(s), s)
-	for i in 6:
-		var y := f + 0.08 + (i / 3) * 0.15
-		var z := 1.55 + (i % 3) * 0.16
-		k.cyl_between(Vector3(3.0, y, z), Vector3(3.6, y, z), 0.07, 0.07, 6, Color("7a5434"))
+	_stove_wood(k, f)
 	# Shelves on the west wall by the door.
 	_station_shelves(k, MeshKit.xf(Vector3(-3.5, f, 1.8), Vector3(0, 90, 0)), 1.6, 2.1)
 	# Counter with a wash basin under the front window, a rug.
 	table(k, Vector3(2.0, f, 2.67), Vector3(1.4, 0.88, 0.55), Color("7a5a3a"))
-	k.cyl(MeshKit.xf(Vector3(1.75, f + 0.88, 2.65)), 0.2, 0.24, 0.12, 12, Color("8a9096"))
+	_wash_basin(k, BASIN + Vector3(0, f, 0), f + BASIN_WATER)
 	k.cyl(MeshKit.xf(Vector3(2.4, f + 0.88, 2.7)), 0.1, 0.1, 0.3, 10, Color("3a5a8a"))
 	_rug(k, MeshKit.xf(Vector3(0.4, f + 0.005, 0.1)), 1.3, 0.9, Color("8a3a2a"), Color("d8b46a"))
 	_hanging_lamp(k, Vector3(0, f + 2.15, -0.3), s.floor_y + s.wall_h, false)
@@ -514,12 +536,7 @@ static func _firebox_stove(k: MeshKit, t: Transform3D, s: CabinSpec) -> void:
 	k.use(MeshKit.SOLID)
 	k.cyl_between(t * Vector3(-0.14, 0.4, -0.15), t * Vector3(0.13, 0.42, -0.25), 0.03, 0.028, 6, Color("1a1512"))
 	k.cyl_between(t * Vector3(-0.12, 0.43, -0.27), t * Vector3(0.12, 0.4, -0.14), 0.028, 0.025, 6, Color("2a1c14"))
-	# The door, ajar on its left hinge, with a coil handle.
-	var door := t * MeshKit.xf(Vector3(-0.18, 0.48, -0.345), Vector3(0, 38, 0))
-	k.box(door * MeshKit.xf(Vector3(0.185, 0, 0)), Vector3(0.37, 0.25, 0.02), iron.lightened(0.05))
-	k.box(door * MeshKit.xf(Vector3(0.185, 0, -0.012)), Vector3(0.29, 0.17, 0.006), Color("1c1a18"))
-	k.cyl_between(door * Vector3(0.33, 0.0, -0.01), door * Vector3(0.33, 0.0, -0.06), 0.008, 0.008, 5, Color("8a8a86"))
-	k.cyl_between(door * Vector3(0.31, 0.0, -0.06), door * Vector3(0.4, 0.0, -0.06), 0.013, 0.013, 6, Color("9a9a94"))
+	# (The door is its own hinged node: see _stove_door.)
 	# Hearth stone under it, then the pipe with its damper.
 	k.box(t * MeshKit.xf(Vector3(0, 0.006, -0.2)), Vector3(1.0, 0.012, 1.15), Color("5a5650"))
 	var pipe_base := t * Vector3(0, 0.79, 0.2)
@@ -529,6 +546,77 @@ static func _firebox_stove(k: MeshKit, t: Transform3D, s: CabinSpec) -> void:
 	k.cyl_between(elbow, Vector3(s.hx, top_y, s.chimney_z), 0.08, 0.08, 10, Color("2e2a28"))
 	k.cyl_between(pipe_base + Vector3(-0.12, 0.45, 0), pipe_base + Vector3(0.0, 0.45, 0), 0.008, 0.008, 4, Color("8a8a86"))
 	_heat_shield(k, s)
+
+
+## The firebox stove's door at the stove's transform t: a hinged node
+## "StoveDoor" (turning it about Y opens it wider), ajar on its fire, with a
+## coil handle and a "Handle" marker where a hand takes hold.
+static func _stove_door(root: Node3D, t: Transform3D) -> void:
+	var hinge := Node3D.new()
+	hinge.name = "StoveDoor"
+	hinge.transform = t * MeshKit.xf(Vector3(0.18, 0.48, -0.345), Vector3(0, STOVE_DOOR_AJAR, 0))
+	root.add_child(hinge)
+	PropKit.add_mesh(hinge, PropKit.mesh("research_stove_door", func() -> ArrayMesh:
+		var k := MeshKit.new(64)
+		var iron := Color("262422")
+		k.box(MeshKit.xf(Vector3(-0.185, 0, 0)), Vector3(0.37, 0.25, 0.02), iron.lightened(0.05))
+		k.box(MeshKit.xf(Vector3(-0.185, 0, -0.012)), Vector3(0.29, 0.17, 0.006), Color("1c1a18"))
+		# Soot on the inside face, and the hinge pins.
+		k.box(MeshKit.xf(Vector3(-0.185, 0, 0.011)), Vector3(0.33, 0.21, 0.002), Color("141210"))
+		for y: float in [-0.08, 0.08]:
+			k.cyl(MeshKit.xf(Vector3(0, y - 0.025, 0)), 0.009, 0.009, 0.05, 6, Color("3a3634"))
+		k.cyl_between(Vector3(-0.33, 0.0, -0.01), Vector3(-0.33, 0.0, -0.06), 0.008, 0.008, 5, Color("8a8a86"))
+		k.cyl_between(Vector3(-0.31, 0.0, -0.06), Vector3(-0.4, 0.0, -0.06), 0.013, 0.013, 6, Color("9a9a94"))
+		return k.commit()), "Door", Transform3D.IDENTITY, false)
+	PropKit.marker(hinge, "Handle", Vector3(-0.36, 0.0, -0.06))
+
+
+## Firewood stacked by the research cabin's stove: four rows of split logs
+## end-on to the room.
+static func _stove_wood(k: MeshKit, f: float) -> void:
+	for row in 4:
+		for i in 3:
+			var at := Vector3(3.26 + k.rng.randf_range(-0.03, 0.03), f + 0.075 + row * 0.135, 1.55 + i * 0.155 + k.rng.randf_range(-0.012, 0.012))
+			Rustic.split_log(k, MeshKit.xf(at, Vector3(k.rng.randf_range(-3, 3), 90 + k.rng.randf_range(-5, 5), k.rng.randf() * 360.0)),
+				k.rng.randf_range(0.13, 0.155), 0.38)
+
+
+## A loose split log for the stove (its long axis along local Z, centered).
+static func firewood() -> Node3D:
+	var root := PropKit.root("firewood")
+	PropKit.add_mesh(root, PropKit.mesh("stove_firewood", func() -> ArrayMesh:
+		# Half a round split down the middle, lying on its split face: bark
+		# over the top, pale wood underneath, end grain at both ends.
+		var k := MeshKit.new(65)
+		var outline := PackedVector2Array()
+		for i in 10:
+			var a := PI * float(i) / 9.0
+			var r := 0.075 * k.rng.randf_range(0.94, 1.03)
+			outline.append(Vector2(cos(a) * r, sin(a) * r - 0.035))
+		k.prism(Transform3D.IDENTITY, outline, 0.32, Rustic.END_GRAIN, Rustic.BROWN.darkened(0.2))
+		k.box(MeshKit.xf(Vector3(0, -0.036, 0)), Vector3(0.146, 0.002, 0.316), Color("c4a57c"))
+		return k.commit()))
+	return root
+
+
+## A galvanized wash basin with its foot at `foot`, water standing at
+## `water_y`, a rolled rim and a dented, darker inside.
+static func _wash_basin(k: MeshKit, foot: Vector3, water_y: float) -> void:
+	var metal := Color("8a9096")
+	var top := 0.12
+	k.cyl(MeshKit.xf(foot), 0.2, 0.24, top, 14, metal, false)
+	k.cyl(MeshKit.xf(foot + Vector3(0, -0.001, 0)), 0.2, 0.2, 0.002, 14, metal.darkened(0.2))
+	var rim := PackedVector3Array()
+	for i in 15:
+		var a := TAU * i / 14.0
+		rim.append(foot + Vector3(cos(a) * 0.242, top, sin(a) * 0.242))
+	k.tube(rim, 0.008, 6, metal.lightened(0.12), false)
+	k.use(MeshKit.CLOTH)
+	var inner_h := foot.y + top - water_y + 0.004
+	k.cyl(MeshKit.xf(Vector3(foot.x, water_y - 0.004, foot.z)), 0.228, 0.238, inner_h, 14, metal.darkened(0.25), false)
+	k.use(MeshKit.SOLID)
+	k.flat(MeshKit.xf(Vector3(foot.x, water_y, foot.z)), k.splotch(0.229, 14, 0.0), Color("55666c"))
+	k.flat(MeshKit.xf(Vector3(foot.x - 0.05, water_y + 0.001, foot.z - 0.06)), k.splotch(0.07, 9, 0.3), Color("7a8c90"))
 
 
 ## A galvanized sheet on standoffs on the wall behind the stove, sooted

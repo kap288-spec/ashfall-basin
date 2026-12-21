@@ -39,6 +39,9 @@ var _view_tween: Tween
 var camera: Camera3D
 var interactor: Interactor
 var hands: Hands
+## Cal's arms in view, for the cabin's basin and stove.
+var arms: FirstPersonArms
+var chores: CabinChores
 var system_text: Dictionary = {}
 var in_mine: bool = false
 
@@ -68,11 +71,22 @@ func _ready() -> void:
 	interactor = Interactor.new()
 	interactor.name = "Interactor"
 	interactor.camera = camera
+	interactor.player = player
 	player.add_child(interactor)
 	hands = Hands.new()
 	hands.name = "Hands"
 	player.add_child(hands)
 	hands.setup(ui, player, camera)
+	arms = FirstPersonArms.new()
+	arms.player = player
+	camera.add_child(arms)
+	arms.started.connect(func(_clip: StringName) -> void: hands.set_stowed(true))
+	arms.finished.connect(func(_clip: StringName) -> void: hands.set_stowed(false))
+	chores = CabinChores.new()
+	chores.name = "CabinChores"
+	chores.builder = builder
+	chores.arms = arms
+	add_child(chores)
 	events.game = self
 	grade = DreadGrade.new()
 	grade.name = "DreadGrade"
@@ -399,6 +413,7 @@ func _move_player_to(place: String) -> void:
 
 
 func _put_player(at: Vector3, yaw: float) -> void:
+	arms.cancel()
 	player.velocity = Vector3.ZERO
 	player.global_position = at
 	player.neck.rotation = Vector3(0.0, yaw, 0.0)
@@ -472,7 +487,7 @@ func _on_fixture_used(id: String, mattered: bool) -> void:
 			var key := "locker_idle" if GameState.is_set("food_stored") else "locker_empty"
 			ui.show_toast(str(system_text.get(key, "")))
 		"cabin_basin":
-			AudioDirector.play_sfx("sfx/water_splash_01", -8.0)
+			await chores.splash_face()
 			ui.show_toast(_next_line("cabin_basin"))
 		"cabin_shelves":
 			AudioDirector.play_sfx("sfx/cloth_rustle_01", -12.0)
