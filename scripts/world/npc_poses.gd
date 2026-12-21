@@ -18,6 +18,8 @@ enum Anchor { TORSO, HIPS, BODY }
 
 ## Finger curl for a look's hand on `side` (0 relaxed, 1 a tight grip).
 static func grip(l: Dictionary, side: float) -> float:
+	if side < 0.0 and NpcLooks.has(l, "shotgun"):
+		return 0.7
 	match str(l["pose"]):
 		"stick":
 			return 1.0 if side > 0.0 else 0.25
@@ -87,6 +89,13 @@ static func arm_pose(pose: String, side: float, l: Dictionary, sk: Dictionary) -
 				at = Vector3(0.17, 0.92, -0.08)
 				pole = Vector3(0.4, 0.0, 1.0)
 				hand = Vector3(0.0, 0.0, 0.25)
+		"gun_cradle":
+			# The forearm folded up across the body with a broken-open
+			# shotgun lying in the crook of the elbow (cradled_gun).
+			at = Vector3(-0.09, 1.17, -0.17 * g - belly)
+			pole = Vector3(0.8, -1.0, 0.45)
+			twist = -0.25
+			hand = Vector3(0.1, 0.0, 0.4)
 		"crossed":
 			var top := side > 0.0
 			at = Vector3(-0.1 if top else -0.115, 1.205 if top else 1.19, -0.155 * g - belly * 0.6 - (0.012 if top else 0.0))
@@ -144,6 +153,8 @@ static func rest(l: Dictionary, sk: Dictionary) -> Dictionary:
 		var name := pose
 		if pose == "seated":
 			name = "seated_cradle" if side < 0.0 else "seated_prop"
+		elif side < 0.0 and NpcLooks.has(l, "shotgun"):
+			name = "gun_cradle"
 		arms.append(arm_pose(name, side, l, sk))
 	p["arms"] = arms
 	match str(l["name"]):
@@ -157,6 +168,9 @@ static func rest(l: Dictionary, sk: Dictionary) -> Dictionary:
 			p["foot_fwd_r"] = 0.06
 	if pose == "stick":
 		p["gesture_arm"] = 0
+	if NpcLooks.has(l, "shotgun"):
+		# Both hands are full: June talks with her face, not her hands.
+		p["gesture_arm"] = -1
 	p["fidget_arms"] = _fidget_arms(l, sk)
 	p["gesture"] = arm_pose("gesture", -1.0 if p["gesture_arm"] == 0 else 1.0, l, sk)
 	if pose == "seated":
@@ -332,3 +346,23 @@ static func stick(l: Dictionary, sk: Dictionary, hand_xf: Transform3D) -> ArrayM
 		return wood.lerp(Color("2e2218"), smoothstep(0.5, 0.85, n)), true)
 	m.ellipsoid(Transform3D(Basis.IDENTITY, inv * top), Vector3(0.022, 0.018, 0.022), wood.darkened(0.1), 4, 8)
 	return m.commit()
+
+
+## Where a cradled shotgun (PropsItems.shotgun_mesh, broken open) lies, in
+## Body space, from the left arm's resting elbow joint and wrist: the hinge
+## in the crook of the elbow, the stock running up along the forearm under
+## the hand, the barrels hanging down and out past the elbow toward the
+## ground, never at whoever June is facing.
+static func cradled_gun(l: Dictionary, sk: Dictionary, elbow_xf: Transform3D, wrist: Vector3) -> Transform3D:
+	var k := float(sk["s"])
+	var elbow := elbow_xf.origin
+	var along := (wrist - elbow).normalized()
+	# The stock rises a little more steeply than the forearm: it rests on the
+	# fingers, not the wrist.
+	var stock := (along + Vector3(0.0, 0.08, 0.0)).normalized()
+	var up := (Vector3.UP - stock * Vector3.UP.dot(stock)).normalized()
+	var basis := Basis(up.cross(stock).normalized(), up, stock)
+	var lift := (0.045 + 0.02 * float(l["girth"])) * k
+	var hinge := elbow + along * 0.03 * k + basis.y * lift
+	return Transform3D(basis, hinge)
+

@@ -1,7 +1,8 @@
 class_name PropsItems
 extends RefCounted
 ## Small hand-sized and furniture props: logbook, radio, cot, notebook, trail
-## camera, collars, the paw bag, paper, crate, shell, sign and lantern. Built
+## camera, collars, the paw bag, paper, crate, shell, sign and lantern, and
+## June's shotgun (in her hands, NpcFigure, or leaning by her door). Built
 ## for PropFactory; each faces -Z with its origin on the ground (or table top)
 ## under its center.
 
@@ -497,3 +498,102 @@ static func _lantern_mesh() -> ArrayMesh:
 	k.use(MeshKit.GLOW).lathe(MeshKit.xf(Vector3(0, 0.07, 0)), PackedVector2Array([Vector2(0.0, 0.0),
 		Vector2(0.05, 0.0), Vector2(0.058, 0.06), Vector2(0.05, 0.135), Vector2(0, 0.135)]), 14, Color("ffd890"))
 	return k.commit()
+
+
+# --- shotgun -----------------------------------------------------------------
+
+## How far a broken-open shotgun's barrels drop on the hinge, in degrees.
+const SHOTGUN_OPEN_DEG := 38.0
+const GUN_STEEL := Color("2a2b2e")
+const GUN_STEEL_WORN := Color("6e6c66")
+const GUN_WOOD := Color("6e4628")
+
+
+## June's shotgun leaning against a wall, butt on the floor: origin under
+## the butt, the wall on +Z.
+static func leaning_shotgun() -> Node3D:
+	var root := PropKit.root("leaning_shotgun")
+	# Stood on its butt plate, muzzle up, tipped back about 14 degrees.
+	var lean := Basis(Vector3.RIGHT, deg_to_rad(90.0 - 14.0))
+	var butt_toe := Vector3(0.0, -0.125, 0.47)
+	var xf := Transform3D(lean, Vector3.ZERO)
+	xf.origin = -(xf.basis * butt_toe)
+	PropKit.add_mesh(root, shotgun_mesh(false), "Shotgun", xf)
+	return root
+
+
+## A worn side-by-side coach gun with outside hammers: dark steel barrels and
+## action, a walnut fore-end and straight stock rubbed pale at the edges.
+## Origin at the hinge pin, barrels toward -Z, rib up (+Y); the butt is about
+## 0.47 m behind the pin. `open`: broken open, the barrels dropped
+## SHOTGUN_OPEN_DEG on the hinge and the empty chambers showing.
+static func shotgun_mesh(open: bool) -> ArrayMesh:
+	return PropKit.mesh("shotgun_open" if open else "shotgun", func() -> ArrayMesh:
+		var k := MeshKit.new(77)
+		_shotgun_stock(k)
+		var drop := Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(SHOTGUN_OPEN_DEG if open else 0.0)), Vector3.ZERO)
+		_shotgun_barrels(k, drop)
+		return k.commit())
+
+
+## The action, hammers, trigger guard and stock: everything that stays put
+## when the gun breaks open (shotgun_mesh frame).
+static func _shotgun_stock(k: MeshKit) -> void:
+	# Action body: the knuckle round the hinge pin, the flats the barrels lie
+	# on, the standing breech and the bar back to the stock.
+	k.cyl(MeshKit.xf(Vector3(-0.023, 0.0, 0.0), Vector3(0, 0, -90)), 0.011, 0.011, 0.046, 10, GUN_STEEL_WORN)
+	k.box_span(Transform3D.IDENTITY, Vector3(-0.023, -0.01, -0.004), Vector3(0.023, 0.006, 0.056), GUN_STEEL_WORN)
+	k.box_span(Transform3D.IDENTITY, Vector3(-0.023, -0.012, 0.056), Vector3(0.023, 0.046, 0.072), GUN_STEEL)
+	k.box_span(Transform3D.IDENTITY, Vector3(-0.02, -0.01, 0.072), Vector3(0.02, 0.04, 0.115), GUN_STEEL_WORN.darkened(0.25))
+	# Top lever and the tang running back over the wrist.
+	k.box(MeshKit.xf(Vector3(0.006, 0.05, 0.092), Vector3(0, -12, 0)), Vector3(0.012, 0.008, 0.05), GUN_STEEL)
+	k.box_span(Transform3D.IDENTITY, Vector3(-0.007, 0.038, 0.11), Vector3(0.007, 0.043, 0.16), GUN_STEEL)
+	# Outside hammers, one each side, eared spurs curling back.
+	for side: float in [-1.0, 1.0]:
+		var base := Vector3(side * 0.016, 0.036, 0.094)
+		k.cyl_between(base, base + Vector3(0, 0.03, -0.012), 0.006, 0.005, 6, GUN_STEEL)
+		k.cyl_between(base + Vector3(0, 0.03, -0.012), base + Vector3(0, 0.038, 0.01), 0.005, 0.004, 6, GUN_STEEL_WORN)
+	# Trigger guard and the two triggers.
+	var guard := PackedVector3Array()
+	for i in 9:
+		var a := PI * i / 8.0
+		guard.append(Vector3(0.0, -0.012 - sin(a) * 0.026, 0.1 + cos(a) * -0.034 + 0.034))
+	k.tube(guard, 0.003, 5, GUN_STEEL, false)
+	for z: float in [0.12, 0.138]:
+		k.cyl_between(Vector3(0, -0.01, z), Vector3(0, -0.03, z + 0.006), 0.0028, 0.0022, 5, GUN_STEEL_WORN)
+	# Straight English stock: narrow wrist, the comb dropping to the heel,
+	# a dark butt plate; the edges rubbed paler.
+	var side_t := Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0)), Vector3.ZERO)
+	var wrist := PackedVector2Array([Vector2(0.112, 0.04), Vector2(0.2, 0.032), Vector2(0.21, -0.03),
+		Vector2(0.16, -0.012), Vector2(0.112, -0.01)])
+	k.prism(side_t, wrist, 0.03, GUN_WOOD, GUN_WOOD.lightened(0.12))
+	var butt := PackedVector2Array([Vector2(0.195, 0.033), Vector2(0.462, 0.0), Vector2(0.468, -0.06),
+		Vector2(0.462, -0.125), Vector2(0.2, -0.032)])
+	k.prism(side_t, butt, 0.038, GUN_WOOD, GUN_WOOD.lightened(0.14))
+	k.prism(side_t * MeshKit.xf(Vector3(0.468, 0, 0)), PackedVector2Array([Vector2(-0.004, 0.002),
+		Vector2(0.008, 0.0), Vector2(0.014, -0.062), Vector2(0.008, -0.128), Vector2(-0.004, -0.126)]), 0.04, Color("1e1a16"))
+	# Wear: a pale patch on the comb where a cheek rests, a scrape on the toe.
+	k.box(MeshKit.xf(Vector3(0.0, 0.018, 0.3), Vector3(-7, 0, 0)), Vector3(0.039, 0.012, 0.09), GUN_WOOD.lightened(0.22))
+	k.box(MeshKit.xf(Vector3(0.0, -0.118, 0.43), Vector3(14, 0, 0)), Vector3(0.039, 0.01, 0.05), GUN_WOOD.lightened(0.2))
+
+
+## Two barrels side by side with a rib between them, open bores at both
+## ends, the bead and the walnut fore-end, placed by `drop` (the hinge).
+static func _shotgun_barrels(k: MeshKit, drop: Transform3D) -> void:
+	var breech := 0.056
+	var muzzle := -0.46
+	for side: float in [-1.0, 1.0]:
+		var axis := Vector3(side * 0.0118, 0.021, 0.0)
+		k.cyl_between(drop * (axis + Vector3(0, 0, breech)), drop * (axis + Vector3(0, 0, muzzle)), 0.0125, 0.0112, 12, GUN_STEEL)
+		k.cyl_between(drop * (axis + Vector3(0, 0, breech - 0.04)), drop * (axis + Vector3(0, 0, breech + 0.0005)), 0.0135, 0.0135, 12, GUN_STEEL_WORN)
+		for end: float in [muzzle - 0.0008, breech + 0.0008]:
+			var bore := drop * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(90.0)), axis + Vector3(0, 0, end - 0.0005))
+			k.cyl(bore, 0.0085, 0.0085, 0.001, 10, Color("0c0c0e"))
+	k.box_span(drop, Vector3(-0.004, 0.028, muzzle), Vector3(0.004, 0.036, breech - 0.004), GUN_STEEL.darkened(0.2))
+	k.box_span(drop, Vector3(-0.004, 0.006, muzzle + 0.04), Vector3(0.004, 0.012, breech - 0.05), GUN_STEEL.darkened(0.2))
+	k.blob(drop * MeshKit.xf(Vector3(0, 0.039, muzzle + 0.008)), Vector3(0.0025, 0.0025, 0.0025), Color("c8b890"), 0)
+	# Splinter fore-end under the barrels, its iron latch at the front.
+	var side_t := Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0)), Vector3.ZERO)
+	k.prism(drop * side_t, PackedVector2Array([Vector2(-0.215, 0.012), Vector2(-0.012, 0.012), Vector2(-0.004, -0.008),
+		Vector2(-0.04, -0.016), Vector2(-0.205, -0.008)]), 0.036, GUN_WOOD.darkened(0.05), GUN_WOOD.lightened(0.1))
+	k.box(drop * MeshKit.xf(Vector3(0, -0.012, -0.18)), Vector3(0.012, 0.006, 0.03), GUN_STEEL_WORN)

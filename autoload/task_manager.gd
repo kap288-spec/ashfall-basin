@@ -6,6 +6,12 @@ extends Node
 ## The world reports what happens through notify() ("interact", "talk",
 ## "photo", "collect", "survive", "minigame") and update_position(); flags,
 ## dialogue endings, the clock and telemetry bearings are watched directly.
+##
+## A task with an "after" list only starts once those tasks are done (the
+## night after the day's work). And the clock waits for the story: it stops
+## at the hour of an "hour" step that isn't live yet, or of a step's cut to a
+## time ({"time": h}) that hasn't happened, so dusk can't come before Cal has
+## done what leads to it (TimeOfDay.stop_hour).
 
 signal day_started(day: int)
 signal tasks_changed
@@ -21,6 +27,8 @@ const DEFAULT_REACH_RADIUS := 6.0
 const DEFAULT_LOCATE_RADIUS := 40.0
 ## Telemetry bearings only count when taken from spots this far apart.
 const BEARING_SPACING := 40.0
+## Hours the clock may sit past a hold and still count as held there.
+const CLOCK_SLACK := 0.001
 
 var day_data: Dictionary = {}
 ## Task id -> index of its current step (== step count when done).
@@ -65,6 +73,18 @@ func is_task_done(task: Dictionary) -> bool:
 	return int(progress.get(task.get("id", ""), 0)) >= (task.get("steps", []) as Array).size()
 
 
+## Whether a task has begun: every task named in its "after" list is done.
+## Until then none of its steps is live.
+func is_task_open(task: Dictionary) -> bool:
+	var after: Variant = task.get("after", [])
+	if not after is Array:
+		return true
+	for other: Dictionary in tasks():
+		if str(other.get("id", "")) in after and not is_task_done(other):
+			return false
+	return true
+
+
 func all_done() -> bool:
 	for task: Dictionary in tasks():
 		if not is_task_done(task):
@@ -76,7 +96,7 @@ func all_done() -> bool:
 func current_steps() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for task: Dictionary in tasks():
-		if is_task_done(task):
+		if is_task_done(task) or not is_task_open(task):
 			continue
 		var step: Dictionary = task["steps"][int(progress[task["id"]])]
 		result.append({"task": task, "step": step, "text": step.get("text", task.get("text", ""))})
@@ -98,7 +118,9 @@ func next_objective() -> String:
 ## Reports something Cal did. True if it advanced a task, fired an event or
 ## ended the day.
 func notify(type: String, info: Dictionary) -> bool:
-	return _fire_matching(func(trigger: Dictionary) -> bool: return _matches(trigger, type, info))
+	var mattered := _fire_matching(func(trigger: Dictionary) -> bool: return _matches(trigger, type, info))
+	_update_clock_limit()
+	return mattered
 
 
 func update_position(position: Vector3) -> void:
@@ -120,9 +142,44 @@ func _on_time_changed(hour: float) -> void:
 ## Triggers that depend on state, not a single happening: reach, locate,
 ## flag, telemetry, hour.
 func _check_state() -> void:
-	if day_data.is_empty():
-		return
-	_fire_matching(_state_holds)
+	if not day_data.is_empty():
+		_fire_matching(_state_holds)
+	_update_clock_limit()
+
+
+## The latest point on `clock` the clock may run to by itself, or INF: the
+## earliest hour that a step still to come needs to come first, that is the
+## hour of an "hour" step that isn't live yet and the hour of a step's cut to
+## a time ({"time": h}) until that step is done.
+func clock_limit() -> float:
+	if day_data.is_empty() or day_over:
+		return INF
+	var limit := INF
+	for task: Dictionary in tasks():
+		var steps: Array = task.get("steps", [])
+		var open := is_task_open(task)
+		var at := int(progress.get(task.get("id", ""), 0))
+		for i in range(at, steps.size()):
+			var step: Dictionary = steps[i]
+			var trigger: Dictionary = step.get("trigger", {})
+			if trigger.get("type", "") == "hour" and (i > at or not open):
+				limit = minf(limit, _day_hour(float(trigger.get("hour", 0.0))))
+			for effect: Variant in step.get("effects", []):
+				if effect is Dictionary and (effect as Dictionary).has("time"):
+					limit = minf(limit, _day_hour(float(effect["time"])))
+	# Already past it (a jump, an old save): there is nothing to hold back.
+	return limit if limit + CLOCK_SLACK >= clock else INF
+
+
+## An hour of the day as a point on `clock`: hours before the day's first
+## hour are the next morning's.
+func _day_hour(hour: float) -> float:
+	return hour + 24.0 if hour < float(day_data.get("start_hour", 0.0)) - 0.01 else hour
+
+
+func _update_clock_limit() -> void:
+	var limit := clock_limit()
+	TimeOfDay.stop_hour = -1.0 if limit == INF else fposmod(limit, 24.0)
 
 
 func _state_holds(trigger: Dictionary) -> bool:
@@ -146,10 +203,7 @@ func _state_holds(trigger: Dictionary) -> bool:
 		"telemetry":
 			return Notebook.spread_bearings(str(trigger.get("collar", "")), BEARING_SPACING) >= int(trigger.get("bearings", 2))
 		"hour":
-			var h := float(trigger.get("hour", 0.0))
-			if h < float(day_data.get("start_hour", 0.0)) - 0.01:
-				h += 24.0
-			return clock >= h
+			return clock >= _day_hour(float(trigger.get("hour", 0.0)))
 	return false
 
 
@@ -183,7 +237,7 @@ func _fire_matching(test: Callable) -> bool:
 		changed = false
 		guard += 1
 		for task: Dictionary in tasks():
-			if is_task_done(task):
+			if is_task_done(task) or not is_task_open(task):
 				continue
 			var index := int(progress[task["id"]])
 			var step: Dictionary = task["steps"][index]
@@ -217,7 +271,9 @@ func _fire_matching(test: Callable) -> bool:
 			GameState.apply(end.get("effects", []))
 			day_end_requested.emit()
 			return true
-		elif end.get("trigger", {}).get("type", "") != "reach":
+		elif not any and end.get("trigger", {}).get("type", "") != "reach":
+			# Only when nothing else came of it: turning in for the night
+			# with the bed is not a try at ending the day.
 			end_blocked.emit("Not yet: " + next_objective())
 			return true
 	return any
@@ -253,3 +309,4 @@ func from_dict(data: Dictionary) -> void:
 	clock = float(data.get("clock", day_data.get("start_hour", 8.0)))
 	_last_hour = -1.0
 	tasks_changed.emit()
+	_update_clock_limit()

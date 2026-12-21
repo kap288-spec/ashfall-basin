@@ -39,7 +39,7 @@ var _view_tween: Tween
 var camera: Camera3D
 var interactor: Interactor
 var hands: Hands
-## Cal's arms in view, for the cabin's basin and stove.
+## Cal's arms in view, for the cabin's basin and stove and for howling.
 var arms: FirstPersonArms
 var chores: CabinChores
 var system_text: Dictionary = {}
@@ -82,6 +82,7 @@ func _ready() -> void:
 	camera.add_child(arms)
 	arms.started.connect(func(_clip: StringName) -> void: hands.set_stowed(true))
 	arms.finished.connect(func(_clip: StringName) -> void: hands.set_stowed(false))
+	hands.arms = arms
 	chores = CabinChores.new()
 	chores.name = "CabinChores"
 	chores.builder = builder
@@ -747,7 +748,7 @@ func _live_minigame() -> String:
 
 
 func _check_minigame_step() -> void:
-	if _live_minigame() == "" or _minigame_running or DialogueRunner.is_running():
+	if _live_minigame() == "" or _minigame_running or DialogueRunner.is_busy():
 		return
 	if GameState.has_item("first_aid_kit"):
 		hands.select_item("first_aid_kit")
@@ -821,7 +822,7 @@ func _debug_complete_step() -> void:
 			TaskManager.notify(str(end.get("type", "interact")), {"target": end.get("target", "")})
 		return
 	for task: Dictionary in TaskManager.tasks():
-		if TaskManager.is_task_done(task):
+		if TaskManager.is_task_done(task) or not TaskManager.is_task_open(task):
 			continue
 		var index := int(TaskManager.progress[task["id"]])
 		var step: Dictionary = task["steps"][index]

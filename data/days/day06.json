@@ -172,6 +172,9 @@
     {
       "id": "home",
       "text": "Get back to the cabin",
+      "after": [
+        "drill"
+      ],
       "steps": [
         {
           "text": "Walk back to the cabin",
@@ -186,6 +189,9 @@
     {
       "id": "night",
       "text": "Respond to the emergency",
+      "after": [
+        "home"
+      ],
       "steps": [
         {
           "text": "Turn in for the night",

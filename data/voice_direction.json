@@ -16,7 +16,7 @@
       "n03": {"intensity": 0.55, "pace": "normal", "style": "soft", "say": "[chuckle] Flatterer. I'm glad too.", "note": "touched, laughing it off"},
       "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "a beat too light"},
       "n05": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "gentle"},
-      "n06": {"intensity": 0.55, "pace": "normal", "style": "normal", "say": "Good. Tomorrow's the fun part: you find A F two with an antenna and three ridges.", "note": "enthusiastic"},
+      "n06": {"intensity": 0.55, "pace": "normal", "style": "normal", "say": "Good. Tomorrow's the fun part: you find a wolf called A F two with an antenna and three ridges.", "note": "enthusiastic"},
       "n07": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "deadpan joke"},
       "n08": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "casual check"}
     },

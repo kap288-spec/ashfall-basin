@@ -66,10 +66,13 @@ func _check_day(day: int) -> void:
 	var desk := Content.standing_logbook()
 	if not desk.is_empty() and not spawn_ids.has(desk["id"]):
 		spawn_ids[desk["id"]] = desk
+	var earlier_tasks: Array[String] = []
 	for task: Dictionary in data.get("tasks", []):
 		var tw := "%s.task %s" % [where, task.get("id", "?")]
 		if (task.get("steps", []) as Array).is_empty():
 			errors.append(tw + ": no steps")
+		_check_after(task, tw, earlier_tasks)
+		earlier_tasks.append(str(task.get("id", "")))
 		for step: Dictionary in task.get("steps", []):
 			_check_trigger(step.get("trigger", {}), tw, spawn_ids)
 			_check_effects(step.get("effects", []), tw)
@@ -89,6 +92,20 @@ func _check_day(day: int) -> void:
 		_check_trigger(end.get("trigger", {}), where + ".end", spawn_ids)
 		_check_effects(end.get("effects", []), where + ".end")
 		_check_markers(end, where + ".end")
+
+
+## A task's optional "after": ids of tasks listed before it, which must be
+## done before it starts.
+func _check_after(task: Dictionary, where: String, earlier: Array[String]) -> void:
+	if not task.has("after"):
+		return
+	var after: Variant = task["after"]
+	if not after is Array:
+		errors.append(where + ": \"after\" must be a list of task ids")
+		return
+	for id: Variant in after:
+		if str(id) not in earlier:
+			errors.append("%s: \"after\" names '%s', which is not a task listed before it" % [where, id])
 
 
 ## A step's (or the end's) optional "markers": a list of place ids.

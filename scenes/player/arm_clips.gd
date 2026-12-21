@@ -17,7 +17,8 @@ extends RefCounted
 ## - "hold": true to ease to a stop on this key (the first and last always do).
 ## Cues are [time, name, sound, volume dB, pitch]; FirstPersonArms acts on
 ## "dip", "scoop", "splash", "drip" (water), "grab" (takes "log" into the
-## right hand) and "release" (lobs it onto "into"), and emits every cue.
+## right hand) and "release" (lobs it onto "into"), and emits every cue
+## (Hands makes the howl's noise at "howl").
 
 const DOWN := Vector3(0.23, -0.56, 0.02)
 const PALM_DOWN := Vector3(0, -1, 0)
@@ -102,6 +103,81 @@ const TOSS_WOOD := {
 }
 
 
+## Cal's howl (Hands, H): the sound, how loud and at what pitch it plays.
+const HOWL_SOUND := "animals/wolf_howl_02"
+const HOWL_VOLUME := -10.0
+const HOWL_PITCH := 0.82
+## When the hands reach the mouth and the howl starts ("howl" cue).
+const HOWL_AT := 0.55
+## Hands cupped round the mouth: wrists low beside the jaw, palms facing
+## each other and tipped up a little, fingers together, pointing forward and
+## curved in round the mouth with a gap between the tips for the howl, thumbs
+## on top meeting under the nose. Pushed a little forward of a real mouth so
+## they show at the bottom of the view, above the hotbar. Then drawn in a
+## touch as it swells.
+const CUPPED := {"at": Vector3(0.075, -0.155, -0.105), "aim": [Vector3(-0.02, 0.4, -1), Vector3(-1, 0.1, -0.3)],
+	"grip": Vector3(0.3, -0.8, 0.6)}
+const CUPPED_TIGHT := {"at": Vector3(0.073, -0.152, -0.105), "aim": [Vector3(-0.025, 0.42, -1), Vector3(-1, 0.1, -0.28)],
+	"grip": Vector3(0.32, -0.88, 0.62)}
+
+
+## Howling: both hands come up and cup round the mouth, the head tips back
+## toward the sky, and Cal holds it as long as the howl lasts, then lowers
+## their hands and looks back where they were. No targets: the view is keyed
+## in the frame of the camera as it was ("cam" keys), so it plays anywhere.
+## `pitch_deg` is how far above the horizon Cal looks as it starts (below is
+## negative), `seconds` how long the howl is (0: the sound's own length).
+static func howl(pitch_deg: float = 0.0, seconds: float = 0.0) -> Dictionary:
+	if seconds <= 0.0:
+		seconds = howl_seconds()
+	var tilt := howl_tilt(pitch_deg)
+	# The head tips back about the neck: the eyes rise and move back a little.
+	var back := Vector3(0.0, 0.02, 0.04) * minf(tilt / 30.0, 1.6)
+	var up := Vector3(tilt, 0.0, 0.0)
+	# The hands come down as the howl tails off.
+	var lower := HOWL_AT + maxf(seconds - 0.2, 0.6)
+	var length := lower + 0.85
+	var swell := HOWL_AT + (lower - HOWL_AT) * 0.55
+	return {
+		"length": length,
+		"keys": [
+			{"t": 0.0, "blend": 0.0, "cam": [Vector3.ZERO, Vector3.ZERO],
+				"both": {"at": DOWN, "aim": [Vector3(0, 0.3, -1), PALM_DOWN], "grip": Vector3(0.25, 0, 0.3)}},
+			{"t": 0.12, "hold": true, "blend": 1.0},
+			{"t": 0.3, "both": {"at": Vector3(0.15, -0.33, -0.08), "aim": [Vector3(-0.1, 0.8, -0.6), Vector3(-0.8, -0.2, 0.2)],
+				"grip": Vector3(0.3, -0.3, 0.3)}},
+			{"t": 0.35, "hold": true, "cam": [Vector3.ZERO, Vector3.ZERO]},
+			{"t": HOWL_AT, "hold": true, "both": CUPPED},
+			{"t": HOWL_AT + 0.8, "hold": true, "cam": [back, up]},
+			{"t": swell, "both": CUPPED_TIGHT, "cam": [back * 1.1, up + Vector3(3.0, 0.0, 0.8)]},
+			{"t": lower, "hold": true, "both": CUPPED_TIGHT, "cam": [back, up + Vector3(2.0, 0.0, 0.3)]},
+			{"t": lower + 0.3, "both": {"at": Vector3(0.16, -0.34, -0.06), "aim": [Vector3(0, -0.2, -1), Vector3(-0.7, -0.6, 0)],
+				"grip": Vector3(0.25, 0.1, 0.3)}},
+			{"t": lower + 0.62, "both": {"at": DOWN, "aim": [Vector3(0, -0.5, -1), Vector3(-1, 0, 0)], "grip": Vector3(0.25, 0.1, 0.3)}},
+			{"t": length - 0.12, "hold": true, "blend": 1.0, "cam": [Vector3.ZERO, Vector3.ZERO]},
+			{"t": length, "blend": 0.0, "cam": [Vector3.ZERO, Vector3.ZERO]},
+		],
+		"cues": [
+			[HOWL_AT, "howl", HOWL_SOUND, HOWL_VOLUME, HOWL_PITCH],
+		],
+	}
+
+
+## How long the howl sounds at its pitch (seconds).
+static func howl_seconds() -> float:
+	var path := "res://audio/%s.ogg" % HOWL_SOUND
+	var stream := load(path) as AudioStream if ResourceLoader.exists(path) else null
+	return stream.get_length() / HOWL_PITCH if stream else 4.6
+
+
+## How far the head tips back to howl from a view `pitch_deg` above the
+## horizon: about 30°, more from a look at the ground so the howl still goes
+## up at the sky, never past 80° up.
+static func howl_tilt(pitch_deg: float) -> float:
+	var tilt := clampf(maxf(28.0, 18.0 - pitch_deg), 0.0, 55.0)
+	return clampf(minf(tilt, 80.0 - pitch_deg), 0.0, 55.0)
+
+
 ## A clip by name ({} if there is none).
 static func get_clip(clip_name: StringName) -> Dictionary:
 	match clip_name:
@@ -109,4 +185,6 @@ static func get_clip(clip_name: StringName) -> Dictionary:
 			return SPLASH_FACE
 		&"toss_wood":
 			return TOSS_WOOD
+		&"howl":
+			return howl()
 	return {}

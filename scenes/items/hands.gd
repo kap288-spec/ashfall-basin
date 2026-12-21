@@ -30,6 +30,15 @@ var _had: Array[String] = []
 ## Set while Cal's hands are busy with something else: what they carry is
 ## put out of view.
 var _stowed: bool = false
+## Cal's arms in view (FirstPersonArms): howling cups the hands round the
+## mouth and tips the head back. Without them the howl is only heard.
+var arms: FirstPersonArms:
+	set(value):
+		if arms and arms.cue.is_connected(_on_arms_cue):
+			arms.cue.disconnect(_on_arms_cue)
+		arms = value
+		if arms:
+			arms.cue.connect(_on_arms_cue)
 
 
 func setup(p_ui: GameUI, p_player: Player, p_camera: Camera3D) -> void:
@@ -56,6 +65,16 @@ func setup(p_ui: GameUI, p_player: Player, p_camera: Camera3D) -> void:
 	_headlamp.visible = false
 	camera.add_child(_headlamp)
 	_headlamp.position = Vector3(0.0, 0.08, 0.0)
+	# The beam's spill: short enough to light only Cal's own hands up close
+	# (cupped to howl, say), not the ground.
+	var spill := OmniLight3D.new()
+	spill.name = "Spill"
+	spill.light_color = _headlamp.light_color
+	spill.light_energy = 0.28
+	spill.omni_range = 0.75
+	spill.omni_attenuation = 1.4
+	_headlamp.add_child(spill)
+	spill.position = Vector3(0.0, -0.06, -0.1)
 	GameState.items_changed.connect(_refresh)
 	_refresh()
 
@@ -249,12 +268,29 @@ func shout() -> void:
 	make_noise(camera.global_position, 0.6, &"shout", 70.0)
 
 
+## Cal cups their hands round their mouth and howls up at the sky (the
+## "howl" clip of ArmClips). Animals hear it, and WorldEvents counts it as
+## howling back, when the howl itself starts (the clip's "howl" cue).
 func howl() -> void:
-	if _shout_cooldown > 0.0:
+	if _shout_cooldown > 0.0 or (arms and arms.is_playing()):
 		return
 	_shout_cooldown = 4.0
-	AudioDirector.play_sfx("animals/wolf_howl_02", -10.0, 0.82)
+	photo.set_raised(false)
 	ui.show_toast("You cup your hands and howl.")
+	if arms == null:
+		AudioDirector.play_sfx(ArmClips.HOWL_SOUND, ArmClips.HOWL_VOLUME, ArmClips.HOWL_PITCH)
+		_howl_heard()
+		return
+	var pitch := rad_to_deg(asin(clampf(-camera.global_basis.z.y, -1.0, 1.0)))
+	arms.play_clip(&"howl", ArmClips.howl(pitch))
+
+
+func _on_arms_cue(cue_name: StringName) -> void:
+	if cue_name == &"howl":
+		_howl_heard()
+
+
+func _howl_heard() -> void:
 	make_noise(camera.global_position, 0.7, &"howl", 2200.0)
 
 

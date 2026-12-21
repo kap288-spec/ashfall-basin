@@ -1,27 +1,27 @@
 {
  "day01_arrive/n01": {
-  "hash": "56b1206885ca26d3",
+  "hash": "6d9bdcaf16365325",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.927
+  "sim": 0.934
  },
  "day01_arrive/n02": {
-  "hash": "d2f3c7939286b714",
+  "hash": "94dd8722d4c90059",
   "engine": "chatterbox",
-  "wer": 0.333,
-  "sim": 0.954
+  "wer": 0.0,
+  "sim": 0.943
  },
  "day01_arrive/n03": {
-  "hash": "563cb8750d0c9659",
+  "hash": "d1478376e1232731",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.936
+  "sim": 0.946
  },
  "day01_cabin/n01": {
-  "hash": "404a215162c5853d",
+  "hash": "ee35333de469c6e8",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.94
+  "sim": 0.942
  },
  "day01_cabin/n02": {
   "hash": "78153af51f5d177b",
@@ -30,16 +30,16 @@
   "sim": 0.939
  },
  "day01_evening/n01": {
-  "hash": "f3c8a35722cc617b",
+  "hash": "2ae40748042a2645",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.791
+  "sim": 0.853
  },
  "day01_evening/n02": {
-  "hash": "0c173e3dbc7b7a86",
+  "hash": "5440cf657daf0263",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.775
+  "sim": 0.85
  },
  "day01_evening/n03": {
   "hash": "e35cefce2da54628",
@@ -48,148 +48,148 @@
   "sim": 0.889
  },
  "day01_evening/n04": {
-  "hash": "071e22c6e1547eff",
+  "hash": "a3e771d92628999d",
   "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.901
+  "wer": 0.143,
+  "sim": 0.906
  },
  "day01_evening/n05": {
-  "hash": "7b42a6f6dda12e3f",
+  "hash": "9dc58ede3f1562a7",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.892
+  "sim": 0.758
  },
  "day01_evening/n06": {
-  "hash": "826ea4d383e1871c",
+  "hash": "6893f6814998ca21",
   "engine": "chatterbox",
-  "wer": 0.188,
-  "sim": 0.933
+  "wer": 0.0,
+  "sim": 0.958
  },
  "day01_evening/n07": {
-  "hash": "3b6f86c3cdcf4ba1",
+  "hash": "170f73f0408b248e",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.933
+  "sim": 0.931
  },
  "day01_evening/n08": {
-  "hash": "90513b0c65087b90",
+  "hash": "6ea559d757de2b75",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.713
+  "sim": 0.648
  },
  "day01_june/n01": {
-  "hash": "ae44a670d7903e5c",
+  "hash": "6d3ccbc1b577428a",
   "engine": "chatterbox",
-  "wer": 0.067,
-  "sim": 0.934
+  "wer": 0.0,
+  "sim": 0.941
  },
  "day01_june/n03": {
-  "hash": "12a67f1514f9d039",
+  "hash": "e111a6d0de509b66",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.891
+  "sim": 0.896
  },
  "day01_june/n04": {
-  "hash": "5a45c3518253d3b3",
+  "hash": "712ccc1c1bc26222",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.878
+  "sim": 0.906
  },
  "day01_june/n05": {
-  "hash": "18d13be1488c702a",
+  "hash": "dd91231eb2dbe192",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.912
+  "sim": 0.931
  },
  "day01_june/n06": {
-  "hash": "4c07968da69bd744",
+  "hash": "4f91a6960f0619c4",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.884
+  "sim": 0.921
  },
  "day01_june/n07": {
-  "hash": "f08f13f8afeeb6ec",
+  "hash": "3ea9174c27e4b52b",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.911
+  "sim": 0.93
  },
  "day01_june/n08": {
-  "hash": "3440012df15aa365",
+  "hash": "5a9ac8442ba5abc4",
   "engine": "chatterbox",
   "wer": 0.0,
   "sim": 0.954
  },
  "day01_june/n09": {
-  "hash": "6237646630091543",
+  "hash": "cea4e7a4b3c2eea1",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.848
+  "sim": 0.857
  },
  "day01_june/n10": {
-  "hash": "cb223b8dae6abe48",
+  "hash": "1a199a4ccd07db3c",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.949
+  "sim": 0.916
  },
  "day01_june/n11": {
-  "hash": "9373601e9fcc1c47",
+  "hash": "ce6282820ac1dceb",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.903
+  "sim": 0.911
  },
  "day01_june/n12": {
-  "hash": "cb27268d476bc829",
+  "hash": "2400eb254668b61f",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.942
+  "sim": 0.928
  },
  "day01_june/n13": {
-  "hash": "c52ce22744259183",
+  "hash": "7764be339c98a9b5",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.961
+ },
+ "day01_june/n14": {
+  "hash": "227c46444e1690f0",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.939
+ },
+ "day01_june/n15": {
+  "hash": "082ae05317f15051",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.925
+ },
+ "day01_logbook/n01": {
+  "hash": "9ae2fdf001e046d9",
   "engine": "chatterbox",
   "wer": 0.0,
   "sim": 0.933
  },
- "day01_june/n14": {
-  "hash": "52d83da90e92134a",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.941
- },
- "day01_june/n15": {
-  "hash": "fe4fd0b82e09c23b",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.918
- },
- "day01_logbook/n01": {
-  "hash": "267b4cac1fe95835",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.952
- },
  "day01_logbook/n02": {
-  "hash": "9ddbbbdb9ebef4e1",
+  "hash": "a323e65b88dfe668",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.943
+  "sim": 0.908
  },
  "day01_logbook/n03": {
-  "hash": "31ff4d5874def80a",
+  "hash": "cd4eb940b7740686",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.92
+  "sim": 0.913
  },
  "day01_radio/n01": {
-  "hash": "74761ed8f81fdd3a",
+  "hash": "1bff92f79c9da382",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.932
+  "sim": 0.929
  },
  "day01_radio/n02": {
-  "hash": "ee23a5e33668e7e9",
+  "hash": "c53f736390cf925d",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.937
+  "sim": 0.942
  },
  "day01_radio/n03": {
   "hash": "e2d13bd3e30cf5c8",
@@ -198,106 +198,106 @@
   "sim": 0.898
  },
  "day01_radio/n04": {
-  "hash": "960c03afbde226e9",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.952
- },
- "day01_radio/n05": {
-  "hash": "47c5ba8323549caa",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.855
- },
- "day01_radio/n06": {
-  "hash": "a1e3798f078263e5",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.812
- },
- "day01_radio/n07": {
-  "hash": "91a906056391a8db",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.928
- },
- "day01_radio/n08": {
-  "hash": "539e164416cf0deb",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.948
- },
- "day01_radio/n09": {
-  "hash": "4c528a18e0dcbe51",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.899
- },
- "day01_radio/n10": {
-  "hash": "9afea81c020763f4",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.808
- },
- "day01_radio/n11": {
-  "hash": "fba90807486ad80b",
+  "hash": "c2b4bc88b1ae34bf",
   "engine": "chatterbox",
   "wer": 0.0,
   "sim": 0.946
  },
- "day01_radio/n12": {
-  "hash": "6f8b10d2306ca395",
+ "day01_radio/n05": {
+  "hash": "5f7b1e1449fff6b3",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.898
+  "sim": 0.738
+ },
+ "day01_radio/n06": {
+  "hash": "702ee646c0a64453",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.887
+ },
+ "day01_radio/n07": {
+  "hash": "2d05cd92e3a1a0b5",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.859
+ },
+ "day01_radio/n08": {
+  "hash": "1c3cb1eabe03de2a",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.923
+ },
+ "day01_radio/n09": {
+  "hash": "a9b87602d17b2ff6",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.903
+ },
+ "day01_radio/n10": {
+  "hash": "2af4fe22144947c3",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.802
+ },
+ "day01_radio/n11": {
+  "hash": "73e1dc8c48810e23",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.951
+ },
+ "day01_radio/n12": {
+  "hash": "cbe573cad4fbc8fd",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.889
  },
  "day01_radio/n13": {
-  "hash": "17dd63829719565e",
+  "hash": "6c76a4a242f7fdc7",
   "engine": "chatterbox",
-  "wer": 0.2,
-  "sim": 0.832
+  "wer": 0.133,
+  "sim": 0.914
  },
  "day02_cross/n01": {
-  "hash": "5e49fd00cec3d95a",
+  "hash": "87c8cf9266301606",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.95
+  "sim": 0.943
  },
  "day02_cross/n02": {
-  "hash": "ad389b0bf368e124",
+  "hash": "6efbd900df6e5b9a",
   "engine": "chatterbox",
   "wer": 0.143,
-  "sim": 0.945
+  "sim": 0.931
  },
  "day02_dusk/n01": {
-  "hash": "b0a52f4546b3272d",
+  "hash": "4812a80700d4fc8f",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.788
+  "sim": 0.678
  },
  "day02_dusk/n02": {
-  "hash": "6b8f6c329425e23e",
+  "hash": "66c410f284e9f536",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.929
+  "sim": 0.896
  },
  "day02_dusk/n03": {
-  "hash": "f590aa12d77d8cd7",
+  "hash": "73bcc560285092b3",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.904
+  "sim": 0.859
  },
  "day02_dusk/n04": {
-  "hash": "8790a97bc0569362",
+  "hash": "3b8d08a97dc54934",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.807
+  "sim": 0.851
  },
  "day02_dusk/n05": {
-  "hash": "a9f7112b188a8c4e",
+  "hash": "20f5523cf137cf3e",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.892
+  "sim": 0.874
  },
  "day02_dusk/n06": {
   "hash": "1ec298125507a683",
@@ -312,160 +312,164 @@
   "sim": 0.866
  },
  "day02_howl/n02": {
-  "hash": "b03f0ae431079a05",
+  "hash": "bca54aafbf243203",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.937
+  "sim": 0.946
  },
  "day02_howl/n03": {
-  "hash": "fece9de93f512039",
+  "hash": "7b4dbb61b37892d9",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.865
+  "sim": 0.857
  },
  "day02_howl/n04": {
-  "hash": "313784f96daafa80",
+  "hash": "58f8413ce0bc97ea",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.925
+  "sim": 0.914
  },
  "day02_morning/n01": {
-  "hash": "cbb096b01e46c137",
+  "hash": "d3ef7a420dc059e7",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.886
+  "sim": 0.9
  },
  "day02_morning/n02": {
-  "hash": "e5d5d3694f6d033c",
+  "hash": "3acd5ad0146b9dfe",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.911
+  "sim": 0.82
  },
  "day02_morning/n03": {
-  "hash": "ad02cccb9996691c",
+  "hash": "2659d0d3fae98444",
   "engine": "chatterbox",
-  "wer": 0.056,
-  "sim": 0.947
+  "wer": 0.0,
+  "sim": 0.92
  },
  "day02_morning/n04": {
-  "hash": "850e7f47c7888ca9",
+  "hash": "0fe10b67ddb31660",
   "engine": "chatterbox",
-  "wer": 0.067,
-  "sim": 0.926
+  "wer": 0.0,
+  "sim": 0.93
  },
  "day02_morning/n05": {
-  "hash": "78d5636c055d0108",
+  "hash": "4c2ef818cee1b814",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.896
+  "sim": 0.924
  },
  "day02_morning/n06": {
-  "hash": "fff30ca9655d1e03",
+  "hash": "5307620a82942438",
   "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.911
+  "wer": 0.2,
+  "sim": 0.899
  },
  "day02_morning/n07": {
-  "hash": "ae2d917dff548537",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.896
- },
- "day02_morning/n08": {
-  "hash": "75cddcb3e551c1d2",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.784
- },
- "day02_morning/n09": {
-  "hash": "e010bc6410cdc56a",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.914
- },
- "day02_morning/n10": {
-  "hash": "6d8076db12f99fc9",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.938
- },
- "day02_morning/n11": {
-  "hash": "702d27e18fe0caaf",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.945
- },
- "day02_morning/n12": {
-  "hash": "75d8b89edebf76bf",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.914
- },
- "day02_morning/n13": {
-  "hash": "9904a4acd3f36ab1",
+  "hash": "b6ed91337c369859",
   "engine": "chatterbox",
   "wer": 0.0,
   "sim": 0.925
  },
- "day02_morning/n14": {
-  "hash": "479a856f0efd0a9c",
+ "day02_morning/n08": {
+  "hash": "3a6f659ad23c329b",
   "engine": "chatterbox",
-  "wer": 0.0,
+  "wer": 0.111,
   "sim": 0.896
  },
- "day02_night/n01": {
-  "hash": "a62b3894cbd1de43",
+ "day02_morning/n09": {
+  "hash": "2ca27385ac693066",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.938
+  "sim": 0.92
+ },
+ "day02_morning/n10": {
+  "hash": "a2affaeaf08fb0d4",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.922
+ },
+ "day02_morning/n11": {
+  "hash": "692dbaf2a0e9e0b5",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.917
+ },
+ "day02_morning/n12": {
+  "hash": "ffce701e7559985d",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.902
+ },
+ "day02_morning/n13": {
+  "hash": "41a4cbd41e2d16f6",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.934
+ },
+ "day02_morning/n14": {
+  "hash": "bfadab137944447d",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.88
+ },
+ "day02_night/n01": {
+  "hash": "abb652bf3da6bbac",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.907
  },
  "day02_night/n02": {
-  "hash": "c21c1799327c8012",
+  "hash": "c696019b577c11ce",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.95
+  "sim": 0.94
  },
  "day02_night/n03": {
-  "hash": "73a1c4f99d88af4d",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.908
- },
- "day02_night/n04": {
-  "hash": "1e8823c175993bfe",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.799
- },
- "day02_night/n05": {
-  "hash": "de0c1a1664909aed",
-  "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.905
- },
- "day02_night/n06": {
-  "hash": "5b3366415362985a",
+  "hash": "d29e5a4cac924136",
   "engine": "chatterbox",
   "wer": 0.0,
   "sim": 0.87
  },
- "day02_night/n07": {
-  "hash": "e440fb864ebecb69",
+ "day02_night/n04": {
+  "hash": "76de6876c09a8f4e",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.908
+  "sim": 0.818
+ },
+ "day02_night/n05": {
+  "hash": "11cfad1a031cfc66",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.921
+ },
+ "day02_night/n06": {
+  "hash": "ff37040442031df1",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.864,
+  "accent": 0.0
+ },
+ "day02_night/n07": {
+  "hash": "9d6f50f21df5b200",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.907,
+  "accent": 0.0
  },
  "day02_night/n08": {
-  "hash": "21fdcc6e3564f59e",
+  "hash": "5a64367d1f861d29",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.897
+  "sim": 0.898,
+  "accent": 0.0
  },
  "day02_raid/n01": {
-  "hash": "3e7dca3bde72f2cb",
+  "hash": "0ce042fca89be0f3",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.897
+  "sim": 0.892,
+  "accent": 0.0
  },
  "day02_raid/n02": {
   "hash": "5d8c3b3a1f36af44",
@@ -474,16 +478,18 @@
   "sim": 0.867
  },
  "day02_raid/n03": {
-  "hash": "34b5837784b6075b",
+  "hash": "2ed6f43c262180ec",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.865
+  "sim": 0.884,
+  "accent": 0.0
  },
  "day02_raid/n04": {
-  "hash": "46edee1b8d43d5d8",
+  "hash": "a50fa3ef0d9be1ed",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.843
+  "sim": 0.859,
+  "accent": 0.0
  },
  "day02_raid/n05": {
   "hash": "d7e711cc4ffe2ac8",
@@ -504,82 +510,95 @@
   "sim": 0.933
  },
  "day02_watcher/n01": {
-  "hash": "4d84cc97ad0f65a5",
+  "hash": "3108d5a1f5b2ea55",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.914
+  "sim": 0.895,
+  "accent": 0.0
  },
  "day02_watcher/n02": {
-  "hash": "564015a96a55c5a0",
+  "hash": "611ff0c76becca38",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.919
+  "sim": 0.907,
+  "accent": 0.001
  },
  "day02_watcher/n03": {
-  "hash": "c7c8354b3d3673ef",
+  "hash": "489d46551934a94c",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.942
+  "sim": 0.925,
+  "accent": 0.0
  },
  "day03_evening/n01": {
-  "hash": "31eb480c5da25231",
+  "hash": "593261a3a6cec30c",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.875
+  "sim": 0.895,
+  "accent": 0.001
  },
  "day03_evening/n02": {
-  "hash": "cf9808b13a5c2258",
+  "hash": "8770db01c2a0dfc0",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.885
+  "sim": 0.89,
+  "accent": 0.0
  },
  "day03_evening/n03": {
-  "hash": "26994a724b25847a",
+  "hash": "f12223da5bae0241",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.876
+  "sim": 0.94,
+  "accent": 0.0
  },
  "day03_evening/n04": {
-  "hash": "063ce150f10b3e4a",
+  "hash": "55f617c01c95993f",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.825
+  "sim": 0.856,
+  "accent": 0.0
  },
  "day03_evening/n05": {
-  "hash": "97ee2b8cce10f1bd",
+  "hash": "d1ee0c1e6e608459",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.882
+  "sim": 0.88,
+  "accent": 0.0
  },
  "day03_evening/n06": {
-  "hash": "57650be4896a4b27",
+  "hash": "71b28a0a105d1b77",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.907
+  "sim": 0.912,
+  "accent": 0.0
  },
  "day03_evening/n07": {
-  "hash": "14fa13ab6c400b97",
+  "hash": "809c79471d176eba",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.817
+  "sim": 0.817,
+  "accent": 0.001
  },
  "day03_evening/n08": {
-  "hash": "47ffa8a6cecaf087",
+  "hash": "03155102ee174250",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.894
+  "sim": 0.817,
+  "accent": 0.0
  },
  "day03_evening/n09": {
-  "hash": "fdb6ef54ab0b60bb",
+  "hash": "ae9b87fd4f5c12bb",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.876
+  "sim": 0.885,
+  "accent": 0.0
  },
  "day03_evening/n10": {
-  "hash": "c20907e05d3f0f1e",
+  "hash": "ffeb7c47d58f308c",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.924
+  "sim": 0.938,
+  "accent": 0.0
  },
  "day03_hollis/n01": {
   "hash": "0307d28d994c7ad2",
@@ -630,10 +649,11 @@
   "sim": 0.937
  },
  "day03_hollis/n09": {
-  "hash": "42353e672d61c365",
+  "hash": "b8367dffd6956d35",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.839
+  "sim": 0.86,
+  "accent": 0.0
  },
  "day03_hollis/n10": {
   "hash": "8de58459191ea73d",
@@ -660,10 +680,11 @@
   "sim": 0.931
  },
  "day03_jesse/n03": {
-  "hash": "7dda3190422cd2d6",
+  "hash": "abfb168c3a0af89a",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.727
+  "sim": 0.741,
+  "accent": 0.0
  },
  "day03_jesse/n04": {
   "hash": "6273f600432fd2c6",
@@ -672,10 +693,11 @@
   "sim": 0.898
  },
  "day03_jesse/n05": {
-  "hash": "464892738ac6acd6",
+  "hash": "3d5b1b98e18fe19b",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.903
+  "sim": 0.896,
+  "accent": 0.0
  },
  "day03_jesse/n06": {
   "hash": "ceb7332c2bdb2796",
@@ -708,76 +730,88 @@
   "sim": 0.907
  },
  "day03_morning/n01": {
-  "hash": "5a77faffff9e5173",
+  "hash": "4e2aa8d0e02d1ddc",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.892
+  "sim": 0.913,
+  "accent": 0.0
  },
  "day03_morning/n02": {
-  "hash": "3acf87d1b796e7ea",
+  "hash": "65a7e4ea9bc44ff3",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.857
+  "sim": 0.868,
+  "accent": 0.0
  },
  "day03_morning/n03": {
-  "hash": "6c83baaa28aca1cb",
+  "hash": "303547534d7c263f",
   "engine": "chatterbox",
-  "wer": 0.071,
-  "sim": 0.944
+  "wer": 0.0,
+  "sim": 0.916,
+  "accent": 0.0
  },
  "day03_morning/n04": {
-  "hash": "826c2b092d3da1d4",
+  "hash": "0ec253421a7daecc",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.936
+  "sim": 0.936,
+  "accent": 0.0
  },
  "day03_morning/n05": {
-  "hash": "6003b4979aa9d7c6",
+  "hash": "e01cc455360e47df",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.953
+  "sim": 0.923,
+  "accent": 0.0
  },
  "day03_morning/n06": {
-  "hash": "71d1d968b3032d4d",
+  "hash": "3cc49c205657d1f0",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.928
+  "sim": 0.92,
+  "accent": 0.0
  },
  "day03_morning/n07": {
-  "hash": "8cdda64e7f9275b1",
+  "hash": "cf4cf121e2322492",
   "engine": "chatterbox",
-  "wer": 0.083,
-  "sim": 0.925
+  "wer": 0.0,
+  "sim": 0.937,
+  "accent": 0.0
  },
  "day03_mortality/n01": {
-  "hash": "8a828f127f28aee3",
+  "hash": "b4a9b5751d8646c1",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.877
+  "sim": 0.884,
+  "accent": 0.0
  },
  "day03_mortality/n02": {
-  "hash": "c21a1bcdd92b09e1",
+  "hash": "ed6604bef5bf9411",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.874
+  "sim": 0.883,
+  "accent": 0.0
  },
  "day03_mortality/n03": {
-  "hash": "c220c7e56346f8bb",
+  "hash": "15c52c29c68faf32",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.844
+  "sim": 0.83,
+  "accent": 0.0
  },
  "day03_mortality/n04": {
-  "hash": "7a9274a8ebcba698",
-  "engine": "chatterbox",
-  "wer": 0.167,
-  "sim": 0.874
- },
- "day03_mortality/n05": {
-  "hash": "6ab6dfa4f8f497be",
+  "hash": "ea62f289ce71ddb3",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.899
+  "sim": 0.877,
+  "accent": 0.0
+ },
+ "day03_mortality/n05": {
+  "hash": "579bdb3c7bb82d9c",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.879,
+  "accent": 0.0
  },
  "day03_mortality/n06": {
   "hash": "b9353528e879d252",

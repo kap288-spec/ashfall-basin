@@ -154,6 +154,11 @@
     {
       "id": "night",
       "text": "Wait at the bait site",
+      "after": [
+        "jesse",
+        "truck",
+        "caleb"
+      ],
       "steps": [
         {
           "text": "Reach the second bait site",
@@ -163,6 +168,12 @@
             "radius": 25
           },
           "effects": [
+            {
+              "card": "Dusk"
+            },
+            {
+              "time": 19.5
+            },
             {
               "dialogue": "day11_bait2"
             }

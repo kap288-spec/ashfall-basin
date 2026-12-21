@@ -58,6 +58,8 @@ func _ready() -> void:
 	TaskManager.tasks_changed.connect(refresh)
 	TaskManager.step_done.connect(func(_task: String, _step: int) -> void: refresh())
 	TaskManager.task_done.connect(func(_task: String) -> void: refresh())
+	# The day is ending (the evening call, then night): nothing left to do.
+	TaskManager.day_end_requested.connect(refresh)
 	TaskManager.day_started.connect(func(_day: int) -> void:
 		refresh()
 		_last_minutes = -1
