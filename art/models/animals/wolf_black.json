@@ -1,0 +1,230 @@
+{
+	"model": "wolf_black",
+	"source": {
+		"library": "procedural-animals",
+		"version": "0.1.0",
+		"commit": "c95ae49346aa8e140a924376cec6cf0073d99512",
+		"species": "wolf",
+		"variant": "black",
+		"sex": "male",
+		"seed": 5,
+		"quality": "medium",
+		"scale": 1
+	},
+	"plan": "quadruped",
+	"stats": {
+		"vertices": 32241,
+		"triangles": 61298,
+		"bones": 41
+	},
+	"size": {
+		"length": 1.55,
+		"height": 0.952,
+		"width": 0.272,
+		"front_z": -0.827,
+		"back_z": 0.723,
+		"fit": true
+	},
+	"bones": {
+		"root": "root",
+		"head": "head",
+		"neck": [
+			"neck1",
+			"neck2"
+		],
+		"jaw": "jaw",
+		"breath": [
+			"spine3_skin",
+			"chest_skin"
+		],
+		"feet": [
+			"fpawL",
+			"fpawR",
+			"hpawL",
+			"hpawR"
+		]
+	},
+	"joints": {
+		"head": [
+			0,
+			0.8157170973442146,
+			-0.5226346611699767
+		],
+		"nose": [
+			0,
+			0.7773017364740776,
+			-0.8223307021703044
+		]
+	},
+	"center_z": 0.001,
+	"render": {
+		"mark_color": [
+			0.012,
+			0.01,
+			0.009
+		],
+		"nose_tint": 1
+	},
+	"poses": {
+		"charge": {
+			"style": "charge"
+		},
+		"flee": {
+			"style": "flee"
+		},
+		"alert": {
+			"clip": "alert",
+			"in": "alert_in"
+		},
+		"lie": {
+			"clip": "lie",
+			"in": "lie_in",
+			"out": "lie_out"
+		},
+		"sit": {
+			"clip": "sit",
+			"in": "sit_in",
+			"out": "sit_out"
+		},
+		"howl": {
+			"clip": "howl",
+			"in": "howl_in",
+			"out": "howl_out"
+		}
+	},
+	"clips": [
+		{
+			"name": "idle",
+			"loop": true,
+			"length": 8,
+			"speed": 0,
+			"gait": "idle"
+		},
+		{
+			"name": "walk",
+			"loop": true,
+			"length": 0.876,
+			"speed": 1.15,
+			"gait": "walk"
+		},
+		{
+			"name": "trot",
+			"loop": true,
+			"length": 1.049,
+			"speed": 2.6,
+			"gait": "trot"
+		},
+		{
+			"name": "canter",
+			"loop": true,
+			"length": 0.8742,
+			"speed": 5,
+			"gait": "canter"
+		},
+		{
+			"name": "gallop",
+			"loop": true,
+			"length": 1.1333,
+			"speed": 9,
+			"gait": "gallop"
+		},
+		{
+			"name": "charge_idle",
+			"loop": true,
+			"length": 3,
+			"speed": 0,
+			"gait": "idle",
+			"style": "charge"
+		},
+		{
+			"name": "charge_gallop",
+			"loop": true,
+			"length": 1.1333,
+			"speed": 9,
+			"gait": "gallop",
+			"style": "charge"
+		},
+		{
+			"name": "flee_trot",
+			"loop": true,
+			"length": 1.049,
+			"speed": 2.6,
+			"gait": "trot",
+			"style": "flee"
+		},
+		{
+			"name": "flee_gallop",
+			"loop": true,
+			"length": 1.1333,
+			"speed": 9,
+			"gait": "gallop",
+			"style": "flee"
+		},
+		{
+			"name": "alert_in",
+			"loop": false,
+			"length": 0.6,
+			"kind": "in"
+		},
+		{
+			"name": "alert",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "lie_in",
+			"loop": false,
+			"length": 2,
+			"kind": "in"
+		},
+		{
+			"name": "lie",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "lie_out",
+			"loop": false,
+			"length": 1.6,
+			"kind": "out"
+		},
+		{
+			"name": "sit_in",
+			"loop": false,
+			"length": 1.6,
+			"kind": "in"
+		},
+		{
+			"name": "sit",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "sit_out",
+			"loop": false,
+			"length": 1.4,
+			"kind": "out"
+		},
+		{
+			"name": "howl_in",
+			"loop": false,
+			"length": 1.4,
+			"kind": "in"
+		},
+		{
+			"name": "howl",
+			"loop": true,
+			"length": 3.4,
+			"kind": "main"
+		},
+		{
+			"name": "howl_out",
+			"loop": false,
+			"length": 1.2,
+			"kind": "out"
+		}
+	]
+}

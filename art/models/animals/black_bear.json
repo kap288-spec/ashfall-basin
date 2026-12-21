@@ -1,0 +1,303 @@
+{
+	"model": "black_bear",
+	"source": {
+		"library": "procedural-animals",
+		"version": "0.1.0",
+		"commit": "c95ae49346aa8e140a924376cec6cf0073d99512",
+		"species": "bear",
+		"variant": "black",
+		"sex": "male",
+		"seed": 4,
+		"quality": "medium",
+		"scale": 1.08
+	},
+	"plan": "quadruped",
+	"stats": {
+		"vertices": 31340,
+		"triangles": 59439,
+		"bones": 35
+	},
+	"size": {
+		"length": 1.532,
+		"height": 0.965,
+		"width": 0.525,
+		"front_z": -0.943,
+		"back_z": 0.589,
+		"fit": true
+	},
+	"bones": {
+		"root": "root",
+		"head": "head",
+		"neck": [
+			"neck1",
+			"neck2"
+		],
+		"jaw": "jaw",
+		"breath": [
+			"spine3_skin",
+			"chest_skin"
+		],
+		"feet": [
+			"fpawL",
+			"fpawR",
+			"hpawL",
+			"hpawR"
+		]
+	},
+	"joints": {
+		"head": [
+			0,
+			0.8136892282023073,
+			-0.5661519134857488
+		],
+		"nose": [
+			0,
+			0.7722635783033489,
+			-0.9373958747957765
+		]
+	},
+	"center_z": 0.098,
+	"render": {
+		"mark_color": [
+			0.01,
+			0.008,
+			0.007
+		],
+		"nose_tint": 0
+	},
+	"poses": {
+		"charge": {
+			"style": "charge"
+		},
+		"flee": {
+			"style": "flee"
+		},
+		"alert": {
+			"clip": "alert",
+			"in": "alert_in"
+		},
+		"feed": {
+			"clip": "feed",
+			"in": "feed_in",
+			"out": "feed_out"
+		},
+		"sniff": {
+			"clip": "sniff",
+			"in": "sniff_in",
+			"out": "sniff_out"
+		},
+		"rear": {
+			"clip": "rear",
+			"in": "rear_in",
+			"out": "rear_out"
+		},
+		"huff": {
+			"clip": "huff",
+			"in": "huff_in"
+		},
+		"lowered": {
+			"clip": "lowered",
+			"in": "lowered_in"
+		},
+		"swipe": {
+			"clip": "swipe",
+			"once": true
+		},
+		"scratch": {
+			"clip": "scratch",
+			"in": "scratch_in",
+			"out": "scratch_out"
+		}
+	},
+	"clips": [
+		{
+			"name": "idle",
+			"loop": true,
+			"length": 8,
+			"speed": 0,
+			"gait": "idle"
+		},
+		{
+			"name": "walk",
+			"loop": true,
+			"length": 1.0334,
+			"speed": 1.296,
+			"gait": "walk"
+		},
+		{
+			"name": "amble",
+			"loop": true,
+			"length": 1.4214,
+			"speed": 2.592,
+			"gait": "amble"
+		},
+		{
+			"name": "canter",
+			"loop": true,
+			"length": 1.0895,
+			"speed": 4.32,
+			"gait": "canter"
+		},
+		{
+			"name": "gallop",
+			"loop": true,
+			"length": 0.8384,
+			"speed": 8.64,
+			"gait": "gallop"
+		},
+		{
+			"name": "charge_idle",
+			"loop": true,
+			"length": 3,
+			"speed": 0,
+			"gait": "idle",
+			"style": "charge"
+		},
+		{
+			"name": "charge_canter",
+			"loop": true,
+			"length": 1.0895,
+			"speed": 4.32,
+			"gait": "canter",
+			"style": "charge"
+		},
+		{
+			"name": "charge_gallop",
+			"loop": true,
+			"length": 0.8384,
+			"speed": 8.64,
+			"gait": "gallop",
+			"style": "charge"
+		},
+		{
+			"name": "flee_amble",
+			"loop": true,
+			"length": 1.4214,
+			"speed": 2.592,
+			"gait": "amble",
+			"style": "flee"
+		},
+		{
+			"name": "flee_gallop",
+			"loop": true,
+			"length": 0.8384,
+			"speed": 8.64,
+			"gait": "gallop",
+			"style": "flee"
+		},
+		{
+			"name": "alert_in",
+			"loop": false,
+			"length": 0.6,
+			"kind": "in"
+		},
+		{
+			"name": "alert",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "feed_in",
+			"loop": false,
+			"length": 1.2,
+			"kind": "in"
+		},
+		{
+			"name": "feed",
+			"loop": true,
+			"length": 4,
+			"kind": "main"
+		},
+		{
+			"name": "feed_out",
+			"loop": false,
+			"length": 1,
+			"kind": "out"
+		},
+		{
+			"name": "sniff_in",
+			"loop": false,
+			"length": 0.8,
+			"kind": "in"
+		},
+		{
+			"name": "sniff",
+			"loop": true,
+			"length": 4.4,
+			"kind": "main"
+		},
+		{
+			"name": "sniff_out",
+			"loop": false,
+			"length": 0.8,
+			"kind": "out"
+		},
+		{
+			"name": "rear_in",
+			"loop": false,
+			"length": 1.6,
+			"kind": "in"
+		},
+		{
+			"name": "rear",
+			"loop": true,
+			"length": 4.4,
+			"kind": "main"
+		},
+		{
+			"name": "rear_out",
+			"loop": false,
+			"length": 1.4,
+			"kind": "out"
+		},
+		{
+			"name": "huff_in",
+			"loop": false,
+			"length": 0.5,
+			"kind": "in"
+		},
+		{
+			"name": "huff",
+			"loop": true,
+			"length": 3.4,
+			"kind": "main"
+		},
+		{
+			"name": "lowered_in",
+			"loop": false,
+			"length": 0.5,
+			"kind": "in"
+		},
+		{
+			"name": "lowered",
+			"loop": true,
+			"length": 4.4,
+			"kind": "main"
+		},
+		{
+			"name": "swipe",
+			"loop": false,
+			"length": 2.2,
+			"kind": "once"
+		},
+		{
+			"name": "scratch_in",
+			"loop": false,
+			"length": 1.8,
+			"kind": "in"
+		},
+		{
+			"name": "scratch",
+			"loop": true,
+			"length": 4.4,
+			"kind": "main"
+		},
+		{
+			"name": "scratch_out",
+			"loop": false,
+			"length": 1.4,
+			"kind": "out"
+		}
+	]
+}

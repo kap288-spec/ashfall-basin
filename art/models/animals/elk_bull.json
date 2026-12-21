@@ -1,0 +1,240 @@
+{
+	"model": "elk_bull",
+	"source": {
+		"library": "procedural-animals",
+		"version": "0.1.0",
+		"commit": "c95ae49346aa8e140a924376cec6cf0073d99512",
+		"species": "deer",
+		"variant": "summer",
+		"sex": "male",
+		"seed": 17,
+		"quality": "medium",
+		"scale": 1.5
+	},
+	"plan": "quadruped",
+	"stats": {
+		"vertices": 29399,
+		"triangles": 57330,
+		"bones": 43
+	},
+	"size": {
+		"length": 2.58,
+		"height": 2.485,
+		"width": 1.172,
+		"front_z": -1.286,
+		"back_z": 1.294,
+		"fit": true
+	},
+	"bones": {
+		"root": "root",
+		"head": "head",
+		"neck": [
+			"neck1",
+			"neck2"
+		],
+		"jaw": "jaw",
+		"breath": [
+			"spine3_skin",
+			"chest_skin"
+		],
+		"feet": [
+			"fpawL",
+			"fpawR",
+			"hpawL",
+			"hpawR"
+		]
+	},
+	"joints": {
+		"head": [
+			0,
+			1.9518621087314514,
+			-0.822612002380306
+		],
+		"nose": [
+			0,
+			1.604573614724885,
+			-1.1246524772242923
+		]
+	},
+	"center_z": 0.204,
+	"render": {
+		"mark_color": [
+			0.011612245179743887,
+			0.009134058702220787,
+			0.008023192985384994
+		],
+		"nose_tint": 0
+	},
+	"poses": {
+		"flee": {
+			"style": "flee"
+		},
+		"charge": {
+			"style": "charge"
+		},
+		"alert": {
+			"clip": "alert",
+			"in": "alert_in"
+		},
+		"graze": {
+			"clip": "graze",
+			"in": "graze_in",
+			"out": "graze_out"
+		},
+		"stomp": {
+			"clip": "stomp",
+			"in": "stomp_in"
+		},
+		"lowered": {
+			"clip": "lowered",
+			"in": "lowered_in"
+		},
+		"bugle": {
+			"clip": "bugle",
+			"in": "bugle_in",
+			"out": "bugle_out"
+		}
+	},
+	"clips": [
+		{
+			"name": "idle",
+			"loop": true,
+			"length": 8,
+			"speed": 0,
+			"gait": "idle"
+		},
+		{
+			"name": "walk",
+			"loop": true,
+			"length": 0.9728,
+			"speed": 1.65,
+			"gait": "walk"
+		},
+		{
+			"name": "trot",
+			"loop": true,
+			"length": 1.082,
+			"speed": 4.35,
+			"gait": "trot"
+		},
+		{
+			"name": "gallop",
+			"loop": true,
+			"length": 0.8527,
+			"speed": 10.5,
+			"gait": "gallop"
+		},
+		{
+			"name": "flee_trot",
+			"loop": true,
+			"length": 1.082,
+			"speed": 4.35,
+			"gait": "trot",
+			"style": "flee"
+		},
+		{
+			"name": "flee_gallop",
+			"loop": true,
+			"length": 0.8527,
+			"speed": 10.5,
+			"gait": "gallop",
+			"style": "flee"
+		},
+		{
+			"name": "charge_idle",
+			"loop": true,
+			"length": 3,
+			"speed": 0,
+			"gait": "idle",
+			"style": "charge"
+		},
+		{
+			"name": "charge_trot",
+			"loop": true,
+			"length": 1.082,
+			"speed": 4.35,
+			"gait": "trot",
+			"style": "charge"
+		},
+		{
+			"name": "charge_gallop",
+			"loop": true,
+			"length": 0.8527,
+			"speed": 10.5,
+			"gait": "gallop",
+			"style": "charge"
+		},
+		{
+			"name": "alert_in",
+			"loop": false,
+			"length": 0.8,
+			"kind": "in"
+		},
+		{
+			"name": "alert",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "graze_in",
+			"loop": false,
+			"length": 1.4,
+			"kind": "in"
+		},
+		{
+			"name": "graze",
+			"loop": true,
+			"length": 4,
+			"kind": "main"
+		},
+		{
+			"name": "graze_out",
+			"loop": false,
+			"length": 1,
+			"kind": "out"
+		},
+		{
+			"name": "stomp_in",
+			"loop": false,
+			"length": 0.4,
+			"kind": "in"
+		},
+		{
+			"name": "stomp",
+			"loop": true,
+			"length": 2,
+			"kind": "main"
+		},
+		{
+			"name": "lowered_in",
+			"loop": false,
+			"length": 0.5,
+			"kind": "in"
+		},
+		{
+			"name": "lowered",
+			"loop": true,
+			"length": 4.4,
+			"kind": "main"
+		},
+		{
+			"name": "bugle_in",
+			"loop": false,
+			"length": 1,
+			"kind": "in"
+		},
+		{
+			"name": "bugle",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "bugle_out",
+			"loop": false,
+			"length": 0.8,
+			"kind": "out"
+		}
+	]
+}

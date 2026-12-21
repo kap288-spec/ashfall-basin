@@ -2,7 +2,9 @@ class_name AnimalModels
 extends RefCounted
 ## Builds animal models procedurally, in the painterly style: simple shapes
 ## with vertex colors under the painterly object shader. Each model is built
-## once and its meshes are shared by every animal that uses it.
+## once and its meshes are shared by every animal that uses it. Models baked
+## from the procedural-animals library (BakedAnimalLibrary) are used instead
+## when there is one; the procedural template still gives their size.
 ##
 ## Models: grizzly, black_bear, cougar, wolf_grey, wolf_black, wolf_pale,
 ## wolverine, elk_cow, elk_bull, moose, mule_deer, mountain_goat, raven,
@@ -24,11 +26,16 @@ static func material() -> ShaderMaterial:
 	return _material
 
 
-## A new animated model. Unknown names fall back to the grey wolf.
+## A new animated model: the baked model (BakedAnimalBody) when
+## art/models/animals/ has one, otherwise the procedural body. Unknown names
+## fall back to the grey wolf.
 static func build(model: String) -> AnimalBody:
 	if not _templates.has(model):
 		_templates[model] = _make(model)
-	return AnimalBody.from_template(_templates[model])
+	var template: Dictionary = _templates[model]
+	if BakedAnimalLibrary.has(model):
+		return BakedAnimalBody.create(model, template["params"])
+	return AnimalBody.from_template(template)
 
 
 ## Model dimensions without building nodes: length, height, width, leg_len...

@@ -1,7 +1,8 @@
 # Art credits
 
-Every third-party file here is CC0 (public domain): free for commercial use, no
-attribution required. We credit the sources anyway.
+Third-party files here are CC0 (public domain): free for commercial use, no
+attribution required. We credit the sources anyway. The one exception is the
+animal models, which are derived from an MIT-licensed library (below).
 
 ## ambientCG (https://ambientcg.com), CC0
 
@@ -20,6 +21,18 @@ from the 1K-PNG downloads (albedo + height, normal + roughness).
 | `textures/terrain/ambientcg/Ground082S_*` | Ground082S | Needle litter under the trees |
 | `textures/trees/Bark014_*` | Bark014 | Conifer trunks |
 | `textures/trees/Bark001_*` | Bark001 | Packed for burned snags (not used yet) |
+
+## procedural-animals (https://github.com/majidmanzarpour/threejs-procedural-animals), MIT
+
+Copyright (c) 2026 Majid Manzarpour and procedural-animals contributors. MIT licence;
+the full text is in `models/animals/LICENSE-procedural-animals.txt` and must ship with
+the models. Built from commit `c95ae49346aa8e140a924376cec6cf0073d99512`.
+
+`models/animals/*.glb` (and the `*.json` beside each) are baked from this library's
+procedural bodies, coats and motion by `scripts/tools/animal_bake/` (see its README):
+the wolves, black bear, grizzly, cougar, elk, mule deer, mountain goat, raven and
+rattlesnake. The library's source is not copied into this repo; the bake tool installs
+it with npm.
 
 ## Kenney Nature Kit (https://kenney.nl/assets/nature-kit), CC0
 

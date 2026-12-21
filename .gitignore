@@ -10,3 +10,6 @@ Thumbs.db
 
 # Local builds
 /build/
+
+# Node packages for the animal bake tool (scripts/tools/animal_bake)
+node_modules/

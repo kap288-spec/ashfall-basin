@@ -1,0 +1,14 @@
+{
+  "name": "ashfall-animal-bake",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Bakes the game's animal models and animation clips (.glb) from the procedural-animals library.",
+  "type": "module",
+  "scripts": {
+    "bake": "node bake.mjs"
+  },
+  "dependencies": {
+    "procedural-animals": "git+https://github.com/majidmanzarpour/threejs-procedural-animals.git#c95ae49346aa8e140a924376cec6cf0073d99512",
+    "three": "0.186.1"
+  }
+}

@@ -1,0 +1,100 @@
+{
+	"model": "raven",
+	"source": {
+		"library": "procedural-animals",
+		"version": "0.1.0",
+		"commit": "c95ae49346aa8e140a924376cec6cf0073d99512",
+		"species": "crow",
+		"variant": "american",
+		"sex": "male",
+		"seed": 1,
+		"quality": "low",
+		"scale": 1.35
+	},
+	"plan": "bird",
+	"stats": {
+		"vertices": 14976,
+		"triangles": 25638,
+		"bones": 94
+	},
+	"size": {
+		"length": 0.638,
+		"height": 0.457,
+		"width": 0.732,
+		"front_z": -0.263,
+		"back_z": 0.375,
+		"fit": false
+	},
+	"bones": {
+		"root": "root",
+		"head": "head",
+		"neck": [],
+		"jaw": null,
+		"breath": [],
+		"feet": []
+	},
+	"joints": {
+		"head": [
+			0,
+			0.39014631601098193,
+			-0.08604808229014183
+		],
+		"nose": null
+	},
+	"center_z": 0,
+	"render": {
+		"mark_color": [
+			0.006048833022857055,
+			0.006048833022857055,
+			0.006995410187265387
+		],
+		"nose_tint": 0
+	},
+	"poses": {
+		"hop": {
+			"clip": "hop"
+		},
+		"peck": {
+			"clip": "peck"
+		},
+		"fly": {
+			"clip": "fly"
+		},
+		"glide": {
+			"clip": "glide"
+		}
+	},
+	"clips": [
+		{
+			"name": "idle",
+			"loop": true,
+			"length": 6,
+			"speed": 0,
+			"gait": "idle"
+		},
+		{
+			"name": "hop",
+			"loop": true,
+			"length": 0.6282,
+			"kind": "main"
+		},
+		{
+			"name": "peck",
+			"loop": true,
+			"length": 4,
+			"kind": "main"
+		},
+		{
+			"name": "fly",
+			"loop": true,
+			"length": 0.5337,
+			"kind": "main"
+		},
+		{
+			"name": "glide",
+			"loop": true,
+			"length": 2.5,
+			"kind": "main"
+		}
+	]
+}

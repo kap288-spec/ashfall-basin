@@ -1,0 +1,217 @@
+{
+	"model": "mountain_goat",
+	"source": {
+		"library": "procedural-animals",
+		"version": "0.1.0",
+		"commit": "c95ae49346aa8e140a924376cec6cf0073d99512",
+		"species": "goat",
+		"variant": "saanen",
+		"sex": "male",
+		"seed": 5,
+		"quality": "medium",
+		"scale": 1
+	},
+	"plan": "quadruped",
+	"stats": {
+		"vertices": 30565,
+		"triangles": 59110,
+		"bones": 44
+	},
+	"size": {
+		"length": 1.439,
+		"height": 1.246,
+		"width": 0.423,
+		"front_z": -0.87,
+		"back_z": 0.569,
+		"fit": true
+	},
+	"bones": {
+		"root": "root",
+		"head": "head",
+		"neck": [
+			"neck1",
+			"neck2"
+		],
+		"jaw": "jaw",
+		"breath": [
+			"spine3_skin",
+			"chest_skin"
+		],
+		"feet": [
+			"fpawL",
+			"fpawR",
+			"hpawL",
+			"hpawR"
+		]
+	},
+	"joints": {
+		"head": [
+			0,
+			1.063736118834187,
+			-0.5937708248935405
+		],
+		"nose": [
+			0,
+			0.852163379463393,
+			-0.8682538714152673
+		]
+	},
+	"center_z": 0.025,
+	"render": {
+		"mark_color": [
+			0.016,
+			0.0105,
+			0.0075
+		],
+		"nose_tint": 0
+	},
+	"poses": {
+		"flee": {
+			"style": "flee"
+		},
+		"charge": {
+			"style": "charge"
+		},
+		"alert": {
+			"clip": "alert",
+			"in": "alert_in"
+		},
+		"graze": {
+			"clip": "graze",
+			"in": "graze_in",
+			"out": "graze_out"
+		},
+		"stomp": {
+			"clip": "stomp",
+			"in": "stomp_in"
+		},
+		"lowered": {
+			"clip": "lowered",
+			"in": "lowered_in"
+		}
+	},
+	"clips": [
+		{
+			"name": "idle",
+			"loop": true,
+			"length": 8,
+			"speed": 0,
+			"gait": "idle"
+		},
+		{
+			"name": "walk",
+			"loop": true,
+			"length": 0.9148,
+			"speed": 0.9,
+			"gait": "walk"
+		},
+		{
+			"name": "trot",
+			"loop": true,
+			"length": 1.0259,
+			"speed": 2.4,
+			"gait": "trot"
+		},
+		{
+			"name": "gallop",
+			"loop": true,
+			"length": 1.1713,
+			"speed": 5,
+			"gait": "gallop"
+		},
+		{
+			"name": "flee_trot",
+			"loop": true,
+			"length": 1.0259,
+			"speed": 2.4,
+			"gait": "trot",
+			"style": "flee"
+		},
+		{
+			"name": "flee_gallop",
+			"loop": true,
+			"length": 1.1713,
+			"speed": 5,
+			"gait": "gallop",
+			"style": "flee"
+		},
+		{
+			"name": "charge_idle",
+			"loop": true,
+			"length": 3,
+			"speed": 0,
+			"gait": "idle",
+			"style": "charge"
+		},
+		{
+			"name": "charge_trot",
+			"loop": true,
+			"length": 1.0259,
+			"speed": 2.4,
+			"gait": "trot",
+			"style": "charge"
+		},
+		{
+			"name": "charge_gallop",
+			"loop": true,
+			"length": 1.1713,
+			"speed": 5,
+			"gait": "gallop",
+			"style": "charge"
+		},
+		{
+			"name": "alert_in",
+			"loop": false,
+			"length": 0.6,
+			"kind": "in"
+		},
+		{
+			"name": "alert",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "graze_in",
+			"loop": false,
+			"length": 1.4,
+			"kind": "in"
+		},
+		{
+			"name": "graze",
+			"loop": true,
+			"length": 4,
+			"kind": "main"
+		},
+		{
+			"name": "graze_out",
+			"loop": false,
+			"length": 1,
+			"kind": "out"
+		},
+		{
+			"name": "stomp_in",
+			"loop": false,
+			"length": 0.4,
+			"kind": "in"
+		},
+		{
+			"name": "stomp",
+			"loop": true,
+			"length": 2,
+			"kind": "main"
+		},
+		{
+			"name": "lowered_in",
+			"loop": false,
+			"length": 0.5,
+			"kind": "in"
+		},
+		{
+			"name": "lowered",
+			"loop": true,
+			"length": 4.4,
+			"kind": "main"
+		}
+	]
+}

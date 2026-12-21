@@ -1,0 +1,245 @@
+{
+	"model": "cougar",
+	"source": {
+		"library": "procedural-animals",
+		"version": "0.1.0",
+		"commit": "c95ae49346aa8e140a924376cec6cf0073d99512",
+		"species": "lion",
+		"variant": "tawny",
+		"sex": "female",
+		"seed": 3,
+		"quality": "medium",
+		"scale": 0.78
+	},
+	"plan": "quadruped",
+	"stats": {
+		"vertices": 31900,
+		"triangles": 61139,
+		"bones": 47
+	},
+	"size": {
+		"length": 1.741,
+		"height": 0.836,
+		"width": 0.274,
+		"front_z": -0.763,
+		"back_z": 0.978,
+		"fit": true
+	},
+	"bones": {
+		"root": "root",
+		"head": "head",
+		"neck": [
+			"neck1",
+			"neck2"
+		],
+		"jaw": "jaw",
+		"breath": [
+			"spine3_skin",
+			"chest_skin"
+		],
+		"feet": [
+			"fpawL",
+			"fpawR",
+			"hpawL",
+			"hpawR"
+		]
+	},
+	"joints": {
+		"head": [
+			0,
+			0.68614103378456,
+			-0.45022820734396535
+		],
+		"nose": [
+			0,
+			0.6148404982223997,
+			-0.7191440448847403
+		]
+	},
+	"center_z": 0.106,
+	"render": {
+		"mark_color": [
+			0.012,
+			0.009,
+			0.007
+		],
+		"nose_tint": 1
+	},
+	"poses": {
+		"crouch": {
+			"style": "crouch"
+		},
+		"charge": {
+			"style": "charge"
+		},
+		"flee": {
+			"style": "flee"
+		},
+		"alert": {
+			"clip": "alert",
+			"in": "alert_in"
+		},
+		"hiss": {
+			"clip": "hiss",
+			"in": "hiss_in"
+		},
+		"lie": {
+			"clip": "lie",
+			"in": "lie_in",
+			"out": "lie_out"
+		},
+		"pounce": {
+			"clip": "pounce",
+			"once": true
+		}
+	},
+	"clips": [
+		{
+			"name": "idle",
+			"loop": true,
+			"length": 8,
+			"speed": 0,
+			"gait": "idle"
+		},
+		{
+			"name": "walk",
+			"loop": true,
+			"length": 1.1746,
+			"speed": 0.936,
+			"gait": "walk"
+		},
+		{
+			"name": "trot",
+			"loop": true,
+			"length": 1.2421,
+			"speed": 2.262,
+			"gait": "trot"
+		},
+		{
+			"name": "gallop",
+			"loop": true,
+			"length": 0.9032,
+			"speed": 5.46,
+			"gait": "gallop"
+		},
+		{
+			"name": "sprint",
+			"loop": true,
+			"length": 1.176,
+			"speed": 9.36,
+			"gait": "sprint"
+		},
+		{
+			"name": "crouch_idle",
+			"loop": true,
+			"length": 3,
+			"speed": 0,
+			"gait": "idle",
+			"style": "crouch"
+		},
+		{
+			"name": "crouch_walk",
+			"loop": true,
+			"length": 1.1746,
+			"speed": 0.936,
+			"gait": "walk",
+			"style": "crouch"
+		},
+		{
+			"name": "crouch_trot",
+			"loop": true,
+			"length": 1.2421,
+			"speed": 2.262,
+			"gait": "trot",
+			"style": "crouch"
+		},
+		{
+			"name": "charge_idle",
+			"loop": true,
+			"length": 3,
+			"speed": 0,
+			"gait": "idle",
+			"style": "charge"
+		},
+		{
+			"name": "charge_gallop",
+			"loop": true,
+			"length": 0.9032,
+			"speed": 5.46,
+			"gait": "gallop",
+			"style": "charge"
+		},
+		{
+			"name": "charge_sprint",
+			"loop": true,
+			"length": 1.176,
+			"speed": 9.36,
+			"gait": "sprint",
+			"style": "charge"
+		},
+		{
+			"name": "flee_trot",
+			"loop": true,
+			"length": 1.2421,
+			"speed": 2.262,
+			"gait": "trot",
+			"style": "flee"
+		},
+		{
+			"name": "flee_gallop",
+			"loop": true,
+			"length": 0.9032,
+			"speed": 5.46,
+			"gait": "gallop",
+			"style": "flee"
+		},
+		{
+			"name": "alert_in",
+			"loop": false,
+			"length": 0.6,
+			"kind": "in"
+		},
+		{
+			"name": "alert",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "hiss_in",
+			"loop": false,
+			"length": 0.5,
+			"kind": "in"
+		},
+		{
+			"name": "hiss",
+			"loop": true,
+			"length": 2,
+			"kind": "main"
+		},
+		{
+			"name": "lie_in",
+			"loop": false,
+			"length": 2,
+			"kind": "in"
+		},
+		{
+			"name": "lie",
+			"loop": true,
+			"length": 3,
+			"kind": "main"
+		},
+		{
+			"name": "lie_out",
+			"loop": false,
+			"length": 1.6,
+			"kind": "out"
+		},
+		{
+			"name": "pounce",
+			"loop": false,
+			"length": 1,
+			"kind": "once"
+		}
+	]
+}
