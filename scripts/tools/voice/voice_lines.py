@@ -290,8 +290,50 @@ def wer(ref, hyp):
     return d[len(h)] / max(len(r), 1)
 
 
+class AccentCheck:
+    """How un-American a take sounds: 1 - P(US) - P(Canada) from the CommonAccent
+    accent classifier (SpeechBrain ECAPA, MIT licence) on the CPU. Lines under
+    four words aren't judged: too short to tell. Without SpeechBrain it is off."""
+
+    SOURCE = "Jzuluaga/accent-id-commonaccent_ecapa"
+
+    def __init__(self):
+        self.clf = None
+        try:
+            import huggingface_hub
+            download = huggingface_hub.hf_hub_download
+
+            def hub_download(*args, use_auth_token=None, **kwargs):  # SpeechBrain 1.0 passes an argument newer hubs refuse
+                return download(*args, **kwargs)
+
+            huggingface_hub.hf_hub_download = hub_download
+            from speechbrain.inference.classifiers import EncoderClassifier
+            local = huggingface_hub.snapshot_download(self.SOURCE)  # a local copy: no lookups for files it lacks
+            self.clf = EncoderClassifier.from_hparams(source=local, savedir=os.path.join(WORK, "accent-model"),
+                                                      run_opts={"device": "cpu"})
+            labels = self.clf.hparams.label_encoder.ind2lab
+            self.north_america = [i for i, label in labels.items() if label in ("us", "canada")]
+        except Exception as e:  # noqa: BLE001 - the check is optional
+            self.clf = None
+            print(f"accent check off ({type(e).__name__}: {e}); see the README's setup", flush=True)
+
+    def score(self, audio, sr, say):
+        if self.clf is None or len(words(say)) < 4:
+            return 0.0
+        import librosa
+        import numpy as np
+        import torch
+        y = audio.mean(axis=1) if audio.ndim > 1 else audio
+        y = librosa.resample(y.astype(np.float32), orig_sr=sr, target_sr=16000)
+        with torch.inference_mode():
+            cos = self.clf.classify_batch(torch.from_numpy(y).unsqueeze(0))[0].reshape(-1).double().numpy()
+        p = np.exp(30.0 * (cos - cos.max()))  # cosine scores of the AM-softmax head, to probabilities
+        p /= p.sum()
+        return round(float(1.0 - p[self.north_america].sum()), 3)
+
+
 class Judge:
-    """Word errors (Whisper), pace, clipping and likeness to the speaker."""
+    """Word errors (Whisper), pace, clipping, likeness to the speaker and accent."""
 
     def __init__(self, ve, refs):
         import numpy as np
@@ -299,6 +341,7 @@ class Judge:
         from faster_whisper import WhisperModel
         self.np, self.sf, self.ve = np, sf, ve
         self.asr = WhisperModel("small.en", device="cpu", compute_type="int8")
+        self.accent = AccentCheck()
         self.ref_embed = {who: self.embed(sf.read(path)[0], 24000) for who, path in refs.items()}
 
     def embed(self, audio, sr):
@@ -318,15 +361,18 @@ class Judge:
         return {"path": path, "engine": engine, "wer": round(wer(line["say"], heard), 3), "pace": round(pace, 3),
                 "clip": 0.2 if self.np.max(self.np.abs(audio)) >= 0.999 else 0.0,
                 "sim": round(float(self.embed(audio, sr) @ self.ref_embed[line["speaker"]]), 3),
-                "heard": heard, "dur": round(dur, 2)}
+                "accent": self.accent.score(audio, sr, line["say"]), "heard": heard, "dur": round(dur, 2)}
+
+
+ACCENT_LIMIT = 0.5  # a take more likely not North American than North American
 
 
 def cost(row):
-    return row["wer"] + row["pace"] + row["clip"] - row["sim"] * 0.1
+    return row["wer"] + row["pace"] + row["clip"] + row.get("accent", 0.0) * 0.5 - row["sim"] * 0.1
 
 
 def clean(row):
-    return row["wer"] == 0 and row["pace"] == 0 and row["clip"] == 0
+    return row["wer"] == 0 and row["pace"] == 0 and row["clip"] == 0 and row.get("accent", 0.0) <= ACCENT_LIMIT
 
 
 # --- finishing ---------------------------------------------------------------
@@ -406,13 +452,15 @@ class Session:
     def keep(self, line, best, rows):
         finish(line, best["path"], out_path(line))
         self.manifest[line["key"]] = {"hash": line["hash"], "engine": best["engine"], "wer": best["wer"],
-                                      "sim": best["sim"]}
+                                      "sim": best["sim"], "accent": best.get("accent", 0.0)}
         with open(MANIFEST, "w", encoding="utf-8") as f:
             json.dump(dict(sorted(self.manifest.items())), f, indent=1)
         self.report.write(json.dumps({"key": line["key"], "say": line["say"], "kept": best["path"], "takes": rows}) + "\n")
         self.report.flush()
         if best["wer"] > 0.2 and words(line["say"]):
             self.checks.append(f"{line['key']}: heard {best['heard']!r} for {line['say']!r}")
+        if best.get("accent", 0.0) > ACCENT_LIMIT:
+            self.checks.append(f"{line['key']}: accent {best['accent']} not North American")
         for r in rows:
             if os.path.exists(r["path"]):
                 os.remove(r["path"])

@@ -16,7 +16,8 @@ Mac; nothing is sent anywhere.
    `[sigh]` or `[laugh]` is performed by Chatterbox Turbo instead, which
    understands the tags.
 3. **Picking a take.** Whisper transcribes each take as it is made. The
-   first clean one (no wrong words, a natural pace, no clipping) is kept;
+   first clean one (no wrong words, a natural pace, no clipping, an
+   American accent) is kept;
    otherwise up to 3 takes are made and the best of them wins. Words are
    compared as they sound, so Whisper writing "40", "AF2", "Dr." or
    "log book" for the script's "forty", "A F two", "Doctor" or "logbook"
@@ -28,6 +29,15 @@ Mac; nothing is sent anywhere.
    `"engine": "turbo"` (Mara and Rook) is performed by Turbo for every
    line, with no Chatterbox fallback; Turbo has no intensity control, so
    their direction's intensity and pace don't change the take.
+
+   The accent check is the CommonAccent classifier
+   (`Jzuluaga/accent-id-commonaccent_ecapa`, SpeechBrain, MIT licence),
+   run on the CPU on every take of four words or more: a take more likely
+   not North American (US or Canadian) than North American isn't clean,
+   counts against the take, and a kept one is listed under "check:". The
+   cloned voices can drift: Ruth's first voice (Kokoro af_nicole) came out
+   Australian on about a third of her lines. The manifest keeps each
+   line's score as `accent` (0 is American).
 4. **Finishing.** Silence trimmed, and pauses inside a line cut to about
    0.45 s (Chatterbox sometimes stops for seconds between sentences);
    whispered lines turned into a real whisper; radio lines narrowed to a
@@ -58,7 +68,10 @@ line.
 
 The voice tools live outside the repo in `~/.local/share/ashfall-basin/voice-venv`
 (Python 3.11 with `chatterbox-tts`, `kokoro`, `faster-whisper`, `pyworld`,
-`soundfile`, `librosa`), and `ffmpeg` must be on the PATH. The models
+`soundfile`, `librosa`), and `ffmpeg` must be on the PATH. The accent
+check also needs SpeechBrain, installed without touching torch:
+`uv pip install --python ~/.local/share/ashfall-basin/voice-venv/bin/python --no-deps speechbrain==1.0.3 hyperpyyaml ruamel.yaml==0.17.40 sentencepiece`
+(without it the check is off and says so). The models
 download into `~/.cache/huggingface` on first use; work files go to
 `~/.cache/ashfall-voice`.
 
