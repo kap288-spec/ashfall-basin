@@ -1,0 +1,110 @@
+{
+ "day01_arrive/n01": {
+  "hash": "56b1206885ca26d3",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.927
+ },
+ "day01_arrive/n02": {
+  "hash": "d2f3c7939286b714",
+  "engine": "chatterbox",
+  "wer": 0.333,
+  "sim": 0.954
+ },
+ "day01_arrive/n03": {
+  "hash": "563cb8750d0c9659",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.936
+ },
+ "day01_cabin/n01": {
+  "hash": "404a215162c5853d",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.94
+ },
+ "day02_howl/n01": {
+  "hash": "24ef4ebe10b95a69",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.866
+ },
+ "day02_howl/n02": {
+  "hash": "b03f0ae431079a05",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.937
+ },
+ "day02_howl/n03": {
+  "hash": "fece9de93f512039",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.865
+ },
+ "day02_howl/n04": {
+  "hash": "313784f96daafa80",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.925
+ },
+ "day05_kessler/n01": {
+  "hash": "e91199707be67273",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.935
+ },
+ "day05_kessler/n02": {
+  "hash": "7168e1e2f4cf1ada",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.901
+ },
+ "day05_kessler/n03": {
+  "hash": "3cd1488af241b0f4",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.931
+ },
+ "day05_kessler/n04": {
+  "hash": "63dde268425c9d0d",
+  "engine": "turbo",
+  "wer": 0.0,
+  "sim": 0.881
+ },
+ "day05_kessler/n05": {
+  "hash": "773a67db74717457",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.847
+ },
+ "day05_kessler/n06": {
+  "hash": "91890ef947c622f2",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.945
+ },
+ "day05_kessler/n07": {
+  "hash": "987a0fd71265e77d",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.931
+ },
+ "day05_kessler/n08": {
+  "hash": "2feccbaaba78f93f",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.912
+ },
+ "day05_kessler/n09": {
+  "hash": "e5b425b7dc0f2ed3",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.936
+ },
+ "day05_kessler/n10": {
+  "hash": "07ffa011720a8d48",
+  "engine": "chatterbox",
+  "wer": 0.1,
+  "sim": 0.904
+ }
+}
