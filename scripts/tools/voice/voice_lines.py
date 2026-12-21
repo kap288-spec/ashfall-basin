@@ -16,6 +16,7 @@ Run from the repo root with the voice tools' Python:
         [--limit N] [--takes 3] [--force] [--dry-run]
 """
 import argparse
+import gc
 import glob
 import hashlib
 import json
@@ -177,6 +178,17 @@ class Voices:
             self.model.prepare_conditionals(self.refs[who])
             self.conds[who] = self.model.conds
         self.model.conds = self.conds[who]
+
+
+def free_gpu(device):
+    """Hands the GPU's spare memory back after a line, and says how much is
+    in use. Without this a long run slowly fills a 16 GB Mac and stops."""
+    if device != "mps":
+        return ""
+    import torch
+    gc.collect()
+    torch.mps.empty_cache()
+    return f", GPU {torch.mps.driver_allocated_memory() / 1e9:.1f} GB"
 
 
 # --- judging a take ------------------------------------------------------------
@@ -420,7 +432,7 @@ def record_chatterbox(session, lines, refs, device, eta_from):
             session.keep(line, best, rows)
         left = (time.time() - started) / (n + 1) * (len(lines) - n - 1) + eta_from
         print(f"[{n + 1}/{len(lines)}] {line['key']:24s} {line['speaker']:8s} {len(rows)} take(s), "
-              f"errors {best['wer']}  (about {left / 3600:.1f} h left)", flush=True)
+              f"errors {best['wer']}  (about {left / 3600:.1f} h left{free_gpu(device)})", flush=True)
     del model, voices
     if device == "mps":
         torch.mps.empty_cache()
@@ -458,7 +470,7 @@ def record_turbo(session, lines, refs, device, fallback, judge, lines_by_key):
                 rows += fb[1]
         session.keep(line, best, rows)
         print(f"[turbo {n + 1}/{len(lines)}] {line['key']:24s} {line['speaker']:8s} kept {best['engine']}, "
-              f"errors {best['wer']}, likeness {best['sim']}", flush=True)
+              f"errors {best['wer']}, likeness {best['sim']}{free_gpu(device)}", flush=True)
     del model
 
 
