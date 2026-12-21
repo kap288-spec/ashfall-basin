@@ -31,7 +31,7 @@ const ROSTER: Array[Dictionary] = [
 		"ears": &"lop", "kid": true, "size": 0.5, "stocky": 0.3},
 ]
 ## Shortest gap between two bleats from the herd (seconds).
-const BLEAT_GAP := 1.6
+const BLEAT_GAP := 7.0
 
 var pen: GoatPen
 var _quiet: float = 0.0
@@ -88,11 +88,12 @@ func _free_spot(taken: Array[Vector3]) -> Vector3:
 	return best
 
 
-## True if a goat may bleat now (the herd doesn't all bleat at once).
+## True if a goat may bleat now: the herd doesn't all bleat at once, and
+## keeps quiet while someone is talking.
 func may_bleat() -> bool:
-	if _quiet > 0.0:
+	if _quiet > 0.0 or DialogueRunner.is_running():
 		return false
-	_quiet = BLEAT_GAP + randf() * 2.0
+	_quiet = BLEAT_GAP + randf() * 8.0
 	return true
 
 

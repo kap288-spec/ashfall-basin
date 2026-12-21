@@ -24,6 +24,8 @@ const SCATTER_RANGE := 9.0
 const LEAVE_RANGE := 14.0
 ## Bleats only while Cal could hear them.
 const BLEAT_RANGE := 90.0
+## A bleat's level (dB): farm goats are background, not a call to answer.
+const BLEAT_DB := -9.0
 ## Lying down or getting up, in rig.lie per second.
 const LIE_SPEED := 0.75
 
@@ -67,7 +69,7 @@ func _init(p_look: Dictionary = {}) -> void:
 	photo_names = PackedStringArray(["goat"])
 	curiosity = float(look.get("curiosity", 0.85 if kid else randf_range(0.35, 0.85)))
 	_phase = randf() * 30.0
-	_bleat_in = randf_range(8.0, 40.0)
+	_bleat_in = randf_range(15.0, 60.0)
 
 
 func _ready() -> void:
@@ -344,24 +346,27 @@ func _keep_in_pen() -> void:
 func _tick_bleat(delta: float) -> void:
 	if player_distance() > BLEAT_RANGE:
 		return
-	_bleat_in -= delta * (2.5 if state == &"watch" and _comes else 1.0)
+	_bleat_in -= delta * (1.6 if state == &"watch" and _comes else 1.0)
 	if _bleat_in > 0.0:
 		return
-	_bleat_in = randf_range(18.0, 60.0)
+	_bleat_in = randf_range(45.0, 120.0)
 	if herd == null or herd.may_bleat():
 		bleat()
 
 
-## Bleats, mouth open: a goat recording if audio/animals/ has one, otherwise
-## GoatBleat's made-up voice.
+## Bleats, mouth open: a goat recording from audio/animals/ (a kid's own when
+## there is one), otherwise GoatBleat's made-up voice.
 func bleat() -> void:
 	var length := 0.9
-	if not play(&"bleat") and voice:
+	var recorded := kid and play(&"bleat_kid", BLEAT_DB)
+	if not recorded:
+		recorded = play(&"bleat", BLEAT_DB)
+	if not recorded and voice:
 		var stream := GoatBleat.pick(kid)
 		voice.stream = stream
-		voice.unit_size = 9.0
-		voice.max_distance = 160.0
-		voice.volume_db = -4.0
+		voice.unit_size = 3.0
+		voice.max_distance = 70.0
+		voice.volume_db = BLEAT_DB
 		voice.pitch_scale = randf_range(0.94, 1.06)
 		if voice.is_inside_tree():
 			voice.play()

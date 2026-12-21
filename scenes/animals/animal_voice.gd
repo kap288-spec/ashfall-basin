@@ -11,6 +11,7 @@ const RANGES: Dictionary = {
 	&"roar": Vector2(20.0, 400.0), &"call": Vector2(35.0, 900.0), &"scream": Vector2(30.0, 700.0),
 	&"rattle": Vector2(2.5, 40.0), &"hiss": Vector2(3.0, 50.0), &"snap": Vector2(6.0, 90.0),
 	&"wings": Vector2(4.0, 60.0), &"swarm": Vector2(10.0, 120.0),
+	&"bleat": Vector2(3.0, 70.0), &"bleat_kid": Vector2(2.5, 60.0),
 }
 const DEFAULT_RANGE := Vector2(9.0, 160.0)
 

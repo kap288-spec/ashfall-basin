@@ -277,3 +277,33 @@ func test_goats_bleat() -> void:
 	var goat := _goats()[0]
 	goat.bleat()
 	assert_not_null(goat.voice.stream, "the goat has a voice to bleat with")
+
+
+func test_goats_bleat_from_recordings_quietly() -> void:
+	await _settle()
+	var adult := AnimalSounds.paths("farm_goat", &"bleat")
+	var kid := AnimalSounds.paths("farm_goat", &"bleat_kid")
+	assert_gt(adult.size(), 2, "real goat bleats in audio/animals/")
+	assert_gt(kid.size(), 1, "and kids' bleats")
+	for path in adult:
+		assert_false(path.get_file().contains("kid"), "a grown goat doesn't use a kid's bleat: " + path)
+	for path in kid:
+		assert_true(path.get_file().contains("kid"), "a kid bleats like a kid: " + path)
+	for path in AnimalSounds.paths("mountain_goat", &"bleat"):
+		assert_false(path.get_file().contains("kid"), "a mountain goat doesn't use a kid's bleat")
+	for goat in _goats():
+		goat.bleat()
+		assert_almost_eq(goat.voice.volume_db, FarmGoat.BLEAT_DB, 0.01, "a bleat is background, not loud")
+		assert_lte(goat.voice.unit_size, 3.0, "and doesn't carry far")
+		assert_lte(goat.voice.max_distance, 70.0)
+
+
+func test_goats_keep_quiet_while_someone_talks() -> void:
+	await _settle()
+	var herd := _goats()[0].herd
+	assert_not_null(herd)
+	DialogueRunner.current_id = "day01_june"
+	assert_false(herd.may_bleat(), "no bleating over a conversation")
+	DialogueRunner.current_id = ""
+	assert_true(herd.may_bleat(), "a goat may bleat once the talking stops")
+	assert_false(herd.may_bleat(), "but not two at once")

@@ -41,9 +41,10 @@ const CUES: Dictionary = {
 	"moose:grunt": ["moose grunt", "moose call", "moose"],
 	"moose:snort": ["moose snort", "moose huff", "moose grunt"],
 	"mule_deer:snort": ["deer snort", "deer blow", "deer alarm", "deer"],
-	"mountain_goat:bleat": ["mountain goat", "goat bleat", "goat"],
+	"mountain_goat:bleat": ["mountain goat", "goat bleat !kid", "goat !kid"],
 	"mountain_goat:stamp": ["goat stamp", "hoof stamp", "stamp"],
-	"farm_goat:bleat": ["goat bleat !mountain", "goat !mountain"],
+	"farm_goat:bleat": ["goat bleat !mountain !kid", "goat !mountain !kid"],
+	"farm_goat:bleat_kid": ["goat kid bleat", "goat bleat !mountain"],
 	# No wolverine recordings yet: a cougar growl, played higher (see
 	# Wolverine), stands in.
 	"wolverine:growl": ["wolverine growl", "wolverine snarl", "wolverine", "cougar growl"],
