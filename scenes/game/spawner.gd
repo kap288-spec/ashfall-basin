@@ -11,10 +11,13 @@ signal talked(npc_id: String)
 const PAINTERLY := preload("res://art/shaders/painterly/painterly_object.gdshader")
 
 var nodes: Dictionary[String, Node3D] = {}
+## Ids of today's one-time things used and people talked to (for mid-day saves).
+var used_today: Dictionary = {}
 var _per_place: Dictionary[String, int] = {}
 
 
 func clear() -> void:
+	used_today.clear()
 	for node: Node3D in nodes.values():
 		if is_instance_valid(node):
 			node.queue_free()
@@ -129,7 +132,31 @@ func _interactable(owner_node: Node3D, id: String, prompt: String, type: String,
 	it.trigger_type = type
 	owner_node.add_child(it)
 	it.position = Vector3(0.0, height, 0.0)
+	it.used.connect(func() -> void:
+		if it.once or type == "talk":
+			used_today[id] = true)
 	return it
+
+
+## Puts back what was used before a mid-day save: one-time things stay
+## used (pickups and samples gone), people remember being talked to.
+func restore_used(ids: Array) -> void:
+	for id: Variant in ids:
+		used_today[str(id)] = true
+	for it: Interactable in find_children("*", "Interactable", true, false):
+		if not used_today.has(it.target_id):
+			continue
+		var owner_node := it.get_parent() as Node3D
+		if it.trigger_type == "talk":
+			owner_node.set_meta(&"talked", true)
+			continue
+		if not it.once:
+			continue
+		it.enabled = false
+		if owner_node.has_meta(&"hide_when_used"):
+			var gone := owner_node.get_node_or_null(owner_node.get_meta(&"hide_when_used") as NodePath) as Node3D
+			if gone:
+				gone.hide()
 
 
 func _npc(spec: Dictionary, place: String) -> Node3D:
@@ -148,10 +175,9 @@ func _npc(spec: Dictionary, place: String) -> Node3D:
 	var who := str(character.get("name", id.capitalize()))
 	var it := _interactable(figure, id, "Talk to " + who, "talk", 1.5)
 	it.reach = 3.2
-	var talked_once := [false]
 	it.used.connect(func() -> void:
-		if not talked_once[0] or _talk_step_live(id):
-			talked_once[0] = true
+		if not figure.get_meta(&"talked", false) or _talk_step_live(id):
+			figure.set_meta(&"talked", true)
 			DialogueRunner.start(talk)
 		talked.emit(id))
 	return figure
@@ -237,6 +263,7 @@ func _sample(spec: Dictionary, place: String) -> Node3D:
 			GameState.apply([{"clue": clue}])
 		AudioDirector.play_sfx("sfx/zipper_01", -6.0)
 		node.get_node("Sample").hide())
+	node.set_meta(&"hide_when_used", NodePath("Sample"))
 	return node
 
 
@@ -263,6 +290,7 @@ func _pickup(spec: Dictionary, place: String) -> Node3D:
 		GameState.apply(effects)
 		AudioDirector.play_sfx(str(spec.get("sound", "sfx/paper_page_01")), -4.0)
 		node.hide())
+	node.set_meta(&"hide_when_used", NodePath("."))
 	return node
 
 

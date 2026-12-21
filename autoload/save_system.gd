@@ -1,6 +1,7 @@
 extends Node
 ## Checkpoint saves to JSON: the story state, the notebook and the day's task
-## progress. The game saves at the start of each day; snapshot() and
+## progress. The game saves at the start of each day, and during the day
+## (now and then, and on the way out) with where Cal is in "extra"; snapshot() and
 ## restore() also keep an in-memory checkpoint before each climax, so a
 ## failed encounter restarts just before it.
 
@@ -35,11 +36,16 @@ func restore(data: Dictionary) -> bool:
 
 
 func save_game(extra: Dictionary = {}) -> bool:
+	return save_data(snapshot(extra))
+
+
+## Writes `data` (a snapshot, perhaps an earlier one) as the save.
+func save_data(data: Dictionary) -> bool:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		push_error("SaveSystem: can't write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
 		return false
-	file.store_string(JSON.stringify(snapshot(extra), "\t"))
+	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
 	saved.emit(path)
 	return true

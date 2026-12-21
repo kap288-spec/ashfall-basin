@@ -36,8 +36,11 @@ func _ready() -> void:
 	effects_quality.item_selected.connect(func(index: int) -> void: Settings.set_value(&"effects_quality", effects_quality.get_item_id(index)))
 	render_scale.item_selected.connect(func(index: int) -> void: Settings.set_value(&"render_scale", render_scale.get_item_id(index) / 100.0))
 	resume_button.pressed.connect(close)
-	quit_button.pressed.connect(func() -> void: get_tree().quit())
+	quit_button.pressed.connect(func() -> void:
+		get_tree().call_group(&"save_on_exit", &"save_on_exit")
+		get_tree().quit())
 	main_menu_button.pressed.connect(func() -> void:
+		get_tree().call_group(&"save_on_exit", &"save_on_exit")
 		get_tree().paused = false
 		get_tree().change_scene_to_file(MAIN_MENU))
 

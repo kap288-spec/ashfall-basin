@@ -340,6 +340,11 @@ func _push_food_in(cabin: Node3D) -> void:
 	bag.queue_free()
 
 
+## Which of CABIN_LIGHTS are lit: id -> bool.
+func cabin_lights() -> Dictionary:
+	return _lights_on.duplicate()
+
+
 ## True while one of CABIN_LIGHTS is lit.
 func cabin_light_on(id: String) -> bool:
 	return bool(_lights_on.get(id, true))

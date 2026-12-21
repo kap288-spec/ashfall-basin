@@ -1,8 +1,12 @@
 # How to play (and test) Ashfall Basin
 
 Open the project in Godot 4.8 and press **Play** (F5). The game starts at the
-main menu. **New Game** starts day 1 at the trailhead. **Continue** restarts the
-saved day from its beginning, because the game saves at the start of every day.
+main menu. **New Game** starts day 1 at the trailhead. **Continue** carries on
+where you left off. The game saves at the start of every day, every minute or
+so while nothing is happening, after each finished step, and when you quit
+(Esc > Quit or Main menu, or closing the window). If you quit during a
+conversation, Continue goes back to just before it; if you quit while an
+animal is after you, it goes back to just before the encounter.
 
 ## Controls
 

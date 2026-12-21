@@ -235,6 +235,23 @@ func test_save_and_load_round_trip() -> void:
 	assert_true(Notebook.has_clue("test_clue"))
 
 
+func test_mid_day_saves_keep_where_cal_was() -> void:
+	GameState.day = 2
+	GameState.give_item("food_bag")
+	var data := SaveSystem.snapshot()
+	data["extra"] = {"day": 2, "mid_day": {"position": [1.5, 2.0, -3.0], "hour": 15.25, "used": ["food_bag"]}}
+	assert_true(SaveSystem.save_data(data))
+	GameState.reset()
+	var saved := SaveSystem.read_save()
+	assert_true(SaveSystem.restore(saved))
+	assert_eq(GameState.day, 2)
+	assert_true(GameState.has_item("food_bag"))
+	var mid: Dictionary = saved["extra"]["mid_day"]
+	assert_eq(float(mid["hour"]), 15.25)
+	assert_eq((mid["position"] as Array).map(func(v: Variant) -> float: return float(v)), [1.5, 2.0, -3.0])
+	assert_eq(mid["used"], ["food_bag"])
+
+
 func test_damaged_or_old_saves_are_ignored() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	file.store_string("{not json")

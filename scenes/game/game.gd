@@ -9,6 +9,8 @@ extends Node3D
 
 ## Real seconds per game hour: a field day of 14 hours is about half an hour.
 const SECONDS_PER_HOUR := 130.0
+## How often the day is saved while things are calm (seconds).
+const AUTOSAVE_SECONDS := 45.0
 const MONTHS := ["january", "february", "march", "april", "may", "june", "july",
 	"august", "september", "october", "november", "december"]
 const MONTH_START := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
@@ -47,6 +49,8 @@ var _restoring: bool = false
 var _ending_started: bool = false
 var _checkpoint: Dictionary = {}
 var _line_turns: Dictionary = {}
+## Seconds to the next mid-day save (made only while things are calm).
+var _autosave_in: float = AUTOSAVE_SECONDS
 var _encounter_checked: Dictionary[String, bool] = {}
 var _day_weather: String = "clear"
 var _shake_time: float = 0.0
@@ -102,6 +106,8 @@ func _ready() -> void:
 
 
 func _connect_signals() -> void:
+	add_to_group(&"save_on_exit")
+	TaskManager.tasks_changed.connect(func() -> void: _autosave_in = minf(_autosave_in, 3.0))
 	interactor.focus_changed.connect(func(_target: Interactable, text: String) -> void:
 		ui.set_prompt("" if text == "" else "E   " + text))
 	ui.blocking_changed.connect(_set_blocked)
@@ -128,9 +134,11 @@ func _start() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--day="):
 			start_day = clampi(int(arg.trim_prefix("--day=")), 1, Content.LAST_DAY)
-	if GameState.start_mode == "continue" and SaveSystem.load_game():
-		begin_day(GameState.day, true)
-		return
+	if GameState.start_mode == "continue":
+		var saved := SaveSystem.read_save()
+		if not saved.is_empty() and SaveSystem.restore(saved):
+			begin_day(GameState.day, true, saved)
+			return
 	if GameState.start_mode == "chapter":
 		start_day = clampi(GameState.day, 1, Content.LAST_DAY)
 	GameState.reset()
@@ -163,7 +171,10 @@ func _state_only(effects: Array) -> Array:
 
 # --- Days ------------------------------------------------------------------------
 
-func begin_day(n: int, loaded: bool) -> void:
+## Starts day `n`. `loaded`: from a save, so don't save again. `resume`: a
+## save made during the day, to carry on from where Cal was.
+func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
+	var mid: Dictionary = (resume.get("extra", {}) as Dictionary).get("mid_day", {})
 	_busy = true
 	_queue.clear()
 	DialogueRunner.stop_all()
@@ -195,14 +206,77 @@ func begin_day(n: int, loaded: bool) -> void:
 	_dark_hint_given = false
 	_move_player_to(str(data.get("start_place", "cabin_porch")))
 	TaskManager.start_day(data)
+	if not mid.is_empty():
+		_resume_mid_day(resume, mid)
 	await get_tree().physics_frame
 	ui.show_card(str(data.get("card", "Day %d" % n)), str(data.get("subtitle", "")), 3.5)
 	await ui.card_finished
 	ui.fade_from_black(1.2)
 	TimeOfDay.running = true
 	_busy = false
-	# Saves are made before on_start, so a loaded day replays it too.
-	GameState.apply(data.get("on_start", []))
+	# Day-start saves are made before on_start, so a loaded day replays it
+	# too; a mid-day save already has it.
+	if mid.is_empty():
+		GameState.apply(data.get("on_start", []))
+
+
+## Puts a mid-day save back: the story state as saved (begin_day reset the
+## kit and the tasks), what was used, the cabin, where Cal stood, the hour.
+func _resume_mid_day(saved: Dictionary, mid: Dictionary) -> void:
+	SaveSystem.restore(saved)
+	spawner.restore_used(mid.get("used", []))
+	hands.sprays_left = int(mid.get("sprays", hands.sprays_left))
+	builder.set_cabin_door(bool(mid.get("door_open", true)), true)
+	var lights: Dictionary = mid.get("lights", {})
+	for id: String in lights:
+		builder.set_cabin_light(id, bool(lights[id]), true)
+	_set_mine(bool(mid.get("in_mine", false)))
+	var p: Array = mid.get("position", [])
+	if p.size() == 3:
+		_put_player(Vector3(float(p[0]), float(p[1]) + 0.1, float(p[2])), float(mid.get("yaw", 0.0)))
+	TimeOfDay.set_hour(float(mid.get("hour", TimeOfDay.hour)))
+
+
+## Saves the day as it stands, with where Cal is, so leaving mid-day carries
+## on from here (the pause menu's Quit and Main menu buttons call it).
+func save_on_exit() -> void:
+	_save_mid_day(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_on_exit()
+
+
+## A save of the day so far. In danger it saves the last checkpoint instead
+## (and only when leaving); during a conversation or a world effect it keeps
+## the last save, where the step that started it is still to do.
+func _save_mid_day(leaving: bool) -> bool:
+	if GameState.day <= 0 or _busy or _restoring or _ending_started or TaskManager.day_over:
+		return false
+	var data: Dictionary
+	var where: Dictionary
+	if ThreatDirector.level >= 2:
+		if not leaving or _checkpoint.is_empty():
+			return false
+		data = (_checkpoint["state"] as Dictionary).duplicate(true)
+		where = _where(_checkpoint["position"], float(_checkpoint["yaw"]), float(_checkpoint["hour"]),
+			bool(_checkpoint["in_mine"]))
+	elif _presenting or DialogueRunner.is_running():
+		return false
+	else:
+		data = SaveSystem.snapshot()
+		where = _where(player.global_position, player.neck.rotation.y, TimeOfDay.hour, in_mine)
+	where["used"] = spawner.used_today.keys()
+	where["sprays"] = hands.sprays_left
+	where["door_open"] = builder.cabin_door_open()
+	where["lights"] = builder.cabin_lights()
+	data["extra"] = {"day": GameState.day, "mid_day": where}
+	return SaveSystem.save_data(data)
+
+
+static func _where(at: Vector3, yaw: float, hour: float, mine: bool) -> Dictionary:
+	return {"position": [at.x, at.y, at.z], "yaw": yaw, "hour": hour, "in_mine": mine}
 
 
 func _on_day_end() -> void:
@@ -551,6 +625,9 @@ func _process(delta: float) -> void:
 		_end_conversation() # Stopped without finishing, e.g. by a checkpoint.
 	if _busy:
 		return
+	_autosave_in -= delta
+	if _autosave_in <= 0.0:
+		_autosave_in = AUTOSAVE_SECONDS if _save_mid_day(false) else 5.0
 	TaskManager.update_position(player.global_position)
 	_check_encounters()
 	_face_npcs()
