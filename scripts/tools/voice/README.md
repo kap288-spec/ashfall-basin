@@ -25,11 +25,12 @@ Mac; nothing is sent anywhere.
    encoder); otherwise the line falls back to Chatterbox without the
    sound. A line that is only a sound (`[sigh] ...`) keeps the Turbo take
    with the fewest words in it.
-4. **Finishing.** Silence trimmed; whispered lines turned into a real
-   whisper; radio lines narrowed to a hand-held radio's sound with a little
-   hiss (the game adds the static and the click); levelled to -18 LUFS
-   (softer for soft and whispered lines, louder for shouts); written as OGG
-   Vorbis.
+4. **Finishing.** Silence trimmed, and pauses inside a line cut to about
+   0.45 s (Chatterbox sometimes stops for seconds between sentences);
+   whispered lines turned into a real whisper; radio lines narrowed to a
+   hand-held radio's sound with a little hiss (the game adds the static and
+   the click); levelled to -18 LUFS (softer for soft and whispered lines,
+   louder for shouts); written as OGG Vorbis.
 
 Each line is written as soon as it is done, and `audio/voice/manifest.json`
 remembers what each file was made from. A rerun records only lines whose

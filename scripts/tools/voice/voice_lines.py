@@ -349,8 +349,13 @@ def whispered(path):
 def finish(line, src, dst):
     import soundfile as sf
     tmp = dst + ".tmp.wav"
+    # Trim both ends, and cut any pause inside the line down to about 0.45 s
+    # (ffmpeg keeps the 0.25 s it waits before cutting, plus 0.2 s): Chatterbox
+    # sometimes stops for a second or more between sentences.
     trim = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,"
-            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,highpass=f=70")
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,"
+            "silenceremove=stop_periods=-1:stop_threshold=-45dB:stop_duration=0.25:stop_silence=0.2,"
+            "highpass=f=70")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     run(["ffmpeg", "-y", "-i", src, "-af", trim, "-ar", str(SR_OUT), "-ac", "1", tmp])
     if line["style"] == "whisper":
