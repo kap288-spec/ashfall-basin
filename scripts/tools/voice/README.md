@@ -41,11 +41,14 @@ The tool caps PyTorch's GPU memory cache
 Without the cap the cache fills a 16 GB Mac within one line and every take
 after the first is about six times slower. It also prepares each speaker's
 voice in inference mode (otherwise every speaker kept about 0.3 GB of GPU
-memory and a full run ran out after about 200 lines), empties the cache
-after each line, and prints how much GPU memory is in use. If a run stops
-anyway, run it again: it carries on from the last line. Lines with a sound
-tag are kept only at the end of a run, so those are recorded again after a
-stop.
+memory), empties the cache after each line, and prints the GPU memory in
+use / held. Some memory is still never given back, about 0.06 GB a line, so
+when the GPU holds more than 7 GB the tool finishes its line and carries on
+in a fresh process (same command, same log). The Chatterbox takes made for
+lines with a sound tag wait in `~/.cache/ashfall-voice/fallbacks.json`
+until the Turbo pass at the end, so a restart doesn't make them again. If a
+run stops for any other reason, run it again: it carries on from the last
+line.
 
 ## Setup (once)
 

@@ -39,6 +39,8 @@ ROOT = os.getcwd()
 OUT_DIR = os.path.join(ROOT, "audio", "voice")
 MANIFEST = os.path.join(OUT_DIR, "manifest.json")
 WORK = os.path.join(os.path.expanduser("~"), ".cache", "ashfall-voice")
+FALLBACKS = os.path.join(WORK, "fallbacks.json")
+GPU_RESTART_GB = 7.0  # past this, finish the line and carry on in a fresh process
 TAGS = ["laugh", "chuckle", "sigh", "cough", "gasp", "groan", "sniff", "clear throat", "crying", "shush"]
 TAG_RE = re.compile(r"\[(%s)\]" % "|".join(TAGS))
 SR_OUT = 48000
@@ -185,14 +187,25 @@ class Voices:
 
 
 def free_gpu(device):
-    """Hands the GPU's spare memory back after a line, and says how much is
-    in use. Without this a long run slowly fills a 16 GB Mac and stops."""
+    """Hands the GPU's spare memory back after a line. Returns a note of the
+    memory in use / held, and whether what is held has passed
+    GPU_RESTART_GB: some of it is never given back, so a long run creeps
+    up to the limit and would stop."""
     if device != "mps":
-        return ""
+        return "", False
     import torch
     gc.collect()
     torch.mps.empty_cache()
-    return f", GPU {torch.mps.driver_allocated_memory() / 1e9:.1f} GB"
+    live, held = torch.mps.current_allocated_memory() / 1e9, torch.mps.driver_allocated_memory() / 1e9
+    return f", GPU {live:.1f}/{held:.1f} GB", held > GPU_RESTART_GB
+
+
+def restart():
+    """Carries on in a fresh process, which starts with an empty GPU. Lines
+    already kept are skipped and Turbo lines' fallback takes are reused."""
+    print("GPU memory is nearly full: carrying on in a fresh process", flush=True)
+    sys.stderr.flush()
+    os.execv(sys.executable, [sys.executable] + sys.argv)
 
 
 # --- judging a take ------------------------------------------------------------
@@ -415,8 +428,13 @@ def record_chatterbox(session, lines, refs, device, eta_from):
     voices = Voices(model, refs)
     judge = Judge(model.ve, refs)
     fallback = {}
-    started = time.time()
+    saved = load_json(FALLBACKS, {}) or {}
+    started, made = time.time(), 0
     for n, line in enumerate(lines):
+        fb = saved.get(line["key"])
+        if line["turbo"] and fb and fb["hash"] == line["hash"] and all(os.path.exists(r["path"]) for r in fb["rows"]):
+            fallback[line["key"]] = (fb["best"], fb["rows"])
+            continue
         voices.use(line["speaker"])
         spoken = re.sub(r"\s{2,}", " ", TAG_RE.sub("", line["say"])).strip()
         ex, cfg, temp = chatterbox_settings(line)
@@ -432,11 +450,18 @@ def record_chatterbox(session, lines, refs, device, eta_from):
         best = min(rows, key=cost)
         if line["turbo"]:
             fallback[line["key"]] = (best, rows)
+            saved[line["key"]] = {"hash": line["hash"], "best": best, "rows": rows}
+            with open(FALLBACKS, "w", encoding="utf-8") as f:
+                json.dump(saved, f)
         else:
             session.keep(line, best, rows)
-        left = (time.time() - started) / (n + 1) * (len(lines) - n - 1) + eta_from
+        made += 1
+        left = (time.time() - started) / made * (len(lines) - n - 1) + eta_from
+        note, full = free_gpu(device)
         print(f"[{n + 1}/{len(lines)}] {line['key']:24s} {line['speaker']:8s} {len(rows)} take(s), "
-              f"errors {best['wer']}  (about {left / 3600:.1f} h left{free_gpu(device)})", flush=True)
+              f"errors {best['wer']}  (about {left / 3600:.1f} h left{note})", flush=True)
+        if full and n >= 4:
+            restart()
     del model, voices
     if device == "mps":
         torch.mps.empty_cache()
@@ -473,8 +498,11 @@ def record_turbo(session, lines, refs, device, fallback, judge, lines_by_key):
             if fb:
                 rows += fb[1]
         session.keep(line, best, rows)
+        note, full = free_gpu(device)
         print(f"[turbo {n + 1}/{len(lines)}] {line['key']:24s} {line['speaker']:8s} kept {best['engine']}, "
-              f"errors {best['wer']}, likeness {best['sim']}{free_gpu(device)}", flush=True)
+              f"errors {best['wer']}, likeness {best['sim']}{note}", flush=True)
+        if full and n >= 4:
+            restart()
     del model
 
 
@@ -521,6 +549,8 @@ def main():
     fallback, judge = record_chatterbox(session, spoken, refs, device, eta_from=len(turbo) * 40)
     if turbo:
         record_turbo(session, turbo, refs, device, fallback, judge, {l["key"]: l for l in everything})
+    if os.path.exists(FALLBACKS):
+        os.remove(FALLBACKS)
     fell_back = [l["key"] for l in turbo if manifest.get(l["key"], {}).get("engine") != "turbo"]
     print(f"recorded {len(todo)} lines; {len(fell_back)} of {len(turbo)} Turbo lines fell back to Chatterbox")
     for c in session.checks:
