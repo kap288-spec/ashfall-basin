@@ -65,6 +65,7 @@ func _check_day(day: int) -> void:
 		for step: Dictionary in task.get("steps", []):
 			_check_trigger(step.get("trigger", {}), tw, spawn_ids)
 			_check_effects(step.get("effects", []), tw)
+			_check_markers(step, tw)
 		_check_effects(task.get("effects", []), tw)
 	for event: Dictionary in data.get("events", []):
 		var ew := "%s.event %s" % [where, event.get("id", "?")]
@@ -79,6 +80,19 @@ func _check_day(day: int) -> void:
 	else:
 		_check_trigger(end.get("trigger", {}), where + ".end", spawn_ids)
 		_check_effects(end.get("effects", []), where + ".end")
+		_check_markers(end, where + ".end")
+
+
+## A step's (or the end's) optional "markers": a list of place ids.
+func _check_markers(owner: Dictionary, where: String) -> void:
+	if not owner.has("markers"):
+		return
+	var markers: Variant = owner["markers"]
+	if not markers is Array:
+		errors.append(where + ": \"markers\" must be a list of place ids")
+		return
+	for place: Variant in markers:
+		_check_place(place, where + ".markers")
 
 
 func _check_spawn(spawn: Dictionary, where: String) -> void:

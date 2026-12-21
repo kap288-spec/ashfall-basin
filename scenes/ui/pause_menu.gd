@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Esc or Start pauses the game and shows the settings that matter so far.
 
 @onready var head_bob: CheckButton = %HeadBob
+@onready var minimap: CheckButton = %Minimap
 @onready var sensitivity: HSlider = %Sensitivity
 @onready var effects_quality: OptionButton = %EffectsQuality
 @onready var render_scale: OptionButton = %RenderScale
@@ -29,6 +30,7 @@ func _ready() -> void:
 	render_scale.add_item("50%", 50)
 	_refresh()
 	head_bob.toggled.connect(func(on: bool) -> void: Settings.set_value(&"head_bob", on))
+	minimap.toggled.connect(func(on: bool) -> void: Settings.set_value(&"minimap", on))
 	sensitivity.value_changed.connect(func(value: float) -> void: Settings.set_value(&"mouse_sensitivity", value))
 	art_style.item_selected.connect(func(index: int) -> void: Settings.set_value(&"art_style", art_style.get_item_id(index)))
 	effects_quality.item_selected.connect(func(index: int) -> void: Settings.set_value(&"effects_quality", effects_quality.get_item_id(index)))
@@ -67,6 +69,7 @@ func close() -> void:
 
 func _refresh() -> void:
 	head_bob.set_pressed_no_signal(Settings.get_value(&"head_bob"))
+	minimap.set_pressed_no_signal(Settings.get_value(&"minimap"))
 	sensitivity.set_value_no_signal(Settings.get_value(&"mouse_sensitivity"))
 	effects_quality.select(effects_quality.get_item_index(Settings.get_value(&"effects_quality")))
 	art_style.select(art_style.get_item_index(Settings.get_value(&"art_style")))

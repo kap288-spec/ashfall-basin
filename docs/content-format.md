@@ -202,6 +202,30 @@ Day fields:
 - `end`: the trigger that ends the day. It only works once every task is
   done; before that the game says what is left.
 
+### Map markers
+
+The minimap and the field map mark where each current step points, worked
+out from its trigger: `reach` marks the place; `interact` and `collect` the
+target (a spawn's place, or the fixed object, followed if it moves); `talk`
+the person, wherever they are; `photo` the subject's place, if it is a
+spawn with one. Other triggers mark nothing. The first unfinished step (the
+one the HUD shows) gets filled markers and the distance to it; other
+tasks' steps get open rings. Once every step is done, the day's `end` is
+marked the same way. Anything in the mine is marked at `mine_entrance`.
+
+A step (or the `end`) can name its markers instead with an optional
+`markers` list of place ids. They replace what the trigger would mark, and
+an empty list marks nothing:
+
+```json
+{"text": "Take three bearings on AF-2 from the ridges",
+ "markers": ["ridge_west", "ridge_east", "ridge_north"],
+ "trigger": {"type": "telemetry", "collar": "AF-2", "bearings": 3}}
+```
+
+On a `telemetry` step, a marker is ticked off once a bearing on that collar
+was taken within 40 m of it. The validator checks that every id is a place.
+
 ### Triggers
 
 ```json

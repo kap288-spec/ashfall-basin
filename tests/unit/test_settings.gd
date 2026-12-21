@@ -19,6 +19,7 @@ func after_all() -> void:
 func test_defaults() -> void:
 	assert_eq(settings.get_value(&"head_bob"), true)
 	assert_eq(settings.get_value(&"effects_quality"), SettingsScript.Quality.HIGH)
+	assert_eq(settings.get_value(&"minimap"), true, "the minimap is on by default")
 
 
 func test_set_value_emits_changed() -> void:

@@ -1,9 +1,9 @@
 class_name GameUI
 extends CanvasLayer
-## Everything drawn over the game: the HUD (objective and clock, prompt,
-## hints, toasts, hotbar, telemetry receiver, compass, camera viewfinder, hurt
-## vignette), subtitles and dialogue choices, the notebook and map screens,
-## first-aid minigames, title cards, fades and the ending.
+## Everything drawn over the game: the HUD (objective and clock, minimap,
+## prompt, hints, toasts, hotbar, telemetry receiver, compass, camera
+## viewfinder, hurt vignette), subtitles and dialogue choices, the notebook
+## and map screens, first-aid minigames, title cards, fades and the ending.
 ##
 ## It follows DialogueRunner, TaskManager and Notebook by itself; the game
 ## director calls the functions below. Layout is on a 1280x720 base canvas
@@ -34,6 +34,8 @@ const ReceiverDisplay := preload("res://scenes/ui/hud/receiver_display.gd")
 const Viewfinder := preload("res://scenes/ui/hud/viewfinder.gd")
 const CompassStrip := preload("res://scenes/ui/hud/compass_strip.gd")
 const HurtVignette := preload("res://scenes/ui/hud/hurt_vignette.gd")
+const Minimap := preload("res://scenes/ui/hud/minimap.gd")
+const ObjectiveTracker := preload("res://scenes/ui/map/objective_tracker.gd")
 const DialogueView := preload("res://scenes/ui/dialogue/dialogue_view.gd")
 const NotebookScreen := preload("res://scenes/ui/notebook/notebook_screen.gd")
 const MapScreen := preload("res://scenes/ui/map/map_screen.gd")
@@ -54,6 +56,9 @@ var receiver: ReceiverDisplay
 var viewfinder: Viewfinder
 var compass: CompassStrip
 var hurt: HurtVignette
+var minimap: Minimap
+## The day's objective markers, shared by the minimap and the map screen.
+var objectives: ObjectiveTracker
 var dialogue: DialogueView
 var notebook: NotebookScreen
 var map: MapScreen
@@ -73,6 +78,9 @@ func _ready() -> void:
 	root.name = "Root"
 	root.theme = UIStyle.theme()
 	add_child(root)
+	objectives = ObjectiveTracker.new()
+	objectives.name = "Objectives"
+	add_child(objectives)
 	_build_hud()
 	_flash = _full_rect(ColorRect.new()) as ColorRect
 	_flash.color = Color(1, 1, 1, 1)
@@ -81,6 +89,7 @@ func _ready() -> void:
 	root.add_child(_flash)
 	notebook = _add(NotebookScreen.new(), "Notebook") as NotebookScreen
 	map = _add(MapScreen.new(), "Map") as MapScreen
+	map.view.objectives = objectives
 	minigame = _add(MinigameScreen.new(), "Minigame") as MinigameScreen
 	fader = _add(ScreenFader.new(), "Fade") as ScreenFader
 	card = _add(TitleCard.new(), "Card") as TitleCard
@@ -169,6 +178,7 @@ func show_viewfinder(on: bool) -> void:
 	viewfinder.visible = on
 	if on:
 		viewfinder.queue_redraw()
+	_update_minimap()
 
 
 ## A white camera flash.
@@ -264,6 +274,7 @@ func _wants_mouse() -> bool:
 
 func _update_blocking() -> void:
 	hud.visible = not (notebook.is_open() or map.is_open() or minigame.is_active() or ending.is_active())
+	_update_minimap()
 	var mouse := _wants_mouse()
 	if mouse:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -274,6 +285,11 @@ func _update_blocking() -> void:
 	if now != _blocking:
 		_blocking = now
 		blocking_changed.emit(now)
+
+
+## The minimap steps aside for title cards, choices and the viewfinder.
+func _update_minimap() -> void:
+	minimap.set_suppressed(card.is_active() or dialogue.choices_open() or viewfinder.visible)
 
 
 func _toggle_to_map() -> void:
@@ -365,6 +381,17 @@ func _build_hud() -> void:
 	stamina_bar.offset_top = -12.0
 	stamina_bar.offset_bottom = -12.0 + StaminaBar.BAR_SIZE.y
 	hud.add_child(stamina_bar)
+
+	minimap = Minimap.new()
+	minimap.name = "Minimap"
+	minimap.objectives = objectives
+	minimap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	minimap.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	minimap.offset_left = 26
+	minimap.offset_right = 26 + Minimap.SIZE.x
+	minimap.offset_top = -26 - Minimap.SIZE.y
+	minimap.offset_bottom = -26
+	hud.add_child(minimap)
 
 	receiver = ReceiverDisplay.new()
 	receiver.name = "Receiver"

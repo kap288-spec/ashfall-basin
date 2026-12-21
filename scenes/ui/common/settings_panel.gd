@@ -7,6 +7,7 @@ signal back_pressed
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 
 var head_bob: CheckButton
+var minimap: CheckButton
 var sensitivity: HSlider
 var effects_quality: OptionButton
 var art_style: OptionButton
@@ -29,6 +30,8 @@ func _ready() -> void:
 
 	head_bob = CheckButton.new()
 	rows.add_child(_row("Head bob", head_bob))
+	minimap = CheckButton.new()
+	rows.add_child(_row("Minimap", minimap))
 	sensitivity = HSlider.new()
 	sensitivity.min_value = 0.03
 	sensitivity.max_value = 0.4
@@ -62,6 +65,7 @@ func _ready() -> void:
 
 	refresh()
 	head_bob.toggled.connect(func(on: bool) -> void: Settings.set_value(&"head_bob", on))
+	minimap.toggled.connect(func(on: bool) -> void: Settings.set_value(&"minimap", on))
 	sensitivity.value_changed.connect(func(value: float) -> void: Settings.set_value(&"mouse_sensitivity", value))
 	effects_quality.item_selected.connect(func(index: int) -> void:
 		Settings.set_value(&"effects_quality", effects_quality.get_item_id(index)))
@@ -73,6 +77,7 @@ func _ready() -> void:
 ## Reads the current values from Settings.
 func refresh() -> void:
 	head_bob.set_pressed_no_signal(Settings.get_value(&"head_bob"))
+	minimap.set_pressed_no_signal(Settings.get_value(&"minimap"))
 	sensitivity.set_value_no_signal(Settings.get_value(&"mouse_sensitivity"))
 	effects_quality.select(effects_quality.get_item_index(Settings.get_value(&"effects_quality")))
 	art_style.select(art_style.get_item_index(Settings.get_value(&"art_style")))

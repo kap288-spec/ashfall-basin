@@ -16,12 +16,22 @@ saved day from its beginning, because the game saves at the start of every day.
 | Left mouse | Use the item in hand (take a bearing, take a photo, spray, sound the horn, open the map...) |
 | Right mouse | Raise the camera to zoom; with the telemetry receiver, change the collar channel |
 | Tab or N | Notebook: tasks, clues, questions, journal, photos |
-| M | Map: your position, bearings you took, your marks (click to mark, right-click to remove) |
+| M | Map: your position, what is left to do, bearings you took, your marks (click to mark, right-click to remove) |
 | F | Headlamp |
 | G | Shout ("Hey bear!"); scares off bears and cats you are facing |
 | H | Howl; the wolves may answer |
 | 1 to 4 | Choose a dialogue answer when choices are up |
 | Esc | Pause and settings |
+
+## The minimap
+
+The minimap in the bottom-left corner is a close-up of the field map, about
+200 m across with north up: you are the arrow, trails are the red dashes. A
+filled gold marker is the objective shown at the top left, an open ring is
+another task's, and a tick is a telemetry spot you have already used.
+Markers past the edge sit on the rim pointing the way, with the distance.
+It shows "No map underground" in the mine and can be turned off in the
+pause menu (Minimap).
 
 ## Items
 

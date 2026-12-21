@@ -1,16 +1,22 @@
 extends Control
 ## The basin map: the painted map sheet (or plain parchment if the image is
-## missing), named places, today's telemetry bearings, Cal's pencil marks
-## and Cal himself as an arrow. Wheel or pinch zooms, drag pans, a click
-## pencils a mark and a right-click erases the nearest one.
+## missing), named places, today's telemetry bearings, Cal's pencil marks,
+## the day's objective markers and Cal himself as an arrow. Objectives out
+## of view are pins on the edge pointing the way. Wheel or pinch zooms, drag
+## pans, a click pencils a mark and a right-click erases the nearest one.
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 const CompassStrip := preload("res://scenes/ui/hud/compass_strip.gd")
-const MAP_PATH := "res://art/textures/ui/basin_map.png"
+const MapGlyphs := preload("res://scenes/ui/map/map_glyphs.gd")
+const FieldMap := preload("res://scenes/ui/map/field_map.gd")
+const ObjectiveTracker := preload("res://scenes/ui/map/objective_tracker.gd")
+const MAP_PATH := FieldMap.MAP_PATH
 ## The map image covers world x and z from -HALF to +HALF meters.
-const HALF := 1024.0
+const HALF := FieldMap.HALF
 const BEARING_LENGTH := 1200.0
 const MAX_ZOOM_FACTOR := 8.0
+## Objectives closer than this to the view's edge are shown as edge pins.
+const PIN_INSET := 18.0
 ## [place id, label, flag that must be set ("" = always shown)].
 const LABELS: Array = [
 	["trailhead", "Trailhead", ""], ["cabin_porch", "Cabin", ""], ["june_cabin", "June's", ""],
@@ -21,6 +27,8 @@ const LABELS: Array = [
 	["pass_top", "Widow's Pass", ""],
 ]
 
+## The day's objective markers; set by GameUI.
+var objectives: ObjectiveTracker
 ## World x/z at the middle of the view.
 var center: Vector2 = Vector2.ZERO
 ## Pixels (base units) per meter.
@@ -54,12 +62,7 @@ func _ready() -> void:
 func reload_texture() -> void:
 	if _texture != null:
 		return
-	if ResourceLoader.exists(MAP_PATH):
-		_texture = load(MAP_PATH) as Texture2D
-	if _texture == null and FileAccess.file_exists(MAP_PATH):
-		var image := Image.load_from_file(MAP_PATH)
-		if image != null and not image.is_empty():
-			_texture = ImageTexture.create_from_image(image)
+	_texture = FieldMap.load_texture()
 	queue_redraw()
 
 
@@ -192,7 +195,9 @@ func _draw() -> void:
 	_draw_places()
 	_draw_bearings()
 	_draw_marks()
+	_draw_objectives()
 	_draw_player()
+	_draw_objective_pins()
 	_draw_scale_bar()
 	_draw_north()
 
@@ -260,25 +265,47 @@ func _draw_marks() -> void:
 			draw_string(_label_font, p + Vector2(9, -6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, graphite)
 
 
+## Objective markers in view: the other tasks' first, the HUD objective's on top.
+func _draw_objectives() -> void:
+	if objectives == null:
+		return
+	var inner := Rect2(Vector2.ZERO, size).grow(-PIN_INSET)
+	for layer in 2:
+		for marker in objectives.markers:
+			if not marker.known or marker.primary != (layer == 1):
+				continue
+			var at := world_to_view(marker.point)
+			if inner.has_point(at):
+				MapGlyphs.draw_objective(self, at, marker.primary, marker.done)
+
+
+## Objectives out of view: pins on the edge pointing toward them.
+func _draw_objective_pins() -> void:
+	if objectives == null:
+		return
+	var rect := Rect2(Vector2.ZERO, size)
+	var inner := rect.grow(-PIN_INSET)
+	var mid := size * 0.5
+	for marker in objectives.markers:
+		if not marker.known or marker.done:
+			continue
+		var at := world_to_view(marker.point)
+		if inner.has_point(at):
+			continue
+		var direction := (at - mid).normalized()
+		MapGlyphs.draw_rim_pin(self, MapGlyphs.rim_point(rect, mid, direction, PIN_INSET), direction.angle(), marker.primary)
+
+
 func _draw_player() -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
-	if player == null:
+	if player == null or not FieldMap.covers(player.global_position):
 		return
 	var pos := world_to_view(Vector2(player.global_position.x, player.global_position.z))
 	var heading := 0.0
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
 		heading = CompassStrip.heading_of(camera.global_basis)
-	var h := deg_to_rad(heading)
-	var dir := Vector2(sin(h), -cos(h))
-	var side := Vector2(-dir.y, dir.x)
-	draw_circle(pos, 15.0, Color(UIStyle.RUST, 0.14), true, -1.0, true)
-	var arrow := PackedVector2Array([pos + dir * 12.0, pos - dir * 7.0 + side * 7.5, pos - dir * 3.5,
-		pos - dir * 7.0 - side * 7.5])
-	var outline := arrow.duplicate()
-	outline.append(arrow[0])
-	draw_colored_polygon(arrow, UIStyle.RUST)
-	draw_polyline(outline, UIStyle.CREAM, 1.6, true)
+	MapGlyphs.draw_player(self, pos, deg_to_rad(heading))
 
 
 func _draw_scale_bar() -> void:

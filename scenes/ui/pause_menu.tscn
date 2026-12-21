@@ -47,6 +47,15 @@ text = "Head bob"
 [node name="HeadBob" type="CheckButton" parent="Center/Panel/Margin/Rows/HeadBobRow"]
 unique_name_in_owner = true
 
+[node name="MinimapRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/Rows/MinimapRow"]
+size_flags_horizontal = 3
+text = "Minimap"
+
+[node name="Minimap" type="CheckButton" parent="Center/Panel/Margin/Rows/MinimapRow"]
+unique_name_in_owner = true
+
 [node name="SensitivityRow" type="HBoxContainer" parent="Center/Panel/Margin/Rows"]
 
 [node name="Label" type="Label" parent="Center/Panel/Margin/Rows/SensitivityRow"]

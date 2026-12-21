@@ -26,6 +26,8 @@ const DEFAULTS: Dictionary[StringName, Variant] = {
 	&"render_scale": 0.0,
 	## Which StylePreset the world uses (art/styles/).
 	&"art_style": ArtStyle.PAINTERLY,
+	## The zoomed-in map in the HUD's bottom-left corner.
+	&"minimap": true,
 }
 ## Pixel count the automatic render scale aims for, about 1600 x 1000. More
 ## than this costs too much on a MacBook Air's GPU to hold 60 fps.
