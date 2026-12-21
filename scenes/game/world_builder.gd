@@ -203,9 +203,9 @@ func _add_waterfall() -> void:
 			(stream as AudioStreamOggVorbis).loop = true
 		roar.stream = stream
 		roar.bus = &"Ambience"
-		roar.unit_size = 14.0
-		roar.max_distance = 220.0
-		roar.volume_db = 6.0
+		roar.unit_size = 10.0
+		roar.max_distance = 160.0
+		roar.volume_db = -3.0
 		roar.autoplay = true
 		add_child(roar)
 		roar.global_position = mid

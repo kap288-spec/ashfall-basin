@@ -2210,9 +2210,9 @@ func _add_river() -> void:
 	sound.stream = load("res://audio/ambience/creek_loop.wav")
 	sound.bus = &"Ambience"
 	sound.autoplay = true
-	sound.unit_size = 8.0
-	sound.max_distance = 90.0
-	sound.volume_db = 4.0
+	sound.unit_size = 5.0
+	sound.max_distance = 70.0
+	sound.volume_db = -5.0
 	_own(sound, path)
 
 
