@@ -487,6 +487,8 @@ def record_turbo(session, lines, refs, device, fallback, judge, lines_by_key):
             path = session.take_path(line, f"tb{t}")
             session.save(model, wav, path)
             rows.append(judge.score(line, path, "turbo"))
+            if line.get("turbo_cast") and words(line["say"]) and clean(rows[-1]):
+                break
         if not words(line["say"]):
             # Only a sound ("[sigh] ..."): the take with the fewest words in it.
             best = min(rows, key=lambda r: (len(r["heard"].split()), r["clip"], -r["dur"]))
@@ -536,12 +538,15 @@ def main():
         if not args.force and manifest.get(line["key"], {}).get("hash") == h and os.path.exists(out_path(line)):
             continue
         line["hash"] = h
+        if cast[line["speaker"]].get("engine") == "turbo":
+            # A Turbo speaker: every line by Turbo, no Chatterbox fallback.
+            line["turbo"] = line["turbo_cast"] = True
         todo.append(line)
     if args.limit:
         todo = todo[:args.limit]
     turbo = [l for l in todo if l["turbo"]]
-    spoken = [l for l in todo if words(l["say"])]
-    print(f"{len(todo)} lines to record ({len(turbo)} with Turbo sounds), up to {args.takes} takes each")
+    spoken = [l for l in todo if words(l["say"]) and not l.get("turbo_cast")]
+    print(f"{len(todo)} lines to record ({len(turbo)} by Turbo), up to {args.takes} takes each")
     if args.dry_run or not todo:
         for l in todo[:40]:
             print(f"  {l['key']:28s} {l['speaker']:8s} {'T' if l['turbo'] else ' '} {l['say'][:70]}")

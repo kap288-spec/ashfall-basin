@@ -24,7 +24,10 @@ Mac; nothing is sent anywhere.
    sound like the speaker's Chatterbox lines (by Chatterbox's own voice
    encoder); otherwise the line falls back to Chatterbox without the
    sound. A line that is only a sound (`[sigh] ...`) keeps the Turbo take
-   with the fewest words in it.
+   with the fewest words in it. A speaker whose cast entry has
+   `"engine": "turbo"` (Mara and Rook) is performed by Turbo for every
+   line, with no Chatterbox fallback; Turbo has no intensity control, so
+   their direction's intensity and pace don't change the take.
 4. **Finishing.** Silence trimmed, and pauses inside a line cut to about
    0.45 s (Chatterbox sometimes stops for seconds between sentences);
    whispered lines turned into a real whisper; radio lines narrowed to a
