@@ -46,10 +46,15 @@
   "tasks": [
     {
       "id": "telemetry",
-      "text": "Find AF-2 from three ridges",
+      "text": "Find AF-2: three bearings near the cabin",
       "steps": [
         {
-          "text": "Take three bearings on AF-2 from the ridges",
+          "text": "Take three bearings on AF-2 from the rises round the cabin",
+          "markers": [
+            "bearing_west",
+            "bearing_east",
+            "bearing_north"
+          ],
           "trigger": {
             "type": "telemetry",
             "collar": "AF-2",
@@ -62,15 +67,23 @@
           ]
         },
         {
-          "text": "Climb the north knoll to watch the wallow",
+          "text": "Go up the north rise to listen for the pack at dusk",
           "trigger": {
             "type": "reach",
-            "place": "ridge_north",
-            "radius": 20
-          }
+            "place": "bearing_north",
+            "radius": 18
+          },
+          "effects": [
+            {
+              "card": "Dusk"
+            },
+            {
+              "time": 19.5
+            }
+          ]
         },
         {
-          "text": "Wait on the knoll for dusk",
+          "text": "Listen for the pack",
           "trigger": {
             "type": "hour",
             "hour": 19.5
@@ -134,12 +147,12 @@
       "id": "west",
       "trigger": {
         "type": "reach",
-        "place": "ridge_west",
-        "radius": 30
+        "place": "bearing_west",
+        "radius": 20
       },
       "effects": [
         {
-          "hint": "West bluff: take a bearing here. The beep is loudest toward the east."
+          "hint": "West rise: take a bearing here. Sweep the receiver; the beep is loudest a little east of north."
         }
       ]
     },
@@ -147,12 +160,12 @@
       "id": "east",
       "trigger": {
         "type": "reach",
-        "place": "ridge_east",
-        "radius": 30
+        "place": "bearing_east",
+        "radius": 20
       },
       "effects": [
         {
-          "hint": "East shoulder: heat shimmer off the burn. Take a second bearing, at least 40 m from the first."
+          "hint": "East rise: take a second bearing, at least 40 m from the first."
         }
       ]
     },
@@ -160,12 +173,12 @@
       "id": "north",
       "trigger": {
         "type": "reach",
-        "place": "ridge_north",
-        "radius": 30
+        "place": "bearing_north",
+        "radius": 20
       },
       "effects": [
         {
-          "hint": "North knoll: the last bearing. Look for where the lines cross on your map."
+          "hint": "North rise: the last bearing. Look for where the lines cross on your map."
         }
       ]
     },

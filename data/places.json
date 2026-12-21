@@ -169,6 +169,24 @@
       "zone": "elk_wallow",
       "about": "Knoll above Elk Wallow: telemetry viewpoint"
     },
+    "bearing_west": {
+      "x": -90,
+      "z": 560,
+      "zone": "cabin_meadow",
+      "about": "Rise on the west trail, 150 m from the cabin: day 2 telemetry spot"
+    },
+    "bearing_east": {
+      "x": 149,
+      "z": 527,
+      "zone": "cabin_meadow",
+      "about": "Rise on the east trail, 150 m from the cabin: day 2 telemetry spot"
+    },
+    "bearing_north": {
+      "x": 70,
+      "z": 470,
+      "zone": "cabin_meadow",
+      "about": "Rise on the north trail, 160 m from the cabin: day 2 telemetry spot and dusk listening post"
+    },
     "far_treeline": {
       "x": -200,
       "z": -250,
