@@ -17,11 +17,14 @@ Mac; nothing is sent anywhere.
    understands the tags.
 3. **Picking a take.** Whisper transcribes each take as it is made. The
    first clean one (no wrong words, a natural pace, no clipping) is kept;
-   otherwise up to 3 takes are made and the best of them wins. Turbo lines
-   get 4 takes, and a Turbo take also has to sound like the speaker's
-   Chatterbox lines (by Chatterbox's own voice encoder); otherwise the line
-   falls back to Chatterbox without the sound. A line that is only a sound
-   (`[sigh] ...`) keeps the Turbo take with the fewest words in it.
+   otherwise up to 3 takes are made and the best of them wins. Words are
+   compared as they sound, so Whisper writing "40", "AF2", "Dr." or
+   "log book" for the script's "forty", "A F two", "Doctor" or "logbook"
+   isn't a mistake. Turbo lines get 4 takes, and a Turbo take also has to
+   sound like the speaker's Chatterbox lines (by Chatterbox's own voice
+   encoder); otherwise the line falls back to Chatterbox without the
+   sound. A line that is only a sound (`[sigh] ...`) keeps the Turbo take
+   with the fewest words in it.
 4. **Finishing.** Silence trimmed; whispered lines turned into a real
    whisper; radio lines narrowed to a hand-held radio's sound with a little
    hiss (the game adds the static and the click); levelled to -18 LUFS

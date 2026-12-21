@@ -181,8 +181,77 @@ class Voices:
 
 # --- judging a take ------------------------------------------------------------
 
+ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen").split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+HUMS = {"hmm", "hm", "mm", "mmm", "mhm", "hmmm", "mmhmm"}
+SHORT = {"dr": "doctor", "mr": "mister", "mrs": "missus", "ok": "okay", "vs": "versus"}
+
+
+def number_words(n):
+    """How a number is said: 40 -> forty, 1987 -> nineteen eighty seven."""
+    if n < 20:
+        return [ONES[n]]
+    if n < 100:
+        return [TENS[n // 10]] + ([ONES[n % 10]] if n % 10 else [])
+    if n < 1000:
+        return [ONES[n // 100], "hundred"] + (number_words(n % 100) if n % 100 else [])
+    if 1100 <= n < 2000 or 2010 <= n < 2100:  # years: nineteen oh five, nineteen hundred
+        rest = n % 100
+        if rest == 0:
+            return number_words(n // 100) + ["hundred"]
+        return number_words(n // 100) + (["oh"] if rest < 10 else []) + number_words(rest)
+    if n < 1000000:
+        return number_words(n // 1000) + ["thousand"] + (number_words(n % 1000) if n % 1000 else [])
+    return [str(n)]
+
+
+def spoken_words(s):
+    """Words as they are heard, so Whisper's spelling of a line matches the
+    script's: digits, spelled-out letters (A F two = AF2), apostrophes and
+    hums don't count as mistakes."""
+    s = TAG_RE.sub(" ", s.lower())
+    s = re.sub(r"(?<=\d),(?=\d{3})", "", s)
+    s = re.sub(r"(\d)\.(\d)", r"\1 point \2", s)
+    s = s.replace("%", " percent ").replace("&", " and ")
+    s = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", s)
+    s = s.replace("-", " ").replace("'", "").replace("’", "")
+    out = []
+    for w in re.sub(r"[^a-z0-9 ]", " ", s).split():
+        if w.isdigit():
+            out += number_words(int(w))
+        else:
+            out.append("hmm" if w in HUMS else SHORT.get(w, w))
+    merged, letters = [], []  # a run of single letters is one spelled-out word
+    for w in out + [""]:
+        if len(w) == 1 and w.isalpha():
+            letters.append(w)
+            continue
+        if letters:
+            merged.append("".join(letters))
+            letters = []
+        if w:
+            merged.append(w)
+    return merged
+
+
+def join_compounds(ws, vocab):
+    """Joins two neighbouring words that the other side wrote as one
+    (log book = logbook)."""
+    out, i = [], 0
+    while i < len(ws):
+        if i + 1 < len(ws) and ws[i] + ws[i + 1] in vocab and ws[i] not in vocab:
+            out.append(ws[i] + ws[i + 1])
+            i += 2
+        else:
+            out.append(ws[i])
+            i += 1
+    return out
+
+
 def wer(ref, hyp):
-    r, h = words(ref), words(hyp)
+    r, h = spoken_words(ref), spoken_words(hyp)
+    r, h = join_compounds(r, set(h)), join_compounds(h, set(r))
     d = list(range(len(h) + 1))
     for i in range(1, len(r) + 1):
         prev, d[0] = d[0], i
