@@ -338,3 +338,13 @@ An answer can only be chosen once all its `needs` clues are found.
 
 Endings are checked in order; the first whose `if` holds is played (the last
 should have no `if`). Epilogue cards whose `if` holds follow it.
+
+## Voice
+
+A line's recorded voice is `audio/voice/<dialogue id>/<node id>.ogg`
+(for example `audio/voice/day01_june/n03.ogg`). When the file exists the
+line plays it on the Voice bus and its subtitle stays up until it ends;
+lines without one are shown for their reading time as before. Radio lines
+are recorded with the radio sound already on them (the game still adds the
+static and the click). Change a line's text and its recording is out of
+date: record it again.

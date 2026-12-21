@@ -1,6 +1,7 @@
 extends Control
 ## Shows DialogueRunner's conversations: subtitles at the bottom of the screen
-## that advance by themselves after a reading time (so Cal can keep walking),
+## that advance by themselves after a reading time, or after the recorded voice
+## when a line has one (so Cal can keep walking),
 ## radio static on radio lines, and the choice list. Space/Enter skips
 ## ahead, and so does E when there is nothing to interact with.
 
@@ -28,6 +29,8 @@ var _pending: Dictionary = {}
 var _pending_delay: float = 0.0
 var _line_up: bool = false
 var _line_radio: bool = false
+## Plays a line's recorded voice when it has one.
+var _voice: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -50,6 +53,10 @@ func _ready() -> void:
 	column.add_child(subtitle)
 	sounds = RadioSounds.new()
 	add_child(sounds)
+	_voice = AudioStreamPlayer.new()
+	_voice.name = "Voice"
+	_voice.bus = &"Voice"
+	add_child(_voice)
 	choices.chosen.connect(_on_chosen)
 	DialogueRunner.line.connect(_on_line)
 	DialogueRunner.choices_offered.connect(_on_choices)
@@ -77,7 +84,9 @@ func _on_line(speaker: String, text: String, radio: bool) -> void:
 	var character := Content.character(speaker)
 	var speaker_name := str(character.get("name", speaker.capitalize()))
 	var color := Color.from_string(str(character.get("color", "")), UIStyle.CREAM)
-	_pending = {"name": speaker_name, "color": color, "text": text, "radio": radio}
+	_pending = {"name": speaker_name, "color": color, "text": text, "radio": radio,
+		"voice": DialogueRunner.current_voice()}
+	_voice.stop()
 	_line_up = false
 	if radio:
 		sounds.play_static()
@@ -93,12 +102,19 @@ func _show_pending() -> void:
 	subtitle.show_line(str(p["name"]), p["color"] as Color, str(p["text"]), bool(p["radio"]))
 	_line_radio = bool(p["radio"])
 	_line_left = reading_time(str(p["text"]))
+	var voice := p.get("voice") as AudioStream
+	if voice:
+		# A voiced line stays up while it's spoken, and a beat after.
+		_voice.stream = voice
+		_voice.play()
+		_line_left = maxf(voice.get_length() + 0.45, 1.2)
 	_line_age = 0.0
 	_line_up = true
 
 
 func _end_line() -> void:
 	_line_up = false
+	_voice.stop()
 	if _line_radio:
 		sounds.play_click()
 	if DialogueRunner.is_running() and not DialogueRunner.is_waiting_for_choice():
@@ -121,6 +137,7 @@ func _on_chosen(index: int) -> void:
 
 func _on_finished(_id: String) -> void:
 	_line_up = false
+	_voice.stop()
 	_pending = {}
 	if choices.is_open():
 		choices.hide_choices()

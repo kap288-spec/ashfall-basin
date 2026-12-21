@@ -211,6 +211,20 @@ func test_conversations_queue() -> void:
 	assert_false(DialogueRunner.is_running())
 
 
+func test_dialogue_knows_the_line_for_its_voice() -> void:
+	_fake_dialogue("t_voice", {"start": "a", "nodes": {
+		"a": {"speaker": "ruth", "text": "Hi.", "next": "b"},
+		"b": {"speaker": "ruth", "text": "Bye.", "end": true},
+	}})
+	DialogueRunner.start("t_voice")
+	assert_eq(DialogueRunner.current_node, "a")
+	DialogueRunner.advance()
+	assert_eq(DialogueRunner.current_node, "b")
+	# Not recorded: the line is shown for its reading time instead.
+	assert_null(DialogueRunner.current_voice())
+	assert_null(DialogueRunner.voice_for("no_such_dialogue", "n01"))
+
+
 func test_dialogue_done_completes_tasks() -> void:
 	_fake_dialogue("t3", {"start": "a", "nodes": {"a": {"speaker": "ruth", "text": "Done.", "end": true}}})
 	TaskManager.start_day({"day": 1, "start_hour": 9.0, "tasks": [

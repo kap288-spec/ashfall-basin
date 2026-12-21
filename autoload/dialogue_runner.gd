@@ -12,6 +12,8 @@ signal choices_offered(choices: Array, timeout: float)
 signal finished(id: String)
 
 var current_id: String = ""
+## The node of the line on screen.
+var current_node: String = ""
 var _data: Dictionary = {}
 var _node: Dictionary = {}
 var _offered: Array[Dictionary] = []
@@ -54,6 +56,17 @@ func stop_all() -> void:
 		_data = {}
 		_node = {}
 		_waiting_choice = false
+
+
+## The recorded voice of the line on screen, or null if it has none yet:
+## audio/voice/<dialogue id>/<node id>.ogg (docs/content-format.md, "Voice").
+func current_voice() -> AudioStream:
+	return voice_for(current_id, current_node)
+
+
+static func voice_for(dialogue_id: String, node_id: String) -> AudioStream:
+	var path := "res://audio/voice/%s/%s.ogg" % [dialogue_id, node_id]
+	return load(path) as AudioStream if ResourceLoader.exists(path) else null
 
 
 func is_radio(speaker: String) -> bool:
@@ -113,6 +126,7 @@ func _enter(node_id: String) -> void:
 	if not is_running():
 		return
 	if _node.has("text") and str(_node["text"]) != "":
+		current_node = node_id
 		var speaker := str(_node.get("speaker", ""))
 		line.emit(speaker, str(_node["text"]), is_radio(speaker))
 	else:
