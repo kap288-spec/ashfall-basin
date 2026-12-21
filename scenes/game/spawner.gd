@@ -3,10 +3,13 @@ extends Node3D
 ## Builds and clears the things a day puts in the world (the day JSON's
 ## "spawns"): people, props, collars, animals, samples, photo subjects and
 ## pickups. Several spawns at one place, or a spawn on top of a building, are
-## spread out to free ground nearby.
+## spread out to free ground nearby. The cabin logbook lies on its desk every
+## day (data/logbook.json "desk") unless the day places it itself.
 
 signal animal_spawned(animal: Node3D, encounter: String)
 signal talked(npc_id: String)
+## A book prop ("read" in its spawn) was used: show the book's pages.
+signal read_requested(book: String)
 
 const PAINTERLY := preload("res://art/shaders/painterly/painterly_object.gdshader")
 
@@ -29,13 +32,24 @@ func clear() -> void:
 
 func spawn_day(spawns: Array) -> void:
 	clear()
-	for spec: Dictionary in spawns:
+	var all := spawns.duplicate()
+	var desk := Content.standing_logbook()
+	if not desk.is_empty() and not _spawns_id(spawns, str(desk["id"])):
+		all.push_front(desk)
+	for spec: Dictionary in all:
 		var node := _spawn(spec)
 		if node == null:
 			continue
 		var id := str(spec.get("id", spec.get("kind", "spawn")))
 		node.name = id.validate_node_name()
 		nodes[id] = node
+
+
+static func _spawns_id(spawns: Array, id: String) -> bool:
+	for spec: Variant in spawns:
+		if spec is Dictionary and str((spec as Dictionary).get("id", "")) == id:
+			return true
+	return false
 
 
 ## Where the collar with this id is, or null.
@@ -200,8 +214,19 @@ func _prop(spec: Dictionary, place: String) -> Node3D:
 	if text != "":
 		var effects: Array = spec.get("effects", [])
 		var it := _interactable(node, id, text, "interact", _middle_height(node))
-		it.once = bool(spec.get("once", not effects.is_empty()))
-		it.used.connect(func() -> void: GameState.apply(effects))
+		var book := str(spec.get("read", ""))
+		if book != "":
+			# A book can be read again and again; its effects run the first
+			# time only (used_today remembers that across a mid-day save).
+			it.used.connect(func() -> void:
+				var first := not used_today.has(id)
+				used_today[id] = true
+				read_requested.emit(book)
+				if first:
+					GameState.apply(effects))
+		else:
+			it.once = bool(spec.get("once", not effects.is_empty()))
+			it.used.connect(func() -> void: GameState.apply(effects))
 	return node
 
 

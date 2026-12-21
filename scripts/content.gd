@@ -48,6 +48,14 @@ const WEATHER: Array[String] = ["clear", "haze", "storm", "snow", "blizzard"]
 const MUSIC: Array[String] = ["calm", "uneasy", "tense", "threat", "silent"]
 const LAST_DAY := 13
 
+## Books read in the reading view: data/<id>.json (docs/content-format.md,
+## "Books"). A prop spawn's "read" names one.
+const BOOKS: Array[String] = ["logbook"]
+## The handwriting styles, inks and page stains a book can use.
+const BOOK_STYLES: Array[String] = ["print", "felt", "scrawl"]
+const BOOK_INKS: Array[String] = ["blue_ballpoint", "black_ballpoint", "red_ballpoint", "green_felt", "pencil"]
+const BOOK_STAINS: Array[String] = ["coffee", "water", "foxing"]
+
 ## Voice direction (data/voice_direction.json): how each line is to be recorded.
 const VOICE_DIRECTION_PATH := DATA_DIR + "voice_direction.json"
 const VOICE_PACES: Array[String] = ["slow", "normal", "fast"]
@@ -150,3 +158,26 @@ static func endings() -> Dictionary:
 ## The voice direction file, or null if there is none.
 static func voice_direction() -> Variant:
 	return load_json(VOICE_DIRECTION_PATH)
+
+
+static func book_path(id: String) -> String:
+	return DATA_DIR + "%s.json" % id
+
+
+## A book (an id from BOOKS), or an empty dictionary.
+static func book(id: String) -> Dictionary:
+	if id not in BOOKS:
+		return {}
+	var data: Variant = load_json(book_path(id))
+	return data if data is Dictionary else {}
+
+
+## The spawn that keeps the logbook on the cabin desk every day, from
+## data/logbook.json "desk": a prop that opens the book and does nothing
+## else. Empty if the book names no desk.
+static func standing_logbook() -> Dictionary:
+	var desk: Dictionary = book("logbook").get("desk", {})
+	if desk.is_empty():
+		return {}
+	return {"type": "prop", "scene": "logbook", "id": "logbook", "place": str(desk.get("place", "")),
+		"interact": str(desk.get("interact", "")), "read": "logbook"}

@@ -116,6 +116,7 @@ func _connect_signals() -> void:
 	TaskManager.tasks_changed.connect(_check_minigame_step)
 	TaskManager.locate_provider = spawner.collar_position
 	spawner.animal_spawned.connect(_on_animal_spawned)
+	spawner.read_requested.connect(func(book: String) -> void: ui.open_logbook(book))
 	builder.enter_mine_requested.connect(_enter_mine)
 	builder.leave_mine_requested.connect(_leave_mine)
 	builder.fixture_used.connect(_on_fixture_used)

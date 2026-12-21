@@ -4,6 +4,9 @@ extends PanelContainer
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 const MAX_WIDTH := 760.0
+## The backing's opacity: light over the game, darker over a bright page.
+const BACKING_ALPHA := 0.34
+const STRONG_BACKING_ALPHA := 0.82
 
 var _name_row: HBoxContainer
 var _radio_icon: Control
@@ -11,16 +14,17 @@ var _name: Label
 var _text: Label
 var _radio: bool = false
 var _icon_color: Color = UIStyle.CREAM
+var _style: StyleBoxFlat
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := UIStyle.box(Color(0.03, 0.03, 0.02, 0.34), 14)
-	style.content_margin_left = 22
-	style.content_margin_right = 22
-	style.content_margin_top = 10
-	style.content_margin_bottom = 13
-	add_theme_stylebox_override(&"panel", style)
+	_style = UIStyle.box(Color(0.03, 0.03, 0.02, BACKING_ALPHA), 14)
+	_style.content_margin_left = 22
+	_style.content_margin_right = 22
+	_style.content_margin_top = 10
+	_style.content_margin_bottom = 13
+	add_theme_stylebox_override(&"panel", _style)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override(&"separation", 3)
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -61,6 +65,11 @@ func show_line(speaker_name: String, color: Color, text: String, radio: bool) ->
 	reset_size()
 	if not visible or modulate.a < 1.0:
 		UIStyle.fade(self, 1.0, 0.18)
+
+
+## A darker backing while lines show over a bright page (the logbook).
+func set_strong_backing(strong: bool) -> void:
+	_style.bg_color.a = STRONG_BACKING_ALPHA if strong else BACKING_ALPHA
 
 
 func hide_line() -> void:

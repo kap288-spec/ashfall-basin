@@ -33,6 +33,7 @@
       "place": "cabin_desk",
       "id": "logbook",
       "interact": "Read the logbook",
+      "read": "logbook",
       "effects": [
         {
           "clue": "danny_out_aug14"
@@ -40,8 +41,7 @@
         {
           "dialogue": "day01_logbook"
         }
-      ],
-      "once": true
+      ]
     },
     {
       "type": "pickup",

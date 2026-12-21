@@ -12,6 +12,7 @@ data/clues.json             every clue and notebook question
 data/endings.json           the three endings and their epilogue cards
 data/days/dayNN.json        one per story day (day01.json ... day13.json)
 data/dialogue/<id>.json     one per conversation (radio call or face to face)
+data/logbook.json           the research cabin's logbook, read on the desk (see "Books")
 data/places.md              (reference only) named places in the basin
 ```
 
@@ -161,7 +162,8 @@ Keep lines short (one or two sentences): they are subtitles on a radio.
   "spawns": [
     {"type": "npc", "id": "june", "place": "june_gate", "talk": "day01_june"},
     {"type": "prop", "scene": "logbook", "place": "cabin_desk", "id": "logbook",
-     "interact": "Read the logbook", "effects": [{"clue": "danny_out_aug14"}]}
+     "interact": "Read the logbook", "read": "logbook",
+     "effects": [{"clue": "danny_out_aug14"}, {"dialogue": "day01_logbook"}]}
   ],
   "tasks": [
     {
@@ -278,6 +280,10 @@ was taken within 40 m of it. The validator checks that every id is a place.
 - `animal.state`: a starting state from the design doc's state tables
   (`unaware`, `feeding`, `stalking`, `howling`, ...).
 - `prop.scene`: any scene name from the Props list below.
+- `prop.read`: a book id (see "Books"). Using the prop opens the book's
+  reading view. The prop can be used again and again (`once` is ignored);
+  its `effects` run on the first read of the day only, so a dialogue plays
+  while the book is open and a later read just opens the book.
 
 ### Fixed objects
 
@@ -301,6 +307,73 @@ Always in the world, so `interact` triggers can name them without a spawn:
 `headlamp`, `first_aid_kit`, `sample_kit`, `air_horn`,
 `satellite_messenger`, `food_bag` (carried in Cal's hands until it goes in
 the food locker, which takes it and sets `food_stored`).
+
+## Books: `data/logbook.json`
+
+A book is read in a full-screen view of the open book: two facing pages of
+ruled paper, each entry in its writer's handwriting. The only book is the
+research cabin's logbook. It opens on the last written spread; A/D, the
+arrow keys, the mouse's back/forward buttons, the wheel or a click on a
+bottom page corner turn the pages, and E or Esc closes it.
+
+```json
+{
+  "title": "Research cabin logbook",
+  "desk": {"place": "cabin_desk", "interact": "Read the logbook"},
+  "columns": {"date": "Date", "notes": "Remarks"},
+  "hands": {
+    "danny": {"who": "Danny Ames, last season's technician", "style": "print",
+              "ink": "blue_ballpoint", "size": 16, "slant": 7, "narrow": 0.95,
+              "spacing": 0.0, "wobble": 0.35, "pressure": 0.5}
+  },
+  "pages": [
+    {"kind": "endpaper", "label": ["ASHFALL BASIN WOLF PROJECT", "Research cabin", "FIELD LOG"],
+     "entries": [{"hand": "danny", "text": "Season start 6/30."}],
+     "stains": [{"kind": "foxing", "x": 0.7, "y": 0.8, "size": 1.0}]},
+    {"entries": [
+      {"date": "6/30", "hand": "danny", "text": "Hiked in. Radio check OK. -DA"},
+      {"hand": "danny", "text": "Didn't. -DA", "indent": 24}
+    ]},
+    {"entries": []}
+  ]
+}
+```
+
+- `desk`: where the book lies. The game puts it there every day as a prop
+  (`scene` `logbook`, id `logbook`) with this `interact` prompt, so it can
+  be read any day. A day that spawns its own `logbook` (day 1, for its
+  effects) replaces that standing copy for the day.
+- `columns`: the printed column headings at the top of each ruled page.
+- `hands`: one per writer (or per pen). `who` is a note for writers only.
+  - `style`: `print` (neat, quick print), `felt` (round, felt-tip),
+    `scrawl` (a tight, cursive-ish hand). Each picks a handwriting font
+    installed on the computer (macOS and Windows have some); without one the
+    default font is drawn with more wobble and lean.
+  - `ink`: `blue_ballpoint`, `black_ballpoint`, `red_ballpoint`,
+    `green_felt`, `pencil`.
+  - `size` (8 to 40, letter size at full scale), `slant` (degrees, -30 to
+    30, positive leans right), `narrow` (0.5 to 1.5, letter width),
+    `spacing` (-3 to 3, extra pixels between letters), `wobble` (0 to 1,
+    how unsteady), `pressure` (0 to 1, how dark and heavy).
+- `pages`: in order, left page first; two make a spread. Pages after the
+  last written one stay blank and can still be turned to.
+  - `kind`: leave it out for a ruled page; `endpaper` for the inside cover
+    (left of the first spread), which shows a pasted `label` (its lines,
+    printed: the first small, the last big) and its entries under the label.
+  - `entries`: written in order down the page, one ruled line after another,
+    a long entry wrapping onto the next lines. `date` goes in the date column
+    (leave it out for a line added under an entry), `hand` names a hand,
+    `text` is what is written: `~~words~~` crosses words out and
+    `__words__` underlines them. `skip` leaves that many empty lines first,
+    `indent` moves the text right (pixels; negative for left), `lift` raises
+    it by that much of a line (-1 to 1; a squeezed line sits between rules).
+  - `stains`: `coffee` (a mug ring), `water` (a dried water mark) or
+    `foxing` (brown age spots), at `x`, `y` (0 to 1 across and down the page)
+    with an optional `size` (1 is normal).
+
+If a page's writing does not fit, the hands are drawn a little smaller on
+that page; the validator checks that every entry names a known hand and that
+every field is in range.
 
 ## Clues: `data/clues.json`
 

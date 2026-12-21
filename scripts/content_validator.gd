@@ -1,8 +1,8 @@
 class_name ContentValidator
 extends RefCounted
 ## Checks the story data against docs/content-format.md: every reference
-## resolves (dialogue ids, nodes, places, clues, items, events), and every
-## flag that is read is set somewhere. Run it with
+## resolves (dialogue ids, nodes, places, clues, items, events, books), every
+## flag that is read is set somewhere, and the books' pages are well formed. Run it with
 ## scripts/tools/validate_content.gd, or through the unit tests.
 
 var errors: PackedStringArray = []
@@ -31,6 +31,8 @@ func run() -> bool:
 		_check_dialogue(id)
 	_check_questions()
 	_check_endings()
+	for id in Content.BOOKS:
+		check_book(id, Content.book(id))
 	if FileAccess.file_exists(Content.VOICE_DIRECTION_PATH):
 		check_voice_direction(Content.voice_direction())
 	for flag: String in _flags_read:
@@ -60,6 +62,10 @@ func _check_day(day: int) -> void:
 	for spawn: Dictionary in data.get("spawns", []):
 		_check_spawn(spawn, where)
 		spawn_ids[spawn.get("id", "")] = spawn
+	# The logbook lies on the cabin desk every day (Content.standing_logbook).
+	var desk := Content.standing_logbook()
+	if not desk.is_empty() and not spawn_ids.has(desk["id"]):
+		spawn_ids[desk["id"]] = desk
 	for task: Dictionary in data.get("tasks", []):
 		var tw := "%s.task %s" % [where, task.get("id", "?")]
 		if (task.get("steps", []) as Array).is_empty():
@@ -118,6 +124,13 @@ func _check_spawn(spawn: Dictionary, where: String) -> void:
 			_use_dialogue(spawn["talk"], sw)
 	if spawn.has("clue"):
 		_check_clue(spawn["clue"], sw)
+	if spawn.has("read"):
+		if type != "prop":
+			errors.append(sw + ": only a prop can be read")
+		if str(spawn["read"]) not in Content.BOOKS:
+			errors.append("%s: unknown book '%s'" % [sw, spawn["read"]])
+		if spawn.has("once"):
+			warnings.append(sw + ": a book can always be read again, so \"once\" is ignored")
 	_check_effects(spawn.get("effects", []), sw)
 	_check_condition(spawn.get("if", {}), sw)
 
@@ -348,6 +361,144 @@ func _check_voice_entry(entry: Variant, where: String) -> void:
 		errors.append(where + ": \"note\" must be text")
 	for key: Variant in e:
 		if str(key) not in VOICE_KEYS:
+			warnings.append("%s: unknown field '%s'" % [where, key])
+
+
+const BOOK_KEYS: Array[String] = ["_about", "title", "desk", "columns", "hands", "pages"]
+const HAND_KEYS: Array[String] = ["who", "style", "ink", "size", "slant", "narrow", "spacing", "wobble", "pressure"]
+## Each number a hand can set, and the range it must be in.
+const HAND_RANGES: Dictionary = {
+	"size": Vector2(8.0, 40.0), "slant": Vector2(-30.0, 30.0), "narrow": Vector2(0.5, 1.5),
+	"spacing": Vector2(-3.0, 3.0), "wobble": Vector2(0.0, 1.0), "pressure": Vector2(0.0, 1.0),
+}
+const PAGE_KEYS: Array[String] = ["kind", "label", "entries", "stains"]
+const PAGE_KINDS: Array[String] = ["", "endpaper"]
+const ENTRY_KEYS: Array[String] = ["date", "hand", "text", "skip", "indent", "lift"]
+const STAIN_KEYS: Array[String] = ["kind", "x", "y", "size"]
+
+
+## A book (docs/content-format.md, "Books"): its desk place, its hands and
+## its pages, every entry in a known hand with text, every stain known.
+func check_book(id: String, data: Dictionary) -> void:
+	var where := "data/%s.json" % id
+	if data.is_empty():
+		errors.append(where + ": missing or empty")
+		return
+	for key: Variant in data:
+		if str(key) not in BOOK_KEYS:
+			warnings.append("%s: unknown field '%s'" % [where, key])
+	if data.has("desk"):
+		var desk: Variant = data["desk"]
+		if not desk is Dictionary:
+			errors.append(where + ": \"desk\" must be an object")
+		else:
+			_check_place((desk as Dictionary).get("place", ""), where + ".desk")
+			if str((desk as Dictionary).get("interact", "")).strip_edges().is_empty():
+				errors.append(where + ".desk: needs \"interact\" (the prompt)")
+	var hands: Variant = data.get("hands")
+	if not hands is Dictionary or (hands as Dictionary).is_empty():
+		errors.append(where + ": \"hands\" must be an object of writers' hands")
+		hands = {}
+	for hand_id: Variant in hands:
+		_check_hand(hands[hand_id], "%s.hands.%s" % [where, hand_id])
+	var pages: Variant = data.get("pages")
+	if not pages is Array or (pages as Array).is_empty():
+		errors.append(where + ": \"pages\" must be a list of pages")
+		return
+	var written := 0
+	for i in (pages as Array).size():
+		var pw := "%s.pages[%d]" % [where, i]
+		var page: Variant = pages[i]
+		if not page is Dictionary:
+			errors.append(pw + ": must be an object")
+			continue
+		for key: Variant in page:
+			if str(key) not in PAGE_KEYS:
+				warnings.append("%s: unknown field '%s'" % [pw, key])
+		if str(page.get("kind", "")) not in PAGE_KINDS:
+			errors.append("%s: unknown kind '%s'" % [pw, page.get("kind")])
+		var label: Variant = page.get("label", [])
+		if not label is Array:
+			errors.append(pw + ": \"label\" must be a list of lines")
+		var entries: Variant = page.get("entries", [])
+		if not entries is Array:
+			errors.append(pw + ": \"entries\" must be a list")
+			continue
+		for k in (entries as Array).size():
+			if _check_entry(entries[k], hands, "%s.entries[%d]" % [pw, k]):
+				written += 1
+		var stains: Variant = page.get("stains", [])
+		if not stains is Array:
+			errors.append(pw + ": \"stains\" must be a list")
+			continue
+		for stain: Variant in stains:
+			_check_stain(stain, pw + ".stains")
+	if written == 0:
+		errors.append(where + ": nothing is written in it")
+
+
+func _check_hand(hand: Variant, where: String) -> void:
+	if not hand is Dictionary:
+		errors.append(where + ": must be an object")
+		return
+	var h: Dictionary = hand
+	if str(h.get("style", "")) not in Content.BOOK_STYLES:
+		errors.append("%s: \"style\" must be one of %s" % [where, ", ".join(Content.BOOK_STYLES)])
+	if str(h.get("ink", "")) not in Content.BOOK_INKS:
+		errors.append("%s: \"ink\" must be one of %s" % [where, ", ".join(Content.BOOK_INKS)])
+	for key: String in HAND_RANGES:
+		if not h.has(key):
+			continue
+		var value: Variant = h[key]
+		var range_ok: Vector2 = HAND_RANGES[key]
+		if not (value is float or value is int) or float(value) < range_ok.x or float(value) > range_ok.y:
+			errors.append("%s: \"%s\" must be a number from %s to %s" % [where, key, range_ok.x, range_ok.y])
+	for key: Variant in h:
+		if str(key) not in HAND_KEYS:
+			warnings.append("%s: unknown field '%s'" % [where, key])
+
+
+## Returns whether the entry is something written.
+func _check_entry(entry: Variant, hands: Variant, where: String) -> bool:
+	if not entry is Dictionary:
+		errors.append(where + ": must be an object")
+		return false
+	var e: Dictionary = entry
+	if not (hands as Dictionary).has(str(e.get("hand", ""))):
+		errors.append("%s: unknown hand '%s'" % [where, e.get("hand", "")])
+	if not e.get("text") is String or str(e.get("text")).strip_edges().is_empty():
+		errors.append(where + ": needs \"text\"")
+		return false
+	if e.has("date") and not e["date"] is String:
+		errors.append(where + ": \"date\" must be text")
+	if e.has("skip") and not ((e["skip"] is int or e["skip"] is float) and float(e["skip"]) >= 0.0):
+		errors.append(where + ": \"skip\" must be a number of lines, 0 or more")
+	if e.has("indent") and not (e["indent"] is int or e["indent"] is float):
+		errors.append(where + ": \"indent\" must be a number")
+	if e.has("lift") and not ((e["lift"] is int or e["lift"] is float) and absf(float(e["lift"])) <= 1.0):
+		errors.append(where + ": \"lift\" must be a number from -1 to 1")
+	for key: Variant in e:
+		if str(key) not in ENTRY_KEYS:
+			warnings.append("%s: unknown field '%s'" % [where, key])
+	return true
+
+
+func _check_stain(stain: Variant, where: String) -> void:
+	if not stain is Dictionary:
+		errors.append(where + ": a stain must be an object")
+		return
+	var s: Dictionary = stain
+	if str(s.get("kind", "")) not in Content.BOOK_STAINS:
+		errors.append("%s: unknown stain '%s'" % [where, s.get("kind", "")])
+	for key in ["x", "y"]:
+		var v: Variant = s.get(key, 0.5)
+		if not (v is float or v is int) or float(v) < 0.0 or float(v) > 1.0:
+			errors.append("%s: \"%s\" must be from 0 to 1 (across the page)" % [where, key])
+	var sz: Variant = s.get("size", 1.0)
+	if not (sz is float or sz is int) or float(sz) <= 0.0:
+		errors.append(where + ": \"size\" must be more than 0")
+	for key: Variant in s:
+		if str(key) not in STAIN_KEYS:
 			warnings.append("%s: unknown field '%s'" % [where, key])
 
 

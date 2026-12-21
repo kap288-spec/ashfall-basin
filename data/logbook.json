@@ -1,0 +1,149 @@
+{
+  "_about": "The research cabin's logbook from last season, read on the cabin desk (docs/content-format.md, \"Books\"). Danny Ames kept it, with Tess, a volunteer, for the first two and a half weeks. The last line is in nobody's hand from the rest of the book.",
+  "title": "Research cabin logbook",
+  "desk": {
+    "place": "cabin_desk",
+    "interact": "Read the logbook"
+  },
+  "columns": {
+    "date": "Date",
+    "notes": "Remarks"
+  },
+  "hands": {
+    "danny": {
+      "who": "Danny Ames, last season's technician: small, quick, leaning print in blue ballpoint",
+      "style": "print",
+      "ink": "blue_ballpoint",
+      "size": 16,
+      "slant": 7,
+      "narrow": 0.95,
+      "spacing": 0.0,
+      "wobble": 0.35,
+      "pressure": 0.5
+    },
+    "danny_pencil": {
+      "who": "Danny Ames in pencil, when the page was too damp for the pen",
+      "style": "print",
+      "ink": "pencil",
+      "size": 16,
+      "slant": 7,
+      "narrow": 0.95,
+      "spacing": 0.0,
+      "wobble": 0.4,
+      "pressure": 0.45
+    },
+    "tess": {
+      "who": "Tess, a volunteer for the first two and a half weeks: big, round, upright, green felt-tip",
+      "style": "felt",
+      "ink": "green_felt",
+      "size": 17,
+      "slant": -1,
+      "narrow": 1.0,
+      "spacing": 0.5,
+      "wobble": 0.45,
+      "pressure": 0.55
+    },
+    "unknown": {
+      "who": "The last line: nobody's hand from the rest of the book. Small, upright to backhand, squeezed, pressed hard in black",
+      "style": "scrawl",
+      "ink": "black_ballpoint",
+      "size": 15,
+      "slant": -4,
+      "narrow": 0.8,
+      "spacing": -0.5,
+      "wobble": 0.2,
+      "pressure": 1.0
+    }
+  },
+  "pages": [
+    {
+      "kind": "endpaper",
+      "label": [
+        "ASHFALL BASIN WOLF PROJECT",
+        "Research cabin",
+        "FIELD LOG"
+      ],
+      "entries": [
+        {"hand": "danny", "text": "Season start 6/30. D. Ames, tech. Tess (vol.) to 7/17."},
+        {"hand": "danny", "text": "Base Ch. 1. Emergency Ch. 9. Checks 0700 + 1900."},
+        {"hand": "tess", "text": "+ Gerald (stove)", "indent": 150}
+      ],
+      "stains": [
+        {"kind": "foxing", "x": 0.82, "y": 0.84, "size": 0.8}
+      ]
+    },
+    {
+      "entries": [
+        {"date": "6/30", "hand": "danny", "text": "Hiked in with Tess. Cabin dry, mice in everything. Stove draws OK. Radio OK on Ch. 1, 1900 check with base. –DA"},
+        {"date": "7/1", "hand": "tess", "text": "Mouse patrol: 4 caught. Scrubbed the counter, aired the bunks, named the stove Gerald. Danny says we don't name things. — Tess"},
+        {"date": "7/2", "hand": "danny", "text": "Clear, 38°F at 0600, wind light W. Bearings from W bluff + ~~E shoulder~~ N knoll: all 6 collars heard. AF-2 N side of Elk Wallow. –DA"},
+        {"date": "7/3", "hand": "tess", "text": "Coffee at June's gate on the way back from the trailhead. Her goat Biscuit ate half my glove!! June says hi. (She didn't.) — T"},
+        {"date": "7/4", "hand": "danny", "text": "T-storm 1500 over the plateau, pea hail at the cabin. Packed it in early. Receiver dry. –DA"}
+      ],
+      "stains": [
+        {"kind": "coffee", "x": 0.86, "y": 0.9, "size": 0.85}
+      ]
+    },
+    {
+      "entries": [
+        {"date": "7/5", "hand": "danny", "text": "N trail: two blowdowns past the knoll. Cut one. The other needs the big saw. –DA"},
+        {"date": "7/6", "hand": "tess", "text": "__WOLVES!!!__ The whole pack howling at dusk from below the N rim. Danny pretended not to cry. — T"},
+        {"hand": "danny", "text": "Didn't. –DA", "indent": 24},
+        {"date": "7/7", "hand": "danny", "text": "Pack count from N knoll, 0545: 6 at the wallow, all collars loud. –DA"},
+        {"date": "7/8", "hand": "danny", "text": "Black bear fishing the creek E of the cabin, young boar. Food locked. Tess named it. –DA"},
+        {"date": "7/9", "hand": "tess", "text": "Hollis the outfitter came by the gorge mouth with 2 clients + lenses like rocket launchers. Gave us donuts. Best neighbor ever. — T"},
+        {"date": "7/10", "hand": "danny", "text": "Talus shortcut to the plateau: goats above, rocks coming down. Go early, keep left. –DA"}
+      ]
+    },
+    {
+      "entries": [
+        {"date": "7/11", "hand": "danny_pencil", "text": "Rain all day. Pen won't take on the damp page. Data entry. Stove door gasket shot, smoking. –DA"},
+        {"date": "7/12", "hand": "danny_pencil", "text": "Still raining. Gorge log crossing slick with moss. Don't trust it __wet__. –DA"},
+        {"date": "7/13", "hand": "danny", "text": "Clear at last. Bearings from all three rises. AF-5 + AF-6 on the burn edge, rest at the wallow. –DA"},
+        {"date": "7/15", "hand": "tess", "text": "Veg plots 1–8 DONE. Mice: ~~9~~ 11. Gerald: still smoking. Last full day :( — T"},
+        {"date": "7/16", "hand": "tess", "text": "Thank you Danny, for the coffee, the patience, and AF-2 at 40 m. Best 18 days of my life. Keep the mice honest. — Tess"},
+        {"date": "7/17", "hand": "danny", "text": "Tess out on the resupply flight. New gasket came in the box, fitted. Quiet up here. –DA"}
+      ],
+      "stains": [
+        {"kind": "water", "x": 0.3, "y": 0.2, "size": 1.0}
+      ]
+    },
+    {
+      "entries": [
+        {"date": "7/19", "hand": "danny", "text": "Hot. 84°F at 1500. Pack at the wallow midday, all 6. All collars heard. –DA"},
+        {"date": "7/21", "hand": "danny", "text": "Griz tracks on the N trail, big. Front pad over 5 in. Told base. Spray on the belt. –DA"},
+        {"date": "7/22", "hand": "danny", "text": "Receiver batts: 2 sets left. Yagi element bent on the talus, taped. –DA"},
+        {"date": "7/23", "hand": "danny", "text": "0700 check, no answer. 0730 OK. Base blames a solar flare. Base blames a lot of things. –DA"},
+        {"date": "7/25", "hand": "danny", "text": "Haze from the W, fire somewhere. Sun orange by 1800. –DA"},
+        {"date": "7/27", "hand": "danny", "text": "Long day N rim. Back after dark. –DA"},
+        {"date": "7/28", "hand": "danny", "text": "Thunder all afternoon. Stayed off the plateau. –DA"}
+      ],
+      "stains": [
+        {"kind": "coffee", "x": 0.74, "y": 0.27, "size": 1.0}
+      ]
+    },
+    {
+      "entries": [
+        {"date": "7/30", "hand": "danny", "text": "Bearings from all three rises, all 6 heard. –DA"},
+        {"date": "7/31", "hand": "danny_pencil", "text": "Out early. Back late. –DA"},
+        {"date": "8/1", "hand": "danny", "text": "Fixed the stove door for good. Locker hinge squeaks, oiled. –DA"},
+        {"date": "8/3", "hand": "danny", "text": "Smoke. Kept to the valley. 1900 check OK. –DA"},
+        {"date": "8/5", "hand": "danny", "text": "Long day out. –DA"},
+        {"date": "8/6", "hand": "danny", "text": "Rain AM, clearing PM. Log crossing still slick. –DA"},
+        {"date": "8/8", "hand": "danny", "text": "Pack heard at dusk from the wallow. All 6. Good. –DA"},
+        {"date": "8/9", "hand": "danny", "text": "Mice back in the oatmeal. Wood split + stacked for next week. –DA"},
+        {"date": "8/11", "hand": "danny", "text": "Rain AM, clearing. Receiver batts low, order 2 sets with the next drop. 1900 check OK. –DA"},
+        {"hand": "unknown", "text": "Danny out Aug 14.", "lift": 0.36, "indent": -4}
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": []
+    }
+  ]
+}

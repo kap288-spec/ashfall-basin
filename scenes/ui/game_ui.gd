@@ -3,14 +3,15 @@ extends CanvasLayer
 ## Everything drawn over the game: the HUD (objective and clock, minimap,
 ## prompt, hints, toasts, hotbar, telemetry receiver, compass, camera
 ## viewfinder, hurt vignette), subtitles and dialogue choices, the notebook
-## and map screens, first-aid minigames, title cards, fades and the ending.
+## and map screens, the logbook reading view, first-aid minigames, title
+## cards, fades and the ending.
 ##
 ## It follows DialogueRunner, TaskManager and Notebook by itself; the game
 ## director calls the functions below. Layout is on a 1280x720 base canvas
 ## scaled to the window (see UIScaler), so it holds up at any resolution.
 ##
-## While a screen needs the mouse (notebook, map, choices, minigame, ending)
-## the mouse is shown; when the last one closes it is captured again.
+## While a screen needs the mouse (notebook, map, logbook, choices, minigame,
+## ending) the mouse is shown; when the last one closes it is captured again.
 ## blocking_changed tells the director when to freeze the player.
 
 signal card_finished
@@ -18,8 +19,8 @@ signal fade_finished
 signal minigame_finished(id: String, success: bool)
 ## The player pressed the button to leave the ending for the main menu.
 signal ending_finished
-## True while the notebook, map, choices, a minigame, a title card or the
-## ending is up: the player should not move or use items.
+## True while the notebook, map, logbook, choices, a minigame, a title card
+## or the ending is up: the player should not move or use items.
 signal blocking_changed(blocking: bool)
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
@@ -43,6 +44,7 @@ const MinigameScreen := preload("res://scenes/ui/minigames/minigame_screen.gd")
 const ScreenFader := preload("res://scenes/ui/overlay/screen_fader.gd")
 const TitleCard := preload("res://scenes/ui/overlay/title_card.gd")
 const EndingScreen := preload("res://scenes/ui/overlay/ending_screen.gd")
+const LogbookView := preload("res://scenes/ui/logbook/logbook_view.gd")
 
 var root: UIScaler
 var hud: Control
@@ -63,6 +65,8 @@ var dialogue: DialogueView
 var notebook: NotebookScreen
 var map: MapScreen
 var minigame: MinigameScreen
+## The reading view for the cabin logbook (and any other book in data/).
+var logbook: LogbookView
 var fader: ScreenFader
 var card: TitleCard
 var ending: EndingScreen
@@ -91,6 +95,11 @@ func _ready() -> void:
 	map = _add(MapScreen.new(), "Map") as MapScreen
 	map.view.objectives = objectives
 	minigame = _add(MinigameScreen.new(), "Minigame") as MinigameScreen
+	logbook = _add(LogbookView.new(), "Logbook") as LogbookView
+	# Notices ("Clue added") stay readable over the logbook: they sit just
+	# above it, still under fades, title cards and subtitles.
+	toasts.reparent(root, false)
+	root.move_child(toasts, logbook.get_index() + 1)
 	fader = _add(ScreenFader.new(), "Fade") as ScreenFader
 	card = _add(TitleCard.new(), "Card") as TitleCard
 	dialogue = _add(DialogueView.new(), "Dialogue") as DialogueView
@@ -100,6 +109,7 @@ func _ready() -> void:
 	notebook.map_requested.connect(_toggle_to_map)
 	map.closed.connect(_update_blocking)
 	map.notebook_requested.connect(open_notebook.bind(""))
+	logbook.closed.connect(_update_blocking)
 	minigame.finished.connect(_on_minigame_finished)
 	fader.fade_done.connect(func() -> void: fade_finished.emit())
 	card.card_finished.connect(func() -> void: card_finished.emit())
@@ -115,8 +125,8 @@ func _ready() -> void:
 
 ## True while something on screen needs the player frozen (see blocking_changed).
 func is_blocking() -> bool:
-	return notebook.is_open() or map.is_open() or dialogue.choices_open() or minigame.is_active() \
-		or card.is_active() or ending.is_active()
+	return notebook.is_open() or map.is_open() or logbook.is_open() or dialogue.choices_open() \
+		or minigame.is_active() or card.is_active() or ending.is_active()
 
 
 ## A full-black title card that fades in, holds `seconds` and fades out;
@@ -225,6 +235,7 @@ func show_ending(title: String, cards: Array) -> void:
 func open_notebook(tab: String = "") -> void:
 	if map.is_open():
 		map.close()
+	logbook.close()
 	notebook.open(tab)
 	_update_blocking()
 
@@ -233,14 +244,25 @@ func open_notebook(tab: String = "") -> void:
 func open_map() -> void:
 	if notebook.is_open():
 		notebook.close()
+	logbook.close()
 	map.open()
 	_update_blocking()
 
 
-## Closes the notebook and the map.
+## Opens a book from data/ in the reading view (the cabin logbook) on its
+## last written pages. E or Esc closes it.
+func open_logbook(book: String = "logbook") -> void:
+	notebook.close()
+	map.close()
+	logbook.open(book)
+	_update_blocking()
+
+
+## Closes the notebook, the map and the logbook.
 func close_screens() -> void:
 	notebook.close()
 	map.close()
+	logbook.close()
 	_update_blocking()
 
 
@@ -269,11 +291,15 @@ func _can_open_screen() -> bool:
 
 
 func _wants_mouse() -> bool:
-	return notebook.is_open() or map.is_open() or dialogue.choices_open() or minigame.is_active() or ending.is_active()
+	return notebook.is_open() or map.is_open() or logbook.is_open() or dialogue.choices_open() \
+		or minigame.is_active() or ending.is_active()
 
 
 func _update_blocking() -> void:
-	hud.visible = not (notebook.is_open() or map.is_open() or minigame.is_active() or ending.is_active())
+	var screen := notebook.is_open() or map.is_open() or minigame.is_active() or ending.is_active()
+	hud.visible = not (screen or logbook.is_open())
+	toasts.visible = not screen
+	dialogue.subtitle.set_strong_backing(logbook.is_open())
 	_update_minimap()
 	var mouse := _wants_mouse()
 	if mouse:

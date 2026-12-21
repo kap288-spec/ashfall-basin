@@ -27,6 +27,19 @@ animal is after you, it goes back to just before the encounter.
 | 1 to 4 | Choose a dialogue answer when choices are up |
 | Esc | Pause and settings |
 
+## Reading the logbook
+
+Press E on the logbook on the cabin desk to read it (on day 1 Cal reads it
+aloud; after that you can read it any time). It opens on the last page
+written.
+
+| Key | What it does |
+| --- | --- |
+| D, Right arrow, mouse forward button, wheel down | Next pages |
+| A, Left arrow, mouse back button, wheel up | Previous pages |
+| Click a bottom page corner | Turn that way |
+| E or Esc | Close the book |
+
 ## The minimap
 
 The minimap in the bottom-left corner is a close-up of the field map, about
