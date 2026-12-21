@@ -16,7 +16,7 @@ const BUILDING_ANCHORS := {
 }
 ## Small things the player can walk over; everything else needs a collider.
 const NO_COLLIDER := ["rifle_shell", "letter", "notebook", "logbook", "blood_trail", "skeleton", "raven_skull_note",
-	"cut_collar", "paw_bag", "collar_sack", "wind_chimes", "lantern"]
+	"cut_collar", "paw_bag", "collar_sack", "wind_chimes", "lantern", "food_bag"]
 
 
 func _visual_count(node: Node) -> int:

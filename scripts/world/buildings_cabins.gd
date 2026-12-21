@@ -88,6 +88,15 @@ static func research_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_door", Vector3(0, f, spec.hz - 0.15), 180)
 	PropKit.marker(root, "Anchor_locker", Vector3(5.3, 0, 4.0), 180)
 	PropKit.marker(root, "Anchor_food", Vector3(-1.3, f, 2.3), 200)
+	# Things in the cabin Cal can use; WorldBuilder puts their prompts 0.9 m
+	# above these.
+	PropKit.marker(root, "Anchor_stove", Vector3(2.78, f - 0.38, 0.8))
+	PropKit.marker(root, "Anchor_lamp", RESEARCH_LAMP + Vector3(0, f - 0.75, 0))
+	PropKit.marker(root, "Anchor_light", Vector3(0.13, f + 0.8, -0.3))
+	PropKit.marker(root, "Anchor_basin", Vector3(1.75, f + 0.05, 2.6))
+	PropKit.marker(root, "Anchor_shelves", Vector3(-3.3, f + 0.3, 1.8))
+	PropKit.marker(root, "Anchor_chart", Vector3(-spec.hx + LOG_R * 2.0 + 0.08, f + 0.4, 0.1))
+	PropKit.marker(root, "Anchor_wallmap", Vector3(-0.4, f + 0.72, -2.86))
 	_locker_doors(root, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	_hinged_door(root, Vector3(0.6, f, spec.hz - 0.3), 1.2, spec.door_h)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)
@@ -167,7 +176,10 @@ static func _research_mesh() -> ArrayMesh:
 	k.cyl(MeshKit.xf(Vector3(1.75, f + 0.88, 2.65)), 0.2, 0.24, 0.12, 12, Color("8a9096"))
 	k.cyl(MeshKit.xf(Vector3(2.4, f + 0.88, 2.7)), 0.1, 0.1, 0.3, 10, Color("3a5a8a"))
 	_rug(k, MeshKit.xf(Vector3(0.4, f + 0.005, 0.1)), 1.3, 0.9, Color("8a3a2a"), Color("d8b46a"))
-	_hanging_lamp(k, Vector3(0, f + 2.15, -0.3), s.floor_y + s.wall_h)
+	_hanging_lamp(k, Vector3(0, f + 2.15, -0.3), s.floor_y + s.wall_h, false)
+	# Its pull cord, with a wooden bead to tug.
+	k.cyl_between(Vector3(0.13, f + 2.12, -0.3), Vector3(0.13, f + 1.72, -0.3), 0.003, 0.003, 4, Color("d8cfb8"), false)
+	k.blob(MeshKit.xf(Vector3(0.13, f + 1.7, -0.3)), Vector3(0.016, 0.022, 0.016), Color("8a6440"), 1)
 	_food_locker(k, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	_research_outside(k, s)
 	_research_clutter(k, s)
@@ -308,6 +320,10 @@ static func _research_lights(root: Node3D, s: CabinSpec) -> void:
 	var f := s.floor_y
 	var bulb := Vector3(0, f + 2.05, -0.3)
 	var light := PropKit.omni(root, "CabinLight", bulb, Color("ffb468"), 1.15, 5.4, true)
+	PropKit.add_mesh(root, PropKit.mesh("research_bulb", func() -> ArrayMesh:
+		var k := MeshKit.new(5)
+		_lamp_bulb(k, Vector3.ZERO)
+		return k.commit()), "Bulb", MeshKit.xf(Vector3(0, f + 2.15, -0.3)), false)
 	light.omni_attenuation = 0.25
 	var pool := PropKit.omni(root, "LampPool", bulb, Color("ffc27e"), 0.5, 3.38)
 	pool.omni_attenuation = 0.25
@@ -2119,10 +2135,16 @@ static func _rug(k: MeshKit, t: Transform3D, w: float, d: float, body: Color, bo
 
 
 ## A bulb under a tin shade hanging from the tie beam (the light is separate).
-static func _hanging_lamp(k: MeshKit, pos: Vector3, beam_y: float) -> void:
+static func _hanging_lamp(k: MeshKit, pos: Vector3, beam_y: float, bulb: bool = true) -> void:
 	k.cyl_between(pos + Vector3(0, 0.15, 0), Vector3(pos.x, beam_y, pos.z), 0.006, 0.006, 4, Color("1a1a1a"), false)
 	k.cyl(MeshKit.xf(pos + Vector3(0, 0.02, 0)), 0.2, 0.05, 0.13, 12, Color("3e5a4a"))
-	k.use(MeshKit.GLOW).blob(MeshKit.xf(pos + Vector3(0, 0.0, 0)), Vector3(0.05, 0.06, 0.05), Color("ffe2a8"), 1)
+	if bulb:
+		_lamp_bulb(k, pos)
+
+
+## A lit bulb at `pos`.
+static func _lamp_bulb(k: MeshKit, pos: Vector3) -> void:
+	k.use(MeshKit.GLOW).blob(MeshKit.xf(pos), Vector3(0.05, 0.06, 0.05), Color("ffe2a8"), 1)
 	k.use(MeshKit.SOLID)
 
 

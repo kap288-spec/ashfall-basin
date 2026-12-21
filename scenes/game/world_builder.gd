@@ -23,6 +23,26 @@ const BUILDINGS: Array = [
 	["trailhead", "trailhead", "june_gate", ""],
 	["mine_portal", "mine_entrance", "mine_tailings", "Anchor_outside"],
 ]
+## Things in the research cabin Cal can use: [fixture id, anchor, prompt].
+## The lights' prompts come from CABIN_LIGHTS; what Cal finds at the others
+## is in data/system_text.json, shown by the director.
+const CABIN_THINGS: Array = [
+	["cabin_stove", "Anchor_stove", ""],
+	["cabin_lamp", "Anchor_lamp", ""],
+	["cabin_light", "Anchor_light", ""],
+	["cabin_basin", "Anchor_basin", "Splash water on your face"],
+	["cabin_shelves", "Anchor_shelves", "Look over the shelves"],
+	["cabin_chart", "Anchor_chart", "Read the frequency chart"],
+	["cabin_wall_map", "Anchor_wallmap", "Study the wall map"],
+]
+## The cabin's lights Cal can put out and light again: fixture id ->
+## [nodes in the cabin, prompt while lit, prompt while out].
+const CABIN_LIGHTS: Dictionary = {
+	"cabin_stove": [["StoveFire", "StoveFlames"], "Let the fire burn down", "Build up the fire"],
+	"cabin_lamp": [["LampLight", "LampFlame"], "Blow out the lamp", "Light the lamp"],
+	"cabin_light": [["CabinLight", "LampPool", "Bulb"], "Switch off the light", "Switch on the light"],
+}
+
 ## Places moved onto building anchors: [building, anchor, place].
 const ANCHORED_PLACES: Array = [
 	["research_cabin", "Anchor_radio", "cabin_radio"],
@@ -48,6 +68,8 @@ var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
 var _locker_busy: bool = false
 var _door_tween: Tween
+var _lights_on: Dictionary = {}
+var _crackle: AudioStreamPlayer3D
 ## True while the food locker is taking Cal's food bag.
 var storing_food: bool = false
 
@@ -226,6 +248,13 @@ func _add_fixtures() -> void:
 		locker.prompt = "Put the food bag in the locker" if GameState.has_item("food_bag") else "Open the food locker")
 	var door := _fixture("cabin_door", "research_cabin", "Anchor_door", "Close the door", true)
 	door.used.connect(_toggle_cabin_door)
+	for thing: Array in CABIN_THINGS:
+		var it := _fixture(thing[0], "research_cabin", thing[1], thing[2], false)
+		if CABIN_LIGHTS.has(thing[0]):
+			it.used.connect(func() -> void: set_cabin_light(thing[0], not cabin_light_on(thing[0])))
+	_stove_crackle()
+	for id: String in CABIN_LIGHTS:
+		set_cabin_light(id, true, true)
 	_fixture("june_cabin_bed", "june_cabin", "Anchor_bed", "Sleep", true)
 	_fixture("rook_cabin_bed", "rook_cabin", "Anchor_bed", "Sleep", true)
 	var entrance := _fixture("mine_entrance", "mine_portal", "Anchor_inside", "Enter the mine", true)
@@ -309,6 +338,62 @@ func _push_food_in(cabin: Node3D) -> void:
 	slide.tween_property(bag, "position:z", 4.05, 1.1)
 	await slide.finished
 	bag.queue_free()
+
+
+## True while one of CABIN_LIGHTS is lit.
+func cabin_light_on(id: String) -> bool:
+	return bool(_lights_on.get(id, true))
+
+
+## Lights or puts out one of CABIN_LIGHTS (the stove burns down to embers).
+func set_cabin_light(id: String, on: bool, quiet: bool = false) -> void:
+	var cabin: Node3D = buildings.get("research_cabin")
+	if cabin == null or not CABIN_LIGHTS.has(id):
+		return
+	var spec: Array = CABIN_LIGHTS[id]
+	for node_name: String in spec[0]:
+		var node := cabin.get_node_or_null(node_name) as Node3D
+		if node:
+			node.visible = on
+	_lights_on[id] = on
+	var it: Interactable = fixtures.get(id)
+	if it:
+		it.prompt = str(spec[1] if on else spec[2])
+	if id == "cabin_stove" and _crackle:
+		if on:
+			_crackle.play()
+		else:
+			_crackle.stop()
+	if quiet or it == null:
+		return
+	var at := it.global_position
+	match id:
+		"cabin_stove":
+			AudioDirector.play_sfx_at("sfx/metal_clink_01", at, -10.0, 3.0)
+			if on:
+				AudioDirector.play_sfx_at("sfx/body_thud_01", at, -16.0, 3.0)
+				AudioDirector.play_sfx_at("sfx/branch_snap_02", at, -18.0, 3.0)
+		"cabin_lamp":
+			AudioDirector.play_sfx_at("sfx/metal_clink_01" if on else "sfx/wind_gust_01", at, -16.0 if on else -30.0, 2.0)
+		"cabin_light":
+			AudioDirector.play_sfx_at("sfx/metal_clink_01", at, -18.0, 2.0)
+
+
+## The stove's crackle, heard close to it while the fire burns.
+func _stove_crackle() -> void:
+	var it: Interactable = fixtures.get("cabin_stove")
+	var stream := load("res://audio/ambience/stove_crackle_loop.ogg") as AudioStreamOggVorbis
+	if it == null or stream == null:
+		return
+	stream.loop = true
+	_crackle = AudioStreamPlayer3D.new()
+	_crackle.name = "StoveCrackle"
+	_crackle.stream = stream
+	_crackle.bus = &"SFX"
+	_crackle.volume_db = -12.0
+	_crackle.unit_size = 2.0
+	_crackle.max_distance = 14.0
+	it.add_child(_crackle)
 
 
 ## The research cabin's door, open or shut whenever Cal likes.

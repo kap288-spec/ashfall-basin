@@ -46,6 +46,7 @@ var _busy: bool = false
 var _restoring: bool = false
 var _ending_started: bool = false
 var _checkpoint: Dictionary = {}
+var _line_turns: Dictionary = {}
 var _encounter_checked: Dictionary[String, bool] = {}
 var _day_weather: String = "clear"
 var _shake_time: float = 0.0
@@ -395,6 +396,29 @@ func _on_fixture_used(id: String, mattered: bool) -> void:
 				return
 			var key := "locker_idle" if GameState.is_set("food_stored") else "locker_empty"
 			ui.show_toast(str(system_text.get(key, "")))
+		"cabin_basin":
+			AudioDirector.play_sfx("sfx/water_splash_01", -8.0)
+			ui.show_toast(_next_line("cabin_basin"))
+		"cabin_shelves":
+			AudioDirector.play_sfx("sfx/cloth_rustle_01", -12.0)
+			ui.show_toast(_next_line("cabin_shelves"))
+		"cabin_chart":
+			AudioDirector.play_sfx("sfx/paper_page_02", -8.0)
+			ui.show_toast(_next_line("cabin_chart"))
+		"cabin_wall_map":
+			AudioDirector.play_sfx("sfx/paper_page_01", -8.0)
+			ui.open_map()
+
+
+## The next of a system text's lines (a list is gone through in turn).
+func _next_line(key: String) -> String:
+	var value: Variant = system_text.get(key, "")
+	if not value is Array or (value as Array).is_empty():
+		return str(value)
+	var lines: Array = value
+	var i: int = _line_turns.get(key, 0)
+	_line_turns[key] = i + 1
+	return str(lines[i % lines.size()])
 
 
 # --- Encounters and checkpoints -------------------------------------------------

@@ -46,5 +46,19 @@
   "widowmaker_hint": "Dead trees are creaking in the wind. Keep moving and watch the tops.",
   "headlamp_hint": "It's getting dark. Press F for your headlamp.",
   "locker_idle": "Everything that smells is locked away. Nothing in there for a bear tonight.",
-  "locker_empty": "The locker stands empty. Your food bag is still in the cabin."
+  "locker_empty": "The locker stands empty. Your food bag is still in the cabin.",
+  "cabin_basin": [
+    "Snowmelt cold. Your face stings awake.",
+    "The water tastes of tin and pine needles.",
+    "Cold enough to make your teeth ache."
+  ],
+  "cabin_shelves": [
+    "Rice, beans, coffee, oatmeal. Spare batteries in a coffee tin.",
+    "Field guides to tracks and scat, swollen with damp, pages dog-eared.",
+    "Candle stubs, a coil of rope, duct tape, a jar of nails, a spare headlamp strap.",
+    "A first-aid box, half restocked. Someone left a note: 'Gauze. Order more.'"
+  ],
+  "cabin_chart": [
+    "Channel 1: Ashfall base. Channel 9: emergency. Below, a column of collar frequencies in faded pencil."
+  ]
 }
