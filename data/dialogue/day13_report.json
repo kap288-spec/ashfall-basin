@@ -16,6 +16,7 @@
     "n02": {
       "speaker": "danny",
       "text": "The sky's clearing. Look.",
+      "radio": false,
       "next": "n01"
     },
     "n03": {

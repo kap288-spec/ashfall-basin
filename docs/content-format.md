@@ -134,7 +134,9 @@ choices, or both (the line is said, then the choices appear).
 Node fields: `speaker` (character id), `text`, `next` (node id), `end`
 (true ends the conversation), `choices`, `timeout` (seconds, for timed
 choices: running out picks `timeout_next`), `effects`, `if` (skip the node
-to `else` when the condition fails), `else`.
+to `else` when the condition fails), `else`, `radio` (true or false: overrides
+the conversation's `radio` for this line, such as someone standing beside Cal
+during a radio call).
 
 Choice fields: `text`, `next`, `effects`, `if` (hidden unless it holds),
 `silent` (shown in italics; Cal says nothing).
@@ -346,5 +348,51 @@ A line's recorded voice is `audio/voice/<dialogue id>/<node id>.ogg`
 line plays it on the Voice bus and its subtitle stays up until it ends;
 lines without one are shown for their reading time as before. Radio lines
 are recorded with the radio sound already on them (the game still adds the
-static and the click). Change a line's text and its recording is out of
-date: record it again.
+static and the click). The recordings are made by
+`scripts/tools/voice/voice_lines.py` (see the README there) from each
+speaker's voice in `data/voice_cast.json` and the direction below. Change a
+line's text and its recording is out of date: run the tool again, and it
+records only the lines that changed. A line that is only `...` (with no
+sound tag) is not recorded.
+
+## Voice direction: `data/voice_direction.json`
+
+How each line is to be read when it is recorded with a speech engine
+(Chatterbox, which has an emotion intensity and a pace, or Chatterbox Turbo,
+which understands sound tags in the text). The game does not read this
+file; the recording tools do. It is optional.
+
+```json
+{
+  "version": 1,
+  "lines": {
+    "day02_howl": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft",
+              "say": "[sigh] Okay. That's why I'm here.", "note": "moved, a happy breath out"}
+    }
+  }
+}
+```
+
+Lines are keyed by the dialogue's `id`, then the node id. Every node with
+`text` should have an entry.
+
+- `intensity`: 0 to 1, how much emotion goes into the line. About 0.15 is
+  flat or exhausted, 0.3 calm, 0.45 warm or wry, 0.6 worried or angry, 0.8
+  frightened or pleading, 0.95 panic.
+- `pace`: `slow`, `normal` or `fast`.
+- `style`: `normal`, `soft` (quiet and close), `whisper` (hiding, in the
+  dark) or `shout` (across a distance, or at an animal).
+- `say` (optional): what is spoken, when it differs from the subtitle.
+  Use it to spell out what an engine would misread (`AF-2` as `A F two`,
+  `M-31` as `M thirty-one`, `Dr.` as `Doctor`), and for one sound tag where
+  the sound happens: `[laugh]`, `[chuckle]`, `[sigh]`, `[cough]`, `[gasp]`,
+  `[groan]`, `[sniff]`, `[clear throat]`, `[crying]` or `[shush]`. Apart
+  from the tag and the spelling, `say` is the subtitle word for word.
+  For an engine without tags, take the tag out before reading the line.
+- `note` (optional): a few words of direction for a human reader.
+
+The subtitle text in `data/dialogue/` is never changed for the voice. Change
+a line's text and check its `say` still matches. The validator checks that
+every entry names a line with text, that the values are in range, and that
+tags come from the list above; a line in use with no entry is a warning.

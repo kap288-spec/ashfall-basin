@@ -48,6 +48,16 @@ const WEATHER: Array[String] = ["clear", "haze", "storm", "snow", "blizzard"]
 const MUSIC: Array[String] = ["calm", "uneasy", "tense", "threat", "silent"]
 const LAST_DAY := 13
 
+## Voice direction (data/voice_direction.json): how each line is to be recorded.
+const VOICE_DIRECTION_PATH := DATA_DIR + "voice_direction.json"
+const VOICE_PACES: Array[String] = ["slow", "normal", "fast"]
+const VOICE_STYLES: Array[String] = ["normal", "soft", "whisper", "shout"]
+## The sound tags the speech engine understands inside "say".
+const VOICE_TAGS: Array[String] = [
+	"[laugh]", "[chuckle]", "[sigh]", "[cough]", "[gasp]", "[groan]", "[sniff]",
+	"[clear throat]", "[crying]", "[shush]",
+]
+
 static var _cache: Dictionary = {}
 
 
@@ -135,3 +145,8 @@ static func character(id: String) -> Dictionary:
 static func endings() -> Dictionary:
 	var data: Variant = load_json(DATA_DIR + "endings.json")
 	return data if data is Dictionary else {}
+
+
+## The voice direction file, or null if there is none.
+static func voice_direction() -> Variant:
+	return load_json(VOICE_DIRECTION_PATH)

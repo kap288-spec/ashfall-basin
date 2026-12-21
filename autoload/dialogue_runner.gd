@@ -69,7 +69,11 @@ static func voice_for(dialogue_id: String, node_id: String) -> AudioStream:
 	return load(path) as AudioStream if ResourceLoader.exists(path) else null
 
 
+## Whether the current line comes over the radio. A line's own "radio" wins
+## over its dialogue's (someone standing beside Cal during a radio call).
 func is_radio(speaker: String) -> bool:
+	if _node.has("radio"):
+		return bool(_node["radio"]) and speaker != "cal"
 	if _data.has("radio"):
 		return bool(_data["radio"]) and speaker != "cal"
 	return bool(Content.character(speaker).get("radio", false))

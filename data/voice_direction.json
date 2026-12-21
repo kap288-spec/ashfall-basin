@@ -1,0 +1,936 @@
+{
+  "version": 1,
+  "lines": {
+    "day01_arrive": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "wry, a flicker of nerves"},
+      "n02": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "taking it in, quietly impressed"},
+      "n03": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "dry, road-weary"}
+    },
+    "day01_cabin": {
+      "n01": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "practical, settling in"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "normal", "say": "[cough] Dust, mouse droppings and a woodstove older than I am.", "note": "dust in the throat, amused"}
+    },
+    "day01_evening": {
+      "n01": {"intensity": 0.3, "pace": "normal", "style": "soft", "note": "fond sign-off"},
+      "n02": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "late, easy"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "soft", "say": "[chuckle] Flatterer. I'm glad too.", "note": "touched, laughing it off"},
+      "n04": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "a beat too light"},
+      "n05": {"intensity": 0.25, "pace": "normal", "style": "soft", "note": "gentle"},
+      "n06": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "Good. Tomorrow's the fun part: you find A F two with an antenna and three ridges.", "note": "enthusiastic"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "deadpan joke"},
+      "n08": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "casual check"}
+    },
+    "day01_june": {
+      "n01": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "ominous, offhand"},
+      "n03": {"intensity": 0.35, "pace": "slow", "style": "normal", "say": "Hmm. We'll see what a promise is worth.", "note": "unconvinced, a shade softer"},
+      "n04": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "grim"},
+      "n05": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "dry approval"},
+      "n06": {"intensity": 0.6, "pace": "slow", "style": "normal", "note": "hard, insistent"},
+      "n07": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "old grief under the gruffness"},
+      "n08": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "serious now"},
+      "n09": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "impatient prod"},
+      "n10": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "dry, a smile she hides"},
+      "n11": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "skeptical, pointed"},
+      "n12": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "dry"},
+      "n13": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "sizing them up"},
+      "n14": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "friendly, a touch careful"},
+      "n15": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "flat command, shotgun in hand"}
+    },
+    "day01_logbook": {
+      "n01": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "a little uneasy"},
+      "n02": {"intensity": 0.4, "pace": "slow", "style": "normal", "say": "'Danny out, August fourteenth.' No signature.", "note": "puzzled"},
+      "n03": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "skimming the pages"}
+    },
+    "day01_radio": {
+      "n01": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "easy sign-off"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "firm, practical"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "say": "[laugh] June! Harmless, mostly. Her goats get a lot of opinions.", "note": "fond laugh"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "half amused, half rattled"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "playful"},
+      "n06": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "warm, wry"},
+      "n07": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "brief, awkward"},
+      "n08": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "a bit too quick, rehearsed"},
+      "n09": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "covering, light"},
+      "n10": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "easy"},
+      "n11": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "Excellent. Welcome to the basin. Doctor Ruth Okafor, your boss and your only friend for forty miles.", "note": "warm, wry"},
+      "n12": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "deadpan, playing along"},
+      "n13": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "bright, teasing"}
+    },
+    "day02_cross": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "quiet excitement"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "pleased, working it out"}
+    },
+    "day02_dusk": {
+      "n01": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "light"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "reasonable, a little too quick"},
+      "n03": {"intensity": 0.3, "pace": "normal", "style": "soft", "note": "warm"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "concerned but light"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "still glowing, distracted"},
+      "n06": {"intensity": 0.65, "pace": "fast", "style": "normal", "say": "[laugh] Cal, did you hear that? The whole pack on the open channel. I was jumping around my kitchen.", "note": "giddy, delighted"}
+    },
+    "day02_howl": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "say": "[sigh] Okay. That's why I'm here.", "note": "moved, a happy breath out"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "wonder, close to a laugh"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "awed"},
+      "n04": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "hushed, waiting"}
+    },
+    "day02_morning": {
+      "n01": {"intensity": 0.25, "pace": "normal", "style": "normal", "note": "sign-off"},
+      "n02": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "easy"},
+      "n03": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "helpful"},
+      "n04": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "clear instruction"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "teasing"},
+      "n06": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "unbothered"},
+      "n07": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "offhand warning"},
+      "n08": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "wry"},
+      "n09": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "dry"},
+      "n10": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "teacherly"},
+      "n11": {"intensity": 0.4, "pace": "normal", "style": "normal", "say": "A F two is the breeding female. The whole project leans on her.", "note": "a serious beat"},
+      "n12": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "teasing"},
+      "n13": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "groggy deadpan"},
+      "n14": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "chipper"}
+    },
+    "day02_night": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "wry, relieved"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "calm, teaching"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "a little proud"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "steadier"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "shaky, coming down"},
+      "n06": {"intensity": 0.65, "pace": "fast", "style": "normal", "note": "alarmed, fully awake"},
+      "n07": {"intensity": 0.55, "pace": "fast", "style": "normal", "note": "adrenaline still up"},
+      "n08": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "woken, worried"}
+    },
+    "day02_raid": {
+      "n01": {"intensity": 0.7, "pace": "fast", "style": "normal", "note": "repeating the rule to stay brave"},
+      "n02": {"intensity": 0.7, "pace": "normal", "style": "whisper", "note": "holding breath"},
+      "n03": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "psyching up"},
+      "n04": {"intensity": 0.85, "pace": "fast", "style": "shout", "note": "yelling at the bear, big and loud"},
+      "n05": {"intensity": 0.75, "pace": "fast", "style": "whisper", "note": "too late, shaken"},
+      "n06": {"intensity": 0.7, "pace": "normal", "style": "whisper", "note": "heart pounding"},
+      "n07": {"intensity": 0.65, "pace": "normal", "style": "whisper", "note": "woken, frozen in the dark"}
+    },
+    "day02_watcher": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "unsettled"},
+      "n02": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "low, uneasy"},
+      "n03": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "sudden unease"}
+    },
+    "day03_evening": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "smooth deflection"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "puzzled"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "firm"},
+      "n04": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "open"},
+      "n05": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "backing off"},
+      "n06": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "quick, firm"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "gentle"},
+      "n08": {"intensity": 0.3, "pace": "normal", "style": "soft", "note": "tired"},
+      "n09": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "protective"},
+      "n10": {"intensity": 0.35, "pace": "normal", "style": "normal", "say": "Coordinates for A F five are on your map. I'll send more if I get them.", "note": "practical"}
+    },
+    "day03_hollis": {
+      "n01": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "easy tone, odd weight on it"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "generous"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "light, but he wants the answer"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "pleased, a little too pleased"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "[chuckle] Fair enough. A tech with secrets. I like that.", "note": "amused, filing it away"},
+      "n06": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "laughs it off, eyes cooling"},
+      "n07": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "too interested, kept casual"},
+      "n08": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "neighbourly"},
+      "n09": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "polite"},
+      "n10": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "salesman charm"},
+      "n11": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "big friendly greeting"}
+    },
+    "day03_jesse": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "scared, eyes on the trail"},
+      "n02": {"intensity": 0.65, "pace": "fast", "style": "soft", "note": "panicky, pleading"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "gentle, curious"},
+      "n04": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "slips out, haunted"},
+      "n05": {"intensity": 0.2, "pace": "slow", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n06": {"intensity": 0.4, "pace": "fast", "style": "soft", "note": "nervous, too quick"},
+      "n07": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "deflecting"},
+      "n08": {"intensity": 0.3, "pace": "slow", "style": "soft", "say": "[sigh] ...", "note": "a heavy breath, no words"},
+      "n09": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "mumbled"},
+      "n10": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "startled, awkward"}
+    },
+    "day03_morning": {
+      "n01": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "brisk"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "dry, skeptical"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "warm about him"},
+      "n04": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "practical"},
+      "n05": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "precise"},
+      "n06": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "ready"},
+      "n07": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "brisk"}
+    },
+    "day03_mortality": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "firm, protective"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "factual"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "careful"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "hoping"},
+      "n05": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "grim"},
+      "n06": {"intensity": 0.55, "pace": "normal", "style": "normal", "say": "Cal. A F five's collar just sent a mortality signal.", "note": "grave, controlled"}
+    },
+    "day03_shell": {
+      "n01": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "quietly filing it away"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "noticing"}
+    },
+    "day04_after": {
+      "n01": {"intensity": 0.6, "pace": "slow", "style": "normal", "note": "steadying, fierce care"},
+      "n02": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "gut-punched"},
+      "n03": {"intensity": 0.6, "pace": "fast", "style": "normal", "say": "A bait pile. M thirty-one was on it. And A F five's collar, cut, with four wolf paws in a bread bag.", "note": "pouring out, adrenaline"},
+      "n04": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "frightened relief"},
+      "n05": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "shaky, out of breath"}
+    },
+    "day04_backaway": {
+      "n01": {"intensity": 0.65, "pace": "slow", "style": "whisper", "note": "self-coaching"},
+      "n02": {"intensity": 0.8, "pace": "fast", "style": "whisper", "note": "counting, terrified"},
+      "n03": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "to the bear: low, calm, steady over fear"},
+      "n04": {"intensity": 0.85, "pace": "fast", "style": "whisper", "note": "under the breath, fighting panic"},
+      "n05": {"intensity": 0.7, "pace": "slow", "style": "whisper", "note": "frozen"},
+      "n06": {"intensity": 0.75, "pace": "fast", "style": "whisper", "note": "frightened, barely breathing"}
+    },
+    "day04_collar": {
+      "n01": {"intensity": 0.55, "pace": "slow", "style": "normal", "note": "quiet anger"},
+      "n02": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "cold realization"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "say": "A F five's collar. The strap isn't chewed or torn.", "note": "examining, steadying"}
+    },
+    "day04_evening": {
+      "n01": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "back to business, tired"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "unsettled, asking for once"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "taking control, a little quick"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "clipped"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "defensive"},
+      "n06": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "sharp, defensive"},
+      "n07": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "gentle, sharing the weight"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "grim"},
+      "n09": {"intensity": 0.55, "pace": "slow", "style": "normal", "note": "shaken, disgusted"}
+    },
+    "day04_hush": {
+      "n01": {"intensity": 0.6, "pace": "slow", "style": "whisper", "note": "fear rising"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "whisper", "note": "gagging a little"},
+      "n03": {"intensity": 0.5, "pace": "slow", "style": "whisper", "note": "the silence is wrong"}
+    },
+    "day04_morning": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "firm"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "firm, worried"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "prompting"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "approving"},
+      "n05": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "chastened"},
+      "n06": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "sharp correction"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "patient"},
+      "n08": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "teacher mode, light but serious"},
+      "n09": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "checklist, protective"},
+      "n10": {"intensity": 0.4, "pace": "normal", "style": "normal", "say": "Morning, Cal. A F five's collar hasn't moved. Burn's south-west edge, in a hollow.", "note": "sober"}
+    },
+    "day04_pile": {
+      "n01": {"intensity": 0.75, "pace": "normal", "style": "whisper", "say": "And something big is feeding on the far side. Huff. Jaw-pop. M thirty-one.", "note": "realizes the bear is right there"},
+      "n02": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "[gasp] Four paws, cut clean, in a bread bag.", "note": "horrified, voice catching"},
+      "n03": {"intensity": 0.5, "pace": "slow", "style": "soft", "say": "A F five's signal comes from under the leaves, ten steps away.", "note": "dread"},
+      "n04": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "realization, anger under it"},
+      "n05": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "revulsion"}
+    },
+    "day04_ravens": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "dread settling in"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "watching the sky"}
+    },
+    "day04_shell": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "resolve"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "suspicion clicking into place"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "noticing"}
+    },
+    "day05_cards": {
+      "n01": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "dread"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "alarm building"},
+      "n03": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "creeped out"},
+      "n04": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "uneasy"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "normal", "say": "Card one: A F two and a yearling crossing at three A M. Both healthy.", "note": "pleased"}
+    },
+    "day05_evening": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "careful, a bit tense"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "probing"},
+      "n03": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "guarded"},
+      "n04": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "too sharp, defensive"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "warm"},
+      "n06": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "flat"},
+      "n07": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "careful"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "thinking aloud, uneasy"}
+    },
+    "day05_kessler": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "bitter, to themself"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "flat"},
+      "n03": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "fatherly"},
+      "n04": {"intensity": 0.35, "pace": "slow", "style": "normal", "say": "[sigh] I know. It's all I've got.", "note": "worn out, honest"},
+      "n05": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "distracted"},
+      "n06": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "tired, not unkind"},
+      "n07": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "frustrated"},
+      "n08": {"intensity": 0.25, "pace": "slow", "style": "normal", "note": "weary"},
+      "n09": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "urgent"},
+      "n10": {"intensity": 0.3, "pace": "slow", "style": "normal", "say": "Warden Kessler. Dale Kessler. You're the tech Doctor Okafor mentioned?", "note": "tired, unhurried"}
+    },
+    "day05_morning": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "dry"},
+      "n02": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "easy"},
+      "n03": {"intensity": 0.35, "pace": "normal", "style": "normal", "say": "One thing: Theo and Mara Lindquist have an off-trail permit for the gorge. Check on them.", "note": "practical"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "Doctor Shah in the lab will talk you through the samples. Don't call her 'Doc'. She hates it.", "note": "wry"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "purposeful"}
+    },
+    "day05_priya": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "light"},
+      "n02": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "a beat of real seriousness"},
+      "n03": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "puzzled"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "deadpan"},
+      "n05": {"intensity": 0.4, "pace": "fast", "style": "normal", "note": "rapid checklist"},
+      "n06": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "awkward, amused"},
+      "n07": {"intensity": 0.5, "pace": "fast", "style": "normal", "say": "Doctor Priya Shah, Ashfall lab. You must be the person sending me bags of poop.", "note": "bright, nerdy, enjoying the joke"}
+    },
+    "day05_theomara": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "earnest"},
+      "n02": {"intensity": 0.3, "pace": "normal", "style": "soft", "note": "aside"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "[laugh] Fine. Fine, you two ganging up on me.", "note": "laughs it off"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "relieved, vindicated"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "dismissive grin"},
+      "n06": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "hurt, scared"},
+      "n07": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "disbelieving"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "exasperated, worried"},
+      "n09": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "proud, oblivious"},
+      "n10": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "friendly but pointed"},
+      "n11": {"intensity": 0.45, "pace": "fast", "style": "normal", "note": "defensive, quick"},
+      "n12": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "loud, cheerful"}
+    },
+    "day06_bo": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "calm"},
+      "n02": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "reassuring, slowing Cal down"},
+      "n03": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "shaky, near panic"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "calm instruction"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "calm instruction"},
+      "n06": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "steady, unhurried medic calm"}
+    },
+    "day06_caleb": {
+      "n01": {"intensity": 0.65, "pace": "fast", "style": "normal", "note": "alarm: get off the ridge"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "looking up, distracted"},
+      "n03": {"intensity": 0.2, "pace": "normal", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "[chuckle] Grant Sorensen. Nicest man you'll meet. Don't let him sell you a truck.", "note": "fond joke"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "uneasy"},
+      "n06": {"intensity": 0.45, "pace": "fast", "style": "normal", "note": "too quick, nervous"},
+      "n07": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "easy"},
+      "n08": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "awkward"},
+      "n09": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "pointed"},
+      "n10": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "earnest belief"},
+      "n11": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "polite"},
+      "n12": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "eager, friendly"}
+    },
+    "day06_camp": {
+      "n01": {"intensity": 0.65, "pace": "normal", "style": "whisper", "note": "bitter, scared"},
+      "n02": {"intensity": 0.7, "pace": "slow", "style": "whisper", "note": "dread"},
+      "n03": {"intensity": 0.65, "pace": "fast", "style": "whisper", "note": "out of breath, horrified"}
+    },
+    "day06_dawn": {
+      "n01": {"intensity": 0.3, "pace": "normal", "style": "soft", "note": "exhausted, but noticing"},
+      "n02": {"intensity": 0.5, "pace": "fast", "style": "normal", "note": "slip, then hurried cover"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "surprised, tired"},
+      "n04": {"intensity": 0.45, "pace": "fast", "style": "normal", "say": "Hey, Cal. You know the last tech, Danny? I flew him out August fourteenth. Quiet fella. Left in a hurry.", "note": "chatty, a little too casual"},
+      "n06": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "quiet conviction"},
+      "n07": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "measured"},
+      "n08": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "brisk"},
+      "n09": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "kind"},
+      "n10": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "exhausted, half laugh half sob"},
+      "n11": {"intensity": 0.3, "pace": "slow", "style": "soft", "say": "[cough] Did I... get the photo?", "note": "weak, drugged, still Theo"},
+      "n12": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "matter-of-fact"},
+      "n13": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "plain, warm praise"},
+      "n14": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "gallows humour, tired"}
+    },
+    "day06_evening": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "normal", "note": "grim"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "careful"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "emotional, honest"},
+      "n04": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "kind"},
+      "n05": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "worried"},
+      "n06": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "proud, protective"},
+      "n07": {"intensity": 0.3, "pace": "slow", "style": "normal", "say": "[sigh] He's in the hospital. He'll keep the arm. Bo says I did okay.", "note": "bone-tired"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "frayed, worried"}
+    },
+    "day06_lease": {
+      "n01": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "Right over A F two's den.", "note": "cold anger"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "realization"},
+      "n03": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "reading"}
+    },
+    "day06_mara_scream": {
+      "n01": {"intensity": 0.65, "pace": "fast", "style": "normal", "note": "clipped, already moving"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "steady"},
+      "n03": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "no jokes now, all business"},
+      "n04": {"intensity": 0.7, "pace": "fast", "style": "normal", "say": "I'll call Silo for a med-evac. Stay on the radio.", "note": "forcing calm"},
+      "n06": {"intensity": 0.8, "pace": "normal", "style": "soft", "say": "[crying] Please hurry.", "note": "crying, small"},
+      "n07": {"intensity": 0.9, "pace": "fast", "style": "normal", "note": "panic"},
+      "n08": {"intensity": 0.95, "pace": "fast", "style": "shout", "say": "Cal? Cal?!", "note": "screaming"},
+      "n09": {"intensity": 0.9, "pace": "fast", "style": "normal", "note": "sobbing panic"},
+      "n10": {"intensity": 0.8, "pace": "fast", "style": "normal", "note": "jolted awake, urgent"},
+      "n11": {"intensity": 0.95, "pace": "fast", "style": "normal", "note": "hysterical"},
+      "n12": {"intensity": 0.95, "pace": "fast", "style": "shout", "note": "screaming into the radio"}
+    },
+    "day06_morning": {
+      "n01": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "deadly serious"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "serious"},
+      "n03": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "dry"},
+      "n04": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "practical"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "upbeat"}
+    },
+    "day06_talus": {
+      "n01": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "wary, looking up"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "alert"}
+    },
+    "day06_theo": {
+      "n01": {"intensity": 0.7, "pace": "normal", "style": "normal", "note": "taking charge"},
+      "n02": {"intensity": 0.85, "pace": "normal", "style": "soft", "say": "[sniff] Is he going to die?", "note": "terrified, in tears"},
+      "n03": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "clinging to it"},
+      "n04": {"intensity": 0.75, "pace": "fast", "style": "soft", "note": "horror, trying to stay clinical"},
+      "n05": {"intensity": 0.85, "pace": "fast", "style": "shout", "note": "calling out of the dark"}
+    },
+    "day07_evening": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "worried"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "pressing"},
+      "n03": {"intensity": 0.5, "pace": "slow", "style": "normal", "note": "caught; careful"},
+      "n04": {"intensity": 0.55, "pace": "slow", "style": "normal", "note": "flat, testing her"},
+      "n05": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "alarmed, too eager"},
+      "n06": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "short"},
+      "n07": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "resigned"},
+      "n08": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "tired check"}
+    },
+    "day07_morning": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "worried, the 'please' matters"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "pushing on"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "concerned"},
+      "n04": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "exasperated affection"},
+      "n05": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "conflicted"},
+      "n06": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "worried"},
+      "n07": {"intensity": 0.6, "pace": "slow", "style": "normal", "note": "cold, frightened"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "say": "There's a raven skull nailed to the cabin door. 'Go home before snow.'", "note": "shaken, flat"},
+      "n09": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "picks up on it"}
+    },
+    "day07_note": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "curious, wary"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "puzzled"},
+      "n03": {"intensity": 0.55, "pace": "slow", "style": "soft", "say": "Under it, a note in block letters: 'Go home before snow.'", "note": "reading it slowly"},
+      "n04": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "unsettled"}
+    },
+    "day07_notebook": {
+      "n01": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "The handwriting. I know it from the logbook. It isn't the same hand as 'Danny out, August fourteenth.'", "note": "the realization lands"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "soft", "say": "'H P?' beside two of the bait sites. 'R asked me to hold the den until after the vote. Why?'", "note": "reading, cold suspicion"},
+      "n03": {"intensity": 0.5, "pace": "fast", "style": "soft", "note": "flipping pages"},
+      "n04": {"intensity": 0.55, "pace": "normal", "style": "soft", "say": "Behind the loose board: a waterproof notebook. D. Ames on the cover.", "note": "breath catching"}
+    },
+    "day07_priya": {
+      "n01": {"intensity": 0.5, "pace": "fast", "style": "normal", "say": "Also, Ruth said not to tell anyone but Ruth about these. [chuckle] I'm telling you, because you gave me the poop.", "note": "conspiratorial"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "lighter"},
+      "n03": {"intensity": 0.55, "pace": "slow", "style": "normal", "note": "serious"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "working it out"},
+      "n05": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "nerd thrill turning serious"},
+      "n06": {"intensity": 0.55, "pace": "fast", "style": "normal", "note": "excited"},
+      "n07": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "buzzing"}
+    },
+    "day07_survey": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "tracking, uneasy"},
+      "n02": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "a chill"},
+      "n03": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "routine, bleak"}
+    },
+    "day08_cache": {
+      "n01": {"intensity": 0.8, "pace": "fast", "style": "whisper", "note": "frightened, coaching themself"},
+      "n02": {"intensity": 0.8, "pace": "fast", "style": "whisper", "say": "[gasp] A branch snaps behind me.", "note": "fright"},
+      "n03": {"intensity": 0.7, "pace": "slow", "style": "whisper", "note": "it's close"},
+      "n04": {"intensity": 0.6, "pace": "normal", "style": "whisper", "note": "revulsion, kept quiet"}
+    },
+    "day08_den": {
+      "n01": {"intensity": 0.4, "pace": "slow", "style": "whisper", "note": "tender, uneasy"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "whisper", "say": "Where's A F one? Her mate's collar went dark last night. I know why now.", "note": "grief creeping in"},
+      "n03": {"intensity": 0.55, "pace": "normal", "style": "whisper", "say": "A gray muzzle at the entrance. A F two. Four pups tumble out behind her.", "note": "awed, delighted"},
+      "n04": {"intensity": 0.4, "pace": "slow", "style": "whisper", "note": "hushed"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "soft", "say": "Danny's marker: a wooden stake with a metal tag. 'D A, eight twenty-three.' Nobody else knew.", "note": "discovery"}
+    },
+    "day08_evening": {
+      "n01": {"intensity": 0.7, "pace": "normal", "style": "normal", "note": "joy breaking through, then fierce"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "say": "I saw A F two and four pups at the den.", "note": "a little light in the dark"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "say": "A F one's collar went dark last night. I'm sorry.", "note": "gentle bad news"},
+      "n04": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "insistent"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "careful"},
+      "n06": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "surprised, uneasy"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "skeptical, hurt"},
+      "n08": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "pleading"},
+      "n09": {"intensity": 0.7, "pace": "fast", "style": "normal", "note": "alarmed"},
+      "n10": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "tired, shaken"},
+      "n11": {"intensity": 0.7, "pace": "fast", "style": "normal", "note": "frightened"}
+    },
+    "day08_morning": {
+      "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "deflecting"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "sharp"},
+      "n03": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "casual"},
+      "n04": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "warning"},
+      "n05": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "determined"},
+      "n06": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "tired"}
+    },
+    "day08_rook": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "a warning, almost kind"},
+      "n02": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "deliberate"},
+      "n04": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "evasive, heavy"},
+      "n05": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "pressing"},
+      "n06": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "guarded"},
+      "n07": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "startled, wary"},
+      "n08": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "matter-of-fact"},
+      "n09": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "dry"},
+      "n10": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "quiet anger"},
+      "n11": {"intensity": 0.3, "pace": "normal", "style": "soft", "note": "aside"},
+      "n12": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "satisfied"},
+      "n13": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "cryptic"},
+      "n14": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "a little hurt"},
+      "n15": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "gruff hospitality"},
+      "n16": {"intensity": 0.25, "pace": "slow", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n17": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "gruff"},
+      "n18": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "dry"},
+      "n19": {"intensity": 0.55, "pace": "slow", "style": "normal", "note": "cold, dangerous"},
+      "n20": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "approving"},
+      "n21": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "unbothered, strange"},
+      "n22": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "breathless, pleading"},
+      "n23": {"intensity": 0.55, "pace": "slow", "style": "normal", "note": "low and hard, rifle up"}
+    },
+    "day08_signs": {
+      "n01": {"intensity": 0.6, "pace": "slow", "style": "whisper", "note": "fear"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "wary"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "uneasy"}
+    },
+    "day08_stalk": {
+      "n01": {"intensity": 0.6, "pace": "fast", "style": "soft", "note": "desperate hope"},
+      "n02": {"intensity": 0.75, "pace": "fast", "style": "whisper", "note": "trapped"},
+      "n03": {"intensity": 0.9, "pace": "fast", "style": "shout", "note": "shouting at the cougar, making yourself big"},
+      "n04": {"intensity": 0.8, "pace": "fast", "style": "whisper", "note": "fighting the urge"},
+      "n05": {"intensity": 0.7, "pace": "slow", "style": "whisper", "note": "dread"},
+      "n06": {"intensity": 0.75, "pace": "fast", "style": "whisper", "note": "jumpy"},
+      "n07": {"intensity": 0.6, "pace": "normal", "style": "whisper", "note": "eerie"}
+    },
+    "day09_crate": {
+      "n01": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "betrayal sinking in"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "reading, slowly"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "curious"},
+      "n04": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "unpacking"}
+    },
+    "day09_evening": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "pleading"},
+      "n02": {"intensity": 0.2, "pace": "slow", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "ashamed, quiet"},
+      "n04": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "hurt, angry"},
+      "n05": {"intensity": 0.65, "pace": "normal", "style": "normal", "note": "confession, pleading"},
+      "n06": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "cold"},
+      "n07": {"intensity": 0.65, "pace": "normal", "style": "normal", "note": "stung, angry"},
+      "n08": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "hurt"},
+      "n09": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "flat, pointed"},
+      "n10": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "devastated, almost a whisper"},
+      "n11": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "numb, hollow"},
+      "n12": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "worried"}
+    },
+    "day09_grant": {
+      "n01": {"intensity": 0.35, "pace": "slow", "style": "normal", "say": "Do give Doctor Okafor my regards.", "note": "courteous, pointed"},
+      "n02": {"intensity": 0.2, "pace": "slow", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "normal", "say": "[chuckle] That's the spirit. We'll talk after the season.", "note": "pleased"},
+      "n04": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "pleasant tone, ice underneath"},
+      "n05": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "patient, faintly menacing"},
+      "n06": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "the hook, gentle"},
+      "n07": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "wary"},
+      "n08": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "laying it out, savouring each"},
+      "n09": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "smooth"},
+      "n10": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "polished warmth"}
+    },
+    "day09_june": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "rough tenderness"},
+      "n02": {"intensity": 0.55, "pace": "slow", "style": "normal", "note": "hard"},
+      "n03": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "businesslike"},
+      "n04": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "far away"},
+      "n05": {"intensity": 0.45, "pace": "slow", "style": "soft", "say": "He sang. [chuckle] Badly. He thought a mine was an adventure.", "note": "fond, aching"},
+      "n06": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "curt, a little hurt"},
+      "n07": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "moved, quietly"},
+      "n08": {"intensity": 0.45, "pace": "slow", "style": "soft", "say": "My brother Walter died in that mine in thirty-one. They never found him.", "note": "old grief, said plainly"},
+      "n09": {"intensity": 0.2, "pace": "slow", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n10": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "old anger"},
+      "n11": {"intensity": 0.45, "pace": "slow", "style": "normal", "say": "Hmm. That's what I thought. Hollis and his horses.", "note": "bitter, unsurprised"},
+      "n12": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "sharp"},
+      "n13": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "gruff"},
+      "n14": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "blunt"},
+      "n15": {"intensity": 0.3, "pace": "normal", "style": "normal", "note": "grateful"},
+      "n16": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "gruff welcome"}
+    },
+    "day09_morning": {
+      "n01": {"intensity": 0.4, "pace": "fast", "style": "normal", "note": "brisk, uncomfortable"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "suspicious"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "a touch tense"},
+      "n04": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "brisk"}
+    },
+    "day09_ravine": {
+      "n01": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "numb, voice gone small"},
+      "n02": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "hollow"},
+      "n03": {"intensity": 0.5, "pace": "slow", "style": "soft", "say": "[cough] ...", "note": "after being sick: a cough, then nothing"},
+      "n04": {"intensity": 0.7, "pace": "slow", "style": "soft", "say": "There's a tag on one ear. A F five.", "note": "breaking"},
+      "n05": {"intensity": 0.65, "pace": "slow", "style": "soft", "note": "shock, numb horror"}
+    },
+    "day09_signs": {
+      "n01": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "dread"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "stomach turning"}
+    },
+    "day09_silo": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "half joke, real warning"},
+      "n02": {"intensity": 0.25, "pace": "normal", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "quiet"},
+      "n04": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "firm"},
+      "n05": {"intensity": 0.7, "pace": "normal", "style": "soft", "note": "ashamed, near tears"},
+      "n06": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "[sigh] ...Okay. Okay. I never flew him. The company paid me to log it.", "note": "the joke drains out"},
+      "n07": {"intensity": 0.6, "pace": "normal", "style": "soft", "note": "caught"},
+      "n08": {"intensity": 0.45, "pace": "fast", "style": "normal", "note": "brushing it off"},
+      "n09": {"intensity": 0.5, "pace": "fast", "style": "normal", "note": "escaping"},
+      "n10": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "Oh boy. Danny. I told you. Flew him out August fourteenth.", "note": "deflating, rehearsed"},
+      "n11": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "serious"},
+      "n12": {"intensity": 0.55, "pace": "fast", "style": "normal", "say": "[chuckle] Did you know the moon landing was filmed in a valley just like this?", "note": "conspiratorial glee"},
+      "n13": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "big grin"}
+    },
+    "day10_bats": {
+      "n01": {"intensity": 0.85, "pace": "fast", "style": "normal", "note": "panicked flailing"},
+      "n02": {"intensity": 0.6, "pace": "normal", "style": "whisper", "note": "creeping dread"}
+    },
+    "day10_collapse": {
+      "n01": {"intensity": 0.9, "pace": "fast", "style": "shout", "note": "shouting over falling rock"},
+      "n02": {"intensity": 0.85, "pace": "fast", "style": "normal", "say": "[cough] Dust. Falling rock. The way back is gone.", "note": "choking on dust"},
+      "n03": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "alarm"}
+    },
+    "day10_danny": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "gentle, firm"},
+      "n02": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "ashamed, pleading"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "say": "[cough] Rook found me. Dragged me here. Fed me. Nobody else knows.", "note": "fever-weak"},
+      "n04": {"intensity": 0.7, "pace": "slow", "style": "soft", "note": "trauma, voice cracking"},
+      "n05": {"intensity": 0.6, "pace": "normal", "style": "soft", "say": "I found Hollis at a bait site. He was loading a rifle. M thirty-one came out of the dark.", "note": "reliving it"},
+      "n06": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "bitter"},
+      "n07": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "steady"},
+      "n08": {"intensity": 0.6, "pace": "normal", "style": "soft", "note": "bitter, certain"},
+      "n09": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "confused"},
+      "n10": {"intensity": 0.65, "pace": "fast", "style": "soft", "note": "feverish, suspicious"},
+      "n11": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "careful, hands up"},
+      "n12": {"intensity": 0.85, "pace": "fast", "style": "whisper", "note": "frantic hiss from the dark"}
+    },
+    "day10_danny_after": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "urgent, practical"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "fearful"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "intense"},
+      "n04": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "bitter"},
+      "n05": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "weary"},
+      "n06": {"intensity": 0.55, "pace": "fast", "style": "soft", "note": "urgent"},
+      "n07": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "[sigh] Thank you. God. Thank you.", "note": "wrung-out relief"},
+      "n08": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "focused, sick at it"}
+    },
+    "day10_evening": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "tired, ominous"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "anxious"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "swallowing hurt"},
+      "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "firm, sorry"},
+      "n05": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "tearful, desperate"},
+      "n06": {"intensity": 0.7, "pace": "slow", "style": "soft", "say": "[gasp] ...He's alive?", "note": "stunned"},
+      "n07": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "trusting"},
+      "n08": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "gentle"},
+      "n09": {"intensity": 0.65, "pace": "fast", "style": "normal", "note": "relieved, frayed"}
+    },
+    "day10_inside": {
+      "n01": {"intensity": 0.55, "pace": "normal", "style": "whisper", "note": "someone is down here"},
+      "n02": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "bad air, worry"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "cold, echoing dark"}
+    },
+    "day10_letter": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "choked, holding breath"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "reading, voice thickening"},
+      "n03": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "gentle"}
+    },
+    "day10_morning": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "pleading"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "quiet insistence"},
+      "n03": {"intensity": 0.5, "pace": "slow", "style": "normal", "note": "resigned devotion"},
+      "n04": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "alarmed, catching herself"},
+      "n05": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "flat"},
+      "n06": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "worried"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "careful, after last night"}
+    },
+    "day10_rook_shaft": {
+      "n01": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "decided"},
+      "n03": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "a rare crack in him"},
+      "n04": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "flat refusal"},
+      "n05": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "approving"},
+      "n06": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "plain"},
+      "n07": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "collapsing relief"},
+      "n08": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "calm"}
+    },
+    "day10_skeleton": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "soft", "say": "Nineteen thirty-one. June's brother. He's been here the whole time.", "note": "grief for June"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "hushed shock"}
+    },
+    "day10_tailings": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "realization"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "curious"},
+      "n03": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "taking it in"}
+    },
+    "day10_wolverine": {
+      "n01": {"intensity": 0.75, "pace": "slow", "style": "whisper", "note": "shaking, forcing slowness"},
+      "n02": {"intensity": 0.9, "pace": "fast", "style": "normal", "say": "[gasp] It explodes out of the dark, all teeth and snarl.", "note": "the jump scare"}
+    },
+    "day10_wolverine_signs": {
+      "n01": {"intensity": 0.7, "pace": "slow", "style": "whisper", "note": "freeze"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "whisper", "note": "wary"}
+    },
+    "day11_bait2": {
+      "n01": {"intensity": 0.75, "pace": "fast", "style": "whisper", "note": "fear"},
+      "n02": {"intensity": 0.65, "pace": "normal", "style": "whisper", "note": "danger close"},
+      "n03": {"intensity": 0.55, "pace": "normal", "style": "whisper", "note": "disgusted"},
+      "n04": {"intensity": 0.5, "pace": "slow", "style": "whisper", "note": "hiding, waiting"}
+    },
+    "day11_caleb": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "earnest warning"},
+      "n02": {"intensity": 0.2, "pace": "normal", "style": "soft", "note": "Cal narrating, under their breath"},
+      "n03": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "decided, shaky"},
+      "n04": {"intensity": 0.6, "pace": "normal", "style": "soft", "note": "ashamed"},
+      "n05": {"intensity": 0.75, "pace": "normal", "style": "soft", "say": "[gasp] What is... Oh God. Those are wolves.", "note": "horrified"},
+      "n06": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "regretful"},
+      "n07": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "torn"},
+      "n08": {"intensity": 0.65, "pace": "normal", "style": "normal", "note": "angry, scared"},
+      "n09": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "scared"},
+      "n10": {"intensity": 0.5, "pace": "fast", "style": "normal", "note": "defensive"},
+      "n11": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "serious"},
+      "n12": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "friendly, uneasy"},
+      "n_end": {"intensity": 0.3, "pace": "slow", "style": "soft", "say": "[sigh] ...", "note": "a frustrated breath, no words"}
+    },
+    "day11_evening": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "tender"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "urgent"},
+      "n03": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "grief for a neighbour"},
+      "n04": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "relief"},
+      "n05": {"intensity": 0.65, "pace": "normal", "style": "normal", "note": "dreading"},
+      "n06": {"intensity": 0.3, "pace": "slow", "style": "normal", "note": "numb"},
+      "n07": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "frightened"}
+    },
+    "day11_grant": {
+      "n01": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "pleasant"},
+      "n02": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "cold"},
+      "n03": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "light warning"},
+      "n04": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "menace"},
+      "n05": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "quiet threat"},
+      "n06": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "warm pitch"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "too smooth"},
+      "n08": {"intensity": 0.35, "pace": "slow", "style": "normal", "say": "Doctor Okafor's very proud of you. She tells me you're thorough.", "note": "silky"},
+      "n09": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "smooth, unhurried"}
+    },
+    "day11_hollis": {
+      "n01": {"intensity": 0.2, "pace": "slow", "style": "soft", "say": "[sigh] It's over for tonight.", "note": "drained"},
+      "n02": {"intensity": 0.6, "pace": "slow", "style": "whisper", "note": "listening hard"},
+      "n03": {"intensity": 0.2, "pace": "slow", "style": "soft", "note": "exhausted"},
+      "n04": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "pleading, fading"},
+      "n05": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "hard, shaking"},
+      "n06": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "broken"},
+      "n07": {"intensity": 0.5, "pace": "slow", "style": "soft", "say": "[cough] Grant paid me. Ridgeline. Five wolves, cash. I shot them.", "note": "badly hurt, confessing"},
+      "n08": {"intensity": 0.6, "pace": "fast", "style": "soft", "note": "working fast"},
+      "n09": {"intensity": 0.8, "pace": "fast", "style": "normal", "note": "urgent"},
+      "n10": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "hollow"},
+      "n11": {"intensity": 0.8, "pace": "fast", "style": "normal", "note": "breathless, ashamed"},
+      "n12": {"intensity": 0.7, "pace": "fast", "style": "normal", "note": "breaking"},
+      "n13": {"intensity": 0.75, "pace": "slow", "style": "whisper", "note": "frozen"},
+      "n14": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "shaking, numb"},
+      "n15": {"intensity": 0.2, "pace": "slow", "style": "whisper", "note": "numb shock"},
+      "n16": {"intensity": 0.95, "pace": "fast", "style": "normal", "note": "panic"},
+      "n17": {"intensity": 0.75, "pace": "fast", "style": "shout", "note": "panicked bravado"},
+      "n18": {"intensity": 0.85, "pace": "fast", "style": "whisper", "say": "It's the bait. It's him. M thirty-one. Hold still, Hollis.", "note": "pleading whisper"},
+      "n19": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "sudden unease"},
+      "n20": {"intensity": 0.8, "pace": "normal", "style": "whisper", "note": "urgent, low"},
+      "n21": {"intensity": 0.8, "pace": "fast", "style": "whisper", "note": "terror"},
+      "n22": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "soft threat"},
+      "n23": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "flat"},
+      "n24": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "[chuckle] No he doesn't. He doesn't know a thing.", "note": "contempt"},
+      "n25": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "flat"},
+      "n26": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "calm, matter-of-fact menace"},
+      "n27": {"intensity": 0.7, "pace": "normal", "style": "normal", "note": "shaken, trying to stay level"},
+      "n28": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "menacing"},
+      "n29": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "cold"},
+      "n30": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "friendly words, dead calm, rifle up"}
+    },
+    "day11_jesse": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "grim, to themself"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "aside"},
+      "n03": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "urgent"},
+      "n04": {"intensity": 0.65, "pace": "slow", "style": "soft", "say": "[sniff] I have nightmares. Every night.", "note": "near tears"},
+      "n05": {"intensity": 0.6, "pace": "normal", "style": "soft", "say": "Mister Sorensen paid cash in an envelope. Uncle Hollis shot. I carried.", "note": "flat with shame"},
+      "n06": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "confessing, ashamed"},
+      "n07": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "giving in"},
+      "n08": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "bolting"},
+      "n09": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "terrified"},
+      "n10": {"intensity": 0.8, "pace": "fast", "style": "normal", "note": "panicked"},
+      "n11": {"intensity": 0.5, "pace": "slow", "style": "whisper", "note": "barely audible"},
+      "n12": {"intensity": 0.65, "pace": "fast", "style": "whisper", "note": "terrified someone will see"}
+    },
+    "day11_morning": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "wry, worried"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "determined"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "urgent"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "dry exasperation"},
+      "n05": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "quiet, cold morning"}
+    },
+    "day11_priya": {
+      "n01": {"intensity": 0.7, "pace": "normal", "style": "normal", "note": "pleading"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "[sigh] Your lab report is safe, Cal.", "note": "relief"},
+      "n03": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "typing fast, relieved to act"},
+      "n04": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "unconvinced"},
+      "n05": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "small, scared"},
+      "n06": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "shaky humour"},
+      "n07": {"intensity": 0.7, "pace": "fast", "style": "normal", "note": "scared"},
+      "n08": {"intensity": 0.65, "pace": "fast", "style": "soft", "note": "frightened, hushed"}
+    },
+    "day11_truck": {
+      "n01": {"intensity": 0.6, "pace": "fast", "style": "soft", "note": "nervous"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "cold"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "wary"}
+    },
+    "day12_danny": {
+      "n01": {"intensity": 0.55, "pace": "fast", "style": "normal", "note": "urgent"},
+      "n02": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "solemn"},
+      "n04": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "solemn"},
+      "n05": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "touched, gruff"},
+      "n06": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "gruff"},
+      "n07": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "brisk"},
+      "n08": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "urgent, measured"},
+      "n09": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "grim"},
+      "n10": {"intensity": 0.35, "pace": "normal", "style": "normal", "note": "tired"},
+      "n11": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "brave face"},
+      "n12": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "ominous calm"},
+      "n13": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "relieved, weak"}
+    },
+    "day12_flood": {
+      "n01": {"intensity": 0.95, "pace": "fast", "style": "shout", "note": "screaming over the water"},
+      "n02": {"intensity": 0.9, "pace": "fast", "style": "normal", "note": "panic rising"},
+      "n03": {"intensity": 0.8, "pace": "fast", "style": "normal", "note": "alarm"}
+    },
+    "day12_helipad": {
+      "n01": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "hope against it"},
+      "n02": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "flat"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "normal", "say": "The helipad. Empty. Snow already drifting over the aitch.", "note": "sinking"}
+    },
+    "day12_june": {
+      "n01": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "dry, a little ashamed"},
+      "n02": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "firm, regretful"},
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "gruff hospitality"},
+      "n04": {"intensity": 0.55, "pace": "fast", "style": "normal", "note": "brisk kindness"},
+      "n05": {"intensity": 0.5, "pace": "slow", "style": "normal", "note": "hard"},
+      "n06": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "aside"},
+      "n07": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "[sniff] He wrote that? To me?", "note": "tears she won't show"},
+      "n08": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "rough, trembling"},
+      "n09": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "the name knocks the wind out of her"},
+      "n10": {"intensity": 0.35, "pace": "slow", "style": "normal", "note": "dry"},
+      "n11": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "gruff"},
+      "n12": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "weak, polite"},
+      "n13": {"intensity": 0.5, "pace": "slow", "style": "normal", "note": "startled"},
+      "n14": {"intensity": 0.6, "pace": "normal", "style": "shout", "note": "shouted into the storm, drops on 'Oh'"},
+      "n_end": {"intensity": 0.3, "pace": "slow", "style": "soft", "say": "[sigh] ...", "note": "out of the cold, a breath out"}
+    },
+    "day12_morning": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "a promise"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "urgent care"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "worried"},
+      "n04": {"intensity": 0.6, "pace": "slow", "style": "normal", "note": "overwhelmed, then fierce"},
+      "n05": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "resolved"},
+      "n06": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "planning"},
+      "n07": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "urgent"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "urgent, all business"}
+    },
+    "day12_night": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "quiet hope"},
+      "n02": {"intensity": 0.5, "pace": "slow", "style": "soft", "say": "A F two. And the pups.", "note": "moved"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "wonder"},
+      "n04": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "honest, torn"},
+      "n05": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "probing"},
+      "n06": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "quiet resolve"},
+      "n07": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "shivering"},
+      "n08": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "uncertain"},
+      "n09": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "grateful, quiet"}
+    },
+    "day12_note": {
+      "n01": {"intensity": 0.55, "pace": "normal", "style": "normal", "say": "'Waterfall cave. Danny. Before the snow.' Rook's hand.", "note": "urgent"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "curious"}
+    },
+    "day12_radio_dies": {
+      "n01": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "resolve"},
+      "n02": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "flat"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "dread"},
+      "n04": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "urgent, into the radio"}
+    },
+    "day13_bear_alone": {
+      "n01": {"intensity": 0.65, "pace": "slow", "style": "soft", "say": "Easy, M thirty-one. We're not your dinner.", "note": "to the bear: low, calm, terrified underneath"},
+      "n02": {"intensity": 0.75, "pace": "normal", "style": "whisper", "note": "terrified whisper"},
+      "n03": {"intensity": 0.75, "pace": "slow", "style": "whisper", "note": "dread"}
+    },
+    "day13_cornice_roped": {
+      "n01": {"intensity": 0.7, "pace": "fast", "style": "normal", "note": "a close call"},
+      "n02": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "careful"}
+    },
+    "day13_cornice_slide": {
+      "n01": {"intensity": 0.9, "pace": "fast", "style": "normal", "note": "breathless, desperate"},
+      "n02": {"intensity": 0.95, "pace": "fast", "style": "shout", "note": "scream"},
+      "n03": {"intensity": 0.9, "pace": "fast", "style": "normal", "note": "sudden terror"}
+    },
+    "day13_elk": {
+      "n01": {"intensity": 0.8, "pace": "slow", "style": "whisper", "note": "terror held very still"},
+      "n02": {"intensity": 0.65, "pace": "slow", "style": "whisper", "say": "M thirty-one's bloody tracks circle it. A wound on his shoulder, from Hollis's bullet.", "note": "dread"},
+      "n03": {"intensity": 0.6, "pace": "slow", "style": "whisper", "note": "dread"}
+    },
+    "day13_elk_sign": {
+      "n01": {"intensity": 0.6, "pace": "normal", "style": "soft", "note": "self-coaching"},
+      "n02": {"intensity": 0.65, "pace": "normal", "style": "soft", "note": "unnerved"}
+    },
+    "day13_morning": {
+      "n01": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "the warmest she gets"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "heartfelt"},
+      "n03": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "urgent"},
+      "n04": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "rested"},
+      "n05": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "cold, scared"},
+      "n06": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "gruff generosity"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "gruff care"}
+    },
+    "day13_report": {
+      "n01": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "quiet, the end"},
+      "n02": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "wonder"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "calm relief"},
+      "n04": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "urgent"},
+      "n05": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "waiting"},
+      "n06": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "heartbroken"},
+      "n07": {"intensity": 0.45, "pace": "slow", "style": "soft", "say": "[sigh] ...Right call. I'll resign.", "note": "steady through tears"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "decisive"},
+      "n09": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "relief and shame"},
+      "n10": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "neutral"},
+      "n11": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "exhausted"},
+      "n12": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "confused"},
+      "n13": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "worried"},
+      "n14": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "formal"},
+      "n15": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "resigned"},
+      "n16": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "ashamed, pleading"},
+      "n17": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "resolved, brave"},
+      "n18": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "firm"},
+      "n19": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "firm"},
+      "n20": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "firm"},
+      "n21": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "firm"},
+      "n22": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "pouring it out, cold and exhausted"},
+      "n23": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "awake now, focused"},
+      "n24": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "steady relief"},
+      "n25": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "urgent hope"}
+    },
+    "day13_rook": {
+      "n01": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "calm acceptance"},
+      "n02": {"intensity": 0.4, "pace": "slow", "style": "soft", "note": "calm, resolved"},
+      "n03": {"intensity": 0.55, "pace": "normal", "style": "soft", "note": "pleading"},
+      "n04": {"intensity": 0.55, "pace": "slow", "style": "whisper", "note": "the bear is near"},
+      "n05": {"intensity": 0.5, "pace": "slow", "style": "soft", "note": "low warning"},
+      "n06": {"intensity": 0.45, "pace": "slow", "style": "normal", "note": "stern"},
+      "n07": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "guiding"},
+      "n08": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "approving"},
+      "n09": {"intensity": 0.4, "pace": "slow", "style": "normal", "note": "gruff, almost fond"},
+      "n_end": {"intensity": 0.3, "pace": "slow", "style": "soft", "note": "silent beat, no words"}
+    },
+    "day13_rook_bear": {
+      "n01": {"intensity": 0.5, "pace": "slow", "style": "soft", "say": "[sniff] I don't look back. He told me not to.", "note": "grief held down"},
+      "n02": {"intensity": 0.6, "pace": "slow", "style": "soft", "note": "stunned"},
+      "n03": {"intensity": 0.45, "pace": "slow", "style": "soft", "note": "at peace"},
+      "n04": {"intensity": 0.9, "pace": "fast", "style": "shout", "note": "screaming after him"},
+      "n05": {"intensity": 0.75, "pace": "fast", "style": "normal", "note": "commanding"}
+    }
+  }
+}

@@ -1,0 +1,71 @@
+# Recording the dialogue
+
+`voice_lines.py` records every dialogue line to
+`audio/voice/<dialogue id>/<node id>.ogg`, which the game plays when it shows
+that line (see "Voice" in `docs/content-format.md`). It runs offline on this
+Mac; nothing is sent anywhere.
+
+## How a line is made
+
+1. **Base voice.** Kokoro reads the speaker's reference text from
+   `data/voice_cast.json` in its Kokoro voice, pitched down for older or
+   heavier voices. This clip is what the other engines copy the voice from.
+2. **Performance.** Original Chatterbox performs the line in that voice. How
+   much emotion and how fast come from `data/voice_direction.json`
+   (intensity, pace, style). A line whose direction has a sound tag such as
+   `[sigh]` or `[laugh]` is performed by Chatterbox Turbo instead, which
+   understands the tags.
+3. **Picking a take.** Whisper transcribes each take as it is made. The
+   first clean one (no wrong words, a natural pace, no clipping) is kept;
+   otherwise up to 3 takes are made and the best of them wins. Turbo lines
+   get 4 takes, and a Turbo take also has to sound like the speaker's
+   Chatterbox lines (by Chatterbox's own voice encoder); otherwise the line
+   falls back to Chatterbox without the sound. A line that is only a sound
+   (`[sigh] ...`) keeps the Turbo take with the fewest words in it.
+4. **Finishing.** Silence trimmed; whispered lines turned into a real
+   whisper; radio lines narrowed to a hand-held radio's sound with a little
+   hiss (the game adds the static and the click); levelled to -18 LUFS
+   (softer for soft and whispered lines, louder for shouts); written as OGG
+   Vorbis.
+
+Each line is written as soon as it is done, and `audio/voice/manifest.json`
+remembers what each file was made from. A rerun records only lines whose
+text, direction or voice changed (or that are missing), so a stopped run
+carries on where it left off and editing one line costs seconds, not hours.
+
+The tool caps PyTorch's GPU memory cache
+(`PYTORCH_MPS_HIGH_WATERMARK_RATIO`, `PYTORCH_MPS_LOW_WATERMARK_RATIO`).
+Without the cap the cache fills a 16 GB Mac within one line and every take
+after the first is about six times slower.
+
+## Setup (once)
+
+The voice tools live outside the repo in `~/.local/share/ashfall-basin/voice-venv`
+(Python 3.11 with `chatterbox-tts`, `kokoro`, `faster-whisper`, `pyworld`,
+`soundfile`, `librosa`), and `ffmpeg` must be on the PATH. The models
+download into `~/.cache/huggingface` on first use; work files go to
+`~/.cache/ashfall-voice`.
+
+## Running
+
+From the repo root:
+
+```sh
+PY=~/.local/share/ashfall-basin/voice-venv/bin/python
+$PY scripts/tools/voice/voice_lines.py --dry-run           # what would be recorded
+$PY scripts/tools/voice/voice_lines.py --only day01_june   # one conversation
+$PY scripts/tools/voice/voice_lines.py                     # everything out of date
+$PY scripts/tools/voice/voice_lines.py --force --only day05_priya   # record again anyway
+godot --headless --path . --import                         # then import the new files
+```
+
+It prints lines whose best take still has wrong words ("check:"): listen to
+those, then rerun them with `--force --only <dialogue>` (different takes
+come out each time a line's direction changes; `--takes 5` gives more to
+pick from).
+
+## Licences
+
+Kokoro (Apache 2.0), Chatterbox and Chatterbox Turbo (MIT) and Whisper
+(MIT). Chatterbox adds Resemble AI's inaudible Perth watermark to what it
+makes, which marks the audio as generated; it is left in.

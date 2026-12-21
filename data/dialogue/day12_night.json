@@ -64,6 +64,8 @@
     "n09": {
       "speaker": "danny",
       "text": "You gave me a bed. I haven't had one since August.",
+      "if": {"not_flags": ["night_in_cold"]},
+      "else": "n08",
       "next": "n08"
     }
   }

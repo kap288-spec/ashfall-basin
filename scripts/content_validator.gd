@@ -31,6 +31,8 @@ func run() -> bool:
 		_check_dialogue(id)
 	_check_questions()
 	_check_endings()
+	if FileAccess.file_exists(Content.VOICE_DIRECTION_PATH):
+		check_voice_direction(Content.voice_direction())
 	for flag: String in _flags_read:
 		if not _flags_set.has(flag) and flag not in Content.CODE_FLAGS:
 			errors.append("flag '%s' is read (%s) but never set" % [flag, _flags_read[flag]])
@@ -230,6 +232,8 @@ func _check_dialogue(id: String) -> void:
 				reached[node[key]] = true
 				if not nodes.has(node[key]):
 					errors.append("%s: %s '%s' does not exist" % [nw, key, node[key]])
+		if node.has("radio") and not node["radio"] is bool:
+			errors.append(nw + ": radio must be true or false")
 		if node.get("end", false):
 			ends += 1
 		if not node.has("next") and not node.has("choices") and not node.get("end", false):
@@ -274,6 +278,77 @@ func _check_endings() -> void:
 		_check_condition(ending.get("if", {}), "ending " + str(ending.get("id", "?")))
 	for card: Dictionary in data.get("epilogue", []):
 		_check_condition(card.get("if", {}), "epilogue card")
+
+
+const VOICE_FILE := "data/voice_direction.json"
+const VOICE_KEYS: Array[String] = ["intensity", "pace", "style", "say", "note"]
+static var _voice_tag := RegEx.create_from_string("\\[[^\\]]*\\]")
+
+
+## The optional voice direction file (docs/content-format.md, "Voice
+## direction"): every entry names a dialogue line with text and holds values
+## the speech tools know. A line in use without an entry is only a warning.
+func check_voice_direction(data: Variant) -> void:
+	if not data is Dictionary or not (data as Dictionary).get("lines") is Dictionary:
+		errors.append(VOICE_FILE + ": must be an object with \"lines\"")
+		return
+	var version: Variant = (data as Dictionary).get("version")
+	if not ((version is int or version is float) and int(version) == 1):
+		errors.append(VOICE_FILE + ": \"version\" should be 1")
+	var lines: Dictionary = data["lines"]
+	for id: Variant in lines:
+		var nodes: Dictionary = Content.dialogue(str(id)).get("nodes", {})
+		if nodes.is_empty():
+			errors.append("%s: no dialogue '%s'" % [VOICE_FILE, id])
+			continue
+		if not lines[id] is Dictionary:
+			errors.append("%s: %s must be an object of node ids" % [VOICE_FILE, id])
+			continue
+		for node_id: Variant in lines[id]:
+			var where := "%s: %s.%s" % [VOICE_FILE, id, node_id]
+			if str((nodes.get(node_id, {}) as Dictionary).get("text", "")).is_empty():
+				errors.append(where + ": no line with text")
+				continue
+			_check_voice_entry(lines[id][node_id], where)
+	for id: String in _dialogues_used:
+		var given: Variant = lines.get(id, {})
+		var nodes: Dictionary = Content.dialogue(id).get("nodes", {})
+		for node_id: String in nodes:
+			var has_text := not str((nodes[node_id] as Dictionary).get("text", "")).is_empty()
+			if has_text and not (given is Dictionary and (given as Dictionary).has(node_id)):
+				warnings.append("%s: no direction for %s.%s" % [VOICE_FILE, id, node_id])
+
+
+func _check_voice_entry(entry: Variant, where: String) -> void:
+	if not entry is Dictionary:
+		errors.append(where + ": must be an object")
+		return
+	var e: Dictionary = entry
+	var intensity: Variant = e.get("intensity")
+	if not (intensity is float or intensity is int) or float(intensity) < 0.0 or float(intensity) > 1.0:
+		errors.append(where + ": \"intensity\" must be a number from 0 to 1")
+	var pace: Variant = e.get("pace")
+	if not (pace is String and pace in Content.VOICE_PACES):
+		errors.append("%s: \"pace\" must be one of %s" % [where, ", ".join(Content.VOICE_PACES)])
+	var style: Variant = e.get("style")
+	if not (style is String and style in Content.VOICE_STYLES):
+		errors.append("%s: \"style\" must be one of %s" % [where, ", ".join(Content.VOICE_STYLES)])
+	if e.has("say"):
+		var say: Variant = e["say"]
+		if not say is String or (say as String).strip_edges().is_empty():
+			errors.append(where + ": \"say\" must be text")
+		else:
+			var tags := _voice_tag.search_all(say)
+			for tag: RegExMatch in tags:
+				if tag.get_string() not in Content.VOICE_TAGS:
+					errors.append("%s: unknown sound tag %s in \"say\"" % [where, tag.get_string()])
+			if tags.size() > 1:
+				errors.append(where + ": more than one sound tag in \"say\"")
+	if e.has("note") and not e["note"] is String:
+		errors.append(where + ": \"note\" must be text")
+	for key: Variant in e:
+		if str(key) not in VOICE_KEYS:
+			warnings.append("%s: unknown field '%s'" % [where, key])
 
 
 func _check_place(place_name: Variant, where: String) -> void:

@@ -225,6 +225,64 @@ func test_dialogue_knows_the_line_for_its_voice() -> void:
 	assert_null(DialogueRunner.voice_for("no_such_dialogue", "n01"))
 
 
+func test_a_line_can_leave_the_radio() -> void:
+	_fake_dialogue("t_radio", {"radio": true, "start": "a", "nodes": {
+		"a": {"speaker": "ruth", "text": "Over.", "next": "b"},
+		"b": {"speaker": "danny", "text": "Look.", "radio": false, "next": "c"},
+		"c": {"speaker": "cal", "text": "Yeah.", "end": true},
+	}})
+	watch_signals(DialogueRunner)
+	DialogueRunner.start("t_radio")
+	DialogueRunner.advance()
+	DialogueRunner.advance()
+	assert_eq(get_signal_parameters(DialogueRunner, "line", 0), ["ruth", "Over.", true])
+	assert_eq(get_signal_parameters(DialogueRunner, "line", 1), ["danny", "Look.", false],
+		"someone beside Cal is not on the radio")
+	assert_eq(get_signal_parameters(DialogueRunner, "line", 2), ["cal", "Yeah.", false])
+	DialogueRunner.advance()
+	assert_false(DialogueRunner.is_running())
+
+
+func _voice_validator() -> ContentValidator:
+	_fake_dialogue("t_vd", {"start": "a", "nodes": {
+		"a": {"speaker": "ruth", "text": "Hi.", "next": "b"},
+		"b": {"speaker": "cal", "choices": [{"text": "Bye.", "next": "c"}]},
+		"c": {"speaker": "ruth", "text": "Bye.", "end": true},
+	}})
+	var validator := ContentValidator.new()
+	validator._dialogues_used["t_vd"] = "test"
+	return validator
+
+
+func test_voice_direction_passes_and_warns_about_missing_lines() -> void:
+	var validator := _voice_validator()
+	validator.check_voice_direction({"version": 1, "lines": {"t_vd": {
+		"a": {"intensity": 0.4, "pace": "normal", "style": "soft", "say": "[sigh] Hi.", "note": "warm"},
+	}}})
+	assert_eq(validator.errors.size(), 0, str(validator.errors))
+	assert_eq(validator.warnings.size(), 1, str(validator.warnings))
+	assert_string_contains(" ".join(validator.warnings), "no direction for t_vd.c")
+
+
+func test_voice_direction_rejects_bad_entries() -> void:
+	var validator := _voice_validator()
+	validator.check_voice_direction({"version": 1, "lines": {
+		"t_vd": {
+			"a": {"intensity": 1.5, "pace": "quick", "style": "yell", "say": "[sneeze] Hi. [laugh]"},
+			"b": {"intensity": 0.3, "pace": "normal", "style": "normal"},
+			"c": {"intensity": 0.5, "pace": "slow", "style": "whisper", "say": "", "mood": "sad"},
+		},
+		"no_such_dialogue": {"n01": {"intensity": 0.3, "pace": "normal", "style": "normal"}},
+	}})
+	var all := " ".join(validator.errors)
+	assert_eq(validator.errors.size(), 8, all)
+	for expected: String in ["\"intensity\" must be", "\"pace\" must be", "\"style\" must be",
+			"unknown sound tag [sneeze]", "more than one sound tag", "t_vd.b: no line with text",
+			"t_vd.c: \"say\" must be text", "no dialogue 'no_such_dialogue'"]:
+		assert_string_contains(all, expected)
+	assert_string_contains(" ".join(validator.warnings), "unknown field 'mood'")
+
+
 func test_dialogue_done_completes_tasks() -> void:
 	_fake_dialogue("t3", {"start": "a", "nodes": {"a": {"speaker": "ruth", "text": "Done.", "end": true}}})
 	TaskManager.start_day({"day": 1, "start_hour": 9.0, "tasks": [

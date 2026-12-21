@@ -14,6 +14,16 @@ Public domain: free for commercial use, no attribution required.
 | `sfx/footsteps/land/` | `impactSoft_heavy_000-004.ogg` | Impact Sounds |
 | `sfx/footsteps/dirt/` | `footstep00-09.ogg` | RPG Audio |
 
+## Voices (`voice/`)
+
+Made for this project on this computer by `scripts/tools/voice/voice_lines.py`
+(see the README there); no voice actor's recording was used. Each character's
+voice comes from a Kokoro voice (Kokoro-82M, Apache 2.0, by hexgrad), and the
+lines are performed by Chatterbox and Chatterbox Turbo (MIT, by Resemble AI).
+Whisper (`faster-whisper`, MIT) checks each take. Chatterbox adds Resemble
+AI's inaudible Perth watermark, which marks the audio as machine-made; it is
+left in.
+
 ## Placeholders made for this project
 
 Synthesized by `scripts/tools/generate_placeholder_audio.gd`, to be replaced by
