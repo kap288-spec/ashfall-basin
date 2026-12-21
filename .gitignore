@@ -13,3 +13,6 @@ Thumbs.db
 
 # Node packages for the animal bake tool (scripts/tools/animal_bake)
 node_modules/
+
+# Python
+__pycache__/
