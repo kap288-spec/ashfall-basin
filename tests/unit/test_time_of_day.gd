@@ -40,6 +40,33 @@ func test_paused_clock_does_not_advance() -> void:
 	assert_eq(clock.hour, 9.0)
 
 
+func test_running_clock_stops_at_stop_hour_and_waits() -> void:
+	clock.hour = 19.0
+	clock.seconds_per_hour = 60.0
+	clock.stop_hour = 19.5
+	clock._process(20.0)
+	assert_almost_eq(clock.hour, 19.0 + 1.0 / 3.0, 0.0001)
+	clock._process(60.0)
+	assert_almost_eq(clock.hour, 19.5, 0.0001, "stops on the hour, not past it")
+	clock._process(600.0)
+	assert_almost_eq(clock.hour, 19.5, 0.0001, "and waits there")
+	clock.set_hour(21.0)
+	clock._process(30.0)
+	assert_almost_eq(clock.hour, 21.5, 0.0001, "a jump past it lets it run on")
+	clock.stop_hour = -1.0
+	clock.hour = 19.5
+	clock._process(30.0)
+	assert_almost_eq(clock.hour, 20.0, 0.0001, "with no stop it runs")
+
+
+func test_stop_hour_after_midnight() -> void:
+	clock.hour = 23.5
+	clock.seconds_per_hour = 60.0
+	clock.stop_hour = 0.5
+	clock._process(600.0)
+	assert_almost_eq(clock.hour, 0.5, 0.0001)
+
+
 func test_hour_passed_fires_on_the_hour() -> void:
 	clock.hour = 9.9
 	watch_signals(clock)

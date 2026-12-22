@@ -243,6 +243,7 @@ func _resume_mid_day(saved: Dictionary, mid: Dictionary) -> void:
 	spawner.restore_used(mid.get("used", []))
 	hands.sprays_left = int(mid.get("sprays", hands.sprays_left))
 	builder.set_cabin_door(bool(mid.get("door_open", true)), true)
+	builder.set_cabin_windows(mid.get("windows", []))
 	var lights: Dictionary = mid.get("lights", {})
 	for id: String in lights:
 		builder.set_cabin_light(id, bool(lights[id]), true)
@@ -286,6 +287,7 @@ func _save_mid_day(leaving: bool) -> bool:
 	where["used"] = spawner.used_today.keys()
 	where["sprays"] = hands.sprays_left
 	where["door_open"] = builder.cabin_door_open()
+	where["windows"] = builder.cabin_windows()
 	where["lights"] = builder.cabin_lights()
 	data["extra"] = {"day": GameState.day, "mid_day": where}
 	return SaveSystem.save_data(data)
@@ -748,7 +750,7 @@ func _live_minigame() -> String:
 
 
 func _check_minigame_step() -> void:
-	if _live_minigame() == "" or _minigame_running or DialogueRunner.is_running():
+	if _live_minigame() == "" or _minigame_running or DialogueRunner.is_busy():
 		return
 	if GameState.has_item("first_aid_kit"):
 		hands.select_item("first_aid_kit")
@@ -822,7 +824,7 @@ func _debug_complete_step() -> void:
 			TaskManager.notify(str(end.get("type", "interact")), {"target": end.get("target", "")})
 		return
 	for task: Dictionary in TaskManager.tasks():
-		if TaskManager.is_task_done(task):
+		if TaskManager.is_task_done(task) or not TaskManager.is_task_open(task):
 			continue
 		var index := int(TaskManager.progress[task["id"]])
 		var step: Dictionary = task["steps"][index]

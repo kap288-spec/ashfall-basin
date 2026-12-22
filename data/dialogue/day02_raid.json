@@ -8,7 +8,7 @@
       "text": "Make noise. Look big. Black bears back down.",
       "effects": [
         {
-          "hint": "Use the air horn (R) or shout (V) to drive the bear off."
+          "hint": "Sound the air horn (pick it with Q or R, then left mouse) or shout (G) to drive the bear off."
         }
       ],
       "end": true

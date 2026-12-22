@@ -227,6 +227,12 @@ func _prop(spec: Dictionary, place: String) -> Node3D:
 		else:
 			it.once = bool(spec.get("once", not effects.is_empty()))
 			it.used.connect(func() -> void: GameState.apply(effects))
+			if effects.is_empty():
+				# A thing that only counts for a step (the north rise's log):
+				# used too early, it says what comes first.
+				it.use_finished.connect(func(mattered: bool) -> void:
+					if not mattered and TaskManager.names_target(id):
+						TaskManager.explain_not_yet())
 	return node
 
 

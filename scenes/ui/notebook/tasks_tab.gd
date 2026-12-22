@@ -48,7 +48,8 @@ func refresh() -> void:
 
 func _task_block(task: Dictionary) -> Control:
 	var done := TaskManager.is_task_done(task)
-	var current := int(TaskManager.progress.get(task.get("id", ""), 0))
+	# A task waiting on others ("after") has no live step yet.
+	var current := int(TaskManager.progress.get(task.get("id", ""), 0)) if TaskManager.is_task_open(task) else -1
 	var text := UIStyle.rich(17)
 	var title := UIStyle.escape(str(task.get("text", "")))
 	if done:

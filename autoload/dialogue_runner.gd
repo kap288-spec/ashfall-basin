@@ -2,7 +2,10 @@ extends Node
 ## Plays conversations from data/dialogue/<id>.json (see
 ## docs/content-format.md). It only walks the graph and runs effects; the
 ## dialogue box shows the lines, times them and calls advance() and choose().
-## A conversation started while another runs waits its turn.
+## A conversation started while another runs waits its turn, and so does one
+## started while another is ending (from a `finished` handler, such as a
+## dialogue_done event): it begins once everyone has heard that the other one
+## ended, so no listener mistakes the new one's first line for the old one's.
 
 signal started(id: String)
 ## A line to show. `radio` lines get static and a short delay.
@@ -19,10 +22,17 @@ var _node: Dictionary = {}
 var _offered: Array[Dictionary] = []
 var _waiting_choice: bool = false
 var _queue: Array[String] = []
+## True while `finished` is being sent.
+var _ending: bool = false
 
 
 func is_running() -> bool:
 	return current_id != ""
+
+
+## Running, or another conversation is waiting to start.
+func is_busy() -> bool:
+	return is_running() or not _queue.is_empty()
 
 
 func is_waiting_for_choice() -> bool:
@@ -33,7 +43,7 @@ func is_waiting_for_choice() -> bool:
 func start(id: String) -> void:
 	if id == "":
 		return
-	if is_running():
+	if is_running() or _ending:
 		if id != current_id and id not in _queue:
 			_queue.append(id)
 		return
@@ -163,6 +173,8 @@ func _finish() -> void:
 	_data = {}
 	_node = {}
 	_waiting_choice = false
+	_ending = true
 	finished.emit(id)
+	_ending = false
 	if not _queue.is_empty() and not is_running():
 		start(_queue.pop_front())

@@ -19,11 +19,28 @@ const SOLAR_NOON_HOUR := 13.6
 var hour: float = 9.0
 ## Sun's declination for the current date in degrees: +23.4 on June 20.
 var declination_deg: float = 23.4
+## While 0 or more, the running clock stops when it reaches this hour and
+## waits there: TaskManager holds back an evening the story isn't ready for.
+## set_hour() and advance() still jump anywhere.
+var stop_hour: float = -1.0
 
 
 func _process(delta: float) -> void:
 	if running and seconds_per_hour > 0.0:
-		advance(delta / seconds_per_hour)
+		run(delta / seconds_per_hour)
+
+
+## Lets the clock run on by `hours`, up to `stop_hour` if one is set.
+func run(hours: float) -> void:
+	if stop_hour >= 0.0:
+		var left := fposmod(stop_hour - hour, 24.0)
+		if left > 24.0 - 0.001:
+			return # A hair past it: it stopped there.
+		if hours >= left:
+			if left > 0.0:
+				set_hour(stop_hour)
+			return
+	advance(hours)
 
 
 func advance(hours: float) -> void:

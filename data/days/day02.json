@@ -41,6 +41,13 @@
       "place": "meadow_creek",
       "state": "unaware",
       "encounter": "cabin_raid"
+    },
+    {
+      "type": "prop",
+      "scene": "log_seat",
+      "place": "bearing_north",
+      "id": "north_rise_log",
+      "interact": "Sit and wait for dusk"
     }
   ],
   "tasks": [
@@ -67,11 +74,10 @@
           ]
         },
         {
-          "text": "Go up the north rise to listen for the pack at dusk",
+          "text": "Go up the north rise to listen for the wolves at dusk",
           "trigger": {
-            "type": "reach",
-            "place": "bearing_north",
-            "radius": 18
+            "type": "interact",
+            "target": "north_rise_log"
           },
           "effects": [
             {
@@ -83,7 +89,7 @@
           ]
         },
         {
-          "text": "Listen for the pack",
+          "text": "Listen for the wolf pack",
           "trigger": {
             "type": "hour",
             "hour": 19.5
@@ -110,6 +116,9 @@
     {
       "id": "night",
       "text": "Get through the night",
+      "after": [
+        "telemetry"
+      ],
       "steps": [
         {
           "text": "Turn in for the night",

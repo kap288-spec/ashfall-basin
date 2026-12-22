@@ -45,7 +45,7 @@ Many objects take an `"if"` condition and an `"effects"` list.
 {"dialogue": "day06_mara_scream"}       // start a conversation now
 {"note": "Danny's map shows a den above Elk Wallow."}   // a line in Cal's journal
 {"hint": "Hold up the antenna and sweep."}              // on-screen hint, once
-{"time": 2.0}                           // jump the clock forward to this hour (a cut)
+{"time": 2.0}                           // jump the clock forward to this hour (a cut; the clock waits there until the step that cuts is done)
 {"teleport": "theo_camp"}               // move Cal to a place (after a fade)
 {"weather": "storm"}                    // change the weather now
 {"music": "tense"}                      // change the music mood now
@@ -199,7 +199,16 @@ Day fields:
 - `spawns`: things placed in the world for this day only.
 - `tasks`: shown in the notebook's task page, in order. Each task's steps
   are done in order; only the current step's trigger is live. A task's
-  `effects` run when its last step is done.
+  `effects` run when its last step is done. Tasks run side by side unless
+  a task has an `after` list of ids of tasks listed before it: then it
+  only starts (shows, and its first step goes live) once those are all
+  done, as the night waits for the day's work:
+  `{"id": "night", "after": ["telemetry"], "steps": [...]}`.
+- The clock waits for the story. Left running, it stops at the hour of an
+  `hour` step that isn't live yet, and at the hour a step cuts to
+  (`{"time": h}` in its effects) until that step is done. So dusk can't
+  come before Cal has done what leads to it; the cut itself, or a jump
+  such as sleeping, still moves the clock on.
 - `events`: one-shot reactions to triggers, live all day, in any order.
   Optional `if` condition.
 - `evening_call`: dialogue played when the end trigger fires (before sleep).
@@ -299,7 +308,8 @@ Always in the world, so `interact` triggers can name them without a spawn:
 `paw_bag`, `tent`, `torn_tent`, `campfire`, `food_cache`, `blood_trail`,
 `skeleton`, `letter`, `raven_skull_note`, `supply_crate`, `helicopter`,
 `truck`, `drill_rig`, `totem`, `wind_chimes`, `rifle_shell`, `sign`,
-`lantern`, `snowed_elk`, `food_bag`.
+`lantern`, `snowed_elk`, `food_bag`, `log_seat` (a fallen log to sit on,
+with a collider).
 
 ### Items
 

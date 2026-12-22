@@ -1,7 +1,7 @@
 class_name PropsCamp
 extends RefCounted
 ## Camp and backcountry props: dome tent (whole and torn), campfire, food
-## cache, Rook's totem and his bone wind chimes.
+## cache, Rook's totem and his bone wind chimes, and a fallen log to sit on.
 
 const TENT := Color("d0703a")
 const TENT_FLY := Color("b85a2e")
@@ -420,4 +420,33 @@ static func _chime_mesh(kind: String, length: float) -> ArrayMesh:
 			add_skull(k, MeshKit.xf(end + Vector3(0, -0.28, 0)), 0.55)
 		_:
 			PropsRemains.add_bone(k, end + Vector3(0, -0.02, 0), end + Vector3(0.02, -0.3, 0), 0.016, BONE)
+	return k.commit()
+
+
+# --- log seat ----------------------------------------------------------------
+
+## A weathered fallen log to sit on, about 1.9 m long and 0.35 m high, lying
+## along X with moss on top and two broken-off branch stubs.
+static func log_seat() -> Node3D:
+	var root := PropKit.root("log_seat")
+	PropKit.add_mesh(root, PropKit.mesh("log_seat", _log_seat_mesh))
+	var sb := PropKit.body(root)
+	PropKit.box(sb, MeshKit.xf(Vector3(0, 0.16, 0.02)), Vector3(1.9, 0.32, 0.32))
+	return root
+
+
+static func _log_seat_mesh() -> ArrayMesh:
+	var k := MeshKit.new(61)
+	var a := Vector3(-0.95, 0.17, 0.0)
+	var b := Vector3(0.95, 0.15, 0.05)
+	k.cyl_between(a, b, 0.17, 0.15, 10, WEATHERED)
+	# Pale end grain where it broke and was sawn.
+	k.blob(MeshKit.xf(a + Vector3(-0.005, 0, 0)), Vector3(0.012, 0.15, 0.15), WEATHERED.lightened(0.3), 1)
+	k.blob(MeshKit.xf(b + Vector3(0.005, 0, 0)), Vector3(0.012, 0.13, 0.13), WEATHERED.lightened(0.25), 1)
+	# Branch stubs.
+	k.cyl_between(Vector3(-0.35, 0.22, -0.12), Vector3(-0.42, 0.34, -0.3), 0.05, 0.03, 6, LOG)
+	k.cyl_between(Vector3(0.5, 0.24, 0.1), Vector3(0.62, 0.3, 0.3), 0.04, 0.025, 6, LOG)
+	# Moss along the top and a little at the foot.
+	k.blob(MeshKit.xf(Vector3(0.15, 0.31, 0.02)), Vector3(0.5, 0.035, 0.1), Color("5f6b3a"), 1, 0.2)
+	k.blob(MeshKit.xf(Vector3(-0.7, 0.02, 0.16)), Vector3(0.22, 0.04, 0.12), Color("56603a"), 1, 0.3, false, 0.0)
 	return k.commit()
