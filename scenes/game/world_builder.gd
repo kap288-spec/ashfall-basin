@@ -12,6 +12,8 @@ extends Node3D
 signal enter_mine_requested
 signal leave_mine_requested
 signal fixture_used(id: String, mattered: bool)
+## A fixture refused E (the bed with the door open): the text to show.
+signal fixture_refused(text: String)
 ## Cal asked to build up the dead stove fire while feeding_stove_by_hand is
 ## on: whoever listens shows them doing it and lights it with
 ## set_cabin_light("cabin_stove", true, false, seconds).
@@ -279,10 +281,9 @@ func _place_building(kind: String, place: String, facing: String, anchor_name: S
 func _add_fixtures() -> void:
 	_fixture("cabin_radio", "research_cabin", "Anchor_radio", "Use the radio", true)
 	var bed := _fixture("cabin_bed", "research_cabin", "Anchor_bed", "Sleep", true)
-	# Cal shuts the door before turning in.
-	bed.use_finished.connect(func(mattered: bool) -> void:
-		if mattered and cabin_door_open():
-			set_cabin_door(false, true))
+	# No sleeping with the door open: Cal has to shut it first.
+	bed.refusal = _bed_refusal
+	bed.refused.connect(func(text: String) -> void: fixture_refused.emit(text))
 	var locker := _fixture("food_locker", "research_cabin", "Anchor_locker", "Open the food locker", true)
 	locker.used.connect(_open_locker)
 	# A method, not a lambda, so the connection goes when the builder does.
@@ -513,6 +514,14 @@ func _stove_crackle() -> void:
 	it.add_child(_crackle)
 
 
+## Why the research cabin's bed won't do yet: the door stands open.
+func _bed_refusal() -> String:
+	if not cabin_door_open():
+		return ""
+	var text: Variant = Content.load_json("res://data/system_text.json")
+	return str((text as Dictionary).get("bed_door_open", "")) if text is Dictionary else ""
+
+
 ## The research cabin's door, open or shut whenever Cal likes.
 func _toggle_cabin_door() -> void:
 	set_cabin_door(not cabin_door_open())
@@ -544,6 +553,34 @@ func set_cabin_door(open: bool, instant: bool = false) -> void:
 	var door: Interactable = fixtures.get("cabin_door")
 	if door:
 		door.prompt = "Open the door" if not open else "Close the door"
+
+
+## The research cabin's screen door (ScreenDoor) torn off and lying in the
+## grass, or hung. Tearing it off sets the code flag "screen_door_torn"; the
+## night-2 bear does it (WorldEvents), and from day 3 it stays off.
+func set_screen_door_torn(torn: bool, quiet: bool = true) -> void:
+	var door := screen_door()
+	if door == null or door.torn == torn:
+		return
+	if torn:
+		GameState.set_flag("screen_door_torn")
+	door.set_torn(torn, _screen_door_rest(), quiet)
+
+
+func screen_door() -> ScreenDoor:
+	var cabin: Node3D = buildings.get("research_cabin")
+	return cabin.get_node_or_null("ScreenDoor") as ScreenDoor if cabin else null
+
+
+## Where the torn screen door lies: face up in the grass west of the porch,
+## flung a little askew (the hinge corner at the porch's front corner).
+func _screen_door_rest() -> Transform3D:
+	var cabin: Node3D = buildings.get("research_cabin")
+	var at := cabin.to_global(Vector3(-2.85, 0.0, 6.0))
+	at.y = Places.ground(at.x, at.z) + 0.04
+	var lie := Basis(Vector3.UP, deg_to_rad(12.0)) * Basis(Vector3.RIGHT, deg_to_rad(-90.0)) \
+		* Basis(Vector3.FORWARD, deg_to_rad(3.0))
+	return Transform3D((cabin.global_basis * lie).orthonormalized(), at)
 
 
 func _door_hinge() -> Node3D:

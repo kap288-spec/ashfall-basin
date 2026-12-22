@@ -135,6 +135,7 @@ func _connect_signals() -> void:
 	builder.enter_mine_requested.connect(_enter_mine)
 	builder.leave_mine_requested.connect(_leave_mine)
 	builder.fixture_used.connect(_on_fixture_used)
+	builder.fixture_refused.connect(ui.show_toast)
 	hands.first_aid_used.connect(_on_first_aid)
 	hands.noise_made.connect(func(origin: Vector3, loudness: float, sound: StringName) -> void:
 		events.on_noise(origin, loudness, sound)
@@ -224,6 +225,8 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 	TaskManager.start_day(data)
 	if not mid.is_empty():
 		_resume_mid_day(resume, mid)
+	# The night-2 bear took the screen door off; it isn't put back.
+	builder.set_screen_door_torn(n > 2 or GameState.is_set("screen_door_torn"))
 	await get_tree().physics_frame
 	ui.show_card(str(data.get("card", "Day %d" % n)), str(data.get("subtitle", "")), 3.5)
 	await ui.card_finished

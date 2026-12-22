@@ -61,6 +61,7 @@
   "cabin_chart": [
     "Channel 1: Ashfall base. Channel 9: emergency. Below, a column of collar frequencies in faded pencil."
   ],
+  "bed_door_open": "Not with the door standing open. Shut it first.",
   "cabin_window": {
     "open": "Open the window",
     "close": "Close the window"

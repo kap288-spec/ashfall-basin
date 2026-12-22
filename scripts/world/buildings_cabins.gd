@@ -118,6 +118,10 @@ static func research_cabin() -> Node3D:
 	_stove_door(root, stove)
 	_locker_doors(root, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	_hinged_door(root, Vector3(0.6, f, spec.hz - 0.3), 1.2, spec.door_h)
+	# The screen door hangs on the outer face of the door frame.
+	var screen := ScreenDoor.make(spec.door_half * 2.0 + 0.02, spec.door_h)
+	screen.position = Vector3(spec.door_half + 0.02, f, spec.hz - LOG_R + 0.18)
+	root.add_child(screen)
 	_sash_windows(root, spec)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)
 	PropKit.marker(root, "Anchor_porch", Vector3(0, f, spec.hz + 1.0), 180)

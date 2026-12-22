@@ -7,6 +7,9 @@ extends Node
 ## cornice, Rook drawing the bear away, and Cal being sick.
 
 const TREE_LINE := 205.0
+## Seconds into the night-2 raid when the bear tears the screen door off
+## (whatever Cal does: Cal tells Ruth so on the night call).
+const SCREEN_DOOR_TORN_AFTER := 7.0
 ## Encounters that end safely when Cal reaches a place.
 const SAFE_PLACES: Dictionary[String, String] = {"cougar_stalk": "rook_totems"}
 
@@ -203,6 +206,10 @@ func _black_bear_raid() -> void:
 	_raid_sound.play()
 	_raid_time = 0.0
 	game.take_checkpoint()
+	# A few seconds of scraping, then the bear wrenches the screen door off.
+	get_tree().create_timer(SCREEN_DOOR_TORN_AFTER).timeout.connect(func() -> void:
+		if is_instance_valid(game):
+			game.builder.set_screen_door_torn(true, false))
 
 
 func _tick_raid(delta: float) -> void:

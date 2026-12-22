@@ -27,6 +27,13 @@ animal is after you, it goes back to just before the encounter.
 | 1 to 4 | Choose a dialogue answer when choices are up |
 | Esc | Pause and settings |
 
+## The research cabin
+
+The plank door opens and shuts with E. You can't sleep with it standing
+open: shut it before you get into the bunk. The screen door outside it is on
+a spring: it swings open as you walk up and slaps shut behind you. After the
+black bear's visit on night 2 it lies in the grass by the porch.
+
 ## Reading the logbook
 
 Press E on the logbook on the cabin desk to read it (on day 1 Cal reads it

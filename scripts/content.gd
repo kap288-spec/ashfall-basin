@@ -28,7 +28,7 @@ const ITEMS: Array[String] = [
 	"first_aid_kit", "sample_kit", "air_horn", "satellite_messenger", "food_bag",
 ]
 ## Flags the game's code sets, not the story data (see docs/story-flags.md).
-const CODE_FLAGS: Array[String] = ["food_stored"]
+const CODE_FLAGS: Array[String] = ["food_stored", "screen_door_torn"]
 const ANIMAL_KINDS: Array[String] = [
 	"grizzly", "black_bear", "cougar", "wolf", "wolf_pack", "elk", "moose", "raven_flock",
 	"mule_deer", "wolverine", "rattlesnake", "mountain_goat",

@@ -9,6 +9,8 @@ signal used
 ## After TaskManager heard about the use; `mattered` is false if nothing
 ## advanced, so the owner can say so ("Only static.").
 signal use_finished(mattered: bool)
+## E was pressed but the use was refused (see `refusal`): why, for a toast.
+signal refused(reason: String)
 
 ## TaskManager trigger type sent on use: "interact", "talk" or "collect".
 @export var trigger_type: String = "interact"
@@ -28,6 +30,10 @@ signal use_finished(mattered: bool)
 
 ## Whether the last use advanced a task, fired an event or ended the day.
 var last_use_mattered: bool = false
+## Optional: returns why using this is refused right now, or "" when it's
+## allowed (the bed while the cabin door stands open). A refused use does
+## nothing, not even tell TaskManager.
+var refusal: Callable = Callable()
 
 
 func _ready() -> void:
@@ -47,6 +53,11 @@ func current_prompt() -> String:
 func use() -> void:
 	if not enabled:
 		return
+	if refusal.is_valid():
+		var reason := str(refusal.call())
+		if reason != "":
+			refused.emit(reason)
+			return
 	if once:
 		enabled = false
 	used.emit()

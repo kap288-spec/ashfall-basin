@@ -97,6 +97,7 @@ Generated from the content in `data/`. Locations are day or dialogue ids (a dial
 | `saw_bait_pile` | day04_pile | - | Cal saw the bait pile. Flavor. |
 | `saw_night_figure` | day05_cards | - | Cal saw the night figure photo. Flavor. |
 | `saw_watcher` | day02_watcher | day02 | Cal saw the bearded watcher on day 2. Triggers Ruth's dusk call. |
+| `screen_door_torn` | the night-2 black bear raid (WorldEvents) | the game (WorldBuilder) | The bear tore the research cabin's screen door off; it lies in the grass west of the porch from then on (always from day 3). Set by the game, not the story data. |
 | `sent_kessler_photos` | day05_kessler | - | Cal promised Kessler photos. Flavor. |
 | `silo_confessed` | day09_silo | day13_report, endings | Silo confessed after seeing Danny's notebook. Epilogue and day 13 report line. |
 | `solved_bait` | clues:bait_maker | - | Notebook question solved. Flavor (unlocks nothing yet). |
