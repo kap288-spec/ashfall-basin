@@ -23,7 +23,7 @@ animal is after you, it goes back to just before the encounter.
 | M | Map: your position, what is left to do, bearings you took, your marks (click to mark, right-click to remove) |
 | F | Headlamp |
 | G | Shout ("Hey bear!"); scares off bears and cats you are facing |
-| H | Howl; the wolves may answer |
+| H | Howl: Cal cups their hands and howls up at the sky (a few seconds, standing still); the wolves may answer |
 | 1 to 4 | Choose a dialogue answer when choices are up |
 | Esc | Pause and settings |
 

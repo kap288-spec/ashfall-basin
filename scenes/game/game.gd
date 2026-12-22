@@ -39,7 +39,7 @@ var _view_tween: Tween
 var camera: Camera3D
 var interactor: Interactor
 var hands: Hands
-## Cal's arms in view, for the cabin's basin and stove.
+## Cal's arms in view, for the cabin's basin and stove and for howling.
 var arms: FirstPersonArms
 var chores: CabinChores
 var system_text: Dictionary = {}
@@ -82,6 +82,7 @@ func _ready() -> void:
 	camera.add_child(arms)
 	arms.started.connect(func(_clip: StringName) -> void: hands.set_stowed(true))
 	arms.finished.connect(func(_clip: StringName) -> void: hands.set_stowed(false))
+	hands.arms = arms
 	chores = CabinChores.new()
 	chores.name = "CabinChores"
 	chores.builder = builder

@@ -2,7 +2,8 @@ class_name FirstPersonArms
 extends Node3D
 ## Cal's arms and hands in first person, seen only while they do something
 ## on screen: splashing water on their face at the cabin's basin, feeding a
-## log into the stove (ArmClips has the poses). Hidden the rest of the time.
+## log into the stove, cupping their hands to howl (ArmClips has the poses).
+## Hidden the rest of the time.
 ##
 ## A clip is a list of timed poses (keys). A key can place the camera (in the
 ## frame of the clip's "stand" target), either hand (wrist position and turn,

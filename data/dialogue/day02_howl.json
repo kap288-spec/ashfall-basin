@@ -10,12 +10,12 @@
     },
     "n02": {
       "speaker": "cal",
-      "text": "The whole pack, from somewhere below the north rim. All six, alive.",
+      "text": "My wolves. The whole pack, from somewhere below the north rim. All six, alive.",
       "next": "n01"
     },
     "n03": {
       "speaker": "cal",
-      "text": "Then one voice. Then six.",
+      "text": "Then one wolf. Then six.",
       "effects": [
         {
           "hint": "Press H to howl back."
