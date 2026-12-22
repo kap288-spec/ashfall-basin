@@ -13,7 +13,7 @@ const CRICKETS: AudioStream = preload("res://audio/ambience/crickets_loop.wav")
 const BIRD_SONGS: Array[AudioStream] = [
 	preload("res://audio/animals/bird_song_00.wav"),
 	preload("res://audio/animals/bird_song_01.wav"),
-	preload("res://audio/animals/bird_song_02.wav"),
+	# bird_song_02 (a fast electronic trill) is left out: it buzzed.
 	preload("res://audio/animals/bird_song_03.wav"),
 	preload("res://audio/animals/bird_song_04.wav"),
 	preload("res://audio/animals/bird_song_05.wav"),
@@ -28,7 +28,9 @@ const MUSIC_DIR := "res://audio/music/"
 const MOOD_FILES: Dictionary[String, Array] = {
 	"calm": ["calm_01", "calm_02", "calm_03"],
 	"uneasy": ["uneasy_loop"],
-	"tense": ["tense_loop"],
+	# tense_loop (low strings) is left out: its 33 Hz tremolo came in like a
+	# vibration whenever an unseen animal got stressed.
+	"tense": ["uneasy_loop"],
 	"threat": ["threat_loop"],
 	"ending": ["ending_01"],
 }
@@ -216,7 +218,10 @@ func _update_music() -> void:
 		mood = push
 	if mood == _playing_mood:
 		return
+	var same_music: bool = MOOD_FILES.get(mood, []) == MOOD_FILES.get(_playing_mood, [mood])
 	_playing_mood = mood
+	if same_music:
+		return  # The same track already plays: no restart.
 	var incoming := _music_b if _music_a.playing and _music_a.volume_db > -40.0 else _music_a
 	var outgoing := _music_a if incoming == _music_b else _music_b
 	var fade := 1.5 if _threat >= 2 else 4.0
