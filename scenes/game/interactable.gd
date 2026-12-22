@@ -1,6 +1,6 @@
 class_name Interactable
 extends Node3D
-## Something Cal can use with E when he is close and looking at it: a prop,
+## Something Cal can use with E when they are close and looking at it: a prop,
 ## a person to talk to, a sample to collect or one of the cabin's fixtures.
 ## Using it emits `used` (the owner reacts: effects, dialogue) and then tells
 ## TaskManager, so a step's trigger sees the reaction's results.
@@ -17,6 +17,9 @@ signal use_finished(mattered: bool)
 @export var prompt: String = "Use"
 ## Meters from Cal's eyes to this node within which E works.
 @export var reach: float = 2.6
+## How far off this node (in meters, at its distance) Cal can look and still
+## pick it; small for things with others close by.
+@export var aim_radius: float = 0.7
 @export var enabled: bool = true
 ## Turn off after the first use.
 @export var once: bool = false

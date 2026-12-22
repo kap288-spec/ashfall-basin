@@ -40,6 +40,9 @@ class CabinSpec:
 	var trim_color := Color("a89e88")
 	## See-through window panes (else dirty and opaque).
 	var clear_glass := false
+	## Windows whose sashes slide open, built as nodes of their own
+	## (_sash_windows) instead of glass in the cabin's mesh.
+	var sashes := false
 	## Curtain color inside the windows (alpha 0: none).
 	var curtains := Color(0, 0, 0, 0)
 	## How far the roof sags between the gables (m).
@@ -115,6 +118,7 @@ static func research_cabin() -> Node3D:
 	_stove_door(root, stove)
 	_locker_doors(root, MeshKit.xf(Vector3(5.3, 0, 4.0), Vector3(0, 180, 0)))
 	_hinged_door(root, Vector3(0.6, f, spec.hz - 0.3), 1.2, spec.door_h)
+	_sash_windows(root, spec)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.6, f, -1.0), 180)
 	PropKit.marker(root, "Anchor_porch", Vector3(0, f, spec.hz + 1.0), 180)
 	_research_lights(root, spec)
@@ -141,6 +145,7 @@ static func _research_spec() -> CabinSpec:
 	s.sag = 0.04
 	s.windows = [[0, -2.4, 0.5], [0, 2.4, 0.5], [1, 1.5, 0.45], [2, -0.2, 0.45], [3, -0.5, 0.45]]
 	s.clear_glass = true
+	s.sashes = true
 	s.inner_log = Color("7a5536")
 	s.soot_at = Vector3(3.5, 0, 0.85)
 	var door := Vector2(0, 3.0)
@@ -361,10 +366,10 @@ static func _research_lights(root: Node3D, s: CabinSpec) -> void:
 	var glow := _flicker_light(root, "StoveFire", stove * Vector3(0, 0.3, -0.7), Color("ff6e26"), 1.8, 1.5, [fire])
 	glow.amount = 0.35
 	glow.speed = 1.3
-	for i in s.windows.size():
-		var w: Array = s.windows[i]
-		root.add_child(_window_light(s, int(w[0]), float(w[1]), i))
-	root.add_child(_dust(Vector3(-0.3, f + 1.3, -1.1), Vector3(1.7, 0.8, 1.5)))
+	# Daylight and moonlight come in through the windows themselves: the sun
+	# and moon cast shadows, so the sashes print their panes on the floor.
+	# Room-wide, so some always drift through the sunbeams.
+	root.add_child(_dust(Vector3(0.0, f + 1.25, -0.2), Vector3(3.3, 0.85, 2.6), 110))
 
 
 ## A warm flickering light (no shadows: the cabin's bulb has the only ones)
@@ -385,56 +390,14 @@ static func _flicker_light(root: Node3D, node_name: String, pos: Vector3, color:
 	return light
 
 
-## Light through one of s.windows: a soft spot just inside it, angled down
-## into the room. The front windows face south, where the moon rides.
-static func _window_light(s: CabinSpec, wall: int, center: float, index: int) -> WindowLight:
-	var inward: Vector3 = [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT][wall]
-	var plane := (s.hz if wall < 2 else s.hx) - LOG_R * 2.0
-	var along := Vector3(center, 0, 0) if wall < 2 else Vector3(0, 0, center)
-	var pos := along - inward * (plane - 0.15) + Vector3(0, s.floor_y + 1.85, 0)
-	var light := WindowLight.new()
-	light.name = "WindowLight%d" % index
-	light.transform = Transform3D(Basis.looking_at(inward + Vector3(0, -1.6, 0), Vector3.UP), pos)
-	light.spot_range = 6.0
-	light.spot_angle = 16.0
-	light.spot_angle_attenuation = 0.3
-	light.spot_attenuation = 0.2
-	light.night_energy = 1.4 if wall == 0 else 0.8
-	light.day_energy = 2.0 if wall == 0 else 1.3
-	light.light_energy = light.day_energy
-	return light
-
-
-## Light through a window: soft daylight by day, dim cool moonlight at
-## night, following the TimeOfDay clock when the game has one.
-class WindowLight extends SpotLight3D:
-	var day_energy := 0.8
-	var night_energy := 0.4
-	var day_color := Color("e6ecf2")
-	var night_color := Color("6f88d0")
-	var _clock: Node
-
-	func _ready() -> void:
-		_clock = get_node_or_null("/root/TimeOfDay")
-		if _clock == null:
-			return
-		_clock.connect("time_changed", _on_time_changed)
-		_on_time_changed(0.0)
-
-	func _on_time_changed(_hour: float) -> void:
-		var elevation: float = _clock.call("sun_elevation_deg")
-		var day := smoothstep(-8.0, 4.0, elevation)
-		light_color = night_color.lerp(day_color, day)
-		light_energy = lerpf(night_energy, day_energy, day)
-
-
-## A few motes of dust drifting slowly through the lamplight: lit, additive
-## specks, so they only show where a light falls on them.
-static func _dust(at: Vector3, extents: Vector3) -> GPUParticles3D:
+## Motes of dust drifting slowly through the lamplight and the sunbeams:
+## lit, additive specks that take shadows, so they only show where a light
+## falls on them.
+static func _dust(at: Vector3, extents: Vector3, amount: int = 40) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.name = "Dust"
 	p.position = at
-	p.amount = 40
+	p.amount = amount
 	p.lifetime = 14.0
 	p.preprocess = 14.0
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -469,14 +432,13 @@ static func _dust(at: Vector3, extents: Vector3) -> GPUParticles3D:
 		_dust_material = StandardMaterial3D.new()
 		_dust_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_dust_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		_dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		_dust_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 		_dust_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		# Unemitted particles have a zero transform; keep_scale hides them.
 		_dust_material.billboard_keep_scale = true
 		_dust_material.vertex_color_use_as_albedo = true
 		_dust_material.albedo_color = Color(1.0, 0.95, 0.85)
 		_dust_material.albedo_texture = _puff_texture()
-		_dust_material.disable_receive_shadows = true
 	quad.material = _dust_material
 	p.draw_pass_1 = quad
 	return p
@@ -1064,6 +1026,10 @@ static func june_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_porch", Vector3(0, f, spec.hz + 1.0), 180)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.0, f, 0.4), 180)
 	PropKit.marker(root, "Anchor_gate", Vector3(9.0, 0, 4.0), 180)
+	# Where June props her shotgun when she's in: against the front wall
+	# beside the door, on the side away from the swinging leaf (Spawner).
+	var gun_rest := PropKit.marker(root, "Anchor_gun", Vector3(-1.0, f, spec.hz - LOG_R * 2.0 - PropsItems.LEAN_REACH))
+	gun_rest.add_to_group(&"gun_rest")
 	PropKit.omni(root, "CabinLight", Vector3(0, f + 1.85, 0), Color("ffc07a"), 1.2, 7.5, true)
 	var smoke := _smoke()
 	smoke.position = Vector3(spec.hx + 0.4, spec.floor_y + spec.wall_h + spec.rise + 0.9, spec.chimney_z)
@@ -1922,13 +1888,8 @@ static func _chimney(k: MeshKit, s: CabinSpec, top: float) -> void:
 ## Window: the opening cut in the logs gets a weathered frame, sill and dirty
 ## panes (Rustic.window), with curtains inside when the cabin has them.
 static func _window(k: MeshKit, s: CabinSpec, wall: int, center: float, half: float, broken: bool) -> void:
-	var along_x := wall < 2
-	var side := 1.0 if wall % 2 == 0 else -1.0
-	var plane := side * ((s.hz if along_x else s.hx) - LOG_R)
-	var pos := Vector3(center, s.floor_y + 0.95, plane) if along_x else Vector3(plane, s.floor_y + 0.95, center)
-	var yaw := (0.0 if side > 0.0 else 180.0) if along_x else (90.0 if side > 0.0 else -90.0)
-	var t := MeshKit.xf(pos, Vector3(0, yaw, 0))
-	Rustic.window(k, t, half, 1.0, 0.34, s.trim_color, broken, k.rng.randf() < 0.6, s.clear_glass)
+	var t := _window_xf(s, wall, center)
+	Rustic.window(k, t, half, 1.0, 0.34, s.trim_color, broken, k.rng.randf() < 0.6, s.clear_glass, not s.sashes)
 	if s.curtains.a > 0.0:
 		k.use(MeshKit.CLOTH)
 		for sx: float in [-1.0, 1.0]:
@@ -1943,6 +1904,17 @@ static func _window(k: MeshKit, s: CabinSpec, wall: int, center: float, half: fl
 					s.curtains.darkened(0.06 * f), -t.basis.z)
 		k.use(MeshKit.SOLID)
 		k.cyl_between(t * Vector3(-half - 0.1, 1.1, -0.2), t * Vector3(half + 0.1, 1.1, -0.2), 0.012, 0.012, 5, Rustic.IRON)
+
+
+## Where a window of s.windows sits: the bottom middle of its opening in the
+## wall's middle plane, +Z outdoors.
+static func _window_xf(s: CabinSpec, wall: int, center: float) -> Transform3D:
+	var along_x := wall < 2
+	var side := 1.0 if wall % 2 == 0 else -1.0
+	var plane := side * ((s.hz if along_x else s.hx) - LOG_R)
+	var pos := Vector3(center, s.floor_y + 0.95, plane) if along_x else Vector3(plane, s.floor_y + 0.95, center)
+	var yaw := (0.0 if side > 0.0 else 180.0) if along_x else (90.0 if side > 0.0 else -90.0)
+	return MeshKit.xf(pos, Vector3(0, yaw, 0))
 
 
 ## Heavy hewn jambs, lintel and a worn threshold around the door.
@@ -2166,6 +2138,43 @@ static func _stove(k: MeshKit, t: Transform3D, s: CabinSpec) -> void:
 ## The research cabin's door hinge angle when open (swung into the cabin, so
 ## opening it from the porch doesn't shove Cal); 0 is shut.
 const DOOR_OPEN_DEG := -95.0
+
+
+## How far a research cabin window's lower sash slides up when it's open (m).
+const SASH_LIFT := 0.42
+## How far behind the glass (into the room) and above the sill a window's
+## prompt sits.
+const SASH_PROMPT := Vector3(0.0, 0.55, -0.2)
+
+
+## The research cabin's windows as double-hung sashes that open (their frames
+## are in the cabin's mesh): Window<i> at the bottom middle of each opening
+## (+Z outdoors) holds UpperSash, fixed on the outer track, and LowerSash on
+## the inner one, raised SASH_LIFT when the window is open (WorldBuilder
+## slides it). Anchor_window<i> is 0.9 m below where the window's prompt
+## goes. All start shut.
+static func _sash_windows(root: Node3D, s: CabinSpec) -> void:
+	for i in s.windows.size():
+		var w: Array = s.windows[i]
+		var half := float(w[2])
+		var window := Node3D.new()
+		window.name = "Window%d" % i
+		window.transform = _window_xf(s, int(w[0]), float(w[1]))
+		root.add_child(window)
+		var key := "%s_sash_%d" % [s.key, roundi(half * 100.0)]
+		PropKit.add_mesh(window, PropKit.mesh(key + "_upper", func() -> ArrayMesh:
+			var k := MeshKit.new(37)
+			Rustic.sash(k, half, 0.5, s.trim_color, false)
+			return k.commit()), "UpperSash", MeshKit.xf(Vector3(0.0, 0.5, 0.022)))
+		var lower := Node3D.new()
+		lower.name = "LowerSash"
+		lower.position = Vector3(0.0, 0.0, -0.022)
+		window.add_child(lower)
+		PropKit.add_mesh(lower, PropKit.mesh(key + "_lower", func() -> ArrayMesh:
+			var k := MeshKit.new(38)
+			Rustic.sash(k, half, 0.52, s.trim_color, true)
+			return k.commit()), "Sash")
+		PropKit.marker(root, "Anchor_window%d" % i, window.transform * SASH_PROMPT - Vector3(0.0, 0.9, 0.0))
 
 
 ## The research cabin's door as its own hinged leaf with a collider, so it can

@@ -87,8 +87,10 @@ func _init() -> void:
 
 ## Builds the figure for a look (ranger, outfitter, old_woman, hermit, hiker,
 ## pilot, geologist, suit, young_man, injured; anything else is a hiker).
+## Indoors (`outdoors` false) a long gun is out of the hands: June stands
+## with just her stick, the gun propped by her door (Spawner).
 ## PropFactory.build_npc() calls this.
-func setup(look: String) -> void:
+func setup(look: String, outdoors: bool = true) -> void:
 	for child in get_children():
 		child.free()
 	_eyes.clear()
@@ -100,6 +102,8 @@ func setup(look: String) -> void:
 	_knees.clear()
 	_ankles.clear()
 	_l = NpcLooks.look(look)
+	if not outdoors:
+		(_l["extras"] as Array).erase("shotgun")
 	look_name = str(_l["name"])
 	seated = bool(_l["seated"])
 	name = "Npc_" + look_name
@@ -178,7 +182,7 @@ func _build_rig() -> void:
 		_part(elbow, "Lower", "forearm" + n, func() -> ArrayMesh: return NpcBody.forearm(_l, sk, side))
 		var hand := _joint(elbow, "Hand", sk["wrist" + n] - sk["elbow" + n])
 		var grip := NpcPoses.grip(_l, side)
-		_part(hand, "Mitt", "hand" + n, func() -> ArrayMesh: return NpcBody.hand(_l, sk, side, grip))
+		_part(hand, "Mitt", "hand%s_%d" % [n, roundi(grip * 100.0)], func() -> ArrayMesh: return NpcBody.hand(_l, sk, side, grip))
 		_arms.append(arm)
 		_elbows.append(elbow)
 		_hands.append(hand)
@@ -248,14 +252,24 @@ func _apply_rest() -> void:
 	_pose_head(f)
 
 
-## Things held in the hands that depend on the resting pose (June's stick).
+## True while the figure has a shotgun in hand.
+func holds_gun() -> bool:
+	return _elbows.size() > 0 and _elbows[0].has_node("Shotgun")
+
+
+## Things held in the hands that depend on the resting pose: June's stick in
+## her right hand and, out of doors, her shotgun broken open in the crook of
+## her left arm. Both ride on their joints, so they move with her.
 func _add_held_items() -> void:
-	if not NpcLooks.has(_l, "stick"):
-		return
-	var hand := _hands[1]
-	var hand_xf := _rel_xf(hand)
-	var m := PropKit.mesh("npc_%s_stick" % look_name, func() -> ArrayMesh: return NpcPoses.stick(_l, _sk, hand_xf))
-	PropKit.add_mesh(hand, m, "Stick")
+	if NpcLooks.has(_l, "stick"):
+		var hand := _hands[1]
+		var hand_xf := _rel_xf(hand)
+		var m := PropKit.mesh("npc_%s_stick" % look_name, func() -> ArrayMesh: return NpcPoses.stick(_l, _sk, hand_xf))
+		PropKit.add_mesh(hand, m, "Stick")
+	if NpcLooks.has(_l, "shotgun"):
+		var elbow_xf := _rel_xf(_elbows[0])
+		var gun_xf := NpcPoses.cradled_gun(_l, _sk, elbow_xf, _rel_xf(_hands[0]).origin)
+		PropKit.add_mesh(_elbows[0], PropsItems.shotgun_mesh(true), "Shotgun", elbow_xf.affine_inverse() * gun_xf)
 
 
 ## A joint's transform relative to Body (works before entering the tree).

@@ -53,10 +53,11 @@ static func build(kind: String) -> Node3D:
 
 
 ## Builds a ~1.75 m person in one of the NPC looks (docs/content-format.md
-## npc.look). Unknown looks fall back to "hiker".
-static func build_npc(look: String) -> NpcFigure:
+## npc.look). Unknown looks fall back to "hiker". Indoors (`outdoors` false)
+## nobody holds a gun.
+static func build_npc(look: String, outdoors: bool = true) -> NpcFigure:
 	var figure := NpcFigure.new()
-	figure.setup(look)
+	figure.setup(look, outdoors)
 	return figure
 
 

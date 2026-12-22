@@ -222,8 +222,11 @@ static func tin_plane(k: MeshKit, t: Transform3D, span: float, depth: float, pai
 ## middle plane with +Z pointing outdoors. Frame, casing, sloped sill, a
 ## mullion cross, dirty panes; `broken` knocks one pane out and leaves
 ## shards, `cracked` scores another, `clear` makes the panes see-through.
+## Without `glazed` only the frame is built (sashes that slide are separate
+## nodes: BuildingsCabins); the random stream is used up all the same, so
+## the rest of the building comes out as it would with glass.
 static func window(k: MeshKit, t: Transform3D, half: float, height: float, depth: float, frame: Color,
-		broken: bool = false, cracked: bool = true, clear: bool = false) -> void:
+		broken: bool = false, cracked: bool = true, clear: bool = false, glazed: bool = true) -> void:
 	var fc := wood(k, frame)
 	k.box(t * MeshKit.xf(Vector3(-half - 0.05, height * 0.5, 0)), Vector3(0.1, height + 0.2, depth), fc)
 	k.box(t * MeshKit.xf(Vector3(half + 0.05, height * 0.5, 0)), Vector3(0.1, height + 0.2, depth), fc)
@@ -233,8 +236,9 @@ static func window(k: MeshKit, t: Transform3D, half: float, height: float, depth
 	for side: float in [-1.0, 1.0]:
 		k.box(t * MeshKit.xf(Vector3(side * (half + 0.12), height * 0.5, depth * 0.5 + 0.015)), Vector3(0.1, height + 0.16, 0.03), fc.darkened(0.08))
 	var sash := fc.darkened(0.2)
-	k.box(t * MeshKit.xf(Vector3(0, height * 0.5, 0)), Vector3(0.04, height, 0.05), sash)
-	k.box(t * MeshKit.xf(Vector3(0, height * 0.52, 0)), Vector3(half * 2, 0.04, 0.05), sash)
+	if glazed:
+		k.box(t * MeshKit.xf(Vector3(0, height * 0.5, 0)), Vector3(0.04, height, 0.05), sash)
+		k.box(t * MeshKit.xf(Vector3(0, height * 0.52, 0)), Vector3(half * 2, 0.04, 0.05), sash)
 	var panes := [[-1.0, 0.0], [1.0, 0.0], [-1.0, 1.0], [1.0, 1.0]]
 	for i in panes.size():
 		var px: float = panes[i][0]
@@ -244,20 +248,23 @@ static func window(k: MeshKit, t: Transform3D, half: float, height: float, depth
 		var y0 := (height * 0.52 + 0.02) if py > 0.0 else 0.0
 		var y1 := height if py > 0.0 else height * 0.52 - 0.02
 		if broken and i == 2:
-			_broken_pane(k, t, x0, x1, y0, y1)
+			if glazed:
+				_broken_pane(k, t, x0, x1, y0, y1)
 			continue
 		var c := GLASS_DIRTY.lerp(Color("7a8478"), k.rng.randf_range(0.0, 0.5)).darkened(k.rng.randf_range(0.0, 0.2))
 		if clear:
 			c = Color(c.darkened(0.2), 0.2)
-		k.use(MeshKit.CLEAR if clear else MeshKit.CLOTH)
-		k.quad_facing(t * Vector3(x0, y0, 0), t * Vector3(x1, y0, 0), t * Vector3(x1, y1, 0), t * Vector3(x0, y1, 0), c, t.basis.z)
-		k.use(MeshKit.SOLID)
+		if glazed:
+			k.use(MeshKit.CLEAR if clear else MeshKit.CLOTH)
+			k.quad_facing(t * Vector3(x0, y0, 0), t * Vector3(x1, y0, 0), t * Vector3(x1, y1, 0), t * Vector3(x0, y1, 0), c, t.basis.z)
+			k.use(MeshKit.SOLID)
 		if cracked and i == 1:
 			for j in 3:
 				var a := Vector3(lerpf(x0, x1, 0.3), lerpf(y0, y1, 0.6), 0.004)
 				var ang := k.rng.randf() * TAU
 				var b := a + Vector3(cos(ang), sin(ang), 0) * k.rng.randf_range(0.08, 0.2)
-				k.cyl_between(t * a, t * b, 0.003, 0.002, 3, Color("c8ccc4"), false, false)
+				if glazed:
+					k.cyl_between(t * a, t * b, 0.003, 0.002, 3, Color("c8ccc4"), false, false)
 
 
 static func _broken_pane(k: MeshKit, t: Transform3D, x0: float, x1: float, y0: float, y1: float) -> void:
@@ -266,6 +273,43 @@ static func _broken_pane(k: MeshKit, t: Transform3D, x0: float, x1: float, y0: f
 	k.tri_facing(t * Vector3(x0, y0, 0), t * Vector3(x1, y0, 0), t * Vector3(lerpf(x0, x1, 0.35), lerpf(y0, y1, 0.45), 0), c, t.basis.z)
 	k.tri_facing(t * Vector3(x1, y1, 0), t * Vector3(x1, lerpf(y0, y1, 0.5), 0), t * Vector3(lerpf(x0, x1, 0.7), y1, 0), c, t.basis.z)
 	k.use(MeshKit.SOLID)
+
+
+## One sash of a double-hung window, `half` wide either side of its middle
+## and `tall` high: stiles, rails and a muntin in the darkened `frame` color
+## round two see-through panes (which cast no shadow, so sunlight through
+## the window prints the frame on the floor). Origin at the bottom middle,
+## glass in z = 0, outdoors +Z. The `lower` (inner) sash has a deeper
+## bottom rail with an iron lift, and the brass sash lock on top of its
+## meeting rail; the upper sash has the lock's keeper.
+static func sash(k: MeshKit, half: float, tall: float, frame: Color, lower: bool) -> void:
+	var c := frame.darkened(0.2)
+	var d := 0.035
+	var stile := 0.045
+	var bottom := 0.07 if lower else 0.04
+	var top := 0.04 if lower else 0.05
+	var t := Transform3D.IDENTITY
+	for side: float in [-1.0, 1.0]:
+		k.box_span(t, Vector3(minf(side * half, side * (half - stile)), 0.0, -d * 0.5),
+			Vector3(maxf(side * half, side * (half - stile)), tall, d * 0.5), c)
+	k.box_span(t, Vector3(-half + stile, 0.0, -d * 0.5), Vector3(half - stile, bottom, d * 0.5), c)
+	k.box_span(t, Vector3(-half + stile, tall - top, -d * 0.5), Vector3(half - stile, tall, d * 0.5), c)
+	k.box_span(t, Vector3(-0.012, bottom, -d * 0.35), Vector3(0.012, tall - top, d * 0.35), c)
+	var glass := Color(GLASS_DIRTY.lerp(Color("7a8478"), 0.25).darkened(0.28), 0.2)
+	k.use(MeshKit.CLEAR)
+	for side: float in [-1.0, 1.0]:
+		var x0 := -half + stile if side < 0.0 else 0.012
+		var x1 := -0.012 if side < 0.0 else half - stile
+		k.quad_facing(Vector3(x0, bottom, 0), Vector3(x1, bottom, 0), Vector3(x1, tall - top, 0), Vector3(x0, tall - top, 0),
+			glass, Vector3.BACK)
+	k.use(MeshKit.SOLID)
+	var brass := Color("a08a52")
+	if lower:
+		k.box(MeshKit.xf(Vector3(0.0, 0.035, -d * 0.5 - 0.008)), Vector3(0.07, 0.014, 0.016), IRON)
+		k.cyl(MeshKit.xf(Vector3(0.0, tall, -0.004)), 0.02, 0.02, 0.008, 10, brass)
+		k.box(MeshKit.xf(Vector3(0.012, tall + 0.014, -0.004)), Vector3(0.008, 0.012, 0.03), brass.darkened(0.2))
+	else:
+		k.box(MeshKit.xf(Vector3(0.0, 0.006, -d * 0.5 - 0.006)), Vector3(0.05, 0.012, 0.012), brass.darkened(0.1))
 
 
 ## A plank door hinged at t's origin, opening along +X, outside face +Z:

@@ -4,7 +4,8 @@ extends Node3D
 ## cabins, Hollis's camp, the drill camp, the helipad, the trailhead, the mine
 ## with its tunnels, and June's goat pen with her goats) and the fixed objects
 ## the story's triggers can name: cabin_radio, cabin_bed, cabin_door,
-## food_locker, june_cabin_bed, rook_cabin_bed and mine_entrance. Anchors
+## food_locker, june_cabin_bed, rook_cabin_bed and mine_entrance; the
+## research cabin's windows open and shut (cabin_window_0 to _4). Anchors
 ## inside buildings override the matching places, so "cabin_desk" is wherever
 ## the desk really is.
 
@@ -74,11 +75,19 @@ const ANCHORED_PLACES: Array = [
 const HANDS_REACH: Dictionary = {"cabin_basin": 1.5, "cabin_stove": 1.6}
 ## The stove's crackle at full fire.
 const CRACKLE_DB := -12.0
+## Outdoors heard through an open window: wind in the trees, quiet, only
+## near it.
+const WINDOW_AIR := "res://audio/ambience/wind_trees_loop.ogg"
+const WINDOW_AIR_DB := -14.0
 
 var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
 var _locker_busy: bool = false
 var _door_tween: Tween
+var _windows_open: Array[bool] = []
+var _window_tweens: Dictionary[int, Tween] = {}
+## data/system_text.json "cabin_window": the windows' prompts.
+var _window_text: Dictionary = {}
 var _lights_on: Dictionary = {}
 var _crackle: AudioStreamPlayer3D
 ## True while the food locker is taking Cal's food bag.
@@ -280,6 +289,7 @@ func _add_fixtures() -> void:
 	GameState.items_changed.connect(_update_locker_prompt)
 	var door := _fixture("cabin_door", "research_cabin", "Anchor_door", "Close the door", true)
 	door.used.connect(_toggle_cabin_door)
+	_add_cabin_windows()
 	for thing: Array in CABIN_THINGS:
 		var it := _fixture(thing[0], "research_cabin", thing[1], thing[2], false)
 		it.reach = float(HANDS_REACH.get(thing[0], it.reach))
@@ -539,3 +549,127 @@ func set_cabin_door(open: bool, instant: bool = false) -> void:
 func _door_hinge() -> Node3D:
 	var cabin: Node3D = buildings.get("research_cabin")
 	return cabin.get_node_or_null("DoorHinge") as Node3D if cabin else null
+
+
+# --- The research cabin's windows ---------------------------------------------
+
+## Each of the research cabin's windows is a fixture, "cabin_window_<i>",
+## that slides its lower sash up or down (BuildingsCabins._sash_windows).
+## They start shut.
+func _add_cabin_windows() -> void:
+	var text: Variant = Content.load_json("res://data/system_text.json")
+	_window_text = (text as Dictionary).get("cabin_window", {}) if text is Dictionary else {}
+	_windows_open.clear()
+	var cabin: Node3D = buildings.get("research_cabin")
+	if cabin == null:
+		return
+	while cabin.has_node("Window%d" % _windows_open.size()):
+		var i := _windows_open.size()
+		_windows_open.append(false)
+		var it := _fixture("cabin_window_%d" % i, "research_cabin", "Anchor_window%d" % i, "", false)
+		# Picked only when looked at: the radio and the basin sit right
+		# under windows.
+		it.aim_radius = 0.3
+		it.reach = 2.2
+		it.used.connect(_toggle_cabin_window.bind(i))
+		_update_window_prompt(i)
+
+
+## How many windows the research cabin has.
+func cabin_window_count() -> int:
+	return _windows_open.size()
+
+
+## True while the research cabin's window `index` stands open.
+func cabin_window_open(index: int) -> bool:
+	return index >= 0 and index < _windows_open.size() and _windows_open[index]
+
+
+## Which of the research cabin's windows are open, in order (mid-day saves).
+func cabin_windows() -> Array[bool]:
+	return _windows_open.duplicate()
+
+
+## Opens or shuts the research cabin's windows as saved by cabin_windows(),
+## at once. Windows the list doesn't cover stay as they are.
+func set_cabin_windows(states: Array) -> void:
+	for i in mini(states.size(), _windows_open.size()):
+		set_cabin_window(i, bool(states[i]), true)
+
+
+func _toggle_cabin_window(index: int) -> void:
+	set_cabin_window(index, not cabin_window_open(index))
+
+
+## Slides window `index`'s lower sash up (open) or down (shut): the lock's
+## click, the wood scraping in its track, a knock as it lands on the sill;
+## and outdoors comes in, a breeze in the trees just by the open window.
+func set_cabin_window(index: int, open: bool, instant: bool = false) -> void:
+	var window := _cabin_window(index)
+	if window == null:
+		return
+	var sash := window.get_node("LowerSash") as Node3D
+	var air := _window_air(window)
+	var lift := BuildingsCabins.SASH_LIFT if open else 0.0
+	var air_db := WINDOW_AIR_DB if open else -60.0
+	var old: Tween = _window_tweens.get(index)
+	if old and old.is_valid():
+		old.kill()
+	var was_open := _windows_open[index]
+	_windows_open[index] = open
+	_update_window_prompt(index)
+	if open and not air.playing:
+		air.play(randf() * 60.0)
+	if instant:
+		sash.position.y = lift
+		air.volume_db = air_db
+		if not open:
+			air.stop()
+		return
+	if open == was_open and is_equal_approx(sash.position.y, lift):
+		return
+	var at := window.global_transform * BuildingsCabins.SASH_PROMPT
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_window_tweens[index] = tween
+	tween.tween_property(sash, "position:y", lift, 0.7 if open else 0.55)
+	tween.parallel().tween_property(air, "volume_db", air_db, 1.2 if open else 0.6)
+	if open:
+		AudioDirector.play_sfx_at("sfx/metal_clink_01", at, -12.0, 2.0)
+		AudioDirector.play_sfx_at("sfx/timber_creak_01", at, -14.0, 2.5)
+	else:
+		AudioDirector.play_sfx_at("sfx/timber_creak_01", at, -15.0, 2.5)
+		tween.tween_callback(func() -> void:
+			AudioDirector.play_sfx_at("sfx/body_thud_01", at, -20.0, 2.0)
+			AudioDirector.play_sfx_at("sfx/metal_clink_01", at, -14.0, 2.0)
+			air.stop())
+
+
+func _update_window_prompt(index: int) -> void:
+	var it: Interactable = fixtures.get("cabin_window_%d" % index)
+	if it:
+		it.prompt = str(_window_text.get("close" if cabin_window_open(index) else "open", ""))
+
+
+func _cabin_window(index: int) -> Node3D:
+	var cabin: Node3D = buildings.get("research_cabin")
+	return cabin.get_node_or_null("Window%d" % index) as Node3D if cabin and index >= 0 else null
+
+
+## The quiet outdoor air at a window (made the first time it opens).
+func _window_air(window: Node3D) -> AudioStreamPlayer3D:
+	var air := window.get_node_or_null("Air") as AudioStreamPlayer3D
+	if air:
+		return air
+	air = AudioStreamPlayer3D.new()
+	air.name = "Air"
+	var stream := (load(WINDOW_AIR) as AudioStream).duplicate() as AudioStream
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	air.stream = stream
+	air.bus = &"Ambience"
+	air.volume_db = -60.0
+	air.unit_size = 1.5
+	air.max_distance = 9.0
+	air.position = Vector3(0.0, 0.2, 0.1)
+	window.add_child(air)
+	return air

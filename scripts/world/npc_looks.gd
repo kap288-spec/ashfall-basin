@@ -43,8 +43,9 @@ const DEFAULT := {
 	"boots": Color("4a3626"), "boot_style": "work", "laces": Color("c8b890"), "sole": Color("2a2420"),
 	"belt": Color("3a2a1e"), "buckle": Color("b8a888"), "gloves": Color(0, 0, 0, 0),
 	# Things worn or carried: badge, radio, spray, knife, pack, bedroll, scarf,
-	# apron, stick, teeth, bones, hammer, notebook, tie, pocket_square, watch,
-	# bandage_head, bandage_arm, torn, blood_cuffs, binoculars, patches, fringe.
+	# apron, stick, shotgun (cradled in the left arm out of doors), teeth,
+	# bones, hammer, notebook, tie, pocket_square, watch, bandage_head,
+	# bandage_arm, torn, blood_cuffs, binoculars, patches, fringe.
 	"extras": [],
 	"scarf_color": Color("8a2a22"), "pack_color": Color("a83a2a"),
 }
@@ -110,7 +111,7 @@ static func _overrides(look_name: String) -> Dictionary:
 				"shirt": Color("e6dcc6"), "shirt_style": "blouse", "jacket": "cardigan", "jacket_color": Color("6e7a56"),
 				"pants": Color("5a4e5a"), "skirt": Color("54485a"), "boots": Color("4a3a2e"), "laces": Color("3a2e24"),
 				"gloves": Color("c8b48a"), "belt": Color(0, 0, 0, 0),
-				"extras": ["apron", "stick"]}
+				"extras": ["apron", "stick", "shotgun"]}
 		"hermit":
 			# Rook Abernathy: twenty-two years alone up the north fork.
 			return {"height": 1.82, "shoulders": 1.02, "chest": 0.9, "waist": 0.82, "hips": 0.92, "girth": 0.84,

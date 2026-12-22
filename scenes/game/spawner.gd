@@ -175,8 +175,13 @@ func restore_used(ids: Array) -> void:
 
 func _npc(spec: Dictionary, place: String) -> Node3D:
 	var id := str(spec.get("id", "npc"))
-	var figure := PropFactory.build_npc(str(spec.get("look", "hiker")))
+	var look := str(spec.get("look", "hiker"))
+	# Indoors a long gun is put down by the door, not carried.
+	var indoors := Content.place(place).has("y")
+	var figure := PropFactory.build_npc(look, not indoors)
 	_add(figure, _spot(place, 0.6))
+	if indoors and NpcLooks.has(NpcLooks.look(look), "shotgun"):
+		_rest_gun(figure.global_position)
 	_face_player_or_trail(figure)
 	figure.add_to_group(&"npc")
 	figure.set_meta(&"npc_id", id)
@@ -195,6 +200,23 @@ func _npc(spec: Dictionary, place: String) -> Node3D:
 			DialogueRunner.start(talk)
 		talked.emit(id))
 	return figure
+
+
+## Leans a shotgun at the nearest "gun_rest" marker (June's cabin, by the
+## door) within 8 m of `near`.
+func _rest_gun(near: Vector3) -> void:
+	var best: Node3D = null
+	for node in get_tree().get_nodes_in_group(&"gun_rest"):
+		var rest := node as Node3D
+		if rest and rest.global_position.distance_to(near) < 8.0 \
+				and (best == null or rest.global_position.distance_to(near) < best.global_position.distance_to(near)):
+			best = rest
+	if best == null:
+		return
+	var gun := PropsItems.leaning_shotgun()
+	gun.name = "LeaningShotgun"
+	add_child(gun)
+	gun.global_transform = best.global_transform
 
 
 func _talk_step_live(npc_id: String) -> bool:

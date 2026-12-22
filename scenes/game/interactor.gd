@@ -49,7 +49,7 @@ func _find() -> Interactable:
 			continue
 		var angle := 0.0 if distance < 0.05 else forward.angle_to(to / distance)
 		# Near things may be off-center; far ones must be looked at.
-		if angle > atan2(0.7, distance) + deg_to_rad(10.0):
+		if angle > atan2(it.aim_radius, distance) + deg_to_rad(10.0):
 			continue
 		var score := angle + distance * 0.08
 		if score < best_score:
