@@ -3,7 +3,8 @@ extends GutTest
 ## off, the top speed, the slope limit, what stops it (walls, deep water, the
 ## keep-out circles), lining up on a footbridge, where it is parked across
 ## saves and days, no quad before day 3, the day-3 delivery in the story
-## data, and the rule that Cal never rides into an animal encounter.
+## data, the rule that Cal never rides into an animal encounter, and the
+## headlights and their switch on the dashboard.
 
 const SCRATCH_SAVE := "user://test_quad_save.json"
 const STEP := 1.0 / 60.0
@@ -595,3 +596,175 @@ func test_the_quad_looks_like_a_quad() -> void:
 	for i in 4:
 		assert_not_null(model.get_node_or_null("Wheel%d/Spin" % i), "wheel %d" % i)
 	assert_not_null(model.get_node_or_null("Bars"))
+	for beam: String in ["BeamL", "BeamR"]:
+		var light := model.get_node_or_null(beam) as SpotLight3D
+		assert_not_null(light, beam)
+		assert_false(light.visible, "%s is dark until lit" % beam)
+		assert_lt(light.global_position.z, -1.0, "%s on the nose" % beam)
+		assert_lt((-light.global_basis.z).y, 0.0, "%s aimed down the trail" % beam)
+	for part: String in ["LampL", "LampR", "TailLamps", "Bars/PodLamp", "Bars/Switch/Lever", "Bars/Indicator", "Bars/Dial"]:
+		assert_not_null(model.get_node_or_null(part), part)
+
+
+# --- Headlights --------------------------------------------------------------------
+
+func _beams(quad: Quad) -> Array[Light3D]:
+	return [quad.find_child("BeamL", true, false) as Light3D, quad.find_child("BeamR", true, false) as Light3D]
+
+
+## Whether the headlights look lit: both beams on, the lenses and the green
+## lamp glowing (true), or all of them dark (false); anything between fails.
+func _assert_lit(quad: Quad, lit: bool, why: String) -> void:
+	for beam in _beams(quad):
+		assert_eq(beam.visible, lit, "%s: %s" % [why, beam.name])
+	for part: String in ["LampL", "LampR", "TailLamps", "PodLamp", "Indicator"]:
+		var glows := (quad.find_child(part, true, false) as GeometryInstance3D).material_override != null
+		assert_eq(glows, lit, "%s: %s" % [why, part])
+
+
+func test_the_switch_turns_the_headlights_on_and_off() -> void:
+	var quad := _quad_at(YARD, 0.0)
+	var lever := quad.find_child("Lever", true, false) as Node3D
+	var flips: Array[bool] = []
+	quad.lights_switched.connect(func(on: bool) -> void: flips.append(on))
+	assert_false(quad.lights_switch, "a new quad's switch is off")
+	assert_almost_eq(lever.rotation.x, PropsQuad.lever_angle(false), 0.001)
+	quad.start_engine()
+	_assert_lit(quad, false, "engine running, switch off")
+	quad.flip_lights_switch()
+	assert_true(quad.lights_switch)
+	assert_true(quad.lights_on())
+	_assert_lit(quad, true, "switched on")
+	assert_almost_eq(lever.rotation.x, PropsQuad.lever_angle(false), 0.001, "the lever flips over, not jumps")
+	await wait_seconds(Quad.SWITCH_SECONDS + 0.05)
+	assert_almost_eq(lever.rotation.x, PropsQuad.lever_angle(true), 0.001, "and over in about a tenth of a second")
+	assert_eq(quad.switch_interactable.current_prompt(), str(texts["lights_off"]))
+	quad.flip_lights_switch()
+	assert_false(quad.lights_on())
+	_assert_lit(quad, false, "switched off")
+	await wait_seconds(Quad.SWITCH_SECONDS + 0.05)
+	assert_almost_eq(lever.rotation.x, PropsQuad.lever_angle(false), 0.001)
+	assert_eq(quad.switch_interactable.current_prompt(), str(texts["lights_on"]))
+	assert_eq(flips, [true, false] as Array[bool])
+	assert_ne(PropsQuad.lever_angle(true), PropsQuad.lever_angle(false), "the lever sits differently on and off")
+
+
+func test_the_headlights_are_dark_with_the_engine_off() -> void:
+	var quad := _quad_at(YARD, 0.0)
+	quad.set_lights_switch(true)
+	assert_false(quad.running)
+	assert_false(quad.lights_on())
+	_assert_lit(quad, false, "switch on, engine off")
+	quad.start_engine()
+	_assert_lit(quad, true, "the engine starts")
+	quad.stop_engine(true)
+	_assert_lit(quad, false, "the engine dies")
+	assert_true(quad.lights_switch, "the switch stays on")
+	# Getting on starts the engine, and the lamps with it; getting off stops both.
+	keeper.get_on()
+	_assert_lit(quad, true, "Cal gets on")
+	keeper.unseat()
+	_assert_lit(quad, false, "Cal gets off")
+	assert_true(quad.lights_switch)
+
+
+func test_the_switch_survives_a_save_and_a_load() -> void:
+	keeper.start_day(3)
+	keeper.quad.set_lights_switch(true)
+	assert_eq(keeper.to_dict().get("lights"), true)
+	SaveSystem.save_game({"day": 3, "quad": keeper.to_dict(), "mid_day": {"quad": keeper.to_dict()}})
+	var saved := SaveSystem.read_save()
+	var extra: Dictionary = saved.get("extra", {})
+	# A fresh game: a new keeper loads it.
+	keeper.start_day(1)
+	await wait_process_frames(2)
+	var other := QuadKeeper.new()
+	world.add_child(other)
+	other.setup(world, player, null, texts)
+	other.start_day(3, (extra.get("mid_day", {}) as Dictionary).get("quad", {}))
+	assert_true(other.quad.lights_switch, "the mid-day save's switch")
+	var lever := other.quad.find_child("Lever", true, false) as Node3D
+	assert_almost_eq(lever.rotation.x, PropsQuad.lever_angle(true), 0.001, "the lever is already over")
+	assert_eq(other.quad.switch_interactable.current_prompt(), str(texts["lights_off"]))
+	_assert_lit(other.quad, false, "parked, so dark")
+	other.start_day(4, extra.get("quad", {}))
+	assert_true(other.quad.lights_switch, "the day-start save's switch")
+	other.get_on()
+	_assert_lit(other.quad, true, "they come on with the engine")
+	other.unseat()
+	# Off is kept too, and a save from before the switch loads it off.
+	other.quad.set_lights_switch(false)
+	assert_eq(other.to_dict().get("lights"), false)
+	other.quad.set_lights_switch(true)
+	var old_save := other.to_dict()
+	old_save.erase("lights")
+	other.start_day(5, old_save)
+	assert_false(other.quad.lights_switch, "no switch in the save: off")
+
+
+func test_l_flips_the_switch_only_while_riding() -> void:
+	assert_true(InputMap.has_action(&"quad_lights"))
+	var keys: Array[Key] = []
+	for event in InputMap.action_get_events(&"quad_lights"):
+		if event is InputEventKey:
+			keys.append((event as InputEventKey).physical_keycode)
+	assert_eq(keys, [KEY_L] as Array[Key], "L")
+	for action in InputMap.get_actions():
+		if action == &"quad_lights" or str(action).begins_with("ui_"):
+			continue
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				assert_ne((event as InputEventKey).physical_keycode, KEY_L, "L is free of %s" % action)
+	var quad := _quad_at(YARD, 0.0)
+	var press := InputEventAction.new()
+	press.action = &"quad_lights"
+	press.pressed = true
+	keeper._unhandled_input(press)
+	assert_false(quad.lights_switch, "not on foot")
+	keeper.get_on()
+	keeper._unhandled_input(press)
+	assert_true(quad.lights_switch, "riding")
+	_assert_lit(quad, true, "L while riding")
+	keeper._unhandled_input(press)
+	assert_false(quad.lights_switch, "and off again")
+
+
+func test_on_foot_e_on_the_switch_flips_it_and_e_on_the_quad_still_gets_on() -> void:
+	var interactor := Interactor.new()
+	interactor.player = player
+	world.add_child(interactor)
+	var cam := Camera3D.new()
+	world.add_child(cam)
+	interactor.camera = cam
+	var quad := _quad_at(YARD, 0.0)
+	var switch_at := quad.switch_interactable.global_position
+	# Standing beside the bars, looking right at the switch.
+	cam.global_position = YARD + Vector3(0.9, 1.62, -0.3)
+	cam.look_at(switch_at)
+	assert_eq(interactor._find(), quad.switch_interactable, "looking at the switch")
+	assert_eq(quad.switch_interactable.current_prompt(), str(texts["lights_on"]))
+	quad.switch_interactable.use()
+	assert_true(quad.lights_switch, "E flipped it")
+	assert_false(keeper.riding, "and Cal stays on foot")
+	# Looking at the seat from the same spot is for getting on.
+	cam.look_at(YARD + Vector3(0.0, 0.85, 0.3))
+	assert_eq(interactor._find(), quad.interactable, "looking at the seat")
+	# Out of reach of the switch, even looking at it, E gets on.
+	cam.global_position = YARD + Vector3(2.4, 1.62, 0.5)
+	cam.look_at(switch_at)
+	assert_eq(interactor._find(), quad.interactable, "the switch is out of reach")
+
+
+func test_riding_in_the_dark_with_the_lights_off_brings_a_hint_once() -> void:
+	var hour := TimeOfDay.hour
+	TimeOfDay.set_hour(1.0)
+	var quad := _quad_at(YARD, 0.0)
+	keeper.get_on()
+	await wait_physics_frames(3)
+	keeper.unseat()
+	keeper.get_on()
+	await wait_physics_frames(3)
+	assert_eq(_toasts.count(str(texts["lights_hint"])), 1, "once")
+	keeper.unseat()
+	TimeOfDay.set_hour(hour)
+	assert_false(quad.lights_switch, "the hint doesn't switch them on")

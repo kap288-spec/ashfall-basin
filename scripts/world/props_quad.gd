@@ -9,7 +9,14 @@ extends RefCounted
 ## The wheels and the handlebars are their own nodes so the Quad can turn and
 ## spin them: "Wheel0" to "Wheel3" (front left, front right, rear left, rear
 ## right) each hold a "Spin" node that rolls about X, and "Bars" turns about Y.
-## "Headlight" is a SpotLight3D, off until the engine runs.
+##
+## The lights (see light_up): two headlights on the nose ("LampL", "LampR",
+## their lenses, and "BeamL", "BeamR", their SpotLight3Ds), a small lamp on
+## the bars' pod ("Bars/PodLamp") and the tail lamps ("TailLamps"). The pod's
+## instrument panel faces the rider: a gauge ("Bars/Dial", backlit while the
+## engine runs, with "Bars/DashLight" on the panel), the headlight switch
+## ("Bars/Switch/Lever", a toggle that flips about its X axis, see
+## lever_angle) and a green lamp beside it ("Bars/Indicator").
 
 const WHEEL_R := 0.31
 const WHEEL_W := 0.24
@@ -19,6 +26,30 @@ const FRONT_AXLE := -0.62
 const REAR_AXLE := 0.62
 ## The handlebars' pivot on the steering column.
 const BARS_PIVOT := Vector3(0.0, 0.97, -0.43)
+## The headlights' lens centers (x to either side) on the nose.
+const LAMP := Vector3(0.21, 0.63, -1.042)
+## The beams: warm halogen white, each aimed this far down and this far out
+## to its own side. A spot's brightness falls off with distance as
+## (1 - (d / range)^4)^2 * d^-attenuation; the painterly shaders light a
+## surface fully where that is over one half, so this range and the low
+## attenuation light trunks fully out to about 45 m along the beam, and the
+## ground fading out by about 60 m.
+const BEAM_COLOR := Color("ffe9c4")
+const BEAM_ENERGY := 3.2
+const BEAM_RANGE := 70.0
+const BEAM_ATTENUATION := 0.08
+const BEAM_ANGLE := 34.0
+const BEAM_PITCH_DEG := -4.0
+const BEAM_TOE_DEG := 7.0
+## The pod's instrument panel, in the bars' space: its center on the pod's
+## back, tilted 45° toward the rider's eyes. In the panel's own space X runs
+## across, +Y faces the rider and -Z runs up the panel, away from them.
+const PANEL := Vector3(0.0, 0.129, 0.025)
+const PANEL_TILT_DEG := 45.0
+## The headlight switch on the panel, and how far its lever leans either way:
+## up the panel (toward "ON") when on, down it when off.
+const SWITCH := Vector3(0.045, 0.006, 0.0)
+const SWITCH_THROW_DEG := 26.0
 
 const PLASTIC := Color("9b3d2b")
 const PLASTIC_DARK := Color("7a3124")
@@ -34,6 +65,55 @@ const MUD := Color("5a4a36")
 const CRATE := Color("5b6444")
 const STRAP := Color("c78e2e")
 const STENCIL := Color("e2dcc8")
+const CHROME := Color("b4b6ae")
+const DIAL := Color("d9d3bf")
+const NEEDLE := Color("c8402c")
+const INDICATOR := Color("2c4a30")
+## Lit lamps: (color, glow). Over 1 they are brighter than white.
+const HEAD_GLOW := [Color("fff3dc"), 6.0]
+const TAIL_GLOW := [Color("ff3020"), 2.6]
+const INDICATOR_GLOW := [Color("54ff6a"), 3.0]
+const DIAL_GLOW := [Color("e8f0d6"), 0.55]
+## The glow round a lit lamp seen from in front of it (see FLARE_SHADER):
+## node, where, size, color, strength. The headlights' and the pod lamp's
+## face ahead, the tail lamps' behind.
+const FLARES := [
+	["FlareL", Vector3(-0.21, 0.63, -1.05), 0.6, Color("fff0d8"), 0.9],
+	["FlareR", Vector3(0.21, 0.63, -1.05), 0.6, Color("fff0d8"), 0.9],
+	["Bars/FlarePod", Vector3(0.0, 0.1, -0.085), 0.45, Color("fff0d8"), 0.6],
+	["FlareTailL", Vector3(-0.25, 0.66, 1.015), 0.3, Color("ff3020"), 0.7],
+	["FlareTailR", Vector3(0.25, 0.66, 1.015), 0.3, Color("ff3020"), 0.7],
+]
+## A soft glow drawn facing the camera and a little toward it (so the lamp's
+## own housing doesn't cut it), added to what is behind; it fades out as the
+## lamp turns away from the camera, so a rider never sees their own.
+const FLARE_SHADER := """
+shader_type spatial;
+render_mode blend_add, unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float strength = 1.0;
+uniform float lift = 0.2;
+varying float facing;
+
+void vertex() {
+	vec3 center = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	vec3 forward = normalize((MODELVIEW_MATRIX * vec4(0.0, 0.0, -1.0, 0.0)).xyz);
+	vec3 to_eye = normalize(-center);
+	facing = dot(forward, to_eye);
+	vec3 corner = center + to_eye * lift + vec3(VERTEX.xy, 0.0);
+	POSITION = PROJECTION_MATRIX * vec4(corner, 1.0);
+}
+
+void fragment() {
+	float d = clamp(1.0 - length(UV - vec2(0.5)) * 2.0, 0.0, 1.0);
+	float glow = d * d * d + d * 0.12;
+	ALBEDO = tint.rgb * glow * strength * smoothstep(0.1, 0.75, facing);
+}
+"""
+
+static var _glows: Dictionary = {}
+static var _flare_shader: Shader
 
 
 ## The whole quad, ready to drop in the world (no collider: the Quad body has
@@ -60,19 +140,122 @@ static func quad() -> Node3D:
 		var mesh := PropKit.add_mesh(spin, tire, "Tire")
 		if (spots[i] as Vector3).x < 0.0:
 			mesh.rotation.y = PI # Rim outward on the left side too.
-	var light := SpotLight3D.new()
-	light.name = "Headlight"
-	light.position = Vector3(0.0, 0.64, -1.02)
-	light.rotation_degrees = Vector3(-7.0, 0.0, 0.0)
-	light.light_color = Color("fff0d2")
-	light.light_energy = 4.0
-	light.spot_range = 42.0
-	light.spot_angle = 34.0
-	light.spot_attenuation = 0.7
-	light.shadow_enabled = true
-	light.visible = false
-	root.add_child(light)
+	_add_lamps(root)
+	_add_dash(bars)
+	light_up(root, false, false)
 	return root
+
+
+## Lights the headlights (`lit`: the lenses, the beams, the tail lamps and
+## the green indicator) and the dashboard (`running`: the gauge's backlight).
+static func light_up(model: Node3D, lit: bool, running: bool) -> void:
+	for beam: String in ["BeamL", "BeamR"]:
+		(model.get_node(beam) as Light3D).visible = lit
+	for lamp: String in ["LampL", "LampR", "Bars/PodLamp"]:
+		_set_glow(model.get_node(lamp), HEAD_GLOW if lit else [])
+	_set_glow(model.get_node("TailLamps"), TAIL_GLOW if lit else [])
+	for flare: Array in FLARES:
+		(model.get_node(str(flare[0])) as Node3D).visible = lit
+	_set_glow(model.get_node("Bars/Indicator"), INDICATOR_GLOW if lit else [])
+	_set_glow(model.get_node("Bars/Dial"), DIAL_GLOW if running else [])
+	(model.get_node("Bars/DashLight") as Light3D).visible = running
+
+
+## Whether the beams cast shadows (trunks in front shade what's behind them).
+static func shadow_beams(model: Node3D, on: bool) -> void:
+	for beam: String in ["BeamL", "BeamR"]:
+		(model.get_node(beam) as Light3D).shadow_enabled = on
+
+
+## The switch lever's tilt about its X axis, in radians, for the switch `on`.
+static func lever_angle(on: bool) -> float:
+	return deg_to_rad(-SWITCH_THROW_DEG if on else SWITCH_THROW_DEG)
+
+
+## The glowing look of a lit lamp: `glow` is [color, strength] (see
+## HEAD_GLOW), or empty for the lamp's own unlit colors.
+static func _set_glow(node: Node, glow: Array) -> void:
+	(node as GeometryInstance3D).material_override = null if glow.is_empty() else glow_material(glow[0], glow[1])
+
+
+## An emissive material glowing `color` `strength` times over (cached).
+static func glow_material(color: Color, strength: float) -> StandardMaterial3D:
+	var key := "%s %s" % [color.to_html(), strength]
+	if not _glows.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = strength
+		mat.roughness = 0.35
+		mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		_glows[key] = mat
+	return _glows[key]
+
+
+# --- lamps -----------------------------------------------------------------------
+
+## The headlight lenses and their beams, the tail lamps, and the pod's lamp.
+static func _add_lamps(root: Node3D) -> void:
+	var lens := PropKit.mesh("quad_lens", func() -> ArrayMesh: return _lens_mesh(0.047))
+	for side: int in [-1, 1]:
+		var at := Vector3(LAMP.x * side, LAMP.y, LAMP.z)
+		var suffix := "L" if side < 0 else "R"
+		PropKit.add_mesh(root, lens, "Lamp" + suffix, MeshKit.xf(at), false)
+		var beam := SpotLight3D.new()
+		beam.name = "Beam" + suffix
+		beam.position = at + Vector3(0.0, 0.0, -0.02)
+		beam.rotation_degrees = Vector3(BEAM_PITCH_DEG, -BEAM_TOE_DEG * side, 0.0)
+		beam.light_color = BEAM_COLOR
+		beam.light_energy = BEAM_ENERGY
+		beam.spot_range = BEAM_RANGE
+		beam.spot_attenuation = BEAM_ATTENUATION
+		beam.spot_angle = BEAM_ANGLE
+		beam.spot_angle_attenuation = 1.8
+		beam.shadow_enabled = true
+		beam.shadow_bias = 0.04
+		beam.light_specular = 0.2
+		root.add_child(beam)
+	PropKit.add_mesh(root, PropKit.mesh("quad_tail_lamps", _tail_lamps_mesh), "TailLamps", Transform3D.IDENTITY, false)
+	for flare: Array in FLARES:
+		var path := str(flare[0])
+		var parent: Node3D = (root.get_node(path.get_base_dir()) as Node3D) if path.contains("/") else root
+		var at: Vector3 = flare[1]
+		var quad_mesh := QuadMesh.new()
+		quad_mesh.size = Vector2.ONE * float(flare[2])
+		var mi := PropKit.add_mesh(parent, quad_mesh, path.get_file(), MeshKit.xf(at, Vector3(0, 180 if at.z > 0.5 else 0, 0)), false)
+		mi.material_override = _flare_material(flare[3], flare[4])
+		mi.extra_cull_margin = 0.5
+		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+
+
+static func _flare_material(tint: Color, strength: float) -> ShaderMaterial:
+	if _flare_shader == null:
+		_flare_shader = Shader.new()
+		_flare_shader.code = FLARE_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = _flare_shader
+	mat.set_shader_parameter(&"tint", tint)
+	mat.set_shader_parameter(&"strength", strength)
+	return mat
+
+
+## A headlight lens of radius `r`: a shallow domed disc facing -Z, its back
+## on the origin.
+static func _lens_mesh(r: float) -> ArrayMesh:
+	var k := MeshKit.new(74)
+	k.color_jitter = 0.0
+	k.cyl_between(Vector3(0, 0, 0.004), Vector3(0, 0, -0.004), r, r, 16, LENS)
+	k.blob(MeshKit.xf(Vector3(0, 0, -0.004), Vector3(-90, 0, 0)), Vector3(r * 0.92, 0.006, r * 0.92), LENS, 2, 0.0, false, 0.0)
+	return k.commit()
+
+
+static func _tail_lamps_mesh() -> ArrayMesh:
+	var k := MeshKit.new(75)
+	k.color_jitter = 0.0
+	for x: float in [-0.25, 0.25]:
+		k.box_span(MeshKit.xf(Vector3.ZERO), Vector3(x - 0.05, 0.64, 1.0), Vector3(x + 0.05, 0.68, 1.013), TAIL)
+	return k.commit()
 
 
 # --- body ----------------------------------------------------------------------
@@ -175,9 +358,11 @@ static func _hood_and_seat(k: MeshKit) -> void:
 	for i in 3:
 		var y := 0.495 + i * 0.022
 		k.box_span(MeshKit.xf(Vector3.ZERO), Vector3(-0.18, y, -1.03), Vector3(0.18, y + 0.008, -1.024), STEEL)
-	for x: float in [-0.21, 0.21]:
-		k.cyl_between(Vector3(x, 0.63, -1.0), Vector3(x, 0.63, -1.04), 0.06, 0.06, 12, BLACK)
-		k.cyl_between(Vector3(x, 0.63, -1.04), Vector3(x, 0.63, -1.046), 0.047, 0.047, 12, LENS)
+	# Headlight housings with a steel bezel round each lens (the lenses are
+	# their own nodes, to light up).
+	for x: float in [-LAMP.x, LAMP.x]:
+		k.cyl_between(Vector3(x, LAMP.y, -1.0), Vector3(x, LAMP.y, -1.038), 0.06, 0.06, 14, BLACK)
+		k.cyl_between(Vector3(x, LAMP.y, -1.036), Vector3(x, LAMP.y, -1.044), 0.057, 0.055, 14, STEEL.lightened(0.25), false)
 	# Tank and console ahead of the seat, with the fuel cap.
 	var tank := PackedVector2Array([Vector2(-0.38, 0.7), Vector2(-0.3, 0.84), Vector2(-0.1, 0.88),
 		Vector2(0.0, 0.86), Vector2(0.02, 0.7)])
@@ -194,9 +379,10 @@ static func _hood_and_seat(k: MeshKit) -> void:
 	k.box_span(MeshKit.xf(Vector3.ZERO), Vector3(-0.16, 0.888, 0.05), Vector3(0.16, 0.893, 0.5), SEAT.lightened(0.06))
 	# Steering column up to the bars.
 	k.cyl_between(Vector3(0, 0.72, -0.36), BARS_PIVOT + Vector3(0, -0.02, 0.01), 0.028, 0.028, 8, STEEL)
-	# Tail lights under the back rack.
+	# Black surrounds for the tail lamps under the back rack (the lamps are
+	# their own node, to light up).
 	for x: float in [-0.25, 0.25]:
-		k.box_span(MeshKit.xf(Vector3.ZERO), Vector3(x - 0.05, 0.64, 1.0), Vector3(x + 0.05, 0.68, 1.012), TAIL)
+		k.box_span(MeshKit.xf(Vector3.ZERO), Vector3(x - 0.06, 0.63, 0.99), Vector3(x + 0.06, 0.69, 1.006), BLACK)
 
 
 ## A rack: a steel rim tube round a rectangle at height y, cross bars, and
@@ -268,7 +454,67 @@ static func _mud(k: MeshKit) -> void:
 
 # --- handlebars ------------------------------------------------------------------
 
-## Bars, grips, levers and the little headlight pod, around BARS_PIVOT.
+## The instrument panel's transform in the bars' space (see PANEL).
+static func panel_xf() -> Transform3D:
+	return MeshKit.xf(PANEL, Vector3(PANEL_TILT_DEG, 0.0, 0.0))
+
+
+## Shapes on the panel's face: `at` in the panel's space, standing on its
+## face (y = 0).
+static func _on_panel(at: Vector3, rot_deg: Vector3 = Vector3.ZERO) -> Transform3D:
+	return panel_xf() * MeshKit.xf(at, rot_deg)
+
+
+## The pod's parts that move or light up, under the bars: the gauge's face,
+## the switch's lever on its pivot, the green lamp, the pod's own lamp and the
+## light over the panel.
+static func _add_dash(bars: Node3D) -> void:
+	PropKit.add_mesh(bars, PropKit.mesh("quad_dial", _dial_mesh), "Dial", _on_panel(Vector3(-0.068, 0.004, 0.0)), false)
+	var pivot := Node3D.new()
+	pivot.name = "Switch"
+	pivot.transform = _on_panel(SWITCH)
+	bars.add_child(pivot)
+	var lever := PropKit.add_mesh(pivot, PropKit.mesh("quad_lever", _lever_mesh), "Lever", Transform3D.IDENTITY, false)
+	lever.rotation.x = lever_angle(false)
+	PropKit.add_mesh(bars, PropKit.mesh("quad_indicator", func() -> ArrayMesh:
+		var k := MeshKit.new(76)
+		k.color_jitter = 0.0
+		k.blob(MeshKit.xf(Vector3.ZERO), Vector3(0.0075, 0.005, 0.0075), INDICATOR, 2, 0.0, false, 0.0)
+		return k.commit()), "Indicator", _on_panel(Vector3(0.104, 0.003, -0.004)), false)
+	var pod_lens := PropKit.mesh("quad_pod_lens", func() -> ArrayMesh: return _lens_mesh(0.032))
+	PropKit.add_mesh(bars, pod_lens, "PodLamp", MeshKit.xf(Vector3(0.0, 0.1, -0.078)), false)
+	# A faint light over the panel while the engine runs, so the switch reads
+	# at night. Short, so it lights the panel and nothing past the pod.
+	var dash := OmniLight3D.new()
+	dash.name = "DashLight"
+	dash.transform = _on_panel(Vector3(0.0, 0.05, -0.05))
+	dash.light_color = Color("d8f0d0")
+	dash.light_energy = 0.35
+	dash.omni_range = 0.24
+	dash.omni_attenuation = 0.0
+	dash.light_specular = 0.0
+	dash.shadow_enabled = false
+	bars.add_child(dash)
+
+
+## The gauge's face: a pale disc, on the panel's face (its +Y faces out).
+static func _dial_mesh() -> ArrayMesh:
+	var k := MeshKit.new(77)
+	k.color_jitter = 0.0
+	k.cyl(MeshKit.xf(Vector3.ZERO), 0.031, 0.031, 0.002, 20, DIAL)
+	return k.commit()
+
+
+## The toggle's bat lever, standing up +Y from its pivot, with a pale tip.
+static func _lever_mesh() -> ArrayMesh:
+	var k := MeshKit.new(78)
+	k.color_jitter = 0.0
+	k.cyl(MeshKit.xf(Vector3.ZERO), 0.0042, 0.0034, 0.03, 8, CHROME)
+	k.blob(MeshKit.xf(Vector3(0, 0.031, 0)), Vector3(0.0058, 0.0062, 0.0058), STENCIL, 1)
+	return k.commit()
+
+
+## Bars, grips, levers and the instrument pod, around BARS_PIVOT.
 static func _bars_mesh() -> ArrayMesh:
 	var k := MeshKit.new(72)
 	k.tube(PackedVector3Array([Vector3(-0.44, 0.06, 0.06), Vector3(-0.3, 0.05, 0.03), Vector3(-0.12, 0.02, 0.0),
@@ -283,12 +529,49 @@ static func _bars_mesh() -> ArrayMesh:
 		k.box(MeshKit.xf(Vector3(sx * 0.29, 0.06, 0.035)), Vector3(0.05, 0.04, 0.05), BLACK)
 	# Thumb throttle on the right grip.
 	k.box(MeshKit.xf(Vector3(0.31, 0.05, 0.075), Vector3(0, 0, -20)), Vector3(0.03, 0.012, 0.035), BLACK.lightened(0.08))
-	# Pod with a small headlight and the instrument face.
-	k.box(MeshKit.xf(Vector3(0, 0.1, -0.01)), Vector3(0.2, 0.09, 0.1), PLASTIC)
-	k.cyl_between(Vector3(0, 0.1, -0.06), Vector3(0, 0.1, -0.075), 0.032, 0.032, 10, LENS)
-	k.box(MeshKit.xf(Vector3(0, 0.147, 0.02), Vector3(-30, 0, 0)), Vector3(0.12, 0.004, 0.05), Color("1d2422"))
-	k.box(MeshKit.xf(Vector3(-0.03, 0.149, 0.018), Vector3(-30, 0, 0)), Vector3(0.03, 0.002, 0.022), Color("a9b8a2"))
+	_pod(k)
 	return k.commit()
+
+
+## The instrument pod on the bars: a plastic housing with a visor, a small
+## lamp in front, and behind, the panel facing the rider: a gauge on the
+## left, the headlight switch ("ON" above it, "LIGHTS" below) and its green
+## lamp on the right. The dial's face, the lever, both lamps' lenses and
+## the light over the panel are their own nodes (_add_dash).
+static func _pod(k: MeshKit) -> void:
+	# Side outline (z, y): the front, the visor over the panel, the sloping
+	# panel face, the back.
+	var outline := PackedVector2Array([Vector2(-0.06, 0.035), Vector2(-0.068, 0.155), Vector2(-0.042, 0.182),
+		Vector2(-0.012, 0.176), Vector2(-0.01, 0.164), Vector2(0.06, 0.094), Vector2(0.06, 0.035)])
+	k.prism(MeshKit.xf(Vector3.ZERO, Vector3(0, -90, 0)), outline, 0.28, PLASTIC, PLASTIC_DARK)
+	# The pod lamp's housing on the front.
+	k.cyl_between(Vector3(0, 0.1, -0.058), Vector3(0, 0.1, -0.076), 0.042, 0.04, 12, BLACK)
+	k.cyl_between(Vector3(0, 0.1, -0.074), Vector3(0, 0.1, -0.08), 0.04, 0.039, 12, STEEL.lightened(0.25), false)
+	# The panel: a black bezel over the face.
+	k.box(_on_panel(Vector3(0, 0.0015, 0)), Vector3(0.262, 0.003, 0.094), Color("1a1c1b"))
+	# The fuel gauge: a chrome rim, ticks from E round to F, and the needle at
+	# three quarters full (the face itself is the "Dial" node).
+	var dial := Vector3(-0.068, 0.003, 0.0)
+	k.cyl(_on_panel(dial), 0.036, 0.034, 0.008, 20, CHROME, false)
+	for i in 5:
+		var a := deg_to_rad(-120.0 + i * 60.0)
+		var tick := dial + Vector3(sin(a), 0.0, -cos(a)) * 0.024 + Vector3(0, 0.0035, 0)
+		k.box(_on_panel(tick, Vector3(0, -rad_to_deg(a), 0)), Vector3(0.0026, 0.001, 0.009 if i % 2 == 0 else 0.006), BLACK)
+	for mark: Array in [["E", -120.0], ["F", 120.0]]:
+		var a := deg_to_rad(mark[1])
+		var at := dial + Vector3(sin(a), 0.0, -cos(a)) * 0.012 + Vector3(0, 0.0035, 0.004)
+		k.text(_on_panel(at, Vector3(-90, 0, 0)), mark[0], 0.0024, BLACK)
+	var needle := deg_to_rad(60.0)
+	var dir := Vector3(sin(needle), 0.0, -cos(needle))
+	k.box(_on_panel(dial + dir * 0.011 + Vector3(0, 0.0045, 0), Vector3(0, -rad_to_deg(needle), 0)), Vector3(0.0024, 0.0012, 0.027), NEEDLE)
+	k.cyl(_on_panel(dial + Vector3(0, 0.0035, 0)), 0.0045, 0.0045, 0.0025, 8, BLACK)
+	# The switch: a square base with a chrome nut, legends above and below.
+	k.box(_on_panel(Vector3(SWITCH.x, 0.003, SWITCH.z)), Vector3(0.026, 0.004, 0.03), BLACK.lightened(0.05))
+	k.cyl(_on_panel(Vector3(SWITCH.x, 0.004, SWITCH.z)), 0.0085, 0.0085, 0.004, 6, CHROME, true, false)
+	k.text(_on_panel(Vector3(SWITCH.x, 0.0035, -0.035), Vector3(-90, 0, 0)), "ON", 0.0036, STENCIL)
+	k.text(_on_panel(Vector3(SWITCH.x, 0.0035, 0.033), Vector3(-90, 0, 0)), "LIGHTS", 0.0024, STENCIL)
+	# The green lamp's chrome bezel.
+	k.cyl(_on_panel(Vector3(0.104, 0.002, -0.004)), 0.0105, 0.0095, 0.004, 12, CHROME, false)
 
 
 # --- wheel ---------------------------------------------------------------------

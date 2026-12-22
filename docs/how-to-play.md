@@ -59,7 +59,16 @@ to get on. It stays where you leave it, and the map shows where it is parked.
 | A / D | Steer |
 | Mouse | Look around (to either side, not behind you) |
 | E | Get off (it brakes to a stop first) |
+| L | Headlights on / off |
 | F / G | Headlamp / shout; other items stay put away while you ride |
+
+The headlights have a toggle switch on the instrument pod between the
+handlebars; look down to see it, with a green lamp beside it that's lit
+while the headlights are on. L flips it while you ride. On foot, look at the
+switch from beside the handlebars and press E (look at the quad anywhere
+else and E still gets on). The lights only shine while the engine runs: if
+you leave the switch on, they come on the next time you ride. The switch
+stays where you left it, in saves too.
 
 It does about 60 km/h on a trail, slower uphill and off the trail. It won't
 climb slopes steeper than about 32°, it stops against trees, rocks, logs and

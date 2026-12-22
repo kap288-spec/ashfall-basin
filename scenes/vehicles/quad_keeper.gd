@@ -1,9 +1,10 @@
 class_name QuadKeeper
 extends Node
 ## Cal's quad from day 3 on, when the morning's resupply flight brings it in:
-## whether it exists, where it is parked (to_dict, kept in the day's saves),
-## getting on and off (E), and driving it (W/S gas and brake or reverse, A/D
-## steer).
+## whether it exists, where it is parked and whether its headlight switch is
+## on (to_dict, kept in the day's saves), getting on and off (E), driving it
+## (W/S gas and brake or reverse, A/D steer) and its headlights (L while
+## riding, or E on the switch on its bars).
 ##
 ## Animals: Cal never rides into an encounter. While an animal is stressed or
 ## charging (ThreatDirector level THREAT_LEVEL or more), or the animal of a
@@ -34,6 +35,9 @@ const STEP_OFF: Array[Vector3] = [Vector3(-1.15, 0.0, 0.15), Vector3(1.15, 0.0, 
 const STOPPED := 0.35
 ## Farthest a saved spot may be from the middle of the map.
 const MAP_HALF := 1024.0
+## Riding with the headlights off once the sun is this far down brings a
+## hint about them (once a game).
+const DARK_SUN_DEG := -4.0
 
 var player: Player
 var world: Node3D
@@ -46,6 +50,7 @@ var encounter_range: float = 110.0
 var quad: Quad
 var riding: bool = false
 var _leaving: bool = false
+var _lights_hint_given: bool = false
 
 
 func _ready() -> void:
@@ -68,7 +73,7 @@ func text(key: String) -> String:
 
 ## Starts day `day`: no quad before FIRST_DAY; after, parked at `saved`
 ## (to_dict's form, from a save) if that is usable, else where Cal left it,
-## else at its delivery spot.
+## else at its delivery spot (headlight switch off).
 func start_day(day: int, saved: Dictionary = {}) -> void:
 	unseat()
 	if day < FIRST_DAY:
@@ -83,19 +88,22 @@ func start_day(day: int, saved: Dictionary = {}) -> void:
 	quad.keep_out = _keep_outs()
 	quad.lanes = _lanes()
 	quad.place(Vector3(float(where["x"]), float(where["y"]), float(where["z"])), float(where["yaw"]))
+	# Saves from before the switch have no "lights": off, like a new quad.
+	quad.set_lights_switch(where.get("lights", false) == true)
 
 
 func has_quad() -> bool:
 	return quad != null and is_instance_valid(quad)
 
 
-## Where it is parked: {x, y, z, yaw}, or {} when there is none.
+## Where it is parked and its headlight switch: {x, y, z, yaw, lights}, or
+## {} when there is none.
 func to_dict() -> Dictionary:
 	if not has_quad():
 		return {}
 	var at := quad.global_position
 	return {"x": snappedf(at.x, 0.001), "y": snappedf(at.y, 0.001), "z": snappedf(at.z, 0.001),
-		"yaw": snappedf(quad.yaw, 0.0001)}
+		"yaw": snappedf(quad.yaw, 0.0001), "lights": quad.lights_switch}
 
 
 ## Its delivery spot, by the cabin, nose toward the helipad.
@@ -131,6 +139,8 @@ func _ensure_quad() -> void:
 	quad.interactable.prompt = text("ride")
 	quad.water = QuadWater.from_world(get_tree(), river)
 	quad.interactable.used.connect(_on_used)
+	quad.lights_switched.connect(_show_switch_prompt)
+	_show_switch_prompt(quad.lights_switch)
 	quad.bumped.connect(_on_bumped)
 	quad.jarred.connect(func(strength: float) -> void:
 		if riding:
@@ -164,6 +174,25 @@ func _keep_outs() -> Array[Vector3]:
 		var at := Places.position(MINE_PLACE)
 		circles.append(Vector3(at.x, at.z, MINE_KEEP_OUT))
 	return circles
+
+
+# --- Headlights ------------------------------------------------------------------
+
+## L flips the headlight switch while Cal rides (on foot, E on the switch
+## does: Quad.switch_interactable).
+func _unhandled_input(event: InputEvent) -> void:
+	if not riding or not has_quad() or not event.is_action_pressed(&"quad_lights"):
+		return
+	# Not under a card, a menu or the pause screen, nor while Cal's hands are
+	# busy.
+	if get_tree().paused or not player.can_process() or player.busy:
+		return
+	get_viewport().set_input_as_handled()
+	quad.flip_lights_switch()
+
+
+func _show_switch_prompt(on: bool) -> void:
+	quad.switch_interactable.prompt = text("lights_off" if on else "lights_on")
 
 
 # --- Getting on and off --------------------------------------------------------------
@@ -281,6 +310,10 @@ func _physics_process(_delta: float) -> void:
 		quad.set_controls(0.0, 0.0)
 		return
 	quad.set_controls(Input.get_axis(&"move_back", &"move_forward"), Input.get_axis(&"move_left", &"move_right"))
+	if not _lights_hint_given and quad.running and not quad.lights_switch \
+			and TimeOfDay.sun_elevation_deg() < DARK_SUN_DEG:
+		_lights_hint_given = true
+		toast_requested.emit(text("lights_hint"))
 
 
 ## Why Cal won't ride right now ("" if nothing): "threat" while an animal is

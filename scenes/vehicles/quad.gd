@@ -12,6 +12,10 @@ extends CharacterBody3D
 ##
 ## Who rides it and when is QuadKeeper's job. The quad only takes controls
 ## (set_controls), so tests can drive it without input.
+##
+## Headlights: a toggle switch on the bars' instrument pod (lights_switch,
+## flipped with a click by flip_lights_switch) turns them on and off, but
+## they only shine while the engine runs (lights_on).
 
 ## It hit something (strength: the speed it lost, m/s), or landed hard.
 signal bumped(strength: float)
@@ -22,6 +26,8 @@ signal jarred(strength: float)
 signal refused(reason: StringName)
 ## The engine running, for animals to hear (see Hands.make_noise).
 signal noise_made(origin: Vector3, loudness: float, sound: StringName, radius: float)
+## The headlight switch was put on or off.
+signal lights_switched(on: bool)
 
 ## The hull's box and how high its bottom rides above the ground. It is wider
 ## than any door (1.2 m) and fits between a footbridge's rails (1.5 m).
@@ -63,6 +69,12 @@ const LANE_WIDTH := 1.5
 const LANE_ANGLE_DEG := 35.0
 const LANE_TURN := 1.5
 const LANE_SHIFT := 1.6
+## How long the headlight switch's lever takes to flip over, its click, and
+## how close Cal's eyes must be to reach over and flip it on foot.
+const SWITCH_SECONDS := 0.1
+const SWITCH_CLICK := "sfx/metal_clink_01"
+const SWITCH_CLICK_DB := -16.0
+const SWITCH_REACH := 1.6
 
 var drive := QuadDrive.new()
 ## Heading in radians (Godot's sense: 0 faces -Z, positive turns left).
@@ -84,6 +96,11 @@ var lanes: Array[Array] = []
 var map_label: String = "Quad"
 var seat: Marker3D
 var interactable: Interactable
+## The headlight switch, for E on foot (QuadKeeper gives it its prompts).
+var switch_interactable: Interactable
+## Where the headlight switch is: on or off. The lights shine only while it
+## is on and the engine runs (lights_on).
+var lights_switch: bool = false
 var engine: QuadEngineSound
 ## The slope along the heading in degrees (nose up positive), the ground's
 ## share of top speed, and the ground's normal under the wheels.
@@ -106,7 +123,9 @@ var _settling: int = 0
 var _wheels: Array[Node3D] = []
 var _spins: Array[Node3D] = []
 var _bars: Node3D
-var _headlight: SpotLight3D
+var _model: Node3D
+var _lever: Node3D
+var _lever_tween: Tween
 
 
 func _ready() -> void:
@@ -128,7 +147,8 @@ func _ready() -> void:
 		_wheels.append(wheel)
 		_spins.append(wheel.get_node("Spin") as Node3D)
 	_bars = model.get_node("Bars") as Node3D
-	_headlight = model.get_node("Headlight") as SpotLight3D
+	_model = model
+	_lever = model.get_node("Bars/Switch/Lever") as Node3D
 	seat = Marker3D.new()
 	seat.name = "Seat"
 	seat.position = SEAT
@@ -142,6 +162,18 @@ func _ready() -> void:
 	interactable.aim_radius = 1.2
 	interactable.position = Vector3(0.0, 0.85, 0.1)
 	add_child(interactable)
+	# On the switch itself, turning with the bars. Only looking right at it
+	# picks it over getting on (the ride prompt has a much wider aim).
+	switch_interactable = Interactable.new()
+	switch_interactable.name = "LightSwitch"
+	switch_interactable.trigger_type = "interact"
+	switch_interactable.target_id = "quad_lights"
+	switch_interactable.reach = SWITCH_REACH
+	switch_interactable.aim_radius = 0.05
+	model.get_node("Bars/Switch").add_child(switch_interactable)
+	switch_interactable.used.connect(flip_lights_switch)
+	_shadow_beams()
+	Settings.changed.connect(_on_setting_changed)
 	engine = QuadEngineSound.new()
 	engine.name = "Engine"
 	engine.position = Vector3(0.0, 0.42, -0.1)
@@ -195,6 +227,7 @@ func start_engine() -> void:
 	running = true
 	engine.start_engine()
 	_noise_in = 0.0
+	_show_lights()
 	wake()
 
 
@@ -202,6 +235,57 @@ func start_engine() -> void:
 func stop_engine(sputter: bool = false) -> void:
 	running = false
 	engine.stop_engine(sputter)
+	_show_lights()
+
+
+# --- Headlights ------------------------------------------------------------------
+
+## Whether the headlights shine: the switch is on and the engine runs.
+func lights_on() -> bool:
+	return lights_switch and running
+
+
+## Flips the headlight switch over, with a click (L while riding, or E on
+## the switch).
+func flip_lights_switch() -> void:
+	set_lights_switch(not lights_switch, true)
+	AudioDirector.play_sfx_at(SWITCH_CLICK, _lever.global_position, SWITCH_CLICK_DB, 2.0)
+
+
+## Puts the headlight switch on or off: `animate` flips the lever over in
+## SWITCH_SECONDS, else it is just there (a load).
+func set_lights_switch(on: bool, animate: bool = false) -> void:
+	var changed := on != lights_switch
+	lights_switch = on
+	if _lever_tween:
+		_lever_tween.kill()
+		_lever_tween = null
+	var angle := PropsQuad.lever_angle(on)
+	if animate and is_inside_tree():
+		# A toggle goes over center with a snap: slow, then fast.
+		_lever_tween = create_tween()
+		_lever_tween.tween_property(_lever, ^"rotation:x", angle, SWITCH_SECONDS) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else:
+		_lever.rotation.x = angle
+	_show_lights()
+	if changed:
+		lights_switched.emit(on)
+
+
+func _show_lights() -> void:
+	PropsQuad.light_up(_model, lights_on(), running)
+
+
+## The beams cast shadows (about half a millisecond a frame in the woods)
+## unless effects quality is Low.
+func _shadow_beams() -> void:
+	PropsQuad.shadow_beams(_model, int(Settings.get_value(&"effects_quality")) >= Settings.Quality.HIGH)
+
+
+func _on_setting_changed(key: StringName, _value: Variant) -> void:
+	if key == &"effects_quality":
+		_shadow_beams()
 
 
 func wake() -> void:
@@ -470,7 +554,6 @@ func _animate(delta: float) -> void:
 		if i < 2:
 			_wheels[i].rotation.y = lock
 	_bars.rotation.y = lock * 0.8
-	_headlight.visible = running and TimeOfDay.sun_elevation_deg() < 4.0
 	engine.revs = drive.revs
 	engine.throttle = absf(_throttle) if running else 0.0
 

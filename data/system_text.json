@@ -78,6 +78,9 @@
     "keep_out": "The quad won't go in there.",
     "stop_threat": "You kill the engine and get off. Not with an animal this close.",
     "refuse_threat": "Not now. Something's close. Go on foot.",
-    "map_label": "Quad"
+    "map_label": "Quad",
+    "lights_on": "Switch the headlights on",
+    "lights_off": "Switch the headlights off",
+    "lights_hint": "It's dark. Press L for the quad's headlights."
   }
 }
