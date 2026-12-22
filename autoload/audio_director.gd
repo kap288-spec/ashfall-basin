@@ -25,15 +25,21 @@ const OWL_HOOTS: Array[AudioStream] = [
 
 const MUSIC_DIR := "res://audio/music/"
 ## Music mood names, each a list of file name prefixes in audio/music/.
+## Left out, because each throbs like a vibration (measured: a strong
+## 7 to 33 Hz pulse in the envelope and heavy low end):
+## - tense_loop (low strings, 33 Hz tremolo);
+## - threat_loop (74% low rumble, 7 to 9 Hz throb, still there high-passed);
+## - calm_02 (a 9 to 11 Hz and 29 Hz throb in a heavy low register).
+## Moods that push past "uneasy" keep its clean drone going instead.
 const MOOD_FILES: Dictionary[String, Array] = {
-	"calm": ["calm_01", "calm_02", "calm_03"],
+	"calm": ["calm_01", "calm_03"],
 	"uneasy": ["uneasy_loop"],
-	# tense_loop (low strings) is left out: its 33 Hz tremolo came in like a
-	# vibration whenever an unseen animal got stressed.
 	"tense": ["uneasy_loop"],
-	"threat": ["threat_loop"],
+	"threat": ["uneasy_loop"],
 	"ending": ["ending_01"],
 }
+## Tracks that must never play (see MOOD_FILES).
+const THROBBING_TRACKS: Array[String] = ["tense_loop", "threat_loop", "calm_02"]
 const MUSIC_DB := -12.0
 const WEATHER_DB := -6.0
 ## How far the day's mood is pushed by the threat level (0 to 3).
