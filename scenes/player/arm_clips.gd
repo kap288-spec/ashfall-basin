@@ -103,6 +103,54 @@ const TOSS_WOOD := {
 }
 
 
+## At a flagged stake (FlaggedPost): lean in, hold the trail camera up
+## against the stake at chest height, run the strap round behind the stake,
+## cinch it from the front and press the camera on, then step back.
+## Targets: "stand" (the post's Stand, facing the stake) and "mount" (its
+## Mount: the stake's axis at the camera's height, -Z into the stake, +X
+## Cal's right; the camera is at +Z 0.08). The camera goes up at "strap".
+const STRAP_CAMERA := {
+	"length": 2.7,
+	"keys": [
+		{"t": 0.0, "blend": 0.0, "cam": [Vector3(0, 1.62, 0), Vector3(-22, 0, 0)],
+			"both": {"at": DOWN, "aim": [Vector3(0, 0.3, -1), PALM_DOWN], "grip": Vector3(0.25, 0, 0.3)}},
+		{"t": 0.25, "both": {"at": Vector3(0.14, -0.32, -0.3), "aim": [Vector3(-0.3, 0.3, -1), Vector3(-1, 0, 0)],
+			"grip": Vector3(0.35, -0.2, 0.3)}},
+		{"t": 0.45, "blend": 1.0, "cam": [Vector3(0, 1.55, -0.14), Vector3(-36, 0, 0)]},
+		{"t": 0.5, "hold": true, "both": {"in": "mount", "at": Vector3(0.085, -0.01, 0.12),
+			"aim": [Vector3(-0.35, 0, -1), Vector3(-1, 0, 0)], "grip": Vector3(0.3, -0.4, 0.25)}},
+		{"t": 0.75, "l": {"in": "mount", "at": Vector3(-0.085, -0.01, 0.12), "aim": [Vector3(0.35, 0, -1), Vector3(1, 0, 0)],
+			"grip": Vector3(0.3, -0.4, 0.25)}},
+		{"t": 0.85, "r": {"in": "mount", "at": Vector3(0.075, 0.0, -0.02), "aim": [Vector3(-0.6, 0, -1), Vector3(-1, 0, 0.3)],
+			"grip": Vector3(0.45, -0.3, 0.4)}},
+		{"t": 1.1, "hold": true, "r": {"in": "mount", "at": Vector3(0.02, 0.0, -0.06), "aim": [Vector3(-1, 0, -0.1), Vector3(0, 0, 1)],
+			"grip": Vector3(0.55, -0.3, 0.5)}},
+		{"t": 1.15, "l": {"in": "mount", "at": Vector3(-0.07, 0.0, -0.02), "aim": [Vector3(0.6, 0, -1), Vector3(1, 0, 0.3)],
+			"grip": Vector3(0.45, -0.3, 0.4)}},
+		{"t": 1.3, "hold": true, "l": {"in": "mount", "at": Vector3(-0.045, 0.0, -0.055), "aim": [Vector3(1, 0, -0.1), Vector3(0, 0, 1)],
+			"grip": Vector3(0.65, -0.3, 0.5)}},
+		{"t": 1.35, "r": {"in": "mount", "at": Vector3(0.08, -0.01, 0.06), "aim": [Vector3(-0.5, 0, -1), Vector3(-1, 0, 0.2)],
+			"grip": Vector3(0.6, -0.3, 0.5)}},
+		{"t": 1.6, "hold": true, "both": {"in": "mount", "at": Vector3(0.085, -0.02, 0.09), "aim": [Vector3(-0.6, 0, -1), Vector3(-1, 0, 0.2)],
+			"grip": Vector3(0.75, -0.3, 0.6)}},
+		{"t": 1.85, "r": {"in": "mount", "at": Vector3(0.035, 0.03, 0.2), "aim": [Vector3(-0.15, -0.1, -1), Vector3(0, -1, 0)],
+			"grip": Vector3(0.55, -0.2, 0.8)}},
+		{"t": 1.95, "l": {"at": DOWN, "aim": [Vector3(0, -0.5, -1), Vector3(-1, 0, 0)], "grip": Vector3(0.25, 0.1, 0.3)}},
+		{"t": 2.0, "hold": true, "r": {"in": "mount", "at": Vector3(0.03, 0.03, 0.175), "aim": [Vector3(-0.15, -0.1, -1), Vector3(0, -1, 0)],
+			"grip": Vector3(0.55, -0.2, 0.8)}},
+		{"t": 2.1, "blend": 1.0, "cam": [Vector3(0, 1.6, -0.02), Vector3(-24, 0, 0)]},
+		{"t": 2.3, "r": {"at": DOWN, "aim": [Vector3(0, -0.5, -1), Vector3(-1, 0, 0)], "grip": Vector3(0.25, 0.1, 0.3)}},
+		{"t": 2.7, "blend": 0.0, "cam": [Vector3(0, 1.62, 0), Vector3(-12, 0, 0)]},
+	],
+	"cues": [
+		[0.5, "strap", "sfx/metal_clink_01", -16.0, 1.6],
+		[0.95, "wrap", "sfx/cloth_rustle_01", -18.0, 1.2],
+		[1.6, "cinch", "sfx/zipper_01", -9.0, 1.4],
+		[1.98, "on", "sfx/metal_clink_01", -20.0, 2.2],
+	],
+}
+
+
 ## Cal's howl (Hands, H): the sound, how loud and at what pitch it plays.
 const HOWL_SOUND := "animals/wolf_howl_02"
 const HOWL_VOLUME := -10.0
@@ -185,6 +233,8 @@ static func get_clip(clip_name: StringName) -> Dictionary:
 			return SPLASH_FACE
 		&"toss_wood":
 			return TOSS_WOOD
+		&"strap_camera":
+			return STRAP_CAMERA
 		&"howl":
 			return howl()
 	return {}

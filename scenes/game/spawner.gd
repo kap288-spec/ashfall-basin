@@ -5,18 +5,45 @@ extends Node3D
 ## pickups. Several spawns at one place, or a spawn on top of a building, are
 ## spread out to free ground nearby. The cabin logbook lies on its desk every
 ## day (data/logbook.json "desk") unless the day places it itself.
+##
+## A prop with "from_item" is put up by Cal from their kit: until then a
+## flagged stake marks its place (FlaggedPost), and E there with one of the
+## items puts it up (one fewer of them), records it (GameState.placed), runs
+## its effects and counts as using it. What Cal put up stays: every later day
+## it stands where they put it, and a later spawn with its id (day 5's card
+## swap) is that same thing.
 
 signal animal_spawned(animal: Node3D, encounter: String)
 signal talked(npc_id: String)
 ## A book prop ("read" in its spawn) was used: show the book's pages.
 signal read_requested(book: String)
+## E on a flagged stake without the item that goes up there.
+signal put_up_refused(item: String)
+## E on a flagged stake while putting_up_by_hand is on: whoever listens shows
+## Cal's hands doing it and calls post.put_up() (at once if they can't).
+signal put_up_by_hand(post: FlaggedPost)
 
 const PAINTERLY := preload("res://art/shaders/painterly/painterly_object.gdshader")
+## The trigger type a flagged stake's E reports itself: none matches, since it
+## only counts (as "interact") once the thing is up.
+const PUT_UP_USE := "put_up"
 
 var nodes: Dictionary[String, Node3D] = {}
 ## Ids of today's one-time things used and people talked to (for mid-day saves).
 var used_today: Dictionary = {}
+## The flagged stakes in the world today, by spawn id.
+var posts: Dictionary[String, FlaggedPost] = {}
+## The basin's trails (Path3D children), so a camera can look across the
+## nearest one. Set by the game.
+var trails: Node3D
+## When on, E on a flagged stake emits put_up_by_hand instead of putting the
+## thing up at once (the game shows Cal's hands strapping it).
+var putting_up_by_hand: bool = false
 var _per_place: Dictionary[String, int] = {}
+
+
+func _ready() -> void:
+	GameState.placed_changed.connect(_sync_posts)
 
 
 func clear() -> void:
@@ -25,6 +52,7 @@ func clear() -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	nodes.clear()
+	posts.clear()
 	_per_place.clear()
 	for child in get_children():
 		child.queue_free()
@@ -32,6 +60,16 @@ func clear() -> void:
 
 func spawn_day(spawns: Array) -> void:
 	clear()
+	# What Cal put up on earlier days stands where it is; first, so it keeps
+	# its place's own spot.
+	for id: String in GameState.placed:
+		if not _spawns_id(spawns, id):
+			var thing: Dictionary = GameState.placed[id]
+			var post := _build_post(id, str(thing.get("scene", "")), str(thing.get("place", "")))
+			if post:
+				post.set_up(true)
+				post.name = id.validate_node_name()
+				nodes[id] = post
 	var all := spawns.duplicate()
 	var desk := Content.standing_logbook()
 	if not desk.is_empty() and not _spawns_id(spawns, str(desk["id"])):
@@ -229,13 +267,22 @@ func _talk_step_live(npc_id: String) -> bool:
 
 func _prop(spec: Dictionary, place: String) -> Node3D:
 	var id := str(spec.get("id", "prop"))
+	if spec.has("from_item") or GameState.is_placed(id):
+		return _post(spec, place)
 	var node := PropFactory.build(str(spec.get("scene", "")))
 	_add(node, _spot(place, 0.8))
 	node.rotation.y = randf() * TAU
+	_use_prop(node, spec, _middle_height(node))
+	return node
+
+
+## E on a prop: its "interact" prompt, effects, "once" and "read" (a book).
+func _use_prop(node: Node3D, spec: Dictionary, height: float) -> void:
+	var id := str(spec.get("id", "prop"))
 	var text := str(spec.get("interact", ""))
 	if text != "":
 		var effects: Array = spec.get("effects", [])
-		var it := _interactable(node, id, text, "interact", _middle_height(node))
+		var it := _interactable(node, id, text, "interact", height)
 		var book := str(spec.get("read", ""))
 		if book != "":
 			# A book can be read again and again; its effects run the first
@@ -255,7 +302,122 @@ func _prop(spec: Dictionary, place: String) -> Node3D:
 				it.use_finished.connect(func(mattered: bool) -> void:
 					if not mattered and TaskManager.names_target(id):
 						TaskManager.explain_not_yet())
-	return node
+
+
+## A prop Cal puts up from their kit ("from_item"), or one they already put
+## up (a later day's spawn with its id, which keeps its own prompt and
+## effects): a flagged stake, with the prop on it once it's up.
+func _post(spec: Dictionary, place: String) -> FlaggedPost:
+	var id := str(spec.get("id", "prop"))
+	var post := _build_post(id, str(spec.get("scene", "")), place)
+	if post == null:
+		return null
+	var item := str(spec.get("from_item", ""))
+	if item == "":
+		post.set_up(true)
+		_use_prop(post, spec, FlaggedPost.MOUNT_HEIGHT)
+		var use := post.get_node_or_null("Use") as Node3D
+		if use:
+			use.position = post.use_point()
+		return post
+	post.set_meta(&"from_item", item)
+	var it := _interactable(post, id, str(spec.get("interact", "")), PUT_UP_USE, FlaggedPost.MOUNT_HEIGHT)
+	it.position = post.use_point()
+	it.used.connect(_on_post_used.bind(post, item))
+	post.went_up.connect(_on_post_went_up.bind(spec))
+	_sync_post(id, post)
+	return post
+
+
+## A flagged stake for the spawn `id` at `place`, its lens turned across the
+## nearest trail. Not up yet.
+func _build_post(id: String, scene: String, place: String) -> FlaggedPost:
+	if not Places.exists(place):
+		push_warning("Spawner: %s has unknown place %s" % [id, place])
+		return null
+	var post := FlaggedPost.new()
+	post.setup(scene)
+	# The place is the stake's spot (the trail passes beside it); anything
+	# else spawned there today is spread round it.
+	_per_place[place] = _per_place.get(place, 0) + 1
+	var at := Places.position(place)
+	_add(post, at)
+	post.face(_across_trail(at))
+	posts[id] = post
+	return post
+
+
+## E on a flagged stake: with one of its item, it goes up (by Cal's hands if
+## the game shows them); without, put_up_refused.
+func _on_post_used(post: FlaggedPost, item: String) -> void:
+	if post.is_up() or post.strapping:
+		return
+	if GameState.item_count(item) <= 0:
+		put_up_refused.emit(item)
+		return
+	var it := post.get_node_or_null("Use") as Interactable
+	if it:
+		it.enabled = false
+	if putting_up_by_hand:
+		post.strapping = true
+		put_up_by_hand.emit(post)
+	else:
+		post.put_up(true)
+
+
+## The thing is up: one fewer of the item, the record, the spawn's effects,
+## and the use counts for any step that names it.
+func _on_post_went_up(spec: Dictionary) -> void:
+	var id := str(spec.get("id", "prop"))
+	if GameState.is_placed(id):
+		return
+	GameState.use_one(str(spec.get("from_item", "")))
+	used_today[id] = true
+	GameState.place_thing(id, str(spec.get("scene", "")), str(spec.get("place", "")))
+	GameState.apply(spec.get("effects", []))
+	TaskManager.notify("interact", {"target": id})
+
+
+## Keeps today's flagged stakes as the record has them (a save or a
+## checkpoint put back): up, and done with, or flagged and waiting for Cal.
+func _sync_posts() -> void:
+	for id: String in posts:
+		var post := posts[id]
+		if is_instance_valid(post) and post.has_meta(&"from_item"):
+			_sync_post(id, post)
+
+
+func _sync_post(id: String, post: FlaggedPost) -> void:
+	if post.strapping:
+		return
+	var up := GameState.is_placed(id)
+	post.set_up(up)
+	var it := post.get_node_or_null("Use") as Interactable
+	if it:
+		it.enabled = not up
+	if up:
+		used_today[id] = true
+	else:
+		used_today.erase(id)
+
+
+## Which way a camera at `at` looks: across the nearest of the basin's
+## trails, angled along it (FlaggedPost.lens_direction).
+func _across_trail(at: Vector3) -> Vector3:
+	var nearest := Vector3.INF
+	var along := Vector3.ZERO
+	if trails:
+		for child in trails.get_children():
+			var path := child as Path3D
+			if path == null or path.curve == null or path.curve.point_count < 2:
+				continue
+			var curve := path.curve
+			var offset := curve.get_closest_offset(path.to_local(at))
+			var point := path.to_global(curve.sample_baked(offset))
+			if nearest == Vector3.INF or point.distance_to(at) < nearest.distance_to(at):
+				nearest = point
+				along = path.to_global(curve.sample_baked(offset + 1.5)) - path.to_global(curve.sample_baked(offset - 1.5))
+	return FlaggedPost.lens_direction(at, nearest, along)
 
 
 ## The height of a prop's middle, so its prompt shows when Cal looks at the

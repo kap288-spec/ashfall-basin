@@ -88,6 +88,12 @@ func _ready() -> void:
 	chores.builder = builder
 	chores.arms = arms
 	add_child(chores)
+	spawner.trails = get_node_or_null("World/Trails") as Node3D
+	var strapping := CameraStrapping.new()
+	strapping.name = "CameraStrapping"
+	strapping.spawner = spawner
+	strapping.arms = arms
+	add_child(strapping)
 	events.game = self
 	grade = DreadGrade.new()
 	grade.name = "DreadGrade"
@@ -132,6 +138,7 @@ func _connect_signals() -> void:
 	TaskManager.locate_provider = spawner.collar_position
 	spawner.animal_spawned.connect(_on_animal_spawned)
 	spawner.read_requested.connect(func(book: String) -> void: ui.open_logbook(book))
+	spawner.put_up_refused.connect(_on_put_up_refused)
 	builder.enter_mine_requested.connect(_enter_mine)
 	builder.leave_mine_requested.connect(_leave_mine)
 	builder.fixture_used.connect(_on_fixture_used)
@@ -167,10 +174,16 @@ func _start() -> void:
 
 
 ## For testing from a later day: run every earlier day's guaranteed rewards
-## (task, step and end effects that are not world effects).
+## (task, step and end effects that are not world effects), and put up what
+## Cal puts up on those days (props with "from_item", such as the day 3
+## trail cameras), with their effects.
 func _fast_forward_to(target: int) -> void:
 	for n in range(1, target):
 		var data := Content.day(n)
+		for spawn: Dictionary in data.get("spawns", []):
+			if spawn.has("from_item") and not GameState.is_placed(str(spawn.get("id", ""))):
+				GameState.place_thing(str(spawn.get("id", "")), str(spawn.get("scene", "")), str(spawn.get("place", "")))
+				GameState.apply(_state_only(spawn.get("effects", [])))
 		for task: Dictionary in data.get("tasks", []):
 			for step: Dictionary in task.get("steps", []):
 				GameState.apply(_state_only(step.get("effects", [])))
@@ -504,6 +517,14 @@ func _on_fixture_used(id: String, mattered: bool) -> void:
 		"cabin_wall_map":
 			AudioDirector.play_sfx("sfx/paper_page_01", -8.0)
 			ui.open_map()
+
+
+## E on a flagged stake without what goes up there (system text
+## "put_up_without", by item).
+func _on_put_up_refused(item: String) -> void:
+	var texts: Dictionary = system_text.get("put_up_without", {})
+	AudioDirector.play_sfx("sfx/cloth_rustle_01", -14.0)
+	ui.show_toast(str(texts.get(item, texts.get("default", ""))))
 
 
 ## The next of a system text's lines (a list is gone through in turn).

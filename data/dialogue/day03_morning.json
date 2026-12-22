@@ -20,12 +20,12 @@
     },
     "n04": {
       "speaker": "ruth",
-      "text": "Cameras at the ledge, the log crossing and the gravel bar. They'll tell us who uses the gorge at night.",
+      "text": "Orange flagging marks the spots: the ledge, the log crossing, the gravel bar. Then we'll know who uses the gorge at night.",
       "next": "n03"
     },
     "n05": {
       "speaker": "ruth",
-      "text": "Three trail cameras. Knee to chest high, angled across the trail, not along it.",
+      "text": "The cameras. Strap them knee to chest high, angled across the trail, not along it.",
       "next": "n04"
     },
     "n06": {
@@ -35,7 +35,7 @@
     },
     "n07": {
       "speaker": "ruth",
-      "text": "Good morning, Cal. Bear spray arrived with the resupply. Belt, not pack.",
+      "text": "Good morning, Cal. The resupply brought bear spray and three trail cameras. Spray on your belt, not in your pack.",
       "next": "n06"
     }
   }

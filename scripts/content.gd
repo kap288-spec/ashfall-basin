@@ -25,7 +25,7 @@ const PROPS: Array[String] = [
 ]
 const ITEMS: Array[String] = [
 	"radio", "map", "compass", "telemetry", "camera", "bear_spray", "headlamp",
-	"first_aid_kit", "sample_kit", "air_horn", "satellite_messenger", "food_bag",
+	"first_aid_kit", "sample_kit", "air_horn", "satellite_messenger", "food_bag", "trail_cameras",
 ]
 ## Flags the game's code sets, not the story data (see docs/story-flags.md).
 const CODE_FLAGS: Array[String] = ["food_stored", "screen_door_torn"]

@@ -180,7 +180,31 @@ static func _trail_camera_mesh() -> ArrayMesh:
 	var k := MeshKit.new(15)
 	k.cyl(MeshKit.xf(Vector3.ZERO), 0.06, 0.05, 1.15, 7, Color("7a6248"), true, false)
 	k.cyl(MeshKit.xf(Vector3(0, 1.15, 0)), 0.05, 0.0, 0.04, 7, Color("9a8462"), false, false)
-	var body := MeshKit.xf(Vector3(0, 0.75, -0.105))
+	_trail_camera_body(k, MeshKit.xf(Vector3(0, 0.75, -0.105)))
+	# Strap around camera and post.
+	k.band(MeshKit.xf(Vector3(0, 0.75, -0.05), Vector3.ZERO, Vector3(1.0, 1.0, 1.65)), 0.068, 0.03, 14, Color("1e1e1a"))
+	return k.commit()
+
+
+## The trail camera on its own, strapped to a stake: origin on the stake's
+## axis at the camera's middle, the camera on the -Z side with its lens
+## facing -Z, the strap round both (FlaggedPost puts it on its stake).
+static func strapped_trail_camera() -> Node3D:
+	var root := PropKit.root("strapped_trail_camera")
+	PropKit.add_mesh(root, PropKit.mesh("strapped_trail_camera", _strapped_trail_camera_mesh))
+	return root
+
+
+static func _strapped_trail_camera_mesh() -> ArrayMesh:
+	var k := MeshKit.new(15)
+	_trail_camera_body(k, MeshKit.xf(Vector3(0, 0, -STAKE_RADIUS - 0.04)))
+	k.band(MeshKit.xf(Vector3(0, 0, -0.04), Vector3.ZERO, Vector3(1.0, 1.0, 1.32)), 0.064, 0.03, 14, Color("1e1e1a"))
+	return k.commit()
+
+
+## The camo camera body (12 x 17 x 8 cm) centered on `body`, lens toward -Z:
+## camo patches, lens, infrared panel and sensor.
+static func _trail_camera_body(k: MeshKit, body: Transform3D) -> void:
 	k.box(body, Vector3(0.12, 0.17, 0.08), Color("5c5a3a"))
 	var patches := [Color("6e4a2e"), Color("394a2a"), Color("8a7a50"), Color("2e3424")]
 	for i in 9:
@@ -198,8 +222,64 @@ static func _trail_camera_mesh() -> ArrayMesh:
 	k.cyl_between(body * Vector3(0, 0.02, -0.05), body * Vector3(0, 0.02, -0.052), 0.018, 0.018, 12, Color("3a4a5e"))
 	k.box(body * MeshKit.xf(Vector3(0, 0.063, -0.042)), Vector3(0.07, 0.025, 0.004), Color("2a1414"))
 	k.blob(body * MeshKit.xf(Vector3(0, -0.045, -0.04)), Vector3(0.014, 0.014, 0.01), Color("d8d8d0"), 1)
-	# Strap around camera and post.
-	k.band(MeshKit.xf(Vector3(0, 0.75, -0.05), Vector3.ZERO, Vector3(1.0, 1.0, 1.65)), 0.068, 0.03, 14, Color("1e1e1a"))
+
+
+# --- flagged stake -----------------------------------------------------------
+
+## The flagged stake's pole: its radius and height.
+const STAKE_RADIUS := 0.038
+const STAKE_HEIGHT := 1.55
+## Where the flagging tape is tied round it.
+const TAPE_HEIGHT := 1.42
+const FLAGGING := Color("f26b1d")
+
+
+## A weathered wooden stake driven into the ground with a strip of orange
+## flagging tape tied round near its top: it marks where something goes (a
+## trail camera, FlaggedPost). The tape's loose ends are a separate mesh,
+## "Tails", hanging from the knot so they can stir in the wind.
+static func flagged_stake() -> Node3D:
+	var root := PropKit.root("flagged_stake")
+	PropKit.add_mesh(root, PropKit.mesh("flagged_stake", _flagged_stake_mesh))
+	var tails := PropKit.add_mesh(root, PropKit.mesh("flagging_tails", _flagging_tails_mesh), "Tails",
+		MeshKit.xf(Vector3(0, TAPE_HEIGHT, -STAKE_RADIUS)), false)
+	tails.set_meta(&"rest", tails.transform)
+	var sb := PropKit.body(root)
+	PropKit.cylinder(sb, Vector3.ZERO, 0.05, STAKE_HEIGHT)
+	return root
+
+
+static func _flagged_stake_mesh() -> ArrayMesh:
+	var k := MeshKit.new(23)
+	k.cyl(MeshKit.xf(Vector3(0, -0.15, 0)), STAKE_RADIUS + 0.004, STAKE_RADIUS - 0.004, STAKE_HEIGHT + 0.15, 7,
+		Color("7a6248"), false, false)
+	k.cyl(MeshKit.xf(Vector3(0, STAKE_HEIGHT, 0)), STAKE_RADIUS - 0.004, 0.012, 0.035, 7, Color("9a8462"), false, false)
+	# A little loose earth round its foot where it was driven in.
+	k.blob(MeshKit.xf(Vector3(0, 0, 0)), Vector3(0.11, 0.03, 0.11), Color("5a4630"), 1, 0.25, true, 0.0)
+	k.use(MeshKit.CLOTH)
+	k.band(MeshKit.xf(Vector3(0, TAPE_HEIGHT, 0)), STAKE_RADIUS + 0.003, 0.03, 10, FLAGGING)
+	k.blob(MeshKit.xf(Vector3(0, TAPE_HEIGHT, -STAKE_RADIUS - 0.006)), Vector3(0.014, 0.017, 0.01), FLAGGING.darkened(0.1), 0)
+	return k.commit()
+
+
+## The tape's two loose ends, hanging from the knot (the origin) and lifting
+## a little away from the stake, toward -Z.
+static func _flagging_tails_mesh() -> ArrayMesh:
+	var k := MeshKit.new(24)
+	k.use(MeshKit.CLOTH)
+	for tail: Array in [[0.012, 0.3, 0.06], [-0.01, 0.24, -0.05]]:
+		var side: float = tail[0]
+		var length: float = tail[1]
+		var drift: float = tail[2]
+		var w := 0.013
+		var steps := 4
+		for i in steps:
+			var a := float(i) / steps
+			var b := float(i + 1) / steps
+			var pa := Vector3(side + drift * a * a, -length * a, -0.07 * a)
+			var pb := Vector3(side + drift * b * b, -length * b, -0.07 * b)
+			k.quad_facing(pa + Vector3(-w, 0, 0), pa + Vector3(w, 0, 0), pb + Vector3(w, 0, 0), pb + Vector3(-w, 0, 0),
+				FLAGGING.lightened(0.05 * i), Vector3(0, 0, -1))
 	return k.commit()
 
 

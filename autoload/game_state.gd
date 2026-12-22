@@ -1,12 +1,16 @@
 extends Node
-## Story state: the day, flags, number stats (Ruth's trust, supplies, ...)
-## and the items Cal carries. Evaluates the conditions and runs the effects
-## of docs/content-format.md. Effects that need the world (dialogue, events,
-## cards, teleports, ...) are passed on through effect_requested.
+## Story state: the day, flags, number stats (Ruth's trust, supplies, ...),
+## the items Cal carries (and how many, for things Cal carries several of)
+## and the things Cal has put up in the world. Evaluates the conditions and
+## runs the effects of docs/content-format.md. Effects that need the world
+## (dialogue, events, cards, teleports, ...) are passed on through
+## effect_requested.
 
 signal flag_changed(flag: String, value: Variant)
 signal stat_changed(stat: String, value: float)
 signal items_changed
+## Something Cal put up was recorded, or the record was put back from a save.
+signal placed_changed
 ## An effect another system carries out: dialogue, event, hint, time,
 ## teleport, weather, music, card or ending.
 signal effect_requested(effect: Dictionary)
@@ -21,6 +25,13 @@ var day: int = 1
 var flags: Dictionary = {}
 var stats: Dictionary = DEFAULT_STATS.duplicate()
 var items: Array[String] = []
+## How many Cal carries of an item given with a count (item id -> count),
+## such as the day 3 trail cameras. A carried item not listed here is one.
+var counts: Dictionary[String, int] = {}
+## What Cal has put up in the world (a prop spawn's id -> {"scene", "place"}),
+## such as the trail cameras strapped up on day 3. It stays there for the
+## rest of the story.
+var placed: Dictionary = {}
 ## How the game scene starts: "new" (day 1) or "continue" (from the save).
 ## Set by the main menu; not saved.
 var start_mode: String = "new"
@@ -31,7 +42,10 @@ func reset() -> void:
 	flags.clear()
 	stats = DEFAULT_STATS.duplicate()
 	items.clear()
+	counts.clear()
+	placed.clear()
 	items_changed.emit()
+	placed_changed.emit()
 
 
 # --- Flags, stats, items -----------------------------------------------------------
@@ -78,13 +92,44 @@ func has_item(item: String) -> bool:
 	return item in items
 
 
-func give_item(item: String) -> void:
+## How many of `item` Cal carries: its count if it was given with one,
+## otherwise 1 while carried; 0 when Cal has none.
+func item_count(item: String) -> int:
+	if item not in items:
+		return 0
+	return counts.get(item, 1)
+
+
+## Gives Cal `item`; with a `count`, that many more of it.
+func give_item(item: String, count: int = 0) -> void:
+	var changed := false
 	if item not in items:
 		items.append(item)
+		changed = true
+	if count > 0:
+		counts[item] = counts.get(item, 0) + count
+		changed = true
+	if changed:
 		items_changed.emit()
 
 
+## Uses up one of `item`: the last one (or one of an item without a count)
+## leaves Cal's kit. False if Cal has none.
+func use_one(item: String) -> bool:
+	var left := item_count(item) - 1
+	if left < 0:
+		return false
+	if left > 0:
+		counts[item] = left
+	else:
+		counts.erase(item)
+		items.erase(item)
+	items_changed.emit()
+	return true
+
+
 func remove_item(item: String) -> void:
+	counts.erase(item)
 	if item in items:
 		items.erase(item)
 		items_changed.emit()
@@ -93,9 +138,20 @@ func remove_item(item: String) -> void:
 ## Replaces Cal's kit (each day says what Cal carries).
 func set_items(list: Array) -> void:
 	items.clear()
+	counts.clear()
 	for item: Variant in list:
 		items.append(str(item))
 	items_changed.emit()
+
+
+## Records that Cal put up the prop spawn `id` (its scene, at its place).
+func place_thing(id: String, scene: String, place: String) -> void:
+	placed[id] = {"scene": scene, "place": place}
+	placed_changed.emit()
+
+
+func is_placed(id: String) -> bool:
+	return placed.has(id)
 
 
 # --- Conditions and effects ---------------------------------------------------------
@@ -164,7 +220,7 @@ func apply(effects: Variant) -> void:
 		if e.has("clue"):
 			Notebook.add_clue(str(e["clue"]))
 		if e.has("item"):
-			give_item(str(e["item"]))
+			give_item(str(e["item"]), int(e.get("count", 0)))
 		if e.has("remove_item"):
 			remove_item(str(e["remove_item"]))
 		if e.has("note"):
@@ -195,7 +251,8 @@ func choose_ending() -> Dictionary:
 # --- Saving -----------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"day": day, "flags": flags.duplicate(true), "stats": stats.duplicate(), "items": items.duplicate()}
+	return {"day": day, "flags": flags.duplicate(true), "stats": stats.duplicate(), "items": items.duplicate(),
+		"counts": counts.duplicate(), "placed": placed.duplicate(true)}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -208,4 +265,16 @@ func from_dict(data: Dictionary) -> void:
 	items.clear()
 	for item: Variant in data.get("items", []):
 		items.append(str(item))
+	counts.clear()
+	var saved_counts: Dictionary = data.get("counts", {})
+	for item: Variant in saved_counts:
+		if str(item) in items and int(saved_counts[item]) > 0:
+			counts[str(item)] = int(saved_counts[item])
+	placed.clear()
+	var saved_placed: Dictionary = data.get("placed", {})
+	for id: Variant in saved_placed:
+		var thing: Variant = saved_placed[id]
+		if thing is Dictionary:
+			placed[str(id)] = {"scene": str(thing.get("scene", "")), "place": str(thing.get("place", ""))}
 	items_changed.emit()
+	placed_changed.emit()

@@ -26,6 +26,10 @@
       "item": "bear_spray"
     },
     {
+      "item": "trail_cameras",
+      "count": 3
+    },
+    {
       "dialogue": "day03_morning"
     }
   ],
@@ -49,7 +53,8 @@
       "scene": "trail_camera",
       "place": "gorge_cam_1",
       "id": "cam1",
-      "interact": "Set the trail camera",
+      "interact": "Strap a trail camera here",
+      "from_item": "trail_cameras",
       "effects": [
         {
           "set": "cam1_set"
@@ -57,15 +62,15 @@
         {
           "note": "Camera 1: lower gorge ledge. Chest height, angled across the game trail."
         }
-      ],
-      "once": true
+      ]
     },
     {
       "type": "prop",
       "scene": "trail_camera",
       "place": "gorge_cam_2",
       "id": "cam2",
-      "interact": "Set the trail camera",
+      "interact": "Strap a trail camera here",
+      "from_item": "trail_cameras",
       "effects": [
         {
           "set": "cam2_set"
@@ -73,15 +78,15 @@
         {
           "note": "Camera 2: log crossing. Wet moss on everything."
         }
-      ],
-      "once": true
+      ]
     },
     {
       "type": "prop",
       "scene": "trail_camera",
       "place": "gorge_cam_3",
       "id": "cam3",
-      "interact": "Set the trail camera",
+      "interact": "Strap a trail camera here",
+      "from_item": "trail_cameras",
       "effects": [
         {
           "set": "cam3_set"
@@ -89,8 +94,7 @@
         {
           "note": "Camera 3: gravel bar below the waterfall."
         }
-      ],
-      "once": true
+      ]
     },
     {
       "type": "prop",
@@ -127,23 +131,32 @@
         },
         {
           "text": "Set camera 1 on the lower ledge",
+          "markers": [
+            "gorge_cam_1"
+          ],
           "trigger": {
-            "type": "interact",
-            "target": "cam1"
+            "type": "flag",
+            "flag": "cam1_set"
           }
         },
         {
           "text": "Set camera 2 at the log crossing",
+          "markers": [
+            "gorge_cam_2"
+          ],
           "trigger": {
-            "type": "interact",
-            "target": "cam2"
+            "type": "flag",
+            "flag": "cam2_set"
           }
         },
         {
           "text": "Set camera 3 on the gravel bar",
+          "markers": [
+            "gorge_cam_3"
+          ],
           "trigger": {
-            "type": "interact",
-            "target": "cam3"
+            "type": "flag",
+            "flag": "cam3_set"
           }
         }
       ]

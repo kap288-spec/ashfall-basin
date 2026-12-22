@@ -9,6 +9,7 @@ const NAMES: Dictionary[String, String] = {
 	"camera": "Camera", "bear_spray": "Bear spray", "headlamp": "Headlamp",
 	"first_aid_kit": "First aid kit", "sample_kit": "Sample kit", "air_horn": "Air horn",
 	"satellite_messenger": "Satellite messenger", "food_bag": "Food bag",
+	"trail_cameras": "Trail cameras",
 }
 
 @export var item_id: String = "":
@@ -21,6 +22,12 @@ const NAMES: Dictionary[String, String] = {
 
 static func display_name(id: String) -> String:
 	return NAMES.get(id, id.capitalize())
+
+
+## The name with how many are left, for an item given with a count
+## ("Trail cameras ×3"); `count` 0 means the item has no count.
+static func display_name_with_count(id: String, count: int) -> String:
+	return display_name(id) if count <= 0 else "%s ×%d" % [display_name(id), count]
 
 
 func _ready() -> void:
@@ -108,6 +115,23 @@ func _draw() -> void:
 			draw_polyline(PackedVector2Array([Vector2(12, 11), Vector2(17, 11), Vector2(28, 5), Vector2(28, 17),
 				Vector2(17, 13)]), ink, w, true)
 			draw_rect(Rect2(5.8, 19, 7.4, 4), accent, true)
+		"trail_cameras":
+			# A second camera behind the first: Cal carries several.
+			draw_polyline(PackedVector2Array([Vector2(12, 9), Vector2(12, 5), Vector2(26, 5), Vector2(26, 24),
+				Vector2(20, 24)]), ink, w, true)
+			draw_circle(Vector2(23, 10), 1.6, ink, false, 1.2, true)
+			var body := Rect2(6, 9, 14, 19)
+			draw_rect(body, UIStyle.PARCHMENT, true)
+			draw_circle(Vector2(9, 24.5), 1.8, Color(UIStyle.FOREST, 0.5), true, -1.0, true)
+			draw_circle(Vector2(17, 11.5), 1.5, Color(UIStyle.FOREST, 0.5), true, -1.0, true)
+			_rect(body, w)
+			draw_circle(Vector2(13, 15), 3.2, ink, false, w, true)
+			draw_circle(Vector2(13, 15), 1.3, accent, true, -1.0, true)
+			draw_rect(Rect2(10, 20.5, 6, 3.5), Color(ink, 0.65), true)
+			# The strap that goes round the tree or stake.
+			draw_line(Vector2(2.5, 12), Vector2(6, 12), ink, w, true)
+			draw_line(Vector2(2.5, 18), Vector2(6, 18), ink, w, true)
+			draw_line(Vector2(2.5, 12), Vector2(2.5, 18), ink, 1.2, true)
 		"satellite_messenger":
 			_rect(Rect2(8, 9, 16, 20), w)
 			draw_rect(Rect2(11, 12, 10, 7), Color(UIStyle.FOREST, 0.55), true)

@@ -28,9 +28,9 @@ Generated from the content in `data/`. Locations are day or dialogue ids (a dial
 | `caleb_gave_emails` | day11_caleb | day11_caleb, day13_report, endings | Caleb handed over Ridgeline's emails. Epilogue and day 13 report line. |
 | `caleb_tipped_hollis` | day11_caleb | day11_hollis, endings | Caleb warned Hollis (Cal pressed or threatened him). Hollis is ready and hurts Cal. Epilogue. |
 | `calmed_mara` | day06_mara_scream | - | Cal calmed Mara on the radio. Flavor. |
-| `cam1_set` | day03 | - | Trail camera 1 placed. Flavor. |
-| `cam2_set` | day03 | - | Trail camera 2 placed. Flavor. |
-| `cam3_set` | day03 | - | Trail camera 3 placed. Flavor. |
+| `cam1_set` | day03 (strapping a camera to the flagged stake at gorge_cam_1) | day03 | Cal strapped trail camera 1 up on the lower ledge. Completes a day 3 task step. |
+| `cam2_set` | day03 (strapping a camera to the flagged stake at gorge_cam_2) | day03 | Cal strapped trail camera 2 up at the log crossing. Completes a day 3 task step. |
+| `cam3_set` | day03 (strapping a camera to the flagged stake at gorge_cam_3) | day03 | Cal strapped trail camera 3 up on the gravel bar. Completes a day 3 task step. |
 | `chose_save_hollis` | day11_hollis | - | Cal went to Hollis after the mauling. Flavor. |
 | `confronted_hollis` | day11_hollis | - | Cal answered Hollis's threat out loud. Flavor. |
 | `confronted_ruth` | day09_evening | - | Cal gently confronted Ruth about the emails (day 9). Flavor. |

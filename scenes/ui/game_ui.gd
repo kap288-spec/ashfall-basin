@@ -169,8 +169,8 @@ func set_stamina(ratio: float, exhausted: bool) -> void:
 	stamina_bar.set_stamina(ratio, exhausted)
 
 
-func set_hotbar(items: Array[String], selected: int) -> void:
-	hotbar.set_items(items, selected)
+func set_hotbar(items: Array[String], selected: int, counts: Dictionary = {}) -> void:
+	hotbar.set_items(items, selected, counts)
 
 
 ## The telemetry receiver readout: channel, signal meter 0..1 and a blinking

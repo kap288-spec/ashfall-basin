@@ -64,6 +64,7 @@ pause menu (Minimap).
 - **Bear spray.** You get ten bursts a day. Spray when a charging bear is within about 8 m.
 - **Air horn.** Loud. It drives off black bears and stops most animals.
 - **First aid kit.** When someone needs treatment, the kit is put in your hand. Click to start.
+- **Trail cameras** (day 3). The hotbar shows how many you have left (×3). Each spot in the gorge has a stake with orange flagging tape: look at it and press E to strap a camera up. Cal's hands do it if they can step up to the stake. A camera stays where you put it for the rest of the game.
 
 ## Testing shortcuts (debug builds, i.e. playing from the editor)
 
@@ -75,4 +76,4 @@ pause menu (Minimap).
 | [ / ] | Moves the clock back / forward |
 
 To start on a later day from the command line:
-`godot --path . -- --day=8`. The earlier days' guaranteed rewards (clues, flags) are filled in.
+`godot --path . -- --day=8`. The earlier days' guaranteed rewards (clues, flags) are filled in, and what Cal put up on them (the day 3 trail cameras) is in place.

@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## Cal's carried items along the bottom of the screen: a paper slot per item
 ## with a drawn icon and its number key, the selected one raised and named.
+## An item Cal carries several of shows how many are left ("×3").
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 const ItemIcon := preload("res://scenes/ui/hud/item_icon.gd")
@@ -9,6 +10,8 @@ const SLOT := Vector2(50, 50)
 var _name: Label
 var _slots: HBoxContainer
 var _items: Array[String] = []
+var _counts: Dictionary = {}
+var _count_labels: Array[Label] = []
 var _selected: int = -1
 
 
@@ -27,10 +30,13 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows `items` (ids from content-format "Items") with `selected` raised; -1 selects none.
-func set_items(items: Array[String], selected: int) -> void:
+## Shows `items` (ids from content-format "Items") with `selected` raised; -1
+## selects none. `counts` (item id -> how many) are the items given with a
+## count (GameState.counts).
+func set_items(items: Array[String], selected: int, counts: Dictionary = {}) -> void:
 	var same_items := items == _items
 	_items = items.duplicate()
+	_counts = counts.duplicate()
 	_selected = selected
 	visible = not _items.is_empty()
 	if not same_items:
@@ -42,10 +48,16 @@ func selected_name() -> String:
 	return _name.text
 
 
+## What the slot at `index` shows of its count ("×3"), or "" for none.
+func count_text(index: int) -> String:
+	return _count_labels[index].text if index >= 0 and index < _count_labels.size() else ""
+
+
 func _rebuild() -> void:
 	for child in _slots.get_children():
 		_slots.remove_child(child)
 		child.queue_free()
+	_count_labels.clear()
 	for i in _items.size():
 		var slot := PanelContainer.new()
 		slot.custom_minimum_size = SLOT
@@ -65,6 +77,16 @@ func _rebuild() -> void:
 		corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		corner.add_child(number)
 		slot.add_child(corner)
+		var count := UIStyle.label("", UIStyle.ink(11, UIStyle.INK, "sans", 700))
+		count.size_flags_horizontal = Control.SIZE_SHRINK_END
+		count.size_flags_vertical = Control.SIZE_SHRINK_END
+		var foot := MarginContainer.new()
+		foot.add_theme_constant_override(&"margin_right", -3)
+		foot.add_theme_constant_override(&"margin_bottom", -5)
+		foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		foot.add_child(count)
+		slot.add_child(foot)
+		_count_labels.append(count)
 		_slots.add_child(slot)
 
 
@@ -81,4 +103,12 @@ func _restyle() -> void:
 			style.expand_margin_top = 5
 		slot.add_theme_stylebox_override(&"panel", style)
 		slot.modulate = Color(1, 1, 1, 1.0 if chosen else 0.85)
-	_name.text = ItemIcon.display_name(_items[_selected]) if _selected >= 0 and _selected < _items.size() else ""
+		var count := _count(i)
+		_count_labels[i].text = "×%d" % count if count > 0 else ""
+	_name.text = ItemIcon.display_name_with_count(_items[_selected], _count(_selected)) \
+		if _selected >= 0 and _selected < _items.size() else ""
+
+
+## How many of the item at `index` Cal carries, 0 for an item without a count.
+func _count(index: int) -> int:
+	return int(_counts.get(_items[index], 0)) if index >= 0 and index < _items.size() else 0

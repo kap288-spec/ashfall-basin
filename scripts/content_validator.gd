@@ -148,6 +148,15 @@ func _check_spawn(spawn: Dictionary, where: String) -> void:
 			errors.append("%s: unknown book '%s'" % [sw, spawn["read"]])
 		if spawn.has("once"):
 			warnings.append(sw + ": a book can always be read again, so \"once\" is ignored")
+	if spawn.has("from_item"):
+		if type != "prop":
+			errors.append(sw + ": only a prop can be put up from an item")
+		if str(spawn["from_item"]) not in Content.ITEMS:
+			errors.append("%s: unknown item '%s'" % [sw, spawn["from_item"]])
+		if spawn.has("read"):
+			errors.append(sw + ": a book can't be put up from an item")
+		if spawn.has("once"):
+			warnings.append(sw + ": a stake is done with once its thing is up, so \"once\" is ignored")
 	_check_effects(spawn.get("effects", []), sw)
 	_check_condition(spawn.get("if", {}), sw)
 
@@ -210,6 +219,12 @@ func _check_effects(effects: Variant, where: String) -> void:
 			_check_clue(e["clue"], where)
 		if e.has("item") and e["item"] not in Content.ITEMS:
 			errors.append("%s: unknown item '%s'" % [where, e["item"]])
+		if e.has("count"):
+			var count: Variant = e["count"]
+			if not e.has("item"):
+				errors.append("%s: \"count\" goes with \"item\" %s" % [where, JSON.stringify(e)])
+			elif not (count is float or count is int) or float(count) < 1.0 or float(count) != floorf(float(count)):
+				errors.append("%s: \"count\" must be a whole number, 1 or more %s" % [where, JSON.stringify(e)])
 		if e.has("remove_item") and e["remove_item"] not in Content.ITEMS:
 			errors.append("%s: unknown item '%s'" % [where, e["remove_item"]])
 		if e.has("event") and e["event"] not in Content.EVENTS:

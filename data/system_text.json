@@ -62,6 +62,11 @@
     "Channel 1: Ashfall base. Channel 9: emergency. Below, a column of collar frequencies in faded pencil."
   ],
   "bed_door_open": "Not with the door standing open. Shut it first.",
+  "trail_cameras_hint": "Each one straps to a stake with orange flagging tape. Look at the tape and press E.",
+  "put_up_without": {
+    "trail_cameras": "You're out of trail cameras. Nothing to strap up here.",
+    "default": "You have nothing to put up here."
+  },
   "cabin_window": {
     "open": "Open the window",
     "close": "Close the window"

@@ -40,7 +40,8 @@ Many objects take an `"if"` condition and an `"effects"` list.
 {"add": "ruth_trust", "value": 1}       // add to a number stat (may be negative)
 {"clue": "paws_in_bag"}                 // add a clue to the notebook
 {"item": "bear_spray"}                  // give the player an item
-{"remove_item": "first_aid_kit"}        // use up an item
+{"item": "trail_cameras", "count": 3}   // give several of an item (the hotbar shows how many)
+{"remove_item": "first_aid_kit"}        // use up an item (all of it)
 {"event": "helicopter_arrives"}         // fire a named world event (see below)
 {"dialogue": "day06_mara_scream"}       // start a conversation now
 {"note": "Danny's map shows a den above Elk Wallow."}   // a line in Cal's journal
@@ -261,8 +262,11 @@ was taken within 40 m of it. The validator checks that every id is a place.
 ```json
 {"type": "npc", "id": "hollis", "place": "outfitter_camp", "talk": "day03_hollis",
  "look": "outfitter"}
+{"type": "prop", "scene": "rifle_shell", "place": "outfitter_camp", "id": "shell_camp",
+ "interact": "Pick up the brass", "effects": [...], "once": true}
 {"type": "prop", "scene": "trail_camera", "place": "gorge_cam_1", "id": "cam1",
- "interact": "Set the trail camera", "effects": [...], "once": true}
+ "interact": "Strap a trail camera here", "from_item": "trail_cameras",
+ "effects": [{"set": "cam1_set"}]}
 {"type": "collar", "id": "AF-2", "place": "den_area", "moving": true}
 {"type": "collar", "id": "AF-5", "place": "bait_site_1", "mortality": true}
 {"type": "animal", "kind": "grizzly", "id": "m31", "place": "bait_site_1",
@@ -293,6 +297,22 @@ was taken within 40 m of it. The validator checks that every id is a place.
   reading view. The prop can be used again and again (`once` is ignored);
   its `effects` run on the first read of the day only, so a dialogue plays
   while the book is open and a later read just opens the book.
+- `prop.from_item`: an item id. Cal puts the prop up from their kit: until
+  then a wooden stake with orange flagging tape stands at the place. E there
+  (the `interact` prompt) with one of the items in the kit puts it up, a
+  trail camera strapped to the stake at chest height, its lens angled
+  across the nearest trail; with Cal's arms on screen when they can step up
+  to it. That uses one of the items (the last one leaves the kit), runs
+  `effects` and counts as an `interact` on the spawn's id. Without the item
+  nothing goes up and a toast says why (`put_up_without` in
+  `data/system_text.json`, by item). A flag set in `effects` is the way to
+  make a step wait for it (`{"type": "flag", ...}` with `markers`), so the
+  things can go up in any order. `once` is ignored.
+- What Cal put up stays where they put it for the rest of the story (it is
+  in the save): every later day it stands there, and a later day's prop
+  with the same id (day 5's "Swap the SD card" on `cam1`) is that same
+  thing, with that day's prompt and effects. Starting on a later day
+  (`-- --day=N`) puts up everything the days before put up.
 
 ### Fixed objects
 
@@ -316,7 +336,14 @@ with a collider).
 `radio`, `map`, `compass`, `telemetry`, `camera`, `bear_spray`,
 `headlamp`, `first_aid_kit`, `sample_kit`, `air_horn`,
 `satellite_messenger`, `food_bag` (carried in Cal's hands until it goes in
-the food locker, which takes it and sets `food_stored`).
+the food locker, which takes it and sets `food_stored`), `trail_cameras`
+(given with a count, `{"item": "trail_cameras", "count": 3}`: the hotbar
+shows how many are left, and each one goes up on a prop with
+`"from_item": "trail_cameras"`).
+
+An item given with a `count` is carried several times over: the count is
+in the save, each one put up uses one, and the last one leaves the kit. A
+day's `items` list starts the kit afresh, without counts.
 
 ## Books: `data/logbook.json`
 

@@ -136,7 +136,7 @@ func _refresh() -> void:
 	ui.show_compass(item == "compass")
 	if item != "camera":
 		photo.set_raised(false)
-	ui.set_hotbar(items(), clampi(selected, 0, maxi(items().size() - 1, 0)))
+	ui.set_hotbar(items(), clampi(selected, 0, maxi(items().size() - 1, 0)), GameState.counts)
 	if not GameState.has_item("headlamp"):
 		_headlamp.visible = false
 
@@ -221,6 +221,9 @@ func use_held() -> void:
 			first_aid_used.emit()
 		"sample_kit":
 			ui.show_toast("Find a sample, look at it and press E to bag it.")
+		"trail_cameras":
+			var text: Variant = Content.load_json("res://data/system_text.json")
+			ui.show_toast(str((text as Dictionary).get("trail_cameras_hint", "")) if text is Dictionary else "")
 		"satellite_messenger":
 			AudioDirector.play_sfx("sfx/electric_crackle_01", -10.0)
 			ui.show_toast("Check-in sent: position and \"OK\".")

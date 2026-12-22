@@ -179,7 +179,7 @@ Every task is a small hands-on minigame drawn from real wildlife fieldwork, and 
 | --- | --- | --- |
 | Radio telemetry | Hold up the antenna and sweep. The beep gets louder toward the collar. Take bearings from two or three spots and mark where they cross on the map. | Where a wolf is, or a collar sitting still (mortality signal) |
 | Paper map and compass | Map in hand, the player orients by peaks, rivers and burn scars. Players can pencil their own marks. | Bait sites, the den, Danny’s routes |
-| Trail cameras | Choose a spot, angle and height. Days later, swap the SD card and flip through the photos back at the cabin. | Animals, the night figure, Hollis’s truck |
+| Trail cameras | Ruth sends three with the day 3 resupply (Cal carries them, the count on the hotbar). Strap each to its spot's stake, flagged with orange tape, chest high and angled across the trail. Days later, swap the SD card and flip through the photos back at the cabin. | Animals, the night figure, Hollis’s truck |
 | Track and sign | Kneel, measure prints with a scale card and compare to a field guide. Read scat, hair and scratches on trees. | Which animal is nearby, and how fresh the sign is |
 | Sample collection | Bag scat and hair with gloves, label them and log them. Lab results come back days later by radio. | A “wolf” sample that is really bait meat with preservatives |
 | Camera (handheld) | Photos go straight into the notebook as evidence. | The proof used in the endings |
@@ -299,7 +299,7 @@ Build it in Godot 4 with GDScript. Godot is free, its scenes and scripts are pla
 **Gameplay scenes**
 
 - `Player`: first-person controller with stamina, footstep surfaces, held-item system and fear breathing.
-- `Items`: telemetry receiver, map, compass, camera, bear spray, headlamp and radio, each a scene with a shared interface.
+- `Items`: telemetry receiver, map, compass, camera, bear spray, headlamp and radio, each a scene with a shared interface. Some things Cal carries are put up in the world instead of used in hand, such as the day 3 trail cameras.
 - `Animals`: grizzly, cougar, wolf, moose and snake, each with a state machine script and Godot’s navigation agents.
 - `Zones`: cabin, river gorge, burned ridge, alpine lakes, silver mine and high pass, each loaded as a sub-scene.
 
