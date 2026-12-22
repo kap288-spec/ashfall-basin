@@ -122,6 +122,9 @@ const TRAILS: Array = [
 		Vector2(10, 60)],
 	# Up from the gorge floor to Theo's camp, on a shelf of the east wall.
 	[Vector2(-384, -104), Vector2(-373, -106), Vector2(-363, -113), "theo_camp"],
+	# From the main trail by the cabin through the home woods and over the
+	# river to the helipad.
+	[Vector2(38, 642), Vector2(75, 660), Vector2(118, 682), "helipad"],
 ]
 ## Steepest climb a run of switchbacks aims for, in degrees.
 const SWITCHBACK_DEG := 19.0
@@ -258,6 +261,36 @@ const ASPENS: Array = [["aspen_c", 0.15], ["aspen_d", 0.18], ["aspen_dead_a", 0.
 const SIGHTLINES: Array[String] = ["meadow_creek", "bait_site_1", "gorge_cam_3", "talus_top", "talus_foot",
 	"burn_survey_2", "den", "cougar_cache", "ravine", "bait_site_2", "frozen_elk", "elk_wallow"]
 const SIGHTLINE_RADIUS := 34.0
+## The home woods: the research cabin sits in a small yard inside thick
+## forest, which thins back into the meadow further out. The yard is round
+## the cabin (the porch place less HOME_BACK meters), reaching further south
+## over the porch, the trail junction and the sunny side.
+const HOME_BACK := 4.0
+const HOME_YARD := 15.0
+const HOME_YARD_SOUTH := 22.0
+## Thick forest out to HOME_WOODS meters from the cabin, thinning back to the
+## meadow by HOME_WOODS_EDGE (both give or take a ragged edge).
+const HOME_WOODS := 95.0
+const HOME_WOODS_EDGE := 155.0
+## Forest density in the home woods (the valley's thickest stands are about
+## 1, the Lodgepole Deeps 1.15): HOME_WOODS_DENSITY round the yard, out to
+## HOME_WOODS_CORE meters from the cabin, easing to HOME_WOODS_OUTER_DENSITY
+## by HOME_WOODS. Thickest where it is seen from the cabin; lighter further
+## out, where nearer trees hide it, to keep the frame time down.
+const HOME_WOODS_DENSITY := 0.95
+const HOME_WOODS_CORE := 45.0
+const HOME_WOODS_OUTER_DENSITY := 0.75
+## Trunks stay this far off the trails in the home woods (4 m elsewhere), so
+## the trails read as corridors through the trees.
+const HOME_TRAIL_CLEAR := 5.5
+## No old giants or leaning trees within this of the yard's edge: their
+## crowns would reach over the cabin.
+const HOME_BIG_TREES := 10.0
+## Glades left open in the home woods: [place, radius]. The creek bank where
+## the bear fishes, the helipad, and the three rises Cal takes bearings from
+## on day 2.
+const HOME_GLADES: Array = [["meadow_creek", 22.0], ["helipad", 30.0], ["bearing_west", 10.0],
+	["bearing_east", 10.0], ["bearing_north", 10.0]]
 ## Ground cover laid flat on the slope instead of standing upright.
 const FLAT_COVER: Array[String] = ["scree_patch_a", "cobbles_a", "branch_litter_a", "moss_mound_a", "mushroom_cluster_a"]
 const ROCKS: Array[String] = ["rock_boulder", "rock_slab", "rock_block", "rock_tall"]
@@ -296,6 +329,10 @@ var _climb_out := Vector2()
 var _gully: Array[Vector2] = []
 ## Land height at the two ends of the talus ledge, before the ledge is cut.
 var _ledge_ends := Vector2.INF
+## Middle of the research cabin's yard, and the home woods' glades as
+## [center, radius].
+var _home := Vector2.INF
+var _glades: Array = []
 
 var scene_root: Node3D
 
@@ -327,6 +364,9 @@ func _initialize() -> void:
 func _build_land() -> void:
 	rng.seed = 20261219
 	_setup_noise()
+	_home = _place("cabin_porch") + Vector2(0.0, -HOME_BACK)
+	for g: Array in HOME_GLADES:
+		_glades.append([_place(g[0]), float(g[1])])
 	_ledge_ends = Vector2(_land(TALUS_LEDGE[0].x, TALUS_LEDGE[0].y), _land(TALUS_LEDGE[1].x, TALUS_LEDGE[1].y))
 	_build_paths()
 	_build_river_profile()
@@ -408,9 +448,39 @@ func _forest_density(x: float, z: float, h: float) -> float:
 	var density := smoothstep(-0.3, 0.3, forest.get_noise_2d(x, z))
 	density = maxf(density, _deeps(x, z) * 1.15)
 	density *= 1.0 - _meadow(x, z) * 0.93
+	var home := _home_woods(x, z)
+	if home > 0.0:
+		var thick := lerpf(HOME_WOODS_DENSITY, HOME_WOODS_OUTER_DENSITY,
+			smoothstep(HOME_WOODS_CORE, HOME_WOODS, Vector2(x, z).distance_to(_home)))
+		density = lerpf(density, maxf(density, thick), home)
 	density *= 1.0 - smoothstep(TREE_LINE - 30.0, TREE_LINE, h) * 0.85
 	density *= 1.0 - _plateau(x, z) * 0.6
 	return density
+
+
+## 0..1: how much of the thick home woods round the research cabin is at
+## (x, z). None in the yard or the glades; it closes in over 8 m past the
+## yard's edge and thins out from HOME_WOODS to HOME_WOODS_EDGE.
+func _home_woods(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var d := p.distance_to(_home)
+	if d > HOME_WOODS_EDGE + 70.0:
+		return 0.0
+	# A ragged edge, reaching further out where the valley's own stands are
+	# thick, so the home woods run into them.
+	var ragged := patches.get_noise_2d(x * 1.7 + 150.0, z * 1.7 - 90.0) * 25.0 - forest.get_noise_2d(x, z) * 70.0
+	var w := (1.0 - smoothstep(HOME_WOODS, HOME_WOODS_EDGE, d + ragged)) * smoothstep(0.0, 8.0, _yard_margin(x, z))
+	for g: Array in _glades:
+		var r: float = g[1]
+		w *= smoothstep(r * 0.75, r * 1.35, p.distance_to(g[0]))
+	return w
+
+
+## Meters outside the edge of the research cabin's yard (negative inside).
+func _yard_margin(x: float, z: float) -> float:
+	var rel := Vector2(x, z) - _home
+	var d := rel.length()
+	return d - lerpf(HOME_YARD, HOME_YARD_SOUTH, maxf(rel.y, 0.0) / maxf(d, 0.001))
 
 
 # --- Shape of the land ------------------------------------------------------------
@@ -1228,6 +1298,8 @@ func _near_trunk(x: float, z: float, clearance: float) -> bool:
 
 
 func _in_clearing(x: float, z: float, grow: float) -> bool:
+	if _yard_margin(x, z) < grow:
+		return true
 	for c: Array in _clearings:
 		if Vector2(x, z).distance_to(c[0]) < float(c[1]) + grow:
 			return true
@@ -1255,9 +1327,11 @@ func _place_instances(terrain: Terrain3D) -> Array[InstanceCollisionData]:
 		_xforms.append([] as Array[Transform3D])
 		_colors.append([])
 	_ground_colors = load("res://art/styles/painterly.tres")
+	# The research cabin's clearing is its yard (see _yard_margin).
 	for pad in PADS:
-		_clearings.append([_place(pad[0]), float(pad[1]) + 4.0])
-	for extra in ["cabin_porch", "june_cabin", "rook_cabin", "outfitter_camp", "drill_camp", "helipad", "mine_entrance"]:
+		if pad[0] != "cabin_porch":
+			_clearings.append([_place(pad[0]), float(pad[1]) + 4.0])
+	for extra in ["june_cabin", "rook_cabin", "outfitter_camp", "drill_camp", "helipad", "mine_entrance"]:
 		_clearings.append([_place(extra), 18.0])
 	var places: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/places.json"))["places"]
 	for place_name: String in places:
@@ -1280,6 +1354,7 @@ func _place_instances(terrain: Terrain3D) -> Array[InstanceCollisionData]:
 	_place_rocks(rock_cols)
 	_place_ground_cover()
 	print("ground cover placed")
+	_report_trail_clearance([tree_cols, rock_cols, log_cols])
 	var counts := []
 	for i in MODELS.size():
 		var xforms: Array[Transform3D] = []
@@ -1432,6 +1507,9 @@ func _place_trees(cols: InstanceCollisionData) -> void:
 			var slope := _slope_deg(idx % SIZE, idx / SIZE)
 			if slope > 36.0 or h > TREE_LINE + 70.0 or _in_clearing(x, z, 0.0) or _near_trunk(x, z, 1.2):
 				continue
+			var home := _home_woods(x, z)
+			if trail_dist[idx] < lerpf(4.0, HOME_TRAIL_CLEAR, home):
+				continue
 			var yaw := rng.randf() * TAU
 			var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.03, 0.03), yaw, rng.randf_range(-0.03, 0.03)))
 			var burn := _burn(x, z)
@@ -1446,7 +1524,8 @@ func _place_trees(cols: InstanceCollisionData) -> void:
 						Vector3(x, ground_at(x, z) - 0.1, z)), _shade(0.8, 1.05, 0.04))
 				continue
 			var density := _forest_density(x, z, h) * lerpf(0.55, 1.25, clumps.get_noise_2d(x, z) * 0.5 + 0.5)
-			var aspen := _aspen(x, z, h)
+			# Conifers outnumber the aspen groves in the home woods.
+			var aspen := _aspen(x, z, h) * (1.0 - home * 0.5)
 			var sight := _in_sightline(x, z)
 			if rng.randf() < density:
 				if rng.randf() < aspen * 0.7:
@@ -1455,13 +1534,15 @@ func _place_trees(cols: InstanceCollisionData) -> void:
 					var stand := _pick_stand(x, z, h, idx)
 					if stand == "giant" and (_near_trunk(x, z, 3.0) or trail_dist[idx] < 6.0):
 						stand = "spruce"
+					if (stand == "giant" or stand == "leaning") and _yard_margin(x, z) < HOME_BIG_TREES:
+						stand = "spruce"
 					_place_conifer(cols, stand, x, z, h, yaw, tilt)
 					# Thickets of young firs in the dense cores, kept off the
 					# trails and out of the sightlines.
 					if density > 0.85 and not sight and rng.randf() < 0.35:
 						var a := rng.randf() * TAU
 						var q := Vector2(x, z) + Vector2(cos(a), sin(a)) * rng.randf_range(1.6, 2.6)
-						if trail_dist[_index(q.x, q.y)] > 4.0 and not _near_trunk(q.x, q.y, 0.8):
+						if trail_dist[_index(q.x, q.y)] > 4.0 and not _near_trunk(q.x, q.y, 0.8) and not _in_clearing(q.x, q.y, 0.0):
 							_place_conifer(cols, "young", q.x, q.y, ground_at(q.x, q.y), a, Basis(Vector3.UP, a))
 			elif h > TREE_LINE - 50.0 and slope < 32.0 and rng.randf() < 0.16:
 				# Dark subalpine fir spires and larch scattered up to the tree line.
@@ -2498,6 +2579,69 @@ func _report_trail_grades() -> void:
 		print("%s: %.0f m, steepest %.1f deg" % [label, length, worst])
 		worst_total = maxf(worst_total, worst)
 	print("steepest of all: %.1f deg" % worst_total)
+
+
+## Prints how close the placed colliders (trunks, rocks, logs) come to the
+## center line of each trail and road: the nearest one, and how many meters
+## of path have one within 1.5 m, where a walker would have to step round it.
+## The trails in the home woods are summed up at the end.
+func _report_trail_clearance(sets: Array[InstanceCollisionData]) -> void:
+	var grid: Dictionary[Vector2i, Array] = {}
+	for data in sets:
+		for i in data.count():
+			var p := data.positions[i]
+			var key := Vector2i(floori(p.x / 8.0), floori(p.z / 8.0))
+			if not grid.has(key):
+				grid[key] = []
+			grid[key].append([data.shape_kind == InstanceCollisionData.ShapeKind.BOX, Vector2(p.x, p.z), data.sizes[i],
+				data.yaws[i]])
+	var all: Array[PackedVector2Array] = []
+	all.append_array(trails)
+	all.append_array(roads)
+	var home_nearest := INF
+	var home_tight := 0
+	for pi in all.size():
+		var path := all[pi]
+		var nearest := INF
+		var at := Vector2()
+		var tight := 0
+		for i in range(0, path.size(), 2):
+			var q := path[i]
+			var c := _clearance(grid, q)
+			var home := q.distance_to(_home) < HOME_WOODS_EDGE
+			if c < nearest:
+				nearest = c
+				at = q
+			if home:
+				home_nearest = minf(home_nearest, c)
+			if c < 1.5:
+				tight += 1
+				if home:
+					home_tight += 1
+		print("%s: nearest collider %.1f m from the center line at (%.0f, %.0f); %d m with one within 1.5 m" % [
+			("Trail%d" % pi) if pi < trails.size() else ("Road%d" % (pi - trails.size())), nearest, at.x, at.y, tight])
+	print("home woods trails: nearest collider %.1f m from the center line; %d m with one within 1.5 m" % [home_nearest,
+		home_tight])
+
+
+## Distance from `q` to the nearest collider in `grid` (8 m cells of
+## [is box, center, size, yaw]), 0 if inside one.
+static func _clearance(grid: Dictionary[Vector2i, Array], q: Vector2) -> float:
+	var best := INF
+	var cx := floori(q.x / 8.0)
+	var cz := floori(q.y / 8.0)
+	for dz in range(-2, 3):
+		for dx in range(-2, 3):
+			for s: Array in grid.get(Vector2i(cx + dx, cz + dz), []):
+				var rel: Vector2 = q - (s[1] as Vector2)
+				var size: Vector3 = s[2]
+				if s[0]:
+					var local := rel.rotated(float(s[3]))
+					best = minf(best, Vector2(maxf(absf(local.x) - size.x * 0.5, 0.0),
+						maxf(absf(local.y) - size.z * 0.5, 0.0)).length())
+				else:
+					best = minf(best, maxf(rel.length() - size.x, 0.0))
+	return best
 
 
 ## A cheap "distance along" value for dashing trails on the map.

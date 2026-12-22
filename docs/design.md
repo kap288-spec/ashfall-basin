@@ -134,7 +134,7 @@ The valley itself is the third antagonist. Each of its nine zones has its own lo
 
 | Zone | What it looks like | Thrills and hazards | Animals | Story use |
 | --- | --- | --- | --- | --- |
-| Cabin Meadow and trailhead | Wildflowers, a creek, the research cabin and June’s goat farm | Safe home base, until a black bear raids the cabin on day 2 (the food-storage tutorial) | Black bear, mule deer, ravens | Radio calls, notebook, saves |
+| Cabin Meadow and trailhead | The research cabin in a small yard closed in by thick conifer woods; wildflower meadow and a creek further out, and June’s goat farm | Safe home base, until a black bear raids the cabin on day 2 (the food-storage tutorial) | Black bear, mule deer, ravens | Radio calls, notebook, saves |
 | Hollow River Gorge | A narrow slot canyon, log crossings, a waterfall with a cave behind it | Slippery logs and fast water. After the day 12 storm, a flash flood fills the gorge and Cal must climb out against a timer. | Moose in the shallows, dippers, otters | Trail cameras, Theo and Mara’s camp |
 | The Burn | Miles of black, branchless dead trees over grey ash, pink-orange skies | “Widowmakers”: dead trees that crash down in the wind, with a creak before each one falls. Ash hides holes from burned-out stumps. | Cougar, woodpeckers, ravens | The cougar stalk, Danny’s den route |
 | Lodgepole Deeps | Dense, dark forest where fog sits all day; every direction looks the same | Easy to get lost: the compass is the only reliable guide. Sound carries strangely, so footsteps seem to come from everywhere. | Owls, elk, the cougar | Rook’s cabin, ringed by carved totems and bone wind chimes |
