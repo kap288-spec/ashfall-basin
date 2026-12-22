@@ -3,7 +3,9 @@ extends Node
 ## Cal's camera: right mouse raises it (zoomed viewfinder), left mouse takes
 ## a picture. A photo records which subjects (group "photo_subject", and
 ## animals) are in frame, in range and not hidden behind something, saves the
-## image to user://photos and tells the Notebook and TaskManager.
+## image to user://photos and tells the Notebook and TaskManager. A subject
+## is looked for 0.6 m above its origin, or at its meta "photo_point" (a
+## point in its own space), such as a bag lying on a bait pile.
 
 signal photo_taken(photo: Dictionary)
 
@@ -60,7 +62,7 @@ func subjects_in_view() -> Array[Node3D]:
 		var target := node as Node3D
 		if target == null or not target.is_visible_in_tree():
 			continue
-		var point := target.global_position + Vector3(0.0, 0.6, 0.0)
+		var point := check_point(target)
 		if point.distance_to(eye) > SUBJECT_RANGE or not camera.is_position_in_frustum(point):
 			continue
 		var query := PhysicsRayQueryParameters3D.create(eye, point)
@@ -75,6 +77,14 @@ func subjects_in_view() -> Array[Node3D]:
 				continue
 		found.append(target)
 	return found
+
+
+## Where a photo looks for `target`: its meta "photo_point" (in its own
+## space), or 0.6 m above its origin.
+static func check_point(target: Node3D) -> Vector3:
+	if target.has_meta(&"photo_point"):
+		return target.global_transform * (target.get_meta(&"photo_point") as Vector3)
+	return target.global_position + Vector3(0.0, 0.6, 0.0)
 
 
 func _subject_names(node: Node3D) -> PackedStringArray:

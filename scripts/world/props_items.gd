@@ -380,34 +380,81 @@ static func _food_bag_mesh() -> ArrayMesh:
 
 # --- paw bag -----------------------------------------------------------------
 
-## Clear plastic bread bag with four dark wolf paws inside.
+## Radii of the bread bag's body, and the height of its middle.
+const BAG_SIZE := Vector3(0.25, 0.072, 0.105)
+const BAG_MID_Y := 0.07
+const BAG_PLASTIC := Color(0.93, 0.95, 0.97, 0.34)
+const BAG_PRINT := Color("f2c12e")
+const BAG_PRINT_RED := Color("c8302a")
+const BAG_PRINT_BLUE := Color("2c5ca8")
+const WOLF_FUR := Color("7a746c")
+
+
+## A printed plastic bread bag, crumpled and twist-tied shut, with four
+## severed wolf paws in a smear of blood inside. About 0.6 m long (along X),
+## lying on its side: a bright printed band round its middle shows from far
+## off, the clear ends show the paws. No collider. Photos look for it at its
+## middle (meta "photo_point"), not 0.6 m above it.
 static func paw_bag() -> Node3D:
 	var root := PropKit.root("paw_bag")
 	PropKit.add_mesh(root, PropKit.mesh("paw_bag", _paw_bag_mesh))
+	root.set_meta(&"photo_point", Vector3(0.0, BAG_MID_Y, 0.0))
 	return root
 
 
 static func _paw_bag_mesh() -> ArrayMesh:
 	var k := MeshKit.new(18)
-	var fur := Color("3a332e")
-	for i in 4:
-		var x := -0.14 + i * 0.08
-		var z := 0.03 if i % 2 == 0 else -0.03
-		var paw := MeshKit.xf(Vector3(x, 0.04, z), Vector3(0, k.rng.randf_range(-40, 40), 0))
-		k.blob(paw, Vector3(0.035, 0.03, 0.06), fur, 1, 0.1)
-		k.cyl_between(paw * Vector3(0, 0, 0.04), paw * Vector3(0, 0.0, 0.08), 0.025, 0.02, 6, Color("5a2a22"))
-		for toe in 4:
-			var tx := -0.024 + toe * 0.016
-			k.blob(paw * MeshKit.xf(Vector3(tx, -0.005, -0.055)), Vector3(0.009, 0.01, 0.012), Color("1e1a18"), 0)
-	k.use(MeshKit.CLEAR)
+	_add_paw(k, MeshKit.xf(Vector3(-0.14, 0.03, 0.04), Vector3(0, 95, 0)))
+	_add_paw(k, MeshKit.xf(Vector3(-0.03, 0.03, -0.045), Vector3(0, -80, 6)))
+	_add_paw(k, MeshKit.xf(Vector3(0.11, 0.032, 0.035), Vector3(0, 70, -6)))
+	_add_paw(k, MeshKit.xf(Vector3(0.0, 0.08, 0.012), Vector3(18, 115, 14)))
 	k.color_jitter = 0.0
-	k.blob(MeshKit.xf(Vector3(0, 0.07, 0)), Vector3(0.26, 0.075, 0.11), Color(0.9, 0.93, 0.95, 0.32), 2, 0.04)
-	k.cyl_between(Vector3(0.25, 0.06, 0), Vector3(0.34, 0.05, 0.01), 0.03, 0.012, 8, Color(0.9, 0.93, 0.95, 0.4))
-	k.band(MeshKit.along(Vector3(-0.12, 0.07, 0), Vector3(-0.11, 0.07, 0)), 0.078, 0.03, 14, Color(0.85, 0.3, 0.2, 0.55))
-	k.band(MeshKit.along(Vector3(-0.08, 0.07, 0), Vector3(-0.07, 0.07, 0)), 0.08, 0.02, 14, Color(0.95, 0.78, 0.25, 0.55))
+	# Blood pooled along the bottom, then the crumpled bag, bunched at the
+	# neck with a tail of plastic past the tie.
+	k.use(MeshKit.CLEAR)
+	k.blob(MeshKit.xf(Vector3(0.0, 0.012, 0.0)), Vector3(0.21, 0.016, 0.082), Color(0.42, 0.03, 0.03, 0.75), 1, 0.15)
+	k.blob(MeshKit.xf(Vector3(0.0, BAG_MID_Y, 0.0)), BAG_SIZE, BAG_PLASTIC, 2, 0.07, true, -0.86)
+	k.cyl_between(Vector3(0.22, 0.068, 0.0), Vector3(0.3, 0.06, 0.005), 0.06, 0.014, 9, Color(0.93, 0.95, 0.97, 0.5))
+	k.blob(MeshKit.xf(Vector3(0.345, 0.06, 0.008), Vector3(0, 10, 20)), Vector3(0.05, 0.03, 0.055),
+		Color(0.93, 0.95, 0.97, 0.45), 1, 0.35, true)
+	# The print: a bright band round the middle, red and blue stripes either
+	# side, the name across the top.
 	k.use(MeshKit.SOLID)
-	k.band(MeshKit.along(Vector3(0.27, 0.058, 0), Vector3(0.28, 0.058, 0)), 0.024, 0.01, 8, Color("2e7a3a"))
+	_bag_band(k, 0.0, 0.17, BAG_PRINT, false)
+	for side: float in [-1.0, 1.0]:
+		_bag_band(k, side * 0.096, 0.018, BAG_PRINT_RED, true)
+		_bag_band(k, side * 0.116, 0.009, BAG_PRINT_BLUE, true)
+	k.text(MeshKit.xf(Vector3(0.0, BAG_MID_Y + BAG_SIZE.y * 1.1 + 0.0015, 0.0), Vector3(-90, 180, 0)), "BREAD", 0.008, BAG_PRINT_RED)
+	# The twist tie, its ends twisted up.
+	var tie := Color("2e8a3a")
+	k.band(Transform3D(Basis(Vector3.UP, Vector3.RIGHT, Vector3.FORWARD), Vector3(0.302, 0.06, 0.005)), 0.016, 0.009, 8, tie)
+	k.tube(PackedVector3Array([Vector3(0.302, 0.073, 0.01), Vector3(0.308, 0.092, 0.02), Vector3(0.32, 0.1, 0.012)]), 0.0028, 4, tie)
+	k.tube(PackedVector3Array([Vector3(0.302, 0.073, 0.0), Vector3(0.298, 0.094, -0.012), Vector3(0.306, 0.104, -0.02)]), 0.0028, 4, tie)
 	return k.commit()
+
+
+## A printed ring round the bag at `x` (from its middle), `width` wide.
+## `taper` follows the bag narrowing toward its ends; the main band doesn't,
+## so the name printed flat across its top sits on it.
+static func _bag_band(k: MeshKit, x: float, width: float, color: Color, taper: bool) -> void:
+	var shrink := sqrt(maxf(1.0 - (x / BAG_SIZE.x) * (x / BAG_SIZE.x), 0.2)) if taper else 1.0
+	var basis := Basis(Vector3(0.0, BAG_SIZE.y * 1.1 * shrink, 0.0), Vector3.RIGHT, Vector3(0.0, 0.0, -BAG_SIZE.z * 1.06 * shrink))
+	k.band(Transform3D(basis, Vector3(x, BAG_MID_Y, 0.0)), 1.0, width, 22, color)
+
+
+## A wolf's paw cut off above the wrist, toes toward t's -Z: the foot, four
+## toes with dark claws, the pads, and the cut leg, red round a white bone.
+static func _add_paw(k: MeshKit, t: Transform3D) -> void:
+	var dark := Color("1c1917")
+	k.blob(t, Vector3(0.036, 0.024, 0.05), WOLF_FUR, 1, 0.08)
+	for i in 4:
+		var toe := t * MeshKit.xf(Vector3(-0.024 + i * 0.016, -0.002, -0.047 + absf(i - 1.5) * 0.008))
+		k.blob(toe, Vector3(0.0105, 0.011, 0.014), WOLF_FUR.lightened(0.06), 0)
+		k.cyl_between(toe * Vector3(0, -0.002, -0.011), toe * Vector3(0, -0.008, -0.026), 0.0038, 0.0005, 4, dark)
+	k.blob(t * MeshKit.xf(Vector3(0.0, -0.018, -0.008)), Vector3(0.022, 0.006, 0.024), dark, 0)
+	k.cyl_between(t * Vector3(0.0, 0.004, 0.028), t * Vector3(0.0, 0.014, 0.088), 0.023, 0.021, 7, WOLF_FUR.darkened(0.12))
+	k.blob(t * MeshKit.xf(Vector3(0.0, 0.014, 0.089)), Vector3(0.021, 0.021, 0.005), Color("8a2620"), 1)
+	k.blob(t * MeshKit.xf(Vector3(0.0, 0.015, 0.093)), Vector3(0.006, 0.006, 0.003), BONE, 0)
 
 
 # --- paper -------------------------------------------------------------------

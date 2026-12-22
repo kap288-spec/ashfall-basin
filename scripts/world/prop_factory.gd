@@ -78,7 +78,7 @@ static func _build_prop(kind: String) -> Node3D:
 		"rifle_shell": return PropsItems.rifle_shell()
 		"sign": return PropsItems.sign()
 		"lantern": return PropsItems.lantern()
-		"bait_pile": return PropsRemains.bait_pile()
+		"bait_pile": return PropsBaitPile.build()
 		"elk_carcass": return PropsRemains.elk_carcass()
 		"deer_cache": return PropsRemains.deer_cache()
 		"wolf_carcasses": return PropsRemains.wolf_carcasses()

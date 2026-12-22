@@ -1,14 +1,14 @@
 class_name PropsRemains
 extends RefCounted
-## Dead animals and other grim finds: bait pile, elk carcass, cougar-cached
-## deer, dead wolves, the frozen elk, a skeleton and a blood trail. Gore is
-## kept restrained: dark reds and browns, pale ribs, no detail.
+## Dead animals and other grim finds: elk carcass, cougar-cached deer, dead
+## wolves, the frozen elk, a skeleton and a blood trail (the bait pile is
+## PropsBaitPile). Gore is kept restrained: dark reds and browns, pale ribs,
+## no detail.
 
 const BONE := Color("ddd2b6")
 const BONE_OLD := Color("b9aa88")
 const MEAT := Color("5e2420")
 const MEAT_DARK := Color("3e1a18")
-const HIDE := Color("6e4a32")
 const ELK := Color("a87c52")
 const ELK_DARK := Color("4e3a2a")
 const ELK_RUMP := Color("d8c098")
@@ -23,38 +23,7 @@ const NEEDLES := Color("9a6a3a")
 const BLOOD := Color("5a1612")
 
 
-# --- bait pile ---------------------------------------------------------------
-
-## Heap of meat scraps, hide and bones, about 1.6 m across.
-static func bait_pile() -> Node3D:
-	var root := PropKit.root("bait_pile")
-	PropKit.add_mesh(root, PropKit.mesh("bait_pile", _bait_pile_mesh))
-	var sb := PropKit.body(root)
-	PropKit.cylinder(sb, Vector3.ZERO, 0.65, 0.4)
-	return root
-
-
-static func _bait_pile_mesh() -> ArrayMesh:
-	var k := MeshKit.new(31)
-	k.blob(MeshKit.xf(Vector3(0, 0.0, 0)), Vector3(0.75, 0.32, 0.65), Color("4a2e22"), 2, 0.18, true, 0.0)
-	var colors := [MEAT, MEAT_DARK, HIDE, Color("6e3a2c"), Color("3a2a22")]
-	for i in 11:
-		var a := k.rng.randf() * TAU
-		var r := k.rng.randf_range(0.0, 0.55)
-		var p := Vector3(cos(a) * r, 0.0, sin(a) * r * 0.85)
-		p.y = 0.3 * (1.0 - r / 0.75) + 0.02
-		var c: Color = colors[i % colors.size()]
-		k.blob(MeshKit.xf(p, Vector3(0, k.rng.randf() * 180, 0)),
-			Vector3(k.rng.randf_range(0.14, 0.24), k.rng.randf_range(0.07, 0.12), k.rng.randf_range(0.1, 0.18)), c, 1, 0.2, true)
-	for i in 6:
-		var a := k.rng.randf() * TAU
-		var p := Vector3(cos(a) * 0.45, 0.12, sin(a) * 0.4)
-		var dir := Vector3(cos(a + 1.2), k.rng.randf_range(0.1, 0.5), sin(a + 1.2)).normalized()
-		add_bone(k, p - dir * 0.2, p + dir * 0.22, 0.025, BONE_OLD)
-	# A strip of hide draped over the side.
-	k.use(MeshKit.CLOTH).flat(MeshKit.xf(Vector3(-0.4, 0.18, 0.2), Vector3(0, 30, -25)), k.splotch(0.3, 8, 0.3), HIDE)
-	return k.commit()
-
+# --- bones -------------------------------------------------------------------
 
 ## A long bone with knobbed ends from `a` to `b`.
 static func add_bone(k: MeshKit, a: Vector3, b: Vector3, r: float, color: Color) -> void:
