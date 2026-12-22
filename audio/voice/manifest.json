@@ -883,10 +883,10 @@
   "accent": 0.0
  },
  "day04_after/n03": {
-  "hash": "d75228aeb8d72362",
+  "hash": "abfb3da2c5cf3b49",
   "engine": "chatterbox",
-  "wer": 0.045,
-  "sim": 0.945,
+  "wer": 0.0,
+  "sim": 0.914,
   "accent": 0.0
  },
  "day04_after/n04": {
@@ -903,6 +903,34 @@
   "sim": 0.89,
   "accent": 0.0
  },
+ "day04_after/n07": {
+  "hash": "b43053e03b449446",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.924,
+  "accent": 0.0
+ },
+ "day04_after/n08": {
+  "hash": "7dc4c02bd7356301",
+  "engine": "chatterbox",
+  "wer": 0.077,
+  "sim": 0.928,
+  "accent": 0.0
+ },
+ "day04_after/n09": {
+  "hash": "dfa8697e68a31304",
+  "engine": "chatterbox",
+  "wer": 0.071,
+  "sim": 0.948,
+  "accent": 0.0
+ },
+ "day04_after/n10": {
+  "hash": "347428d4e218a5e5",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.921,
+  "accent": 0.001
+ },
  "day04_backaway/n01": {
   "hash": "ba870a8368241e2b",
   "engine": "chatterbox",
@@ -911,10 +939,10 @@
   "accent": 0.0
  },
  "day04_backaway/n02": {
-  "hash": "e8949a679974e93f",
+  "hash": "bfa47570242ddcee",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.9,
+  "sim": 0.893,
   "accent": 0.0
  },
  "day04_backaway/n03": {
@@ -932,18 +960,18 @@
   "accent": 0.0
  },
  "day04_backaway/n05": {
-  "hash": "10abc676924c4f43",
+  "hash": "ee8e5c289dbf5255",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.917,
+  "sim": 0.915,
   "accent": 0.0
  },
  "day04_backaway/n06": {
-  "hash": "b3346ea41ea80358",
+  "hash": "79b7e514873d8824",
   "engine": "chatterbox",
-  "wer": 0.111,
-  "sim": 0.937,
-  "accent": 0.0
+  "wer": 0.0,
+  "sim": 0.891,
+  "accent": 0.001
  },
  "day04_collar/n01": {
   "hash": "aa2f634c9f80a5a5",
@@ -1120,11 +1148,25 @@
   "sim": 0.908,
   "accent": 0.0
  },
- "day04_pile/n01": {
-  "hash": "4dcfafc7f94296e1",
+ "day04_noticed/n01": {
+  "hash": "b5d3fff10f700239",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.931,
+  "sim": 0.933,
+  "accent": 0.0
+ },
+ "day04_noticed/n02": {
+  "hash": "5d9753f8654a0eba",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.948,
+  "accent": 0.0
+ },
+ "day04_pile/n01": {
+  "hash": "3d73c46f54bccbe2",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.913,
   "accent": 0.0
  },
  "day04_pile/n02": {
@@ -1135,10 +1177,10 @@
   "accent": 0.0
  },
  "day04_pile/n03": {
-  "hash": "7b3bdc0fa033acdf",
+  "hash": "b93ab9b0de21ce04",
   "engine": "chatterbox",
-  "wer": 0.091,
-  "sim": 0.942,
+  "wer": 0.111,
+  "sim": 0.945,
   "accent": 0.0
  },
  "day04_pile/n04": {
@@ -1152,6 +1194,13 @@
   "hash": "21d7cdbe0e236f45",
   "engine": "chatterbox",
   "wer": 0.125,
+  "sim": 0.922,
+  "accent": 0.0
+ },
+ "day04_pile/n06": {
+  "hash": "6c8a4a40a0c5d0b8",
+  "engine": "chatterbox",
+  "wer": 0.0,
   "sim": 0.922,
   "accent": 0.0
  },
