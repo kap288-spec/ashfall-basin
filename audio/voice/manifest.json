@@ -764,14 +764,14 @@
   "accent": 0.0
  },
  "day03_morning/n04": {
-  "hash": "0ec253421a7daecc",
+  "hash": "0ebad9bdb5361157",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.936,
+  "sim": 0.931,
   "accent": 0.0
  },
  "day03_morning/n05": {
-  "hash": "e01cc455360e47df",
+  "hash": "baada22a8afc9483",
   "engine": "chatterbox",
   "wer": 0.0,
   "sim": 0.923,
@@ -785,10 +785,10 @@
   "accent": 0.0
  },
  "day03_morning/n07": {
-  "hash": "cf4cf121e2322492",
+  "hash": "232bd1b919775aff",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.937,
+  "sim": 0.934,
   "accent": 0.0
  },
  "day03_mortality/n01": {
