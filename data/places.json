@@ -79,6 +79,12 @@
       "zone": "cabin_meadow",
       "about": "Flat clearing used for helicopter resupply drops"
     },
+    "quad_yard": {
+      "x": 46,
+      "z": 641,
+      "zone": "cabin_meadow",
+      "about": "Where the project's quad is parked when it arrives on day 3, by the cabin yard"
+    },
     "meadow_creek": {
       "x": 120,
       "z": 600,

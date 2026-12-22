@@ -42,6 +42,8 @@ var hands: Hands
 ## Cal's arms in view, for the cabin's basin and stove and for howling.
 var arms: FirstPersonArms
 var chores: CabinChores
+## Cal's quad, from day 3 on.
+var quad_keeper: QuadKeeper
 var system_text: Dictionary = {}
 var in_mine: bool = false
 
@@ -115,6 +117,11 @@ func _ready() -> void:
 	spray.river = current.river
 	spray.player = player
 	add_child(spray)
+	quad_keeper = QuadKeeper.new()
+	quad_keeper.name = "QuadKeeper"
+	quad_keeper.encounter_range = CHECKPOINT_RANGE
+	add_child(quad_keeper)
+	quad_keeper.setup(self, player, current.river, system_text.get("quad", {}))
 	var overlay := get_node_or_null("DebugOverlay") as CanvasLayer
 	if overlay:
 		overlay.hide()
@@ -147,6 +154,11 @@ func _connect_signals() -> void:
 	hands.noise_made.connect(func(origin: Vector3, loudness: float, sound: StringName) -> void:
 		events.on_noise(origin, loudness, sound)
 		events.scare_raid(loudness))
+	quad_keeper.noise_made.connect(hands.make_noise)
+	quad_keeper.toast_requested.connect(ui.show_toast)
+	quad_keeper.riding_changed.connect(func(on: bool) -> void:
+		hands.set_riding(on)
+		interactor.only = quad_keeper.quad.interactable if on and quad_keeper.has_quad() else null)
 	ui.minigame_finished.connect(_on_minigame_finished)
 	DialogueRunner.line.connect(_on_line)
 	DialogueRunner.finished.connect(func(_id: String) -> void: _check_minigame_step())
@@ -204,7 +216,8 @@ func _state_only(effects: Array) -> Array:
 ## Starts day `n`. `loaded`: from a save, so don't save again. `resume`: a
 ## save made during the day, to carry on from where Cal was.
 func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
-	var mid: Dictionary = (resume.get("extra", {}) as Dictionary).get("mid_day", {})
+	var extra: Dictionary = resume.get("extra", {})
+	var mid: Dictionary = extra.get("mid_day", {})
 	_busy = true
 	_queue.clear()
 	DialogueRunner.stop_all()
@@ -216,8 +229,11 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 		return
 	GameState.day = n
 	GameState.set_items(data.get("items", []))
+	# Where the quad is parked: in a mid-day save, in a day-start save, or
+	# where Cal left it.
+	quad_keeper.start_day(n, mid.get("quad", extra.get("quad", {})))
 	if not loaded:
-		SaveSystem.save_game({"day": n})
+		SaveSystem.save_game({"day": n, "quad": quad_keeper.to_dict()})
 	TimeOfDay.running = false
 	TimeOfDay.declination_deg = declination_for(str(data.get("date", "June 21")))
 	TimeOfDay.set_hour(float(data.get("start_hour", 8.0)))
@@ -299,12 +315,13 @@ func _save_mid_day(leaving: bool) -> bool:
 		return false
 	else:
 		data = SaveSystem.snapshot()
-		where = _where(player.global_position, player.neck.rotation.y, TimeOfDay.hour, in_mine)
+		where = _where(quad_keeper.standing_spot(), player.view_yaw(), TimeOfDay.hour, in_mine)
 	where["used"] = spawner.used_today.keys()
 	where["sprays"] = hands.sprays_left
 	where["door_open"] = builder.cabin_door_open()
 	where["windows"] = builder.cabin_windows()
 	where["lights"] = builder.cabin_lights()
+	where["quad"] = quad_keeper.to_dict()
 	data["extra"] = {"day": GameState.day, "mid_day": where}
 	return SaveSystem.save_data(data)
 
@@ -432,6 +449,7 @@ func _move_player_to(place: String) -> void:
 
 
 func _put_player(at: Vector3, yaw: float) -> void:
+	quad_keeper.unseat()
 	arms.cancel()
 	player.velocity = Vector3.ZERO
 	player.global_position = at

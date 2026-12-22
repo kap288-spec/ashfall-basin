@@ -168,6 +168,11 @@
       "n05": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "grim"},
       "n06": {"intensity": 0.65, "pace": "normal", "style": "normal", "say": "Cal. A F five's collar just sent a mortality signal.", "note": "grave, controlled"}
     },
+    "day03_quad": {
+      "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "dry, a small gift she won't make a fuss of"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "pleased, a little sheepish"},
+      "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "teasing, then firm on the rules"}
+    },
     "day03_shell": {
       "n01": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "quietly filing it away"},
       "n02": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "noticing"}

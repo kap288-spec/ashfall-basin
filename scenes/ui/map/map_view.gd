@@ -196,6 +196,7 @@ func _draw() -> void:
 	_draw_bearings()
 	_draw_marks()
 	_draw_objectives()
+	_draw_quad()
 	_draw_player()
 	_draw_objective_pins()
 	_draw_scale_bar()
@@ -294,6 +295,26 @@ func _draw_objective_pins() -> void:
 			continue
 		var direction := (at - mid).normalized()
 		MapGlyphs.draw_rim_pin(self, MapGlyphs.rim_point(rect, mid, direction, PIN_INSET), direction.angle(), marker.primary)
+
+
+## Where Cal's quad is parked (not while they ride it): a small top view of
+## it, nose along its heading, and its label.
+func _draw_quad() -> void:
+	var quad := get_tree().get_first_node_in_group(&"quad") as Quad
+	if quad == null or quad.ridden or not FieldMap.covers(quad.global_position):
+		return
+	var at := world_to_view(Vector2(quad.global_position.x, quad.global_position.z))
+	if not Rect2(Vector2.ZERO, size).grow(20.0).has_point(at):
+		return
+	draw_set_transform(at, -quad.yaw, Vector2.ONE)
+	draw_rect(Rect2(-7.5, -10.5, 15.0, 21.0), Color(UIStyle.PARCHMENT, 0.9))
+	for x: float in [-6.0, 6.0]:
+		for y: float in [-6.5, 6.5]:
+			draw_rect(Rect2(x - 2.0, y - 3.0, 4.0, 6.0), UIStyle.INK)
+	draw_rect(Rect2(-4.0, -9.0, 8.0, 18.0), UIStyle.RUST)
+	draw_rect(Rect2(-2.5, -2.0, 5.0, 6.0), UIStyle.INK)
+	draw_set_transform(Vector2.ZERO)
+	MapGlyphs.draw_label(self, _small_font, at + Vector2(0.0, 19.0), quad.map_label, 12)
 
 
 func _draw_player() -> void:

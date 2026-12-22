@@ -7,7 +7,8 @@ extends Node3D
 ## - weight shifts and the head tilts toward the planted foot, step by step,
 ## - the body leans into starts and rocks back on stops,
 ## - sprinting widens the view a little,
-## - standing still, the head sways with slow breathing, heavier when winded.
+## - standing still, the head sways with slow breathing, heavier when winded,
+## - riding the quad, rocks and ruts jar it (Player.jolted).
 ## The "head_bob" setting turns all of it off.
 
 @export var player: Player
@@ -75,6 +76,7 @@ func _ready() -> void:
 	Settings.changed.connect(_on_setting_changed)
 	player.stepped.connect(_on_stepped)
 	player.landed.connect(_on_landed)
+	player.jolted.connect(_on_jolted)
 
 
 ## Normalized head motion for a step phase: x = side shift (alternates each
@@ -164,6 +166,13 @@ func _on_stepped(_foot: int) -> void:
 func _on_landed(fall_speed: float) -> void:
 	if _enabled and fall_speed > 1.5:
 		var jolt := minf(fall_speed * landing_jolt, max_landing_jolt)
+		_jolt_velocity -= jolt
+		_nod_velocity -= jolt * 0.35
+
+
+func _on_jolted(strength: float) -> void:
+	if _enabled:
+		var jolt := minf(strength, max_landing_jolt)
 		_jolt_velocity -= jolt
 		_nod_velocity -= jolt * 0.35
 

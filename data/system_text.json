@@ -70,5 +70,14 @@
   "cabin_window": {
     "open": "Open the window",
     "close": "Close the window"
+  },
+  "quad": {
+    "ride": "Ride the quad",
+    "get_off": "Get off the quad",
+    "too_deep": "Too deep for the quad. Find a bridge or a shallower ford.",
+    "keep_out": "The quad won't go in there.",
+    "stop_threat": "You kill the engine and get off. Not with an animal this close.",
+    "refuse_threat": "Not now. Something's close. Go on foot.",
+    "map_label": "Quad"
   }
 }

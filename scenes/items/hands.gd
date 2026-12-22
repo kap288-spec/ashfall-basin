@@ -22,6 +22,9 @@ var blocked: bool = false
 var sprays_left: int = SPRAYS_PER_DAY
 var _headlamp: SpotLight3D
 var _shout_cooldown: float = 0.0
+## Set while Cal rides the quad: both hands are on the bars, so what they
+## carry is out of view, and only the headlamp and shouting work.
+var riding: bool = false
 ## Items Cal carries in their arms, shown in view while held.
 const CARRIED := ["food_bag"]
 var _carried: Node3D
@@ -115,7 +118,19 @@ func set_headlamp(on: bool) -> void:
 func set_stowed(on: bool) -> void:
 	_stowed = on
 	if _carried:
-		_carried.visible = not on
+		_carried.visible = not (_stowed or riding)
+
+
+## Cal gets on the quad (true) or off it.
+func set_riding(on: bool) -> void:
+	riding = on
+	if on:
+		photo.set_raised(false)
+		receiver.set_active(false)
+	else:
+		receiver.set_active(held() == "telemetry")
+	if _carried:
+		_carried.visible = not (_stowed or riding)
 
 
 func new_day() -> void:
@@ -132,7 +147,7 @@ func _refresh() -> void:
 	_had = items().duplicate()
 	var item := held()
 	_show_carried(item if item in CARRIED else "")
-	receiver.set_active(item == "telemetry")
+	receiver.set_active(item == "telemetry" and not riding)
 	ui.show_compass(item == "compass")
 	if item != "camera":
 		photo.set_raised(false)
@@ -158,7 +173,7 @@ func _show_carried(id: String) -> void:
 	_carried.position = Vector3(0.34, -0.6, -0.72)
 	_carried.rotation_degrees = Vector3(8.0, -30.0, 6.0)
 	_carried.scale = Vector3.ONE * 0.85
-	_carried.visible = not _stowed
+	_carried.visible = not (_stowed or riding)
 	for mesh: MeshInstance3D in _carried.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -185,6 +200,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			AudioDirector.play_sfx("sfx/metal_clink_01", -12.0)
 	elif event.is_action_pressed(&"shout"):
 		shout()
+	elif riding:
+		return
 	elif event.is_action_pressed(&"howl"):
 		howl()
 	elif event.is_action_pressed(&"use_item"):

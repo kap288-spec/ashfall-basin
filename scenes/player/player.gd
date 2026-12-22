@@ -12,6 +12,8 @@ extends CharacterBody3D
 signal stepped(foot: int)
 signal landed(fall_speed: float)
 signal jumped
+## Something jarred Cal (the quad hitting a rock or a rut), for the head bob.
+signal jolted(strength: float)
 
 ## A brisk hiking walk and a run, in m/s.
 @export var walk_speed: float = 2.2
@@ -30,6 +32,19 @@ signal jumped
 @export var max_pitch_deg: float = 88.0
 ## How much walking uphill slows you, at a 100% grade.
 @export var uphill_slowdown: float = 0.6
+
+## Riding: eyes above the seat, how far Cal can look to either side of
+## straight ahead and up or down, and how much of the quad's lean the view
+## takes.
+const SEAT_EYE := 0.7
+const SEAT_LOOK_DEG := 110.0
+const SEAT_PITCH_DEG := 70.0
+const SEAT_LEAN := 0.6
+## Seconds the view takes to swing round to face ahead after Cal sits down.
+const SEAT_SETTLE := 0.5
+## Where the view settles after sitting down: a little down, at the trail
+## ahead and the handlebars.
+const SEAT_REST_PITCH_DEG := -12.0
 
 @onready var neck: Node3D = $Neck
 @onready var head: Node3D = $Neck/Bob/Head
@@ -52,6 +67,12 @@ var wading: float = 0.0
 var ground_speed: float = 0.0
 ## Counts up by one per step.
 var stride_phase: float = 0.0
+## The quad's seat while Cal rides it (null on foot).
+var seat: Node3D
+## Where Cal looks while riding, relative to straight ahead.
+var _seat_look: float = 0.0
+## Counts down after sitting down while the view swings round to face ahead.
+var _seat_settle: float = 0.0
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _was_on_floor: bool = true
@@ -88,6 +109,9 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if seat:
+		_ride(delta)
+		return
 	var input := Vector2.ZERO if hold_still or busy else \
 		Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	var yaw_basis := Basis(Vector3.UP, neck.rotation.y)
@@ -150,13 +174,105 @@ func _look(yaw_deg: float, pitch_deg: float) -> void:
 		return
 	if Settings.get_value(&"invert_y"):
 		pitch_deg = -pitch_deg
+	if seat:
+		var side := deg_to_rad(SEAT_LOOK_DEG)
+		var tilt := deg_to_rad(SEAT_PITCH_DEG)
+		_seat_look = clampf(_seat_look + deg_to_rad(yaw_deg), -side, side)
+		if yaw_deg != 0.0 or pitch_deg != 0.0:
+			_seat_settle = 0.0
+		head.rotation.x = clampf(head.rotation.x + deg_to_rad(pitch_deg), -tilt, tilt)
+		return
 	neck.rotation.y += deg_to_rad(yaw_deg)
 	var limit := deg_to_rad(max_pitch_deg)
 	head.rotation.x = clampf(head.rotation.x + deg_to_rad(pitch_deg), -limit, limit)
 
 
 func _sync_neck() -> void:
+	if seat:
+		_sync_to_seat()
+		return
 	neck.global_position = get_global_transform_interpolated().origin + Vector3.UP * eye_height
+
+
+# --- Riding ------------------------------------------------------------------------
+
+## Cal sits on `on` (the quad's seat): no walking, jumping or sprinting, no
+## collisions of their own, and the view rides with the seat.
+func sit(on: Node3D) -> void:
+	seat = on
+	is_sprinting = false
+	velocity = Vector3.ZERO
+	ground_speed = 0.0
+	current_push = Vector3.ZERO
+	$Collision.set_deferred(&"disabled", true)
+	var side := deg_to_rad(SEAT_LOOK_DEG)
+	_seat_look = clampf(wrapf(view_yaw() - heading_of(on.global_basis), -PI, PI), -side, side)
+	_seat_settle = SEAT_SETTLE
+	var tilt := deg_to_rad(SEAT_PITCH_DEG)
+	head.rotation.x = clampf(head.rotation.x, -tilt, tilt)
+	global_position = _seat_ground()
+	reset_physics_interpolation()
+	_sync_neck()
+
+
+## Cal gets off and stands at `at`, looking toward `yaw`.
+func stand_up(at: Vector3, yaw: float) -> void:
+	seat = null
+	$Collision.set_deferred(&"disabled", false)
+	velocity = Vector3.ZERO
+	global_position = at
+	neck.rotation = Vector3(0.0, yaw, 0.0)
+	_was_on_floor = true
+	_fall_speed = 0.0
+	reset_physics_interpolation()
+	_sync_neck()
+
+
+## Which way Cal looks, as a heading (radians, 0 = -Z).
+func view_yaw() -> float:
+	return heading_of(neck.global_basis)
+
+
+## Jars Cal's head (see `jolted`).
+func jolt(strength: float) -> void:
+	jolted.emit(strength)
+
+
+static func heading_of(b: Basis) -> float:
+	var forward := -b.z
+	return atan2(-forward.x, -forward.z)
+
+
+## The ground under the seat: where the body goes while riding, so animals,
+## places and tasks see Cal where the quad is.
+func _seat_ground() -> Vector3:
+	return seat.global_position - seat.global_basis.y.normalized() * (eye_height - SEAT_EYE)
+
+
+func _ride(delta: float) -> void:
+	var at := _seat_ground()
+	velocity = (at - global_position) / delta if delta > 0.0 else Vector3.ZERO
+	if velocity.length() > 30.0:
+		velocity = Vector3.ZERO
+	global_position = at
+	ground_speed = 0.0
+	is_sprinting = stamina.update(delta, false)
+	_advance_stride(delta, surface_probe.surface)
+	if _seat_settle > 0.0:
+		# Swing the view round to face ahead, unless Cal looks somewhere first.
+		var after := maxf(_seat_settle - delta, 0.0)
+		_seat_look *= after / _seat_settle
+		var rest := deg_to_rad(SEAT_REST_PITCH_DEG)
+		head.rotation.x = rest + (head.rotation.x - rest) * after / _seat_settle
+		_seat_settle = after
+
+
+func _sync_to_seat() -> void:
+	var xf := seat.get_global_transform_interpolated()
+	var up := xf.basis.y.normalized()
+	neck.global_position = xf.origin + up * SEAT_EYE
+	var lean := Vector3.UP.lerp(up, SEAT_LEAN).normalized()
+	neck.global_basis = Basis(Quaternion(Vector3.UP, lean)) * Basis(Vector3.UP, heading_of(xf.basis) + _seat_look)
 
 
 ## Facing direction on the ground, for other systems such as the debug overlay.

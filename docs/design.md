@@ -78,7 +78,7 @@ The game plays 13 days spread across the season, with short title cards skipping
 | --- | --- | --- | --- | --- |
 | 1 | Jun 20 | Hike in, open the cabin, first radio check-in | June Whitlock waves Cal down at the trailhead and warns them off the old mine. Ruth’s voice on the radio. A logbook note: “Danny out Aug 14.” | Calm |
 | 2 | Jun 24 | Telemetry tutorial: find AF-2’s signal from three ridges | The pack is healthy. Cal hears the whole pack howl at dusk. Through binoculars, a bearded man watches from the far treeline, then is gone. | Calm |
-| 3 | Jul 3 | Set trail cameras along the river gorge | Hollis and his nephew Jesse appear, friendly and helpful. Jesse won’t meet Cal’s eyes. AF-5’s collar sends a mortality signal. | Uneasy |
+| 3 | Jul 3 | Set trail cameras along the river gorge | The morning resupply flight brings the project’s quad, parked by the cabin. Hollis and his nephew Jesse appear, friendly and helpful. Jesse won’t meet Cal’s eyes. AF-5’s collar sends a mortality signal. | Uneasy |
 | 4 | Jul 9 | Hike to AF-5’s last location | **Climax 1: the bait pile.** Rotting elk quarters crawling with maggots, a cut collar strap and a bread bag holding four severed wolf paws. M-31 is feeding. Cal must back away without running. | High |
 | 5 | Jul 18 | Retrieve camera cards, collect scat samples | Night photos show a limping figure. Cal meets Theo and Mara camped in the gorge with food in their tent. Warden Kessler, on the radio, is “three days out.” | Uneasy |
 | 6 | Jul 22 | Visit the drill camp; then a night emergency | Cal meets Caleb Ward at the drill camp. **Climax 2: the mauling.** At 2 a.m., Mara screams over the radio. Cal hikes in the dark to a shredded tent and a blood trail, and finds Theo scalped with a broken arm. First aid until Silo’s helicopter lands at dawn. | Peak |
@@ -194,6 +194,15 @@ Every task is a small hands-on minigame drawn from real wildlife fieldwork, and 
 - **Satellite messenger:** used to send evidence in the final act, but it only works with clear sky.
 - **Stamina and cold:** sprinting drains stamina. In the final act, cold slowly blurs the screen and slows movement until Cal warms up.
 - **First aid kit:** gauze, a tourniquet, a splint and a water filter. Used in minigames to treat Cal’s own injuries, Theo’s mauling on day 6 and Danny’s infected wound on day 10. Supplies are limited, so using them on others is a real choice.
+
+**The forest quad**
+
+From day 3 Cal has the project’s quad, a red utility ATV with racks front and back and a field crate strapped on the back. It arrives with the morning resupply flight and waits by the cabin; after that it stays wherever Cal leaves it, from day to day and in saves.
+
+- **Riding:** E gets on and off. W and S are gas and brake or reverse, A and D steer, and Cal can look around while riding. About 11.5 m/s on a flat trail (five times a walk), slower uphill, on grass, rock, snow or creek bed and over rough ground. It stalls and slides back on slopes steeper than 32°.
+- **Where it can’t go:** trees, rocks, logs and buildings stop it with a bump (there is no damage). It fords water up to 0.6 m deep but not the river’s deep channel or the lakes, so it crosses on the footbridges. It doesn’t fit through doors and won’t go into the mine.
+- **Animals hear it:** the engine carries about 140 m. Prey bolts, and bears look up long before Cal is close, which adds to their warning signs and never replaces them.
+- **No riding into encounters:** while an animal is stressed or charging, or within the encounter checkpoint range (110 m) of a story encounter’s animal, Cal kills the engine and goes on foot, and the quad won’t be ridden again until it’s clear. Every encounter is still met on foot, after its signs.
 
 ## Animal encounters and AI
 

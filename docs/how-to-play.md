@@ -47,6 +47,27 @@ written.
 | Click a bottom page corner | Turn that way |
 | E or Esc | Close the book |
 
+## Riding the quad
+
+From day 3 the project's quad is parked by the cabin. Look at it and press E
+to get on. It stays where you leave it, and the map shows where it is parked.
+
+| Key | What it does |
+| --- | --- |
+| W | Gas |
+| S | Brake; once stopped, reverse |
+| A / D | Steer |
+| Mouse | Look around (to either side, not behind you) |
+| E | Get off (it brakes to a stop first) |
+| F / G | Headlamp / shout; other items stay put away while you ride |
+
+It does about 40 km/h on a trail, slower uphill and off the trail. It won't
+climb slopes steeper than about 32°, it stops against trees, rocks, logs and
+walls, and it can't drive into water deeper than about 0.6 m, so cross the
+river on the footbridges. Animals hear it coming. When an animal gets
+stressed, or you come near an animal encounter, Cal switches the engine off
+and goes on foot until it's over.
+
 ## The minimap
 
 The minimap in the bottom-left corner is a close-up of the field map, about

@@ -195,7 +195,7 @@ func _check_trigger(trigger: Dictionary, where: String, spawn_ids: Dictionary) -
 
 ## Objects that are always in the world, so days can use them without a spawn.
 const FIXED_TARGETS: Array[String] = ["cabin_radio", "cabin_bed", "cabin_door", "food_locker", "june_cabin_bed",
-	"rook_cabin_bed", "mine_entrance"]
+	"rook_cabin_bed", "mine_entrance", "quad"]
 
 
 func _check_effects(effects: Variant, where: String) -> void:

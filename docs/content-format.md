@@ -319,7 +319,8 @@ was taken within 40 m of it. The validator checks that every id is a place.
 Always in the world, so `interact` triggers can name them without a spawn:
 `cabin_radio`, `cabin_bed`, `cabin_door`, `food_locker` (research cabin),
 `june_cabin_bed` (June's cabin), `rook_cabin_bed` (Rook's cabin),
-`mine_entrance` (walk in to enter the tunnels).
+`mine_entrance` (walk in to enter the tunnels), and from day 3 on `quad`
+(Cal's quad, wherever it is parked; using it means getting on or off).
 
 ### Props available
 

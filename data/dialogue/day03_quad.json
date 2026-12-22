@@ -1,0 +1,22 @@
+{
+  "id": "day03_quad",
+  "radio": true,
+  "start": "n01",
+  "nodes": {
+    "n01": {
+      "speaker": "ruth",
+      "text": "One more thing. The project finally got you a quad. It came in under the helicopter with the spray. It's parked by the porch.",
+      "next": "n02"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "A quad. I slept through a helicopter?",
+      "next": "n03"
+    },
+    "n03": {
+      "speaker": "ruth",
+      "text": "Like a log. Stick to the trails and the bridges, it won't take deep water. And walk the last stretch to anything with teeth.",
+      "end": true
+    }
+  }
+}

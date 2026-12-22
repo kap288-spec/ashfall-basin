@@ -11,6 +11,9 @@ var focused: Interactable
 var blocked: bool = false
 ## Nothing can be used while this player's hands are busy (Player.busy).
 var player: Player
+## While set (Cal rides the quad), this is the only thing E can use, wherever
+## Cal looks.
+var only: Interactable
 var _prompt: String = ""
 
 
@@ -32,6 +35,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _find() -> Interactable:
+	if only != null:
+		return only if is_instance_valid(only) and only.enabled else null
 	var eye := camera.global_position
 	var forward := -camera.global_basis.z
 	var best: Interactable = null
