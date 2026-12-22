@@ -107,6 +107,30 @@ func test_timed_choices_run_out() -> void:
 	assert_true(GameState.is_set("too_late"), "running out takes timeout_next")
 
 
+func test_skipping_drops_the_story_cards_but_keeps_the_day_card() -> void:
+	gui.show_card("Ashfall Basin", "Six wolves.", 30.0, true)
+	gui.show_card("The den", "AF-2.", 30.0, true)
+	gui.show_card("Day 1", "June 20", 30.0)
+	await wait_physics_frames(2)
+	assert_eq(gui.card.current_text(), "Ashfall Basin")
+	gui.card.skip()
+	await wait_physics_frames(2)
+	assert_eq(gui.card.current_text(), "Day 1", "every story card goes at once; the day card stays")
+	gui.card.skip()
+	assert_eq(gui.card.current_text(), "Day 1", "the day card can't be skipped")
+
+
+func test_the_pack_tab_lists_the_six_wolves() -> void:
+	gui.open_notebook("pack")
+	assert_eq(gui.notebook.current_tab, "pack")
+	var tab: Control = gui.notebook.tab_node("pack")
+	var texts: Array[String] = []
+	for label: Node in tab.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	for id in ["AF-1", "AF-2", "AF-3", "AF-4", "AF-5", "AF-6"]:
+		assert_true(texts.any(func(t: String) -> bool: return t.begins_with(id)), id + " is listed")
+
+
 func test_show_card_emits_card_finished() -> void:
 	watch_signals(gui)
 	gui.show_card("Day 1", "Hike in", 0.1)

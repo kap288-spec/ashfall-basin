@@ -19,7 +19,7 @@ animal is after you, it goes back to just before the encounter.
 | 1 to 9, mouse wheel, Q / R | Pick the item in hand |
 | Left mouse | Use the item in hand (take a bearing, take a photo, spray, sound the horn, open the map...) |
 | Right mouse | Raise the camera to zoom; with the telemetry receiver, change the collar channel |
-| Tab or N | Notebook: tasks, clues, questions, journal, photos |
+| Tab or N | Notebook: tasks, the pack (the six collared wolves and what has happened to each), clues, questions, journal, photos |
 | M | Map: your position, what is left to do, bearings you took, your marks (click to mark, right-click to remove) |
 | F | Headlamp |
 | G | Shout ("Hey bear!"); scares off bears and cats you are facing |

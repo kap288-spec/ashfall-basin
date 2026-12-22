@@ -181,6 +181,26 @@ static func endings() -> Dictionary:
 	return data if data is Dictionary else {}
 
 
+## The Ashfall pack for the notebook's Pack tab (data/pack.json).
+static func pack() -> Dictionary:
+	var data: Variant = load_json(DATA_DIR + "pack.json")
+	return data if data is Dictionary else {}
+
+
+## A wolf's status now: the last entry of its "status" list whose "if"
+## holds ({"tag", "text"}), or an empty dictionary.
+static func wolf_status(wolf: Dictionary) -> Dictionary:
+	# GameState by lookup: this class is also compiled by -s tools, which
+	# can't name autoloads.
+	var tree := Engine.get_main_loop() as SceneTree
+	var state: Node = tree.root.get_node_or_null(^"/root/GameState") if tree else null
+	var chosen: Dictionary = {}
+	for entry: Variant in wolf.get("status", []):
+		if entry is Dictionary and (state == null or state.call(&"check", (entry as Dictionary).get("if", {}))):
+			chosen = entry
+	return chosen
+
+
 ## The voice direction file, or null if there is none.
 static func voice_direction() -> Variant:
 	return load_json(VOICE_DIRECTION_PATH)

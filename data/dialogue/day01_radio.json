@@ -23,26 +23,6 @@
       "text": "A woman at the gate with a shotgun told me to stay out of the old mine.",
       "next": "n03"
     },
-    "n06": {
-      "speaker": "ruth",
-      "text": "A stove is half of a home. The other half is coffee.",
-      "next": "n04"
-    },
-    "n07": {
-      "speaker": "ruth",
-      "text": "I should have mentioned it. Sorry.",
-      "next": "n04"
-    },
-    "n08": {
-      "speaker": "ruth",
-      "text": "Right. Danny. He decided the field wasn't for him.",
-      "next": "n07"
-    },
-    "n09": {
-      "speaker": "ruth",
-      "text": "Cal? ...Static, I'll assume. Try again later.",
-      "next": "n04"
-    },
     "n05": {
       "speaker": "ruth",
       "text": "Be honest.",
@@ -75,6 +55,26 @@
       "timeout": 10,
       "timeout_next": "n09"
     },
+    "n06": {
+      "speaker": "ruth",
+      "text": "A stove is half of a home. The other half is coffee.",
+      "next": "n04"
+    },
+    "n07": {
+      "speaker": "ruth",
+      "text": "I should have mentioned it. Sorry.",
+      "next": "n04"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "Right. Danny. He decided the field wasn't for him.",
+      "next": "n07"
+    },
+    "n09": {
+      "speaker": "ruth",
+      "text": "Cal? ...Static, I'll assume. Try again later.",
+      "next": "n04"
+    },
     "n10": {
       "speaker": "ruth",
       "text": "How's the cabin?",
@@ -83,7 +83,7 @@
     "n11": {
       "speaker": "ruth",
       "text": "Excellent. Welcome to the basin. Dr. Ruth Okafor, your boss and your only friend for forty miles.",
-      "next": "n10"
+      "next": "n14"
     },
     "n12": {
       "speaker": "cal",
@@ -94,6 +94,21 @@
       "speaker": "ruth",
       "text": "Ashfall base to Cal. Is this thing on, or am I talking to a goat?",
       "next": "n12"
+    },
+    "n14": {
+      "speaker": "ruth",
+      "text": "The job, short version: six wolves, six collars, AF-1 to AF-6. You find them every day and tell me they're alive.",
+      "next": "n15"
+    },
+    "n15": {
+      "speaker": "ruth",
+      "text": "If a collar sits still for twelve hours, it beeps double time. A mortality signal. Pray you never hear one.",
+      "next": "n16"
+    },
+    "n16": {
+      "speaker": "ruth",
+      "text": "And this summer we find AF-2's den. A protected den keeps this whole valley wild.",
+      "next": "n10"
     }
   }
 }

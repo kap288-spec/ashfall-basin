@@ -1,0 +1,150 @@
+{
+  "_about": "The Ashfall pack, shown on the notebook's Pack tab (docs/content-format.md, \"The pack\"). Each wolf's status is the last entry in its list whose \"if\" holds; the first has none, so there is always one.",
+  "title": "The Ashfall pack",
+  "intro": "Six reintroduced gray wolves, each wearing a radio collar named for the basin: AF-1 to AF-6. A collar that stops moving for twelve hours sends a mortality signal, a fast beep on the receiver. If AF-2 dens in the basin, the den becomes protected, and so does the valley around it.",
+  "wolves": [
+    {
+      "id": "AF-1",
+      "role": "Breeding male",
+      "about": "AF-2's mate. The big gray who leads the hunts and keeps the pack moving.",
+      "status": [
+        {
+          "tag": "alive",
+          "text": "Collar heard with the pack."
+        },
+        {
+          "if": {
+            "flag": "af1_dark"
+          },
+          "tag": "collar dark",
+          "text": "His collar went dark the night before Cal found the den (day 8)."
+        },
+        {
+          "if": {
+            "clue": "sack_of_collars"
+          },
+          "tag": "killed",
+          "text": "His collar was in the sack of smashed collars in the ravine (day 9)."
+        }
+      ]
+    },
+    {
+      "id": "AF-2",
+      "role": "Breeding female",
+      "about": "The mother of the pack, and the heart of the project. If she dens in the basin, the den and the valley around it are protected.",
+      "status": [
+        {
+          "tag": "alive",
+          "text": "Collar heard with the pack."
+        },
+        {
+          "if": {
+            "clue": "af2_position"
+          },
+          "tag": "alive",
+          "text": "Found by telemetry near the north rim of Elk Wallow, healthy, near a den (day 2)."
+        },
+        {
+          "if": {
+            "clue": "cam_wolves_gorge"
+          },
+          "tag": "alive",
+          "text": "On a gorge trail camera with a yearling at 3 a.m., both healthy (day 5)."
+        },
+        {
+          "if": {
+            "clue": "photo_den"
+          },
+          "tag": "alive",
+          "text": "Seen at her den on Elk Wallow's north rim with four pups (day 8)."
+        }
+      ]
+    },
+    {
+      "id": "AF-3",
+      "role": "Yearling",
+      "about": "One of last year's pups, still with the pack.",
+      "status": [
+        {
+          "tag": "alive",
+          "text": "Collar heard with the pack."
+        },
+        {
+          "if": {
+            "clue": "sack_of_collars"
+          },
+          "tag": "killed",
+          "text": "Collar found smashed in a sack in the ravine (day 9)."
+        }
+      ]
+    },
+    {
+      "id": "AF-4",
+      "role": "Yearling",
+      "about": "One of last year's pups, still with the pack.",
+      "status": [
+        {
+          "tag": "alive",
+          "text": "Collar heard with the pack."
+        },
+        {
+          "if": {
+            "clue": "sack_of_collars"
+          },
+          "tag": "killed",
+          "text": "Collar found smashed in a sack in the ravine (day 9)."
+        }
+      ]
+    },
+    {
+      "id": "AF-5",
+      "role": "Two-year-old",
+      "about": "A young wolf who roams the edge of the burn with AF-6.",
+      "status": [
+        {
+          "tag": "alive",
+          "text": "Collar heard with the pack."
+        },
+        {
+          "if": {
+            "clue": "af5_mortality"
+          },
+          "tag": "mortality",
+          "text": "Mortality signal: the collar sat still for twelve hours at the edge of the burn (day 3)."
+        },
+        {
+          "if": {
+            "clue": "cut_collar_strap"
+          },
+          "tag": "killed",
+          "text": "Collar found at a bait pile on the burn, the strap cut with a knife. Four wolf paws in a bread bag (day 4)."
+        },
+        {
+          "if": {
+            "clue": "photo_ravine_dump"
+          },
+          "tag": "killed",
+          "text": "Found skinned in the ravine, known by the ear tag (day 9)."
+        }
+      ]
+    },
+    {
+      "id": "AF-6",
+      "role": "Two-year-old",
+      "about": "A young wolf who roams the edge of the burn with AF-5.",
+      "status": [
+        {
+          "tag": "alive",
+          "text": "Collar heard with the pack."
+        },
+        {
+          "if": {
+            "clue": "sack_of_collars"
+          },
+          "tag": "killed",
+          "text": "Collar found smashed in a sack in the ravine (day 9)."
+        }
+      ]
+    }
+  ]
+}

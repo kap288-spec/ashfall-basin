@@ -26,6 +26,36 @@ func _fake_dialogue(id: String, data: Dictionary) -> void:
 
 # --- GameState ----------------------------------------------------------------------
 
+func _wolf(id: String) -> Dictionary:
+	for wolf: Dictionary in Content.pack().get("wolves", []):
+		if wolf.get("id", "") == id:
+			return wolf
+	return {}
+
+
+func test_each_wolf_s_status_follows_what_cal_has_found() -> void:
+	assert_eq(Content.pack().get("wolves", []).size(), 6, "six collared wolves")
+	assert_eq(Content.wolf_status(_wolf("AF-5")).get("tag"), "alive")
+	Notebook.add_clue("af5_mortality")
+	assert_eq(Content.wolf_status(_wolf("AF-5")).get("tag"), "mortality")
+	Notebook.add_clue("cut_collar_strap")
+	assert_eq(Content.wolf_status(_wolf("AF-5")).get("tag"), "killed")
+	assert_eq(Content.wolf_status(_wolf("AF-1")).get("tag"), "alive")
+	GameState.set_flag("af1_dark")
+	assert_eq(Content.wolf_status(_wolf("AF-1")).get("tag"), "collar dark")
+	assert_eq(Content.wolf_status(_wolf("AF-2")).get("tag"), "alive", "AF-2 lives to the end")
+
+
+func test_the_first_day_opens_with_the_story_so_far() -> void:
+	var cards: Array = Content.day(1).get("prologue", [])
+	assert_gt(cards.size(), 2)
+	var all_text := " ".join(cards.map(func(c: Dictionary) -> String: return str(c.get("text", ""))))
+	for words in ["gray wolves", "AF-1 to AF-6", "mortality signal", "AF-2", "den"]:
+		assert_true(all_text.contains(words), "the opening explains: " + words)
+	for day in range(2, Content.LAST_DAY + 1):
+		assert_false(Content.day(day).has("prologue"), "only day 1 has an opening")
+
+
 func test_conditions() -> void:
 	GameState.set_flag("a")
 	GameState.set_flag("count", 2)

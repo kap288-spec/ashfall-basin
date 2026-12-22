@@ -4,7 +4,8 @@
     "day01_arrive": {
       "n01": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "wry, a flicker of nerves"},
       "n02": {"intensity": 0.5, "pace": "slow", "style": "normal", "note": "taking it in, quietly impressed"},
-      "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "dry, road-weary"}
+      "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "dry, road-weary"},
+      "n04": {"intensity": 0.5, "pace": "normal", "style": "soft", "note": "quiet resolve, looking up the trail"}
     },
     "day01_cabin": {
       "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "practical, settling in"},
@@ -54,7 +55,10 @@
       "n10": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "easy"},
       "n11": {"intensity": 0.55, "pace": "normal", "style": "normal", "say": "Excellent. Welcome to the basin. Doctor Ruth Okafor, your boss and your only friend for forty miles.", "note": "warm, wry"},
       "n12": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "deadpan, playing along"},
-      "n13": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "bright, teasing"}
+      "n13": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "bright, teasing"},
+      "n14": {"intensity": 0.5, "pace": "normal", "style": "normal", "say": "The job, short version: six wolves, six collars, A F one to A F six. You find them every day and tell me they're alive.", "note": "brisk and warm, teacher mode"},
+      "n15": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "lighter, then serious"},
+      "n16": {"intensity": 0.55, "pace": "slow", "style": "normal", "say": "And this summer we find A F two's den. A protected den keeps this whole valley wild.", "note": "quietly fierce, it matters to her"}
     },
     "day02_cross": {
       "n01": {"intensity": 0.65, "pace": "normal", "style": "normal", "note": "quiet excitement"},
@@ -166,7 +170,8 @@
       "n03": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "careful"},
       "n04": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "hoping"},
       "n05": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "grim"},
-      "n06": {"intensity": 0.65, "pace": "normal", "style": "normal", "say": "Cal. A F five's collar just sent a mortality signal.", "note": "grave, controlled"}
+      "n06": {"intensity": 0.65, "pace": "normal", "style": "normal", "say": "Cal. A F five's collar just sent a mortality signal.", "note": "grave, controlled"},
+      "n07": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "A F five. One of the two-year-olds, the one who runs the burn with A F six.", "note": "stunned, thinking aloud"}
     },
     "day03_quad": {
       "n01": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "dry, a small gift she won't make a fuss of"},

@@ -3,6 +3,24 @@
   "date": "June 20",
   "card": "Day 1 · June 20",
   "subtitle": "Hike in",
+  "prologue": [
+    {
+      "title": "Ashfall Basin",
+      "text": "Forty square miles of the northern Rockies, home to the Ashfall pack: six reintroduced gray wolves."
+    },
+    {
+      "title": "Six radio collars",
+      "text": "Each wolf wears one, AF-1 to AF-6. A collar that stops moving for twelve hours sends a mortality signal: a dead wolf, or a lost collar."
+    },
+    {
+      "title": "The den",
+      "text": "If AF-2, the breeding female, dens in the basin this summer, the den becomes protected, and the valley around it too. A mining company has its eye on that valley."
+    },
+    {
+      "title": "Cal Navarro",
+      "text": "The project's new field technician. Your job: find the wolves, keep every one of them on the record, and report to Dr. Ruth Okafor by radio. Last season's technician walked out in August without a word."
+    }
+  ],
   "start_place": "trailhead",
   "start_hour": 9.0,
   "end_hour": 22.0,

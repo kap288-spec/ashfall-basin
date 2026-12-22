@@ -131,8 +131,8 @@ func is_blocking() -> bool:
 
 ## A full-black title card that fades in, holds `seconds` and fades out;
 ## emits card_finished. Cards asked for while one is up play in turn.
-func show_card(text: String, subtitle: String = "", seconds: float = 3.0) -> void:
-	card.show_card(text, subtitle, seconds)
+func show_card(text: String, subtitle: String = "", seconds: float = 3.0, skippable: bool = false) -> void:
+	card.show_card(text, subtitle, seconds, skippable)
 
 
 ## Fades the screen to black; emits fade_finished.

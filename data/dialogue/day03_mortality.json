@@ -39,6 +39,11 @@
     "n06": {
       "speaker": "ruth",
       "text": "Cal. AF-5's collar just sent a mortality signal.",
+      "next": "n07"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "AF-5. One of the two-year-olds, the one who runs the burn with AF-6.",
       "next": "n05"
     }
   }

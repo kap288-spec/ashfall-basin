@@ -19,12 +19,17 @@
     "n02": {
       "speaker": "cal",
       "text": "Ashfall Basin. Forty square miles, six wolves, one cabin.",
-      "next": "n01"
+      "next": "n04"
     },
     "n03": {
       "speaker": "cal",
       "text": "Four hours of gravel road, and now it's just me and a trail sign.",
       "next": "n02"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Six wolves in radio collars, and all summer my job is to know where every one of them is.",
+      "next": "n01"
     }
   }
 }

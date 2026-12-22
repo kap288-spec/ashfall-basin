@@ -11,7 +11,12 @@
     "n02": {
       "speaker": "cal",
       "text": "Where's AF-1? Her mate's collar went dark last night. I know why now.",
-      "next": "n01"
+      "next": "n01",
+      "effects": [
+        {
+          "set": "af1_dark"
+        }
+      ]
     },
     "n03": {
       "speaker": "cal",

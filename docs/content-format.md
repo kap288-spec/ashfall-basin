@@ -13,6 +13,7 @@ data/endings.json           the three endings and their epilogue cards
 data/days/dayNN.json        one per story day (day01.json ... day13.json)
 data/dialogue/<id>.json     one per conversation (radio call or face to face)
 data/logbook.json           the research cabin's logbook, read on the desk (see "Books")
+data/pack.json              the six collared wolves, for the notebook's Pack tab
 data/places.md              (reference only) named places in the basin
 ```
 
@@ -214,6 +215,10 @@ Day fields:
 - `events`: one-shot reactions to triggers, live all day, in any order.
   Optional `if` condition.
 - `evening_call`: dialogue played when the end trigger fires (before sleep).
+- `prologue` (day 1 only): the story so far, as title cards over black
+  before the day's own card on a new game (not on Continue). Each card is
+  `{"title": "...", "text": "..."}`; a card holds as long as its text
+  takes to read, and any key skips them all.
 - `end`: the trigger that ends the day. It only works once every task is
   done; before that the game says what is left.
 
@@ -470,6 +475,27 @@ An answer can only be chosen once all its `needs` clues are found.
 
 Endings are checked in order; the first whose `if` holds is played (the last
 should have no `if`). Epilogue cards whose `if` holds follow it.
+
+## The pack: `data/pack.json`
+
+```json
+{
+  "title": "The Ashfall pack",
+  "intro": "Six reintroduced gray wolves...",
+  "wolves": [
+    {"id": "AF-5", "role": "Two-year-old", "about": "A young wolf who roams...",
+     "status": [
+       {"tag": "alive", "text": "Collar heard with the pack."},
+       {"if": {"clue": "af5_mortality"}, "tag": "mortality", "text": "..."},
+       {"if": {"clue": "cut_collar_strap"}, "tag": "killed", "text": "..."}]}
+  ]
+}
+```
+
+The notebook's Pack tab lists each wolf with its role and status. A wolf's
+status is the last entry whose `if` holds, so list them in story order; the
+first has no `if`. Tags with their own colour: `alive`, `mortality`,
+`collar dark`, `killed`.
 
 ## Voice
 

@@ -31,6 +31,7 @@ func run() -> bool:
 		_check_dialogue(id)
 	_check_questions()
 	_check_endings()
+	_check_pack()
 	for id in Content.BOOKS:
 		check_book(id, Content.book(id))
 	if FileAccess.file_exists(Content.VOICE_DIRECTION_PATH):
@@ -58,6 +59,14 @@ func _check_day(day: int) -> void:
 	if data.get("music", "calm") not in Content.MUSIC:
 		errors.append("%s: unknown music '%s'" % [where, data.get("music")])
 	_check_effects(data.get("on_start", []), where + ".on_start")
+	if data.has("prologue"):
+		var cards: Variant = data["prologue"]
+		if not cards is Array or (cards as Array).is_empty():
+			errors.append(where + ".prologue: must be a list of cards")
+		else:
+			for card: Variant in cards:
+				if not card is Dictionary or str((card as Dictionary).get("title", "")) == "" or str((card as Dictionary).get("text", "")) == "":
+					errors.append(where + ".prologue: every card needs a \"title\" and a \"text\"")
 	var spawn_ids := {}
 	for spawn: Dictionary in data.get("spawns", []):
 		_check_spawn(spawn, where)
@@ -309,6 +318,28 @@ func _check_questions() -> void:
 		if q.get("correct", "") not in ids:
 			errors.append(qw + ": correct answer is not one of the answers")
 		_check_effects(q.get("effects", []), qw)
+
+
+func _check_pack() -> void:
+	var wolves: Array = Content.pack().get("wolves", [])
+	if wolves.is_empty():
+		errors.append("data/pack.json: no wolves")
+	for wolf: Variant in wolves:
+		if not wolf is Dictionary:
+			errors.append("data/pack.json: every wolf must be an object")
+			continue
+		var w: Dictionary = wolf
+		var where := "data/pack.json " + str(w.get("id", "?"))
+		for key: String in ["id", "role", "about"]:
+			if str(w.get(key, "")) == "":
+				errors.append("%s: missing \"%s\"" % [where, key])
+		var status: Array = w.get("status", [])
+		if status.is_empty() or (status[0] as Dictionary).has("if"):
+			errors.append(where + ": the first status must have no \"if\" (it is the fallback)")
+		for entry: Dictionary in status:
+			if str(entry.get("tag", "")) == "" or str(entry.get("text", "")) == "":
+				errors.append(where + ": every status needs a \"tag\" and a \"text\"")
+			_check_condition(entry.get("if", {}), where + " status")
 
 
 func _check_endings() -> void:

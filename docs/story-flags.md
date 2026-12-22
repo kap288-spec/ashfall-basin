@@ -16,6 +16,7 @@ Generated from the content in `data/`. Locations are day or dialogue ids (a dial
 | Flag | Set where | Read where | Meaning |
 | --- | --- | --- | --- |
 | `accused_ruth` | day09_evening | - | Cal accused Ruth of burying Danny (day 9). Flavor. |
+| `af1_dark` | day08_den | pack.json (AF-1) | Cal knows AF-1's collar went dark the night before day 8. The Pack tab shows it. |
 | `asked_caleb_trucks` | day06_caleb | - | Cal asked Caleb about night trucks. Flavor. |
 | `asked_june_danny` | day01_june | - | Cal asked June about the last tech. Flavor. |
 | `asked_rook_skull` | day08_rook | - | Cal asked Rook about the skull. Flavor. |

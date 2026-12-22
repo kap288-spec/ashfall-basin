@@ -1,6 +1,6 @@
 extends Control
 ## Cal's field notebook: a two-page leather notebook with bookmark tabs for
-## Tasks, Clues, Questions, Journal and Photos. Tab/N or Esc closes it, M
+## Tasks, Pack, Clues, Questions, Journal and Photos. Tab/N or Esc closes it, M
 ## asks for the map. Works while the game is paused.
 
 signal closed
@@ -12,10 +12,11 @@ const CluesTab := preload("res://scenes/ui/notebook/clues_tab.gd")
 const QuestionsTab := preload("res://scenes/ui/notebook/questions_tab.gd")
 const JournalTab := preload("res://scenes/ui/notebook/journal_tab.gd")
 const PhotosTab := preload("res://scenes/ui/notebook/photos_tab.gd")
+const PackTab := preload("res://scenes/ui/notebook/pack_tab.gd")
 
-const TAB_IDS: Array[String] = ["tasks", "clues", "questions", "journal", "photos"]
-const TAB_TITLES: Array[String] = ["Tasks", "Clues", "Questions", "Journal", "Photos"]
-const TAB_COLORS: Array[Color] = [Color("4a6b4c"), Color("a5532f"), Color("b48a37"), Color("4d6a85"), Color("74506e")]
+const TAB_IDS: Array[String] = ["tasks", "pack", "clues", "questions", "journal", "photos"]
+const TAB_TITLES: Array[String] = ["Tasks", "Pack", "Clues", "Questions", "Journal", "Photos"]
+const TAB_COLORS: Array[Color] = [Color("4a6b4c"), Color("6b6f73"), Color("a5532f"), Color("b48a37"), Color("4d6a85"), Color("74506e")]
 ## Cover border around the pages, and the page margins around the text.
 const COVER := 14.0
 const PAGE_MARGIN := Vector4(40, 34, 40, 26)
@@ -70,6 +71,8 @@ func _ready() -> void:
 		match id:
 			"tasks":
 				tab = TasksTab.new()
+			"pack":
+				tab = PackTab.new()
 			"clues":
 				tab = CluesTab.new()
 			"questions":
@@ -164,10 +167,14 @@ func _queue_refresh() -> void:
 	if not visible or _refresh_queued:
 		return
 	_refresh_queued = true
-	(func() -> void:
-		_refresh_queued = false
-		if visible:
-			_tabs[current_tab].call(&"refresh")).call_deferred()
+	# A method, not a lambda: a deferred call to a freed notebook is dropped.
+	_refresh_now.call_deferred()
+
+
+func _refresh_now() -> void:
+	_refresh_queued = false
+	if visible and _tabs.has(current_tab):
+		_tabs[current_tab].call(&"refresh")
 
 
 func _layout() -> void:

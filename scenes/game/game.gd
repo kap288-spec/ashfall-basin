@@ -256,8 +256,14 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 	# The night-2 bear took the screen door off; it isn't put back.
 	builder.set_screen_door_torn(n > 2 or GameState.is_set("screen_door_torn"))
 	await get_tree().physics_frame
+	if not loaded:
+		# The story so far, before the first day's card (any key skips it).
+		for card: Dictionary in data.get("prologue", []):
+			var text := str(card.get("text", ""))
+			ui.show_card(str(card.get("title", "")), text, reading_seconds(text), true)
 	ui.show_card(str(data.get("card", "Day %d" % n)), str(data.get("subtitle", "")), 3.5)
-	await ui.card_finished
+	while ui.card.is_active():
+		await ui.card.active_changed
 	ui.fade_from_black(1.2)
 	TimeOfDay.running = true
 	_busy = false
@@ -265,6 +271,11 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 	# too; a mid-day save already has it.
 	if mid.is_empty():
 		GameState.apply(data.get("on_start", []))
+
+
+## How long a card of this text holds: time to read it at an easy pace.
+static func reading_seconds(text: String) -> float:
+	return clampf(1.8 + text.split(" ", false).size() / 3.2, 3.0, 12.0)
 
 
 ## Puts a mid-day save back: the story state as saved (begin_day reset the
