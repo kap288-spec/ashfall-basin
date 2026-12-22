@@ -102,11 +102,11 @@ func _start_quad(quad: Quad) -> void:
 
 # --- The drive -------------------------------------------------------------------
 
-func test_top_speed_on_a_flat_trail_is_about_eleven_and_a_half() -> void:
+func test_top_speed_on_a_flat_trail_is_about_seventeen() -> void:
 	var drive := QuadDrive.new()
 	for i in 60 * 15:
 		drive.step(1.0, 0.0, 0.0, 1.0, STEP)
-	assert_between(drive.speed, 11.0, 12.0, "flat out on a smooth flat trail")
+	assert_between(drive.speed, 16.5, 17.5, "flat out on a smooth flat trail")
 	for i in 60 * 15:
 		drive.step(-1.0, 0.0, 0.0, 1.0, STEP)
 	assert_between(drive.speed, -QuadDrive.REVERSE_SPEED - 0.01, -3.0, "reverse is slow")
@@ -168,7 +168,7 @@ func test_on_flat_ground_it_reaches_top_speed_and_no_more() -> void:
 		quad.set_controls(1.0, 0.0)
 		await wait_physics_frames(1)
 		top = maxf(top, absf(quad.speed()))
-	assert_between(top, 10.5, 12.0, "flat out, about 11.5 m/s")
+	assert_between(top, 15.5, 17.5, "flat out, about 17 m/s")
 	assert_lt(quad.global_position.z, YARD.z + 120.0 - 35.0, "it went forward (-Z)")
 	assert_almost_eq(quad.global_position.y, 0.0, 0.05, "on the ground")
 
@@ -187,7 +187,7 @@ func test_it_climbs_a_25_degree_slope() -> void:
 	_ramp(start, 25.0)
 	var quad := _quad_at(start + Vector3(0.0, 0.0, 3.0), 0.0)
 	await _start_quad(quad)
-	await _run(quad, 4.0, 1.0)
+	await _run(quad, 2.0, 1.0)  # The ramp is 36 m long: longer and it drives off the top.
 	assert_gt(quad.global_position.y, 4.0, "a 25 degree slope is climbable")
 	assert_false(quad.drive.slipping)
 

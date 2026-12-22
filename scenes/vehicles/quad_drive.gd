@@ -9,11 +9,11 @@ extends RefCounted
 ## Grades are along the heading too, in degrees: positive with the nose up.
 
 ## Top speed on a smooth, flat trail and in reverse (m/s).
-const TOP_SPEED := 11.5
+const TOP_SPEED := 17.0
 const REVERSE_SPEED := 3.5
 ## Speeding up, braking and rolling to a stop with nothing pressed (m/s²).
 ## About four seconds to top speed.
-const ACCELERATION := 3.4
+const ACCELERATION := 4.3
 const BRAKING := 9.0
 const COASTING := 2.4
 ## Steepest slope it climbs, in degrees. Nose up anything steeper the wheels

@@ -61,7 +61,7 @@ to get on. It stays where you leave it, and the map shows where it is parked.
 | E | Get off (it brakes to a stop first) |
 | F / G | Headlamp / shout; other items stay put away while you ride |
 
-It does about 40 km/h on a trail, slower uphill and off the trail. It won't
+It does about 60 km/h on a trail, slower uphill and off the trail. It won't
 climb slopes steeper than about 32°, it stops against trees, rocks, logs and
 walls, and it can't drive into water deeper than about 0.6 m, so cross the
 river on the footbridges. Animals hear it coming. When an animal gets
