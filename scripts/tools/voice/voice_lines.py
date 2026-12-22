@@ -5,8 +5,9 @@ Chatterbox performs every line with the intensity and pace from
 data/voice_direction.json; lines whose direction has a sound tag ([sigh],
 [laugh]...) are performed by Chatterbox Turbo instead, and kept only if the
 take still sounds like that speaker. Whisper checks each take: the first clean
-one is kept, otherwise the best of a few. Whispered lines are turned into real
-whispers and radio lines get the hand-held radio sound. Each line is saved as
+one is kept, otherwise the best of a few. Whispered lines are read quietly and
+given a close, hushed sound (still Cal's own voice), and radio lines get the
+hand-held radio sound. Each line is saved as
 soon as it is done, and lines already recorded with the same text, direction
 and voice are skipped, so a rerun only records what changed or is missing.
 See README.md in this folder.
@@ -107,6 +108,8 @@ def all_lines():
 
 def line_hash(line, cast_entry):
     keep = {k: line[k] for k in ("say", "intensity", "pace", "style", "radio")}
+    if line["style"] == "whisper":
+        keep["finish"] = HUSHED_VERSION  # Re-record whispers when their sound changes.
     blob = json.dumps([TOOL_VERSION, keep, cast_entry], sort_keys=True)
     return hashlib.sha1(blob.encode()).hexdigest()[:16]
 
@@ -161,7 +164,7 @@ def chatterbox_settings(line):
     elif line["pace"] == "fast":
         cfg += 0.08
     if line["style"] == "whisper":
-        ex = min(ex, 0.45)  # The whisper is made afterwards; keep the read hushed.
+        ex = min(ex, 0.35)  # A quiet, held-back read; hushed() does the rest.
     return ex, max(0.15, min(cfg, 0.7)), 0.7 + i * 0.15
 
 
@@ -377,19 +380,18 @@ def clean(row):
 
 # --- finishing ---------------------------------------------------------------
 
-def whispered(path):
-    """Voiced speech into a whisper: keep the vocal tract, drop the pitch."""
-    import numpy as np
-    import pyworld as pw
-    import soundfile as sf
-    x, sr = sf.read(path)
-    x = x.astype(np.float64)
-    f0, t = pw.harvest(x, sr)
-    sp = pw.cheaptrick(x, f0, t, sr)
-    ap = np.ones_like(pw.d4c(x, f0, t, sr))
-    y = pw.synthesize(np.zeros_like(f0), sp, ap, sr)
-    y = y / max(np.max(np.abs(y)), 1e-6) * 0.6
-    sf.write(path, y.astype(np.float32), sr)
+HUSHED_VERSION = 2
+
+
+def hushed(path):
+    """A quiet line spoken close: less chest, a little more breath and air,
+    evened out. The voice stays voiced; an unvoiced (vocoded) whisper
+    sounded like a ghost (HUSHED_VERSION 1)."""
+    tmp = path + ".hush.wav"
+    run(["ffmpeg", "-y", "-i", path, "-af",
+         "highpass=f=140,equalizer=f=260:t=q:w=1.0:g=-4,equalizer=f=4200:t=q:w=1.4:g=3,"
+         "acompressor=threshold=-28dB:ratio=3:attack=6:release=90", tmp])
+    os.replace(tmp, path)
 
 
 def finish(line, src, dst):
@@ -405,7 +407,7 @@ def finish(line, src, dst):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     run(["ffmpeg", "-y", "-i", src, "-af", trim, "-ar", str(SR_OUT), "-ac", "1", tmp])
     if line["style"] == "whisper":
-        whispered(tmp)
+        hushed(tmp)
     if line["radio"]:
         # A hand-held radio: narrow band, a little grit and hiss. The game adds
         # the static before the line and the click after it.

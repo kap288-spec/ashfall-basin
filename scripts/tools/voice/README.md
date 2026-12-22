@@ -40,7 +40,9 @@ Mac; nothing is sent anywhere.
    line's score as `accent` (0 is American).
 4. **Finishing.** Silence trimmed, and pauses inside a line cut to about
    0.45 s (Chatterbox sometimes stops for seconds between sentences);
-   whispered lines turned into a real whisper; radio lines narrowed to a
+   whispered lines read quietly and given a close, hushed sound (EQ and
+   gentle compression: still the speaker's own voice; the earlier unvoiced,
+   vocoded whisper sounded like a ghost); radio lines narrowed to a
    hand-held radio's sound with a little hiss (the game adds the static and
    the click); levelled to -18 LUFS (softer for soft and whispered lines,
    louder for shouts); written as OGG Vorbis.
