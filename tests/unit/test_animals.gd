@@ -237,6 +237,7 @@ func test_cougar_only_pounces_after_two_signs() -> void:
 		if s == &"pounce":
 			signs_at_pounce.append(ThreatDirector.signs_given(cougar)))
 	cougar.start_stalking()
+	await _settle()
 	# Cal walks slowly away and never turns round.
 	_run([cougar], 60.0, func(dt: float) -> void: cal.global_position += Vector3.FORWARD * 0.5 * dt,
 		func() -> bool: return not signs_at_pounce.is_empty())
