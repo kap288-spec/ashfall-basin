@@ -22,6 +22,9 @@ Generated from the content in `data/`. Locations are day or dialogue ids (a dial
 | `asked_ruth_danny` | day01_evening, day01_radio | - | Cal asked Ruth about Danny leaving. Flavor. |
 | `asked_ruth_limp` | day05_evening | - | Cal asked Ruth whether Danny limped. Flavor. |
 | `backed_away_right` | day04_backaway | - | Cal chose to back away calmly from M-31. Flavor. |
+| `bait_pile_bear_noticed` | the game, when M-31 notices Cal (day 4) | day04 (event aware) | M-31 stood up and noticed Cal at the bait pile: Cal's "he's smelled me" beat. Set by the game, not the story data. |
+| `bait_pile_bear_sprayed` | the game, when bear spray reaches M-31 (day 4) | day04, day04_pile, day04_backaway, day04_after | Cal sprayed M-31 off the bait pile: he is gone for the day, and Cal's lines and report say so. Set by the game, not the story data. |
+| `bait_pile_bear_survived` | the game, when the bait pile encounter ends with Cal unhurt (day 4) | day04, day04_backaway | The bait pile encounter is over, so Cal no longer talks as if M-31 is watching. Set by the game, not the story data. |
 | `bear_rules_ok` | day04_morning | - | Cal answered Ruth's bear quiz correctly. Flavor. |
 | `bo_knows_truth` | day06_dawn | endings | Bo told Cal that Rook did not kill the hiker. Epilogue: Rook's name cleared. |
 | `bo_late` | day13_report | day13_report, endings | Saving Hollis without June's shelter: Bo's team reaches the saddle late. Epilogue. |

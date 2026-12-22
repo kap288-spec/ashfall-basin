@@ -64,6 +64,8 @@ func fire(event_name: String) -> void:
 			_cornice_break()
 		"rook_draws_bear":
 			_rook_draws_bear()
+		"bear_moves_off":
+			_bear_moves_off()
 		"vomit":
 			_vomit()
 		_:
@@ -568,6 +570,14 @@ func _cornice_break() -> void:
 	tween.tween_property(game.player, "global_position", to, 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	game.ui.set_hurt(0.7)
 	get_tree().create_timer(3.0).timeout.connect(func() -> void: game.ui.set_hurt(0.0))
+
+
+## Every bear out there leaves for the day (day 4: M-31 walks off the bait
+## pile once Cal has got clear and called Ruth).
+func _bear_moves_off() -> void:
+	for node in get_tree().get_nodes_in_group(&"animal"):
+		if node is Bear:
+			(node as Bear).on_world_event("bear_moves_off")
 
 
 func _rook_draws_bear() -> void:

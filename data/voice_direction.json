@@ -180,17 +180,21 @@
     "day04_after": {
       "n01": {"intensity": 0.7, "pace": "slow", "style": "normal", "note": "steadying, fierce care"},
       "n02": {"intensity": 0.65, "pace": "slow", "style": "soft", "note": "gut-punched"},
-      "n03": {"intensity": 0.75, "pace": "fast", "style": "normal", "say": "A bait pile. M thirty-one was on it. And A F five's collar, cut, with four wolf paws in a bread bag.", "note": "pouring out, adrenaline"},
+      "n03": {"intensity": 0.75, "pace": "fast", "style": "normal", "say": "A bait pile. M thirty-one was on it.", "note": "pouring out, adrenaline"},
       "n04": {"intensity": 0.85, "pace": "fast", "style": "normal", "note": "frightened relief"},
-      "n05": {"intensity": 0.7, "pace": "normal", "style": "normal", "note": "shaky, out of breath"}
+      "n05": {"intensity": 0.7, "pace": "normal", "style": "normal", "note": "shaky, out of breath"},
+      "n07": {"intensity": 0.8, "pace": "fast", "style": "normal", "say": "A bait pile. M thirty-one was on it, and I had to spray him.", "note": "pouring out, adrenaline, still shaking"},
+      "n08": {"intensity": 0.7, "pace": "fast", "style": "normal", "say": "And A F five's collar, cut, with four wolf paws in a bread bag.", "note": "pouring out"},
+      "n09": {"intensity": 0.7, "pace": "fast", "style": "normal", "say": "A F five's collar is there too. And four wolf paws in a bread bag.", "note": "pouring out"},
+      "n10": {"intensity": 0.7, "pace": "slow", "style": "normal", "note": "steadying, fierce care, practical"}
     },
     "day04_backaway": {
       "n01": {"intensity": 0.65, "pace": "slow", "style": "whisper", "note": "self-coaching"},
-      "n02": {"intensity": 0.8, "pace": "fast", "style": "whisper", "note": "counting, terrified"},
+      "n02": {"intensity": 0.75, "pace": "slow", "style": "whisper", "note": "terrified, holding still"},
       "n03": {"intensity": 0.7, "pace": "slow", "style": "soft", "note": "to the bear: low, calm, steady over fear"},
       "n04": {"intensity": 0.85, "pace": "fast", "style": "whisper", "note": "under the breath, fighting panic"},
-      "n05": {"intensity": 0.7, "pace": "slow", "style": "whisper", "note": "frozen"},
-      "n06": {"intensity": 0.75, "pace": "fast", "style": "whisper", "note": "frightened, barely breathing"}
+      "n05": {"intensity": 0.65, "pace": "slow", "style": "whisper", "note": "frozen, then a breath of relief"},
+      "n06": {"intensity": 0.65, "pace": "normal", "style": "whisper", "note": "pocketing the camera, nerve running out"}
     },
     "day04_collar": {
       "n01": {"intensity": 0.7, "pace": "slow", "style": "normal", "note": "quiet anger"},
@@ -225,12 +229,17 @@
       "n09": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "checklist, protective"},
       "n10": {"intensity": 0.5, "pace": "normal", "style": "normal", "say": "Morning, Cal. A F five's collar hasn't moved. Burn's south-west edge, in a hollow.", "note": "sober"}
     },
+    "day04_noticed": {
+      "n01": {"intensity": 0.75, "pace": "fast", "style": "whisper", "note": "frightened, barely breathing"},
+      "n02": {"intensity": 0.65, "pace": "slow", "style": "whisper", "note": "self-coaching, steadying"}
+    },
     "day04_pile": {
-      "n01": {"intensity": 0.75, "pace": "normal", "style": "whisper", "say": "And something big is feeding on the far side. Huff. Jaw-pop. M thirty-one.", "note": "realizes the bear is right there"},
+      "n01": {"intensity": 0.75, "pace": "normal", "style": "whisper", "say": "And on the far side of it, something big. M thirty-one.", "note": "realizes the bear is right there"},
       "n02": {"intensity": 0.7, "pace": "slow", "style": "soft", "say": "[gasp] Four paws, cut clean, in a bread bag.", "note": "horrified, voice catching"},
-      "n03": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "A F five's signal comes from under the leaves, ten steps away.", "note": "dread"},
+      "n03": {"intensity": 0.6, "pace": "slow", "style": "soft", "say": "A F five's signal is coming from the pile itself.", "note": "dread"},
       "n04": {"intensity": 0.65, "pace": "normal", "style": "soft", "note": "realization, anger under it"},
-      "n05": {"intensity": 0.65, "pace": "normal", "style": "soft", "note": "revulsion"}
+      "n05": {"intensity": 0.65, "pace": "normal", "style": "soft", "note": "revulsion"},
+      "n06": {"intensity": 0.55, "pace": "slow", "style": "whisper", "say": "No sign of M thirty-one. Not now.", "note": "scanning the trees, shaky relief"}
     },
     "day04_ravens": {
       "n01": {"intensity": 0.55, "pace": "slow", "style": "soft", "note": "dread settling in"},

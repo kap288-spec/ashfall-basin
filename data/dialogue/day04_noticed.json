@@ -1,0 +1,22 @@
+{
+  "id": "day04_noticed",
+  "radio": false,
+  "start": "n01",
+  "nodes": {
+    "n01": {
+      "speaker": "cal",
+      "text": "A grizzly, standing up. Nose high, head swinging. He's smelled me.",
+      "next": "n02"
+    },
+    "n02": {
+      "speaker": "cal",
+      "text": "Don't run. Slow. Let him see I'm not a threat.",
+      "effects": [
+        {
+          "hint": "Don't run, and don't go closer to the bear than you must. The camera zooms: hold right mouse."
+        }
+      ],
+      "end": true
+    }
+  }
+}

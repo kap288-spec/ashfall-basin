@@ -343,3 +343,53 @@ func test_the_start_day_is_read_from_the_command_line_in_any_form() -> void:
 	assert_eq(Content.day_from_args(PackedStringArray(["--day=0"])), 1)
 	assert_eq(Content.day_from_args(PackedStringArray(["--path", "."])), 0, "no day asked for")
 	assert_eq(Content.day_from_args(PackedStringArray(["--day=x"])), 0, "not a number")
+
+
+# --- What already happened today ------------------------------------------------------
+
+func _bait_day() -> Dictionary:
+	return {
+		"day": 4, "start_hour": 8.0,
+		"tasks": [{"id": "pile", "steps": [
+			{"text": "Reach the cabin", "trigger": {"type": "reach", "place": "cabin_porch"}},
+			{"text": "Photograph the pile", "trigger": {"type": "photo", "subject": "bait_pile_subject"}},
+			{"text": "Back away", "trigger": {"type": "survive", "encounter": "bait_pile_bear"}},
+			{"text": "Examine the collar", "trigger": {"type": "interact", "target": "cut_collar_prop"}},
+		]}],
+		"end": {"text": "Sleep", "trigger": {"type": "interact", "target": "cabin_bed"}},
+	}
+
+
+func test_a_step_counts_what_already_happened_today() -> void:
+	TaskManager.update_position(Vector3(5000.0, 0.0, 5000.0))
+	TaskManager.start_day(_bait_day())
+	TaskManager.notify("survive", {"encounter": "bait_pile_bear"})
+	TaskManager.notify("photo", {"subjects": ["bait_pile_subject", "bait_pile"]})
+	TaskManager.notify("interact", {"target": "cut_collar_prop", "once": true})
+	assert_eq(TaskManager.next_objective(), "Reach the cabin", "steps still go in order")
+	var porch := Content.place_xz("cabin_porch")
+	TaskManager.update_position(Vector3(porch.x, 0.0, porch.y))
+	assert_true(TaskManager.all_done(), "the photo, the bear sprayed off early and the collar all still count")
+
+
+func test_only_one_time_things_are_remembered_and_never_for_the_end() -> void:
+	TaskManager.update_position(Vector3(5000.0, 0.0, 5000.0))
+	TaskManager.start_day(_day())
+	TaskManager.notify("interact", {"target": "cabin_radio"})
+	TaskManager.notify("interact", {"target": "cabin_bed", "once": true})
+	var porch := Content.place_xz("cabin_porch")
+	TaskManager.update_position(Vector3(porch.x, 0.0, porch.y))
+	assert_eq(TaskManager.next_objective(), "Use the radio", "a thing that can be used again isn't remembered")
+	TaskManager.notify("interact", {"target": "cabin_radio"})
+	assert_true(TaskManager.all_done())
+	assert_false(TaskManager.day_over, "using the bed early doesn't end the day later by itself")
+
+
+func test_what_happened_today_is_saved_and_cleared_each_day() -> void:
+	TaskManager.start_day(_bait_day())
+	TaskManager.notify("survive", {"encounter": "bait_pile_bear"})
+	var saved := TaskManager.to_dict()
+	TaskManager.start_day(_bait_day())
+	assert_true(TaskManager.happened.is_empty(), "a new day remembers nothing")
+	TaskManager.from_dict(saved)
+	assert_true(TaskManager.happened.has("survive:bait_pile_bear"), "a mid-day save keeps it")

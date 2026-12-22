@@ -28,7 +28,12 @@ const ITEMS: Array[String] = [
 	"first_aid_kit", "sample_kit", "air_horn", "satellite_messenger", "food_bag", "trail_cameras",
 ]
 ## Flags the game's code sets, not the story data (see docs/story-flags.md).
-const CODE_FLAGS: Array[String] = ["food_stored", "screen_door_torn"]
+## The game also sets "<encounter>_noticed", "_sprayed" and "_survived" for
+## every encounter animal; those the story reads are listed here.
+const CODE_FLAGS: Array[String] = [
+	"food_stored", "screen_door_torn",
+	"bait_pile_bear_noticed", "bait_pile_bear_sprayed", "bait_pile_bear_survived",
+]
 const ANIMAL_KINDS: Array[String] = [
 	"grizzly", "black_bear", "cougar", "wolf", "wolf_pack", "elk", "moose", "raven_flock",
 	"mule_deer", "wolverine", "rattlesnake", "mountain_goat",
@@ -41,7 +46,7 @@ const EVENTS: Array[String] = [
 	"wolves_howl", "watcher_appears", "black_bear_raid", "lightning_storm", "helicopter_arrives",
 	"helicopter_leaves", "widowmakers", "cougar_stalk", "wolverine_charge", "bats_swarm",
 	"mine_collapse", "gunshot", "hollis_mauled", "flash_flood", "radio_dies", "cornice_break",
-	"rook_draws_bear", "vomit",
+	"rook_draws_bear", "vomit", "bear_moves_off",
 ]
 const MINIGAMES: Array[String] = ["first_aid_theo", "clean_danny_wound"]
 const WEATHER: Array[String] = ["clear", "haze", "storm", "snow", "blizzard"]

@@ -1,36 +1,31 @@
 {
   "id": "day04_backaway",
   "radio": false,
-  "start": "n06",
+  "start": "n00",
   "nodes": {
+    "n00": {
+      "if": {
+        "not_flags": [
+          "bait_pile_bear_sprayed",
+          "bait_pile_bear_survived"
+        ]
+      },
+      "next": "n06",
+      "else": "n99"
+    },
     "n01": {
       "speaker": "cal",
       "text": "Back away, keep your eyes soft, keep talking.",
       "effects": [
         {
-          "hint": "Back away slowly. If he charges, stand your ground and spray at 8 m."
+          "hint": "Back away slowly until he loses interest. If he charges, stand your ground and spray at 8 m."
         }
       ],
       "end": true
     },
-    "n03": {
-      "speaker": "cal",
-      "text": "Easy, big guy. I'm leaving. You keep your dinner.",
-      "next": "n01"
-    },
-    "n04": {
-      "speaker": "cal",
-      "text": "Don't run. Don't run. Don't run.",
-      "next": "n01"
-    },
-    "n05": {
-      "speaker": "cal",
-      "text": "I freeze. He drops to all fours, slowly.",
-      "next": "n01"
-    },
     "n02": {
       "speaker": "cal",
-      "text": "Seventy meters. Sixty. He huffs.",
+      "text": "He's watching me. Every step.",
       "choices": [
         {
           "text": "Talk calmly. Back away slowly.",
@@ -54,10 +49,28 @@
       "timeout": 6,
       "timeout_next": "n03"
     },
+    "n03": {
+      "speaker": "cal",
+      "text": "Easy, big guy. I'm leaving. You keep your dinner.",
+      "next": "n01"
+    },
+    "n04": {
+      "speaker": "cal",
+      "text": "Don't run. Don't run. Don't run.",
+      "next": "n01"
+    },
+    "n05": {
+      "speaker": "cal",
+      "text": "I freeze. He stares. Then his head goes back down.",
+      "next": "n01"
+    },
     "n06": {
       "speaker": "cal",
-      "text": "He's standing. Nose up, head swinging. He's smelled me.",
+      "text": "That's enough pictures. Now back away.",
       "next": "n02"
+    },
+    "n99": {
+      "end": true
     }
   }
 }

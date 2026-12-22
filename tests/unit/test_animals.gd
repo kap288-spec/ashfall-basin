@@ -440,3 +440,63 @@ func test_a_wall_keeps_cal_safe() -> void:
 	bear.change_state(&"attack")
 	_run([bear], 6.0)
 	assert_signal_not_emitted(bear, "player_caught")
+
+
+func test_a_sprayed_grizzly_stays_away_for_the_day() -> void:
+	var bear := _spawn("grizzly", "m31", "feeding", "bait_pile_bear", Vector3.ZERO) as Bear
+	cal.global_position = Vector3(0.0, 0.0, 6.0)
+	cal.face_toward(bear.global_position)
+	watch_signals(bear)
+	await _settle()
+	_run([bear], 2.0)
+	bear.hit_by_spray(cal.global_position + Vector3.UP * 1.5)
+	assert_signal_emitted(bear, "sprayed")
+	_run([bear], 20.0)
+	assert_eq(bear.state, &"gone")
+	cal.global_position = Vector3(0.0, 0.0, 300.0)
+	_run([bear], 90.0)
+	assert_eq(bear.state, &"gone", "it doesn't come back to the bait once Cal has left")
+	assert_false(bear.visible)
+
+
+func test_a_grizzly_sent_off_walks_away_and_stays_gone() -> void:
+	var bear := _spawn("grizzly", "m31", "feeding", "bait_pile_bear", Vector3.ZERO) as Bear
+	cal.global_position = Vector3(0.0, 0.0, 60.0)
+	await _settle()
+	_run([bear], 1.0)
+	bear.on_world_event("bear_moves_off")
+	assert_eq(bear.state, &"retreat", "it walks off")
+	_run([bear], 45.0)
+	assert_eq(bear.state, &"gone")
+	assert_gt(_flat_distance(bear, cal), 65.0, "out of sight first")
+	cal.global_position = Vector3(0.0, 0.0, 300.0)
+	_run([bear], 90.0)
+	assert_eq(bear.state, &"gone", "and it stays gone")
+
+
+func test_a_restored_grizzly_can_be_kept_away() -> void:
+	var bear := _spawn("grizzly", "m31", "feeding", "bait_pile_bear", Vector3.ZERO) as Bear
+	await _settle()
+	bear.stay_away()
+	assert_eq(bear.state, &"gone")
+	assert_false(bear.visible)
+
+
+func test_a_grizzly_back_at_its_bait_ends_the_encounter_once_cal_is_far() -> void:
+	var bear := _spawn("grizzly", "m31", "feeding", "bait_pile_bear", Vector3.ZERO) as Bear
+	cal.global_position = Vector3(0.0, 0.0, 35.0)
+	cal.face_toward(bear.global_position)
+	watch_signals(bear)
+	await _settle()
+	_run([bear], 3.0)
+	assert_eq(bear.state, &"aware", "it noticed Cal")
+	var back := func(dt: float) -> void:
+		cal.face_toward(bear.global_position)
+		if cal.global_position.z < 50.0:
+			cal.global_position += Vector3(0.0, 0.0, 0.5) * dt
+	_run([bear], 50.0, back, func() -> bool: return bear.state == &"feeding")
+	assert_eq(bear.state, &"feeding", "Cal backed off and held still: it went back to its bait")
+	assert_signal_not_emitted(bear, "encounter_ended")
+	cal.global_position = Vector3(0.0, 0.0, 130.0)
+	_run([bear], 1.0)
+	assert_signal_emitted_with_parameters(bear, "encounter_ended", ["bait_pile_bear", true])

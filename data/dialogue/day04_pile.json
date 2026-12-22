@@ -5,10 +5,16 @@
   "nodes": {
     "n01": {
       "speaker": "cal",
-      "text": "And something big is feeding on the far side. Huff. Jaw-pop. M-31.",
+      "text": "And on the far side of it, something big. M-31.",
+      "if": {
+        "not_flags": [
+          "bait_pile_bear_sprayed"
+        ]
+      },
+      "else": "n06",
       "effects": [
         {
-          "hint": "Photograph the bait pile and the bag from a distance. Do not run."
+          "hint": "Photograph the bait pile and the bread bag from where you are. Don't go closer to the bear, and don't run."
         },
         {
           "music": "tense"
@@ -28,7 +34,7 @@
     },
     "n03": {
       "speaker": "cal",
-      "text": "AF-5's signal comes from under the leaves, ten steps away.",
+      "text": "AF-5's signal is coming from the pile itself.",
       "next": "n02"
     },
     "n04": {
@@ -45,6 +51,16 @@
       "speaker": "cal",
       "text": "Elk quarters, rotting, alive with maggots and flies.",
       "next": "n04"
+    },
+    "n06": {
+      "speaker": "cal",
+      "text": "No sign of M-31. Not now.",
+      "effects": [
+        {
+          "hint": "Photograph the bait pile and the bread bag on it."
+        }
+      ],
+      "end": true
     }
   }
 }

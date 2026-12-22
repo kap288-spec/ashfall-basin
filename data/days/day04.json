@@ -136,7 +136,12 @@
           "trigger": {
             "type": "photo",
             "subject": "paw_bag_subject"
-          }
+          },
+          "effects": [
+            {
+              "dialogue": "day04_backaway"
+            }
+          ]
         },
         {
           "text": "Back away from the bear",
@@ -177,15 +182,20 @@
     {
       "id": "aware",
       "trigger": {
-        "type": "reach",
-        "place": "bait_site_1",
-        "radius": 35
+        "type": "flag",
+        "flag": "bait_pile_bear_noticed"
       },
       "effects": [
         {
-          "dialogue": "day04_backaway"
+          "dialogue": "day04_noticed"
         }
-      ]
+      ],
+      "if": {
+        "not_flags": [
+          "bait_pile_bear_sprayed",
+          "bait_pile_bear_survived"
+        ]
+      }
     },
     {
       "id": "smell",

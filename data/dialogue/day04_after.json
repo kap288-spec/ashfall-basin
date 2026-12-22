@@ -6,9 +6,16 @@
     "n01": {
       "speaker": "ruth",
       "text": "Listen to me. You did it right. You got out. Come home.",
+      "if": {
+        "clue": "cut_collar_strap"
+      },
+      "else": "n10",
       "effects": [
         {
           "clue": "m31_baited"
+        },
+        {
+          "event": "bear_moves_off"
         }
       ],
       "end": true
@@ -20,8 +27,14 @@
     },
     "n03": {
       "speaker": "cal",
-      "text": "A bait pile. M-31 was on it. And AF-5's collar, cut, with four wolf paws in a bread bag.",
-      "next": "n02"
+      "text": "A bait pile. M-31 was on it.",
+      "if": {
+        "not_flags": [
+          "bait_pile_bear_sprayed"
+        ]
+      },
+      "else": "n07",
+      "next": "n08"
     },
     "n04": {
       "speaker": "ruth",
@@ -32,6 +45,38 @@
       "speaker": "cal",
       "text": "Ruth. It's me. I'm okay.",
       "next": "n04"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "A bait pile. M-31 was on it, and I had to spray him.",
+      "next": "n08"
+    },
+    "n08": {
+      "speaker": "cal",
+      "text": "And AF-5's collar, cut, with four wolf paws in a bread bag.",
+      "if": {
+        "clue": "cut_collar_strap"
+      },
+      "else": "n09",
+      "next": "n02"
+    },
+    "n09": {
+      "speaker": "cal",
+      "text": "AF-5's collar is there too. And four wolf paws in a bread bag.",
+      "next": "n02"
+    },
+    "n10": {
+      "speaker": "ruth",
+      "text": "Listen to me. You did it right. Once he's gone, get that collar. Then come home.",
+      "effects": [
+        {
+          "clue": "m31_baited"
+        },
+        {
+          "event": "bear_moves_off"
+        }
+      ],
+      "end": true
     }
   }
 }

@@ -16,6 +16,8 @@ const MONTHS := ["january", "february", "march", "april", "may", "june", "july",
 const MONTH_START := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
 ## Meters from an encounter's animal at which the checkpoint is taken.
 const CHECKPOINT_RANGE := 110.0
+## An encounter animal in one of these has noticed Cal.
+const NOTICING_STATES: Array[StringName] = [&"aware", &"stressed", &"bluff_charge", &"chase", &"attack"]
 
 @onready var player: Player = $Player
 @onready var ui: GameUI = $GameUI
@@ -562,11 +564,34 @@ func _on_animal_spawned(animal: Node3D, encounter: String) -> void:
 	if animal.has_signal("encounter_ended"):
 		animal.connect("encounter_ended", func(enc: String, survived: bool) -> void:
 			if survived and enc != "":
+				_set_once(enc + "_survived")
 				TaskManager.notify("survive", {"encounter": enc}))
+	if encounter != "":
+		_watch_encounter(animal, encounter)
 	# Herds and packs come back as a holder node: hook up their members too.
 	for child in animal.find_children("*", "", true, false):
 		if child.has_signal("player_caught"):
 			child.connect("player_caught", func(who: Node3D) -> void: caught_by(str(who.get("kind")), who))
+
+
+## What an encounter animal did, as story flags dialogue can follow:
+## "<encounter>_noticed" (it noticed Cal), "<encounter>_sprayed" (the spray
+## reached it) and "<encounter>_survived" (over, Cal unhurt). A bear that was
+## sprayed off or survived before a save stays away when it is restored.
+func _watch_encounter(animal: Node3D, encounter: String) -> void:
+	if animal.has_signal("state_changed"):
+		animal.connect("state_changed", func(state: StringName) -> void:
+			if state in NOTICING_STATES:
+				_set_once(encounter + "_noticed"))
+	if animal.has_signal("sprayed"):
+		animal.connect("sprayed", func() -> void: _set_once(encounter + "_sprayed"))
+	if animal.has_method("stay_away") and (GameState.is_set(encounter + "_sprayed") or GameState.is_set(encounter + "_survived")):
+		animal.call("stay_away")
+
+
+func _set_once(flag: String) -> void:
+	if not GameState.is_set(flag):
+		GameState.set_flag(flag)
 
 
 ## Remembers where Cal is and the story state, for an encounter going wrong.

@@ -62,8 +62,8 @@ func use() -> void:
 		enabled = false
 	used.emit()
 	var key := "npc" if trigger_type == "talk" else "target"
-	last_use_mattered = TaskManager.notify(trigger_type, {key: target_id})
+	last_use_mattered = TaskManager.notify(trigger_type, {key: target_id, "once": once})
 	if trigger_type == "collect":
 		# A pickup can also be named by an interact trigger.
-		last_use_mattered = TaskManager.notify("interact", {"target": target_id}) or last_use_mattered
+		last_use_mattered = TaskManager.notify("interact", {"target": target_id, "once": once}) or last_use_mattered
 	use_finished.emit(last_use_mattered)

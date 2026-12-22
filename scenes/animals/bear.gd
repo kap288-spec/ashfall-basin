@@ -17,6 +17,9 @@ extends Animal
 ## | retreat      | walks off                                | the encounter ends, Cal unhurt    |
 ## | flee         | sprayed: runs away                       | gone                              |
 ##
+## Sprayed, or sent off (the "bear_moves_off" world event, stay_away()), it
+## stays gone for the day instead of coming back to its bait or range.
+##
 ## Charges, chases and attacks wait for may_close_in(): two signs first.
 ## The encounter also ends well when Cal detours around an unaware bear.
 
@@ -49,6 +52,7 @@ var _wander: Vector3 = Vector3.INF
 var _pause: float = 0.0
 var _flee_dir: Vector3 = Vector3.FORWARD
 var _hit: bool = false
+var _stays_gone: bool = false
 
 
 func _init() -> void:
@@ -83,7 +87,27 @@ func on_world_event(event: String) -> bool:
 	if event == "rook_draws_bear":
 		change_state(&"retreat")
 		return true
+	if event == "bear_moves_off":
+		if state == &"flee" or state == &"gone":
+			_stays_gone = true
+			return true
+		# Walks off into the trees and doesn't come back today.
+		_stays_gone = true
+		change_state(&"retreat")
+		return true
 	return false
+
+
+## Gone for the rest of the day at once (a save restored after it was
+## sprayed or sent off).
+func stay_away() -> void:
+	_stays_gone = true
+	if state != &"gone":
+		change_state(&"gone")
+
+
+func stays_away() -> bool:
+	return _stays_gone
 
 
 # --- Calm -------------------------------------------------------------------------
@@ -132,7 +156,9 @@ func _watch_for_cal() -> bool:
 		if not _smelled:
 			_smelled = true
 			give_sign("smell")
-	if _met and not _engaged and d > AVOIDED_RANGE:
+	if _met and d > AVOIDED_RANGE:
+		# Cal detoured, or backed off after it noticed him and it went back
+		# to what it was doing: either way the encounter is over.
 		end_encounter(true)
 	if not _notices(d):
 		return false
@@ -342,9 +368,12 @@ func _enter_retreat() -> void:
 func _tick_retreat(_delta: float) -> void:
 	var d := player_distance()
 	move_away_from(player_position(), walk_speed * 1.7)
+	# Leaving for good, it walks on until well out of sight.
+	var far := 70.0 if _stays_gone else 30.0
+	var limit := 40.0 if _stays_gone else 12.0
 	if d < charge_range and player_closing_speed() > 0.5 and state_time > 2.0:
 		change_state(&"stressed")
-	elif d > 30.0 or state_time > 12.0:
+	elif d > far or state_time > limit:
 		_settle()
 
 
@@ -370,6 +399,8 @@ func _enter_gone() -> void:
 
 
 func _tick_gone(_delta: float) -> void:
+	if _stays_gone:
+		return
 	# Back to its bait or range once Cal has gone.
 	var p := player_position()
 	if state_time > 60.0 and (p == Vector3.INF or _flat(p - home).length() > 100.0):
@@ -393,7 +424,7 @@ func _settle() -> void:
 	_engaged = false
 	_bluffs = 0
 	reset_episode()
-	change_state(_home_state())
+	change_state(&"gone" if _stays_gone else _home_state())
 
 
 func _home_state() -> StringName:
@@ -417,4 +448,5 @@ func _on_noise(_origin: Vector3, heard: float, sound: StringName) -> void:
 func _on_spray(_origin: Vector3) -> void:
 	if state == &"flee" or state == &"gone":
 		return
+	_stays_gone = true
 	change_state(&"flee")

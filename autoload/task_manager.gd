@@ -35,6 +35,12 @@ var day_data: Dictionary = {}
 var progress: Dictionary = {}
 var fired_events: Dictionary = {}
 var day_over: bool = false
+## What already happened today that a later step still counts, since steps
+## go in order and doing something early must not lose it: an encounter
+## survived ("survive:<encounter>"), a photo's subjects ("photo:<subject>")
+## and one-time things used ("interact:<target>", "collect:<target>"). Only
+## task steps look here; events and the day's end don't.
+var happened: Dictionary = {}
 ## Where a spawned thing is now, by id (collars move): Callable(id) -> Variant
 ## (a Vector3, or null if unknown). Set by the world.
 var locate_provider: Callable
@@ -55,6 +61,7 @@ func start_day(data: Dictionary) -> void:
 	day_data = data
 	progress.clear()
 	fired_events.clear()
+	happened.clear()
 	day_over = false
 	for task: Dictionary in data.get("tasks", []):
 		progress[task.get("id", "")] = 0
@@ -135,6 +142,7 @@ func next_objective() -> String:
 ## Reports something Cal did. True if it advanced a task, fired an event or
 ## ended the day.
 func notify(type: String, info: Dictionary) -> bool:
+	_remember(type, info)
 	var mattered := _fire_matching(func(trigger: Dictionary) -> bool: return _matches(trigger, type, info))
 	_update_clock_limit()
 	return mattered
@@ -224,6 +232,32 @@ func _state_holds(trigger: Dictionary) -> bool:
 	return false
 
 
+func _remember(type: String, info: Dictionary) -> void:
+	match type:
+		"survive":
+			happened["survive:" + str(info.get("encounter", ""))] = true
+		"photo":
+			for subject: Variant in info.get("subjects", []):
+				happened["photo:" + str(subject)] = true
+		"interact", "collect":
+			# Only one-time things: anything else can simply be used again.
+			if bool(info.get("once", false)):
+				happened[type + ":" + str(info.get("target", ""))] = true
+
+
+## Whether a step's happening already took place today (see `happened`).
+func _happened_already(trigger: Dictionary) -> bool:
+	var type := str(trigger.get("type", ""))
+	match type:
+		"survive":
+			return happened.has("survive:" + str(trigger.get("encounter", "")))
+		"photo":
+			return happened.has("photo:" + str(trigger.get("subject", "")))
+		"interact", "collect":
+			return happened.has(type + ":" + str(trigger.get("target", "")))
+	return false
+
+
 static func _matches(trigger: Dictionary, type: String, info: Dictionary) -> bool:
 	if trigger.get("type", "") != type:
 		return false
@@ -258,7 +292,8 @@ func _fire_matching(test: Callable) -> bool:
 				continue
 			var index := int(progress[task["id"]])
 			var step: Dictionary = task["steps"][index]
-			if not test.call(step.get("trigger", {})):
+			var trigger: Dictionary = step.get("trigger", {})
+			if not test.call(trigger) and not _happened_already(trigger):
 				continue
 			progress[task["id"]] = index + 1
 			step_done.emit(task["id"], index)
@@ -306,7 +341,8 @@ func _either(test: Callable) -> Callable:
 
 func to_dict() -> Dictionary:
 	return {"day": int(day_data.get("day", 0)), "progress": progress.duplicate(),
-		"fired_events": fired_events.duplicate(), "day_over": day_over, "clock": clock}
+		"fired_events": fired_events.duplicate(), "happened": happened.duplicate(),
+		"day_over": day_over, "clock": clock}
 
 
 ## Restores progress on the day saved (loads that day's data).
@@ -322,6 +358,7 @@ func from_dict(data: Dictionary) -> void:
 		else:
 			progress[task["id"]] = int(progress[task["id"]])
 	fired_events = (data.get("fired_events", {}) as Dictionary).duplicate()
+	happened = (data.get("happened", {}) as Dictionary).duplicate()
 	day_over = bool(data.get("day_over", false))
 	clock = float(data.get("clock", day_data.get("start_hour", 8.0)))
 	_last_hour = -1.0

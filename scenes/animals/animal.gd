@@ -29,6 +29,8 @@ signal player_knocked(animal: Animal, impulse: Vector3)
 signal sign_shown(sign_kind: String)
 ## Something frightened it; herds and packs pass the alarm on.
 signal alarmed(from: Vector3)
+## Bear spray reached it (before it reacts).
+signal sprayed
 
 const PHYSICS_RANGE := 150.0
 ## An air horn (loudness 1) is heard out to this distance; quieter sounds
@@ -147,6 +149,7 @@ func hear_noise(origin: Vector3, loudness: float, sound: StringName) -> void:
 func hit_by_spray(origin: Vector3) -> void:
 	if _hidden or global_position.distance_to(origin) > 11.0:
 		return
+	sprayed.emit()
 	_on_spray(origin)
 
 

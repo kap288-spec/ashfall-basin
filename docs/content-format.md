@@ -77,6 +77,7 @@ warning.
 | `radio_dies` | The radio stops working for the rest of the day |
 | `cornice_break` | The snow edge breaks under Cal at `cornice`: a slide toward the drop |
 | `rook_draws_bear` | Rook appears in the whiteout and leads M-31 away |
+| `bear_moves_off` | Every bear out there walks off into the trees and stays away for the rest of the day (day 4, after Cal calls Ruth) |
 | `vomit` | Cal is sick: the screen swims, a long beat of silence |
 
 ### Minigames
@@ -256,6 +257,20 @@ was taken within 40 m of it. The validator checks that every id is a place.
 {"type": "survive", "encounter": "bait_pile_bear"}           // an animal encounter ends with Cal alive
 {"type": "minigame", "id": "first_aid_theo"}                 // finish a minigame
 ```
+
+Steps go in order, but a step still counts what already happened earlier
+the same day: an encounter survived, a photo with its subject, a one-time
+thing used (`"once"` props, pickups, samples). So spraying the bear off
+before "Back away from the bear" is live, or examining the collar before
+its step, isn't lost. Events and the day's end only react to what happens
+while they are live.
+
+Every encounter animal also sets story flags the dialogue can follow:
+`<encounter>_noticed` (it noticed Cal), `<encounter>_sprayed` (bear spray
+reached it) and `<encounter>_survived` (it ended with Cal unhurt). List any
+the story reads in `CODE_FLAGS` (scripts/content.gd) and
+docs/story-flags.md. A bear sprayed off (or sent off with `bear_moves_off`)
+stays away for the rest of the day, also after a reload.
 
 ### Spawn types
 
