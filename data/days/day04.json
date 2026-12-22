@@ -29,10 +29,22 @@
   ],
   "spawns": [
     {
-      "type": "collar",
-      "id": "AF-5",
+      "type": "subject",
+      "id": "bait_pile_subject",
       "place": "bait_site_1",
-      "mortality": true
+      "scene": "bait_pile",
+      "clue": "photo_bait_pile",
+      "center": true,
+      "facing": "burn_edge"
+    },
+    {
+      "type": "subject",
+      "id": "paw_bag_subject",
+      "place": "bait_site_1",
+      "scene": "paw_bag",
+      "clue": "paws_in_bag",
+      "near": "bait_pile_subject",
+      "anchor": "bag"
     },
     {
       "type": "animal",
@@ -40,7 +52,9 @@
       "id": "m31",
       "place": "bait_site_1",
       "state": "feeding",
-      "encounter": "bait_pile_bear"
+      "encounter": "bait_pile_bear",
+      "near": "bait_pile_subject",
+      "anchor": "feed"
     },
     {
       "type": "animal",
@@ -50,24 +64,20 @@
       "state": "unaware"
     },
     {
-      "type": "subject",
-      "id": "bait_pile_subject",
+      "type": "collar",
+      "id": "AF-5",
       "place": "bait_site_1",
-      "scene": "bait_pile",
-      "clue": "photo_bait_pile"
-    },
-    {
-      "type": "subject",
-      "id": "paw_bag_subject",
-      "place": "bait_site_1",
-      "scene": "paw_bag",
-      "clue": "paws_in_bag"
+      "mortality": true,
+      "near": "bait_pile_subject",
+      "anchor": "collar"
     },
     {
       "type": "prop",
       "scene": "cut_collar",
       "place": "bait_site_1",
       "id": "cut_collar_prop",
+      "near": "bait_pile_subject",
+      "anchor": "collar",
       "interact": "Look at the collar",
       "effects": [
         {
@@ -84,6 +94,8 @@
       "scene": "rifle_shell",
       "place": "bait_site_1",
       "id": "shell_bait",
+      "near": "bait_pile_subject",
+      "anchor": "shell",
       "interact": "Pick up the brass",
       "effects": [
         {

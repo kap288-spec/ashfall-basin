@@ -288,9 +288,12 @@ stays away for the rest of the day, also after a reload.
  "interact": "Strap a trail camera here", "from_item": "trail_cameras",
  "effects": [{"set": "cam1_set"}]}
 {"type": "collar", "id": "AF-2", "place": "den_area", "moving": true}
-{"type": "collar", "id": "AF-5", "place": "bait_site_1", "mortality": true}
+{"type": "subject", "id": "bait_pile_subject", "place": "bait_site_1", "scene": "bait_pile",
+ "clue": "photo_bait_pile", "center": true, "facing": "burn_edge"}
+{"type": "collar", "id": "AF-5", "place": "bait_site_1", "mortality": true,
+ "near": "bait_pile_subject", "anchor": "collar"}
 {"type": "animal", "kind": "grizzly", "id": "m31", "place": "bait_site_1",
- "state": "feeding", "encounter": "bait_pile_bear"}
+ "state": "feeding", "encounter": "bait_pile_bear", "near": "bait_pile_subject", "anchor": "feed"}
 {"type": "sample", "id": "scat_sample_1", "place": "gorge_scat_1", "clue": "fake_scat",
  "label": "Wolf scat?"}
 {"type": "subject", "id": "hollis_truck", "place": "drill_road", "scene": "truck",
@@ -299,6 +302,20 @@ stays away for the rest of the day, also after a reload.
  "interact": "Pry the loose board", "effects": [{"clue": "danny_notebook"}]}
 ```
 
+- Where a spawn goes: by default at its place, and when several spawns
+  share a place, the later ones spread out to free ground around it. Any
+  spawn can say instead:
+  - `center`: `true` puts it on the place's own spot; later spawns at that
+    place go round it.
+  - `near`: the id of a spawn listed earlier the same day (usually at the
+    same place). It goes on free ground beside that one, or with `anchor`
+    on one of that prop's anchors (see "Props available"): the bear on the
+    bait pile's `feed`, the bag on its `bag`. An anchor at the prop's foot
+    puts it on the ground, turned as the anchor is; one up on the prop puts
+    it there, tilted with the prop. Not with `center` or `from_item`.
+  - `facing`: a place name. The spawn is turned so its front looks toward
+    that place (the bait pile shows its bag to the burn edge, where Cal
+    comes from).
 - `npc.look`: `ranger`, `outfitter`, `old_woman`, `hermit`, `hiker`,
   `pilot`, `geologist`, `suit`, `young_man`, `injured`.
 - `pickup.sound`: optional, the sound played on pick-up (default
@@ -351,6 +368,12 @@ Always in the world, so `interact` triggers can name them without a spawn:
 `truck`, `drill_rig`, `totem`, `wind_chimes`, `rifle_shell`, `sign`,
 `lantern`, `snowed_elk`, `food_bag`, `log_seat` (a fallen log to sit on,
 with a collider).
+
+Anchors (for `near` + `anchor`): `bait_pile` has `feed` (where an animal
+stands to eat, facing the heap), `bag` (on the heap's front slope, where
+the `paw_bag` lies), `collar` and `shell` (on the ground near the heap,
+for the dropped collar and the brass). The bait pile is tilted to the
+slope it lies on.
 
 ### Items
 

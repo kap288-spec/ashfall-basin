@@ -12,6 +12,8 @@ var _flags_read: Dictionary = {} ## flag -> where it is read
 var _dialogues_used: Dictionary = {}
 var _clue_ids: Dictionary = {}
 var _characters: Dictionary = {}
+## Prop scene -> the names of its anchors ("feed" for its Anchor_feed).
+var _anchors: Dictionary = {}
 
 
 func run() -> bool:
@@ -70,6 +72,7 @@ func _check_day(day: int) -> void:
 	var spawn_ids := {}
 	for spawn: Dictionary in data.get("spawns", []):
 		_check_spawn(spawn, where)
+		_check_spawn_spot(spawn, where, spawn_ids)
 		spawn_ids[spawn.get("id", "")] = spawn
 	# The logbook lies on the cabin desk every day (Content.standing_logbook).
 	var desk := Content.standing_logbook()
@@ -168,6 +171,51 @@ func _check_spawn(spawn: Dictionary, where: String) -> void:
 			warnings.append(sw + ": a stake is done with once its thing is up, so \"once\" is ignored")
 	_check_effects(spawn.get("effects", []), sw)
 	_check_condition(spawn.get("if", {}), sw)
+
+
+## Where a spawn goes: "center", "near" an earlier spawn (on one of its
+## "anchor"s), "facing" a place. `earlier` holds the spawns listed before it.
+func _check_spawn_spot(spawn: Dictionary, where: String, earlier: Dictionary) -> void:
+	var sw := "%s.spawn %s" % [where, spawn.get("id", spawn.get("type", ""))]
+	if spawn.has("center") and not spawn["center"] is bool:
+		errors.append(sw + ": \"center\" must be true or false")
+	if spawn.has("facing"):
+		_check_place(spawn["facing"], sw + ".facing")
+	if spawn.has("anchor") and not spawn.has("near"):
+		errors.append(sw + ": \"anchor\" goes with \"near\"")
+	if not spawn.has("near"):
+		return
+	var near := str(spawn["near"])
+	if spawn.has("from_item"):
+		errors.append(sw + ": a stake stands where it's put, so it can't be \"near\" something")
+	if bool(spawn.get("center", false)):
+		errors.append(sw + ": \"near\" and \"center\" both say where it goes")
+	if not earlier.has(near):
+		errors.append("%s: near '%s', which isn't spawned before it this day" % [sw, near])
+		return
+	var target: Dictionary = earlier[near]
+	if str(target.get("place", "")) != str(spawn.get("place", "")):
+		warnings.append("%s: near '%s', which is at another place" % [sw, near])
+	if spawn.has("anchor"):
+		var anchor := str(spawn["anchor"])
+		var scene := str(target.get("scene", ""))
+		if anchor not in anchors_of(scene):
+			errors.append("%s: '%s' has no anchor '%s'" % [sw, near, anchor])
+
+
+## The anchors a prop scene has (its "Anchor_<name>" markers), by name.
+func anchors_of(scene: String) -> PackedStringArray:
+	if scene == "" or scene not in Content.PROPS:
+		return PackedStringArray()
+	if not _anchors.has(scene):
+		var names := PackedStringArray()
+		var prop := PropFactory.build(scene)
+		for child in prop.get_children():
+			if child.name.begins_with("Anchor_"):
+				names.append(child.name.trim_prefix("Anchor_"))
+		prop.free()
+		_anchors[scene] = names
+	return _anchors[scene]
 
 
 func _check_trigger(trigger: Dictionary, where: String, spawn_ids: Dictionary) -> void:

@@ -3,8 +3,13 @@ extends Node3D
 ## Builds and clears the things a day puts in the world (the day JSON's
 ## "spawns"): people, props, collars, animals, samples, photo subjects and
 ## pickups. Several spawns at one place, or a spawn on top of a building, are
-## spread out to free ground nearby. The cabin logbook lies on its desk every
-## day (data/logbook.json "desk") unless the day places it itself.
+## spread out to free ground nearby, unless a spawn says where it goes:
+## "center" (the place's own spot), or "near" an earlier spawn, on one of its
+## "anchor"s (the bear at the bait pile's "feed", the bag on its "bag") or on
+## free ground beside it. "facing" turns a spawn's front toward a place, and
+## a prop with the meta "follow_slope" (the bait pile) is tilted to the
+## ground under it. The cabin logbook lies on its desk every day
+## (data/logbook.json "desk") unless the day places it itself.
 ##
 ## A prop with "from_item" is put up by Cal from their kit: until then a
 ## flagged stake marks its place (FlaggedPost), and E there with one of the
@@ -153,6 +158,93 @@ func _spot(place: String, radius: float = 0.7) -> Vector3:
 	return center
 
 
+## Puts `node` in the world where `spec` says (_chosen_spot), or else at
+## `usual`, a Callable giving the type's usual spot (turned at random when
+## `turn`); `lift` raises it off the ground. Then "facing" turns its front
+## (-Z) toward that place, and a "follow_slope" prop lies along the ground.
+func _put(node: Node3D, spec: Dictionary, place: String, usual: Callable, turn: bool, lift: float = 0.0) -> void:
+	var chosen: Variant = _chosen_spot(spec, place)
+	if chosen is Transform3D:
+		var t: Transform3D = chosen
+		_add(node, t.origin + Vector3.UP * lift)
+		node.global_basis = t.basis
+	else:
+		var at: Vector3 = usual.call()
+		_add(node, at + Vector3.UP * lift)
+		if turn:
+			node.rotation.y = randf() * TAU
+	var facing := str(spec.get("facing", ""))
+	if facing != "" and Places.exists(facing):
+		var to := Places.position(facing) - node.global_position
+		if Vector2(to.x, to.z).length() > 0.01:
+			node.global_basis = Basis(Vector3.UP, atan2(-to.x, -to.z))
+	_follow_slope(node)
+
+
+## The spot a spec chooses for itself, or null for the type's usual one:
+## "near" an earlier spawn, on that prop's "anchor" (a Marker3D named
+## "Anchor_<anchor>") or on free ground beside it; or the place's "center".
+func _chosen_spot(spec: Dictionary, place: String) -> Variant:
+	var near := str(spec.get("near", ""))
+	if near != "":
+		var target := nodes.get(near) as Node3D
+		if target == null or not target.is_inside_tree():
+			push_warning("Spawner: %s is near %s, which isn't spawned before it" % [spec.get("id", "?"), near])
+		else:
+			var anchor := str(spec.get("anchor", ""))
+			if anchor == "":
+				return Transform3D(Basis(Vector3.UP, randf() * TAU), _spot_beside(target.global_position))
+			var marker := target.get_node_or_null("Anchor_" + anchor) as Node3D
+			if marker:
+				return anchor_spot(marker)
+			push_warning("Spawner: %s has no anchor %s" % [near, anchor])
+	if bool(spec.get("center", false)):
+		# The place's own spot is taken: later spawns there go round it.
+		_per_place[place] = maxi(_per_place.get(place, 0), 1)
+		return Transform3D(Basis(Vector3.UP, randf() * TAU), Places.position(place))
+	return null
+
+
+## The spot an anchor gives. One at its prop's foot (on the ground) goes on
+## the terrain, upright, turned as the anchor is; one up on the prop (a bag
+## lying on the heap) is the anchor's own transform, tilted with the prop.
+static func anchor_spot(marker: Node3D) -> Transform3D:
+	var t := marker.global_transform.orthonormalized()
+	if absf(marker.position.y) > 0.01:
+		return t
+	var p := t.origin
+	if Places.terrain:
+		p.y = Places.ground(p.x, p.z)
+	var ahead := -t.basis.z
+	return Transform3D(Basis(Vector3.UP, atan2(-ahead.x, -ahead.z)), p)
+
+
+## Free ground beside something spawned at `at`, a little way out of its way.
+func _spot_beside(at: Vector3) -> Vector3:
+	for k in 24:
+		var angle := float(k) * 2.39996
+		var r := 1.6 + 0.45 * sqrt(float(k))
+		var p := at + Vector3(cos(angle) * r, 0.0, sin(angle) * r)
+		if Places.terrain:
+			p.y = Places.ground(p.x, p.z)
+		if _is_free(p, 0.5):
+			return p
+	return at + Vector3(1.6, 0.0, 0.0)
+
+
+## Tilts a prop that lies along the ground (meta "follow_slope") to the
+## terrain's slope under it, keeping its turn.
+func _follow_slope(node: Node3D) -> void:
+	if not node.get_meta(&"follow_slope", false) or Places.terrain == null:
+		return
+	var p := node.global_position
+	var dx := Places.ground(p.x + 1.0, p.z) - Places.ground(p.x - 1.0, p.z)
+	var dz := Places.ground(p.x, p.z + 1.0) - Places.ground(p.x, p.z - 1.0)
+	var up := Vector3(-dx, 2.0, -dz).normalized()
+	var turn := Basis(Vector3.UP, node.global_basis.get_euler().y)
+	node.global_basis = Basis(Quaternion(Vector3.UP, up)) * turn
+
+
 func _is_free(p: Vector3, radius: float) -> bool:
 	var space := get_world_3d().direct_space_state
 	var shape := SphereShape3D.new()
@@ -165,10 +257,6 @@ func _is_free(p: Vector3, radius: float) -> bool:
 		if body is StaticBody3D or body is CharacterBody3D:
 			return false
 	return true
-
-
-func _face_player_or_trail(node: Node3D) -> void:
-	node.rotation.y = randf() * TAU
 
 
 func _add(node: Node3D, at: Vector3) -> void:
@@ -217,10 +305,9 @@ func _npc(spec: Dictionary, place: String) -> Node3D:
 	# Indoors a long gun is put down by the door, not carried.
 	var indoors := Content.place(place).has("y")
 	var figure := PropFactory.build_npc(look, not indoors)
-	_add(figure, _spot(place, 0.6))
+	_put(figure, spec, place, func() -> Vector3: return _spot(place, 0.6), true)
 	if indoors and NpcLooks.has(NpcLooks.look(look), "shotgun"):
 		_rest_gun(figure.global_position)
-	_face_player_or_trail(figure)
 	figure.add_to_group(&"npc")
 	figure.set_meta(&"npc_id", id)
 	figure.add_to_group(&"photo_subject")
@@ -270,8 +357,7 @@ func _prop(spec: Dictionary, place: String) -> Node3D:
 	if spec.has("from_item") or GameState.is_placed(id):
 		return _post(spec, place)
 	var node := PropFactory.build(str(spec.get("scene", "")))
-	_add(node, _spot(place, 0.8))
-	node.rotation.y = randf() * TAU
+	_put(node, spec, place, func() -> Vector3: return _spot(place, 0.8), true)
 	_use_prop(node, spec, _middle_height(node))
 	return node
 
@@ -441,7 +527,7 @@ func _collar(spec: Dictionary, place: String) -> Node3D:
 	collar.collar_id = str(spec.get("id", ""))
 	collar.moving = bool(spec.get("moving", false))
 	collar.mortality = bool(spec.get("mortality", false))
-	_add(collar, Places.position(place) + Vector3(0.0, 0.5, 0.0))
+	_put(collar, spec, place, func() -> Vector3: return Places.position(place), false, 0.5)
 	collar.home = collar.global_position
 	return collar
 
@@ -455,9 +541,9 @@ func _animal(spec: Dictionary, place: String) -> Node3D:
 	var id := str(spec.get("id", kind))
 	if node.has_method("setup"):
 		node.call("setup", kind, id, str(spec.get("state", "unaware")), encounter)
-	var at := Places.position(place)
-	add_child(node)
-	node.global_position = at + Vector3(0.0, 0.3, 0.0)
+	# Placed (and turned, at an anchor) before animal_spawned: the game takes
+	# where it is then as its home.
+	_put(node, spec, place, func() -> Vector3: return Places.position(place), false, 0.3)
 	node.set_meta(&"encounter", encounter)
 	node.set_meta(&"spawn_id", id)
 	animal_spawned.emit(node, encounter)
@@ -467,7 +553,7 @@ func _animal(spec: Dictionary, place: String) -> Node3D:
 func _sample(spec: Dictionary, place: String) -> Node3D:
 	var id := str(spec.get("id", "sample"))
 	var node := _sample_marker()
-	_add(node, _spot(place, 0.4))
+	_put(node, spec, place, func() -> Vector3: return _spot(place, 0.4), false)
 	var label := str(spec.get("label", "sample"))
 	var it := _interactable(node, id, "Collect the sample: " + label, "collect", 0.4)
 	it.reach = 2.4
@@ -486,8 +572,7 @@ func _subject(spec: Dictionary, place: String) -> Node3D:
 	var id := str(spec.get("id", "subject"))
 	var scene := str(spec.get("scene", "sign"))
 	var node := PropFactory.build(scene)
-	_add(node, _spot(place, 0.8))
-	node.rotation.y = randf() * TAU
+	_put(node, spec, place, func() -> Vector3: return _spot(place, 0.8), true)
 	node.add_to_group(&"photo_subject")
 	node.set_meta(&"subjects", PackedStringArray([id, scene]))
 	node.set_meta(&"clue", str(spec.get("clue", "")))
@@ -497,7 +582,8 @@ func _subject(spec: Dictionary, place: String) -> Node3D:
 func _pickup(spec: Dictionary, place: String) -> Node3D:
 	var id := str(spec.get("id", "pickup"))
 	var node := PropFactory.build(str(spec.get("scene", "notebook")))
-	_add(node, _spot(place, 0.3) if not Content.place(place).has("y") else Places.position(place) + Vector3(0.0, 0.8, 0.0))
+	_put(node, spec, place, func() -> Vector3:
+		return _spot(place, 0.3) if not Content.place(place).has("y") else Places.position(place) + Vector3(0.0, 0.8, 0.0), false)
 	var effects: Array = spec.get("effects", [])
 	var it := _interactable(node, id, str(spec.get("interact", "Pick it up")), "collect", 0.3)
 	it.once = true
