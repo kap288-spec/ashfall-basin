@@ -333,3 +333,13 @@ func test_damaged_or_old_saves_are_ignored() -> void:
 	file.store_string(JSON.stringify({"version": 999, "game_state": {}}))
 	file.close()
 	assert_false(SaveSystem.load_game())
+
+
+func test_the_start_day_is_read_from_the_command_line_in_any_form() -> void:
+	assert_eq(Content.day_from_args(PackedStringArray(["--path", ".", "--", "--day=3"])), 3)
+	assert_eq(Content.day_from_args(PackedStringArray(["--path", ".", "--day=5"])), 5)
+	assert_eq(Content.day_from_args(PackedStringArray(["--day", "7"])), 7)
+	assert_eq(Content.day_from_args(PackedStringArray(["--day=99"])), Content.LAST_DAY)
+	assert_eq(Content.day_from_args(PackedStringArray(["--day=0"])), 1)
+	assert_eq(Content.day_from_args(PackedStringArray(["--path", "."])), 0, "no day asked for")
+	assert_eq(Content.day_from_args(PackedStringArray(["--day=x"])), 0, "not a number")

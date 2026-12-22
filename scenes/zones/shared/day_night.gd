@@ -58,6 +58,8 @@ static func sample(values: Array, elevation: float) -> Variant:
 
 
 func _on_time_changed(hour: float) -> void:
+	if not is_inside_tree():
+		return  # Between scenes (quitting to the menu): nothing to light.
 	var sun_dir := TimeOfDay.sun_direction()
 	var elevation := rad_to_deg(asin(sun_dir.y))
 	_point_light(sun, sun_dir)

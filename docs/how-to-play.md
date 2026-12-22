@@ -96,5 +96,9 @@ pause menu (Minimap).
 | F3 | Debug overlay (frame time, position) |
 | [ / ] | Moves the clock back / forward |
 
-To start on a later day from the command line:
-`godot --path . -- --day=8`. The earlier days' guaranteed rewards (clues, flags) are filled in, and what Cal put up on them (the day 3 trail cameras) is in place.
+To start on a later day without a terminal: main menu → Chapters → pick the day.
+
+To start on a later day from the command line (from any folder):
+`godot --path ~/ashfall-basin -- --day=8`. `--path` must point at the game folder; `--path .` works only when the terminal is already in it. `--day=8` without the `--` works too.
+
+Either way, the earlier days' guaranteed rewards (clues, flags) are filled in, and what Cal put up on them (the day 3 trail cameras) is in place. Starting a chapter replaces your save.

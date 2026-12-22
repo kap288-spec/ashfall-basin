@@ -43,16 +43,17 @@ func _ready() -> void:
 	_start_from_command_line()
 
 
-## `godot --path . -- --day=N` skips the menu once and starts day N.
+## `godot --path ~/ashfall-basin -- --day=N` skips the menu once and starts
+## day N (see Content.command_line_day).
 static var _command_line_used: bool = false
 
 func _start_from_command_line() -> void:
 	if _command_line_used:
 		return
 	_command_line_used = true
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--day="):
-			_begin_chapter.call_deferred(clampi(int(arg.trim_prefix("--day=")), 1, Content.LAST_DAY))
+	var day := Content.command_line_day()
+	if day > 0:
+		_begin_chapter.call_deferred(day)
 
 
 ## Starts a new game (after confirming if a save would be lost).

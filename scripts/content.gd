@@ -48,6 +48,27 @@ const WEATHER: Array[String] = ["clear", "haze", "storm", "snow", "blizzard"]
 const MUSIC: Array[String] = ["calm", "uneasy", "tense", "threat", "silent"]
 const LAST_DAY := 13
 
+
+## The day asked for on the command line, clamped to the story's days, or 0
+## when none was. Takes `-- --day=N` (the documented form), and also `--day=N`
+## or `--day N` without the `--`, since Godot passes those through as well.
+static func command_line_day() -> int:
+	return day_from_args(OS.get_cmdline_user_args() + OS.get_cmdline_args())
+
+
+static func day_from_args(args: PackedStringArray) -> int:
+	for i in args.size():
+		var arg := args[i].strip_edges()
+		var value := ""
+		if arg.begins_with("--day="):
+			value = arg.trim_prefix("--day=")
+		elif arg == "--day" and i + 1 < args.size():
+			value = args[i + 1]
+		value = value.strip_edges()
+		if value.is_valid_int():
+			return clampi(value.to_int(), 1, LAST_DAY)
+	return 0
+
 ## Books read in the reading view: data/<id>.json (docs/content-format.md,
 ## "Books"). A prop spawn's "read" names one.
 const BOOKS: Array[String] = ["logbook"]

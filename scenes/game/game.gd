@@ -166,10 +166,7 @@ func _connect_signals() -> void:
 
 
 func _start() -> void:
-	var start_day := 1
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--day="):
-			start_day = clampi(int(arg.trim_prefix("--day=")), 1, Content.LAST_DAY)
+	var start_day := maxi(Content.command_line_day(), 1)
 	if GameState.start_mode == "continue":
 		var saved := SaveSystem.read_save()
 		if not saved.is_empty() and SaveSystem.restore(saved):
