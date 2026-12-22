@@ -833,6 +833,27 @@
   "sim": 0.909,
   "accent": 0.0
  },
+ "day03_quad/n01": {
+  "hash": "ee3c8fd978896ce2",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.923,
+  "accent": 0.0
+ },
+ "day03_quad/n02": {
+  "hash": "5dd6489f3a509f5f",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.914,
+  "accent": 0.0
+ },
+ "day03_quad/n03": {
+  "hash": "cc39b5f7248ab62e",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.93,
+  "accent": 0.0
+ },
  "day03_shell/n01": {
   "hash": "1958f2ee549cdcf8",
   "engine": "chatterbox",
