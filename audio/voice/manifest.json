@@ -17,6 +17,13 @@
   "wer": 0.0,
   "sim": 0.946
  },
+ "day01_arrive/n04": {
+  "hash": "6407c36739842439",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.941,
+  "accent": 0.0
+ },
  "day01_cabin/n01": {
   "hash": "ee35333de469c6e8",
   "engine": "chatterbox",
@@ -261,6 +268,27 @@
   "engine": "chatterbox",
   "wer": 0.133,
   "sim": 0.914
+ },
+ "day01_radio/n14": {
+  "hash": "9e7cf4c774fc0dbe",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.953,
+  "accent": 0.0
+ },
+ "day01_radio/n15": {
+  "hash": "719a24591205e38f",
+  "engine": "chatterbox",
+  "wer": 0.05,
+  "sim": 0.945,
+  "accent": 0.0
+ },
+ "day01_radio/n16": {
+  "hash": "ff6e554af31a3ab8",
+  "engine": "chatterbox",
+  "wer": 0.062,
+  "sim": 0.955,
+  "accent": 0.0
  },
  "day02_cross/n01": {
   "hash": "87c8cf9266301606",
@@ -831,6 +859,13 @@
   "engine": "chatterbox",
   "wer": 0.222,
   "sim": 0.909,
+  "accent": 0.0
+ },
+ "day03_mortality/n07": {
+  "hash": "306a557569bd7d4c",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.933,
   "accent": 0.0
  },
  "day03_quad/n01": {
