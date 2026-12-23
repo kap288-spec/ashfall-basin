@@ -1,85 +1,96 @@
-# Co-op plan (not started)
+# Co-op plan
 
-Dec 20, 2026. A plan for a two-player co-op mode, written for when we get
-to it. Nothing here is built yet.
+Dec 22, 2026. Co-op for 1 to 4 players: the whole story, every day, played
+together. The game sets itself up for the number of players in the game.
+Nothing below is built yet; the stages at the end are the build order.
 
-## The design question first
+## Who the players are
 
-The design doc's game is about being alone: "a lonely, beautiful
-landscape, a voice on the radio", and Cal is "the only other person in the
-valley" besides those hiding there. A second player changes that, so the
-story has to make room for them. Three ways:
+- **Solo (1 player):** the game exactly as it is now.
+- **2 to 4 players:** the host plays Cal. Everyone else is Ruth's field
+  crew for the summer, technicians she sent up to help. The story still
+  talks to Cal, and everyone sees and hears it: radio calls, Cal's
+  thoughts, the title cards and the ending. Ruth's first call and the
+  opening cards say there is a crew when there is one.
+- **Conversations:** the player who starts one (walks up to June, picks up
+  the radio) makes the choices; the others see the choices and who is
+  choosing.
 
-1. **A second technician.** A new character (say, Cal's field partner for
-   the summer) is written into the story. Dialogue lines for "Cal" become
-   lines for whichever player speaks, or for both. This is the most work:
-   every day file, conversation and ending has to be checked, and some
-   scenes (Cal alone in the mine, the blizzard) need a reason the partner
-   isn't there or a version with both.
-2. **A partner without a story.** The second player is an unnamed
-   volunteer who helps carry, track and scare off animals but never
-   speaks in conversations; the story still talks to Cal. Least story
-   work, but the partner is a ghost in cutscenes and calls.
-3. **Co-op as a separate mode.** The story stays single-player. Co-op is
-   a free-roam "field season" in the same basin: tasks for two (bearings
-   from two spots at once, one watches while one collects samples),
-   animals, weather and nights, no mystery.
+## What changes with the number of players
 
-Option 2 is the quickest to a playable co-op; option 1 is the best game
-if co-op is meant to be the main way to play.
+| | 1 player | 2 players | 3 players | 4 players |
+| --- | --- | --- | --- | --- |
+| Beds in the research cabin | 1 bunk bed (2 bunks) | 1 bunk bed | 2 bunk beds | 2 bunk beds |
+| Quads, 2 seats each (driver and rider) | 1 | 1 | 2 | 2 |
+| Each player's own kit: camera, bear spray, receiver, flashlight, binoculars | 1 | 2 | 3 | 4 |
+| One of each, shared: logbook, notebook, food locker, stove, radio, doors | 1 | 1 | 1 | 1 |
+| Who has to be in a bunk to end the day | Cal | both | all 3 | all 4 |
 
-## How it would work technically
+- **Sleeping:** the evening call plays for everyone first; then each
+  player gets into a bunk, the screen shows "Asleep 2 of 3", and the night
+  only starts once everyone is asleep. A player who gets up wakes the
+  count back down.
+- **Tasks:** one shared task list. Any player can do any step. Tasks that
+  don't depend on each other run side by side, so players can split up:
+  one takes the bearings while another photographs the tracks. A step
+  done early by someone else counts when its turn comes (the step memory
+  from the day 4 fix), so a player can photograph the bread bag while
+  another is still on the pile.
+- **The notebook** is shared: every clue, photo and journal note found by
+  anyone shows in everyone's notebook. Each player opens it on their own
+  screen.
 
-- **Godot's built-in multiplayer** (`MultiplayerAPI`, `MultiplayerSpawner`,
-  `MultiplayerSynchronizer`) over ENet for LAN and direct IP first. Steam
-  (invites, NAT punch-through) later through the GodotSteam addon, which
-  is an addon we would add, not write.
-- **The host runs the world.** The story singletons (`GameState`,
-  `TaskManager`, `Notebook`, `ThreatDirector`, `TimeOfDay`, the director,
-  `Spawner`, `WorldEvents`, the animals' state machines) run only on the
-  host; clients get their results. Each player's own body, camera, hands
-  and UI run on their own machine and send their position and actions to
-  the host.
-- **Animals hunt the nearest player.** Encounters, warning signs and
-  checkpoints need to handle two people: who a bear charges, what
-  happens when one player is caught (revive within a time limit, or both
-  go back to the checkpoint).
-- **Shared things:** time of day, weather, tasks, the notebook (one
-  shared notebook, or one each with shared clues), dialogue shown on
-  both screens, interactables (the first to press E uses it; the food
-  locker, the door, the stove all change for both).
-- **Saves** are the host's. A client joining takes the host's state.
+## Animals and danger
 
-## What would change in the code
+- The host runs the animals. Each one reacts to the nearest player, and
+  every threat still gives at least two signs before it reaches anyone.
+- Spray from any player counts.
+- A group standing together is harder to push: a bear is less likely to
+  press a charge on three or four people (that's true of real bears).
+  Every encounter still happens.
+- **Caught:** in co-op a caught player is down, not dead. A teammate holds
+  E beside them for first aid within 60 seconds. If nobody gets there in
+  time, or everyone is down, all players go back to the last checkpoint
+  together. Solo is unchanged.
+- Story moments that move Cal (into the mine, the blizzard, a cut to
+  dusk) move every player with them.
 
-- `Player`, `Hands`, `Interactor`, the HUD and the minimap: one per
-  player, owned by that player.
-- The director (`game.gd`): spawn a player per peer, send effects and
-  cards to everyone, checkpoints for two.
-- Every system that reads "the player" (TaskManager `reach`,
-  `Presence`, `RiverCurrent`, animals, the minimap's markers) has to look
-  at each player, or the nearest.
-- Network sync for animals (position, state, animation pose), the
-  spawned props' used state, doors, lights and the weather.
-- A lobby screen: host, join by address, and later Steam invites.
+## How it works underneath
 
-## Rough order and size
+- **Godot's built-in multiplayer** over ENet: host and join by address on
+  the same network (LAN) or over the internet by IP (the host forwards a
+  port). Steam invites can come later through the GodotSteam addon (MIT
+  licence); that is an addon we would add, and I'll ask before adding it.
+- **The host runs the story and the world:** `GameState`, `TaskManager`,
+  `Notebook`, `TimeOfDay`, the director, spawns, world events, weather and
+  the animals' state machines. The other players' games show what the
+  host sends them.
+- **Each machine runs its own player:** movement, camera, hands, HUD and
+  screens stay local and feel instant; their position and actions go to
+  the host. Other players appear as walking, riding and sleeping figures
+  with their names over them, on the world and on the minimap and map.
+- **Interactables:** the first player to press E uses it, and the result
+  (a door opening, the stove lit, a sample taken) shows for everyone.
+- **Saves:** the host's game saves to its own co-op save, separate from the
+  solo save. Anyone can join a game in progress, and appears at the cabin.
+  If someone leaves, the game goes on; if the host leaves, it saves and
+  everyone returns to the menu.
 
-Sizes are relative to each other: about the work of the minimap (small),
-the mid-day save (small), or the river with its current (medium).
+## Build order
 
-1. Two players walking the basin together, seeing each other, same time
-   and weather (medium).
-2. Interactables, tasks and the notebook shared (medium).
-3. Animals and encounters for two, being caught, checkpoints (large;
-   the riskiest part).
-4. Story changes for the chosen option above (option 2: small; option 1:
-   large).
-5. Steam lobbies and invites, and testing over the internet (medium,
-   and it needs two computers to test properly).
+Each stage is committed and pushed with test steps. All of them can be
+tested on one Mac by running two to four game windows.
 
-## Decisions needed before starting
-
-- Which of the three options above.
-- LAN and direct IP only, or Steam from the start.
-- Exactly two players, or up to four.
+1. **Lobby and players together:** Co-op on the main menu (Host, Join
+   by address), a lobby with up to 4 names, everyone in the basin on the
+   same day, time and weather, seeing each other move.
+2. **Shared story:** dialogue, cards, music, tasks, notebook and
+   interactables shared; any player can complete any step.
+3. **Sized for the group:** the second bunk bed, the second quad, two seats
+   on each quad, everyone's own kit, and sleeping together to end the
+   day.
+4. **Animals and danger for a group:** nearest-player targeting, the group
+   effect, being down and revived, checkpoints for everyone.
+5. **Every day checked for 2, 3 and 4 players:** a test harness runs
+   several game copies and plays each day's steps, including each
+   encounter. Then hand-testing notes per day.
