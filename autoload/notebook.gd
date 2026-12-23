@@ -37,9 +37,13 @@ func has_clue(id: String) -> bool:
 
 
 ## Adds a clue once. Returns true if it is new.
+## In co-op a crew member's game sends what it adds to the host's game too
+## (Coop.forward); everyone shares one notebook.
 func add_clue(id: String) -> bool:
 	if id in clues:
 		return false
+	if Coop.forwarding():
+		Coop.forward(&"Notebook", &"add_clue", [id])
 	if Content.clue(id).is_empty():
 		push_warning("Notebook: unknown clue '%s'" % id)
 	clues.append(id)
@@ -48,6 +52,8 @@ func add_clue(id: String) -> bool:
 
 
 func add_note(text: String) -> void:
+	if Coop.forwarding():
+		Coop.forward(&"Notebook", &"add_note", [text])
 	notes.append({"day": GameState.day, "text": text})
 	note_added.emit(text)
 
@@ -60,6 +66,8 @@ func add_photo(file: String, subjects: Array, hour: float, caption: String = "")
 
 
 func add_bearing(position: Vector3, angle_deg: float, collar: String, strength: float) -> Dictionary:
+	if Coop.forwarding():
+		Coop.forward(&"Notebook", &"add_bearing", [position, angle_deg, collar, strength])
 	var bearing := {"x": position.x, "z": position.z, "angle": fposmod(angle_deg, 360.0), "collar": collar,
 		"day": GameState.day, "strength": strength}
 	bearings.append(bearing)
@@ -92,11 +100,15 @@ func spread_bearings(collar: String, spacing: float) -> int:
 
 
 func add_mark(x: float, z: float, label: String = "") -> void:
+	if Coop.forwarding():
+		Coop.forward(&"Notebook", &"add_mark", [x, z, label])
 	marks.append({"x": x, "z": z, "label": label})
 	marks_changed.emit()
 
 
 func remove_mark_near(x: float, z: float, within: float) -> bool:
+	if Coop.forwarding():
+		Coop.forward(&"Notebook", &"remove_mark_near", [x, z, within])
 	for i in marks.size():
 		if Vector2(float(marks[i]["x"]) - x, float(marks[i]["z"]) - z).length() < within:
 			marks.remove_at(i)
@@ -126,6 +138,12 @@ func answer(question_id: String, answer_id: String) -> bool:
 			return false
 		var correct: bool = q.get("correct", "") == answer_id
 		var first_time: bool = answers.get(question_id, "") != answer_id
+		if Coop.forwarding():
+			# The host's game runs the answer's effects; this one only shows it.
+			Coop.forward(&"Notebook", &"answer", [question_id, answer_id])
+			answers[question_id] = answer_id
+			question_answered.emit(question_id, answer_id, correct)
+			return correct
 		answers[question_id] = answer_id
 		if correct and first_time:
 			GameState.apply(q.get("effects", []))

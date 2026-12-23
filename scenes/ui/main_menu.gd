@@ -1,17 +1,20 @@
 extends Control
 ## The title screen: "ASHFALL BASIN" over a painted dusk, with New Game,
-## Continue (only with a save), Chapters, Settings and Quit. Starting sets
-## GameState.start_mode and loads the game scene.
+## Continue (only with a save), Chapters, Co-op, Settings and Quit. Starting
+## sets GameState.start_mode and loads the game scene. In co-op the host's
+## start loads every player's game (CoopLobby, Coop).
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 const UIScaler := preload("res://scenes/ui/common/ui_scaler.gd")
 const MenuBackdrop := preload("res://scenes/ui/common/menu_backdrop.gd")
 const SettingsPanel := preload("res://scenes/ui/common/settings_panel.gd")
+const CoopLobby := preload("res://scenes/ui/coop_lobby.gd")
 const GAME_SCENE := "res://scenes/game/game.tscn"
 
 var new_game_button: Button
 var continue_button: Button
 var chapters_button: Button
+var coop_button: Button
 var settings_button: Button
 var quit_button: Button
 
@@ -22,6 +25,7 @@ var _settings: SettingsPanel
 var _confirm: PanelContainer
 var _confirm_action: Callable
 var _chapters: PanelContainer
+var _lobby: CoopLobby
 var _status: Label
 
 
@@ -40,6 +44,13 @@ func _ready() -> void:
 	_build_modal()
 	_refresh()
 	_focus_first()
+	Coop.game_started.connect(_enter_coop_game)
+	if Coop.last_reason != "":
+		_status.text = Coop.last_reason
+		Coop.last_reason = ""
+	if Coop.is_active():
+		# Back from a co-op game that is still going: show the session.
+		open_coop()
 	_start_from_command_line()
 
 
@@ -51,9 +62,45 @@ func _start_from_command_line() -> void:
 	if _command_line_used:
 		return
 	_command_line_used = true
+	if _coop_from_command_line():
+		return
 	var day := Content.command_line_day()
 	if day > 0:
 		_begin_chapter.call_deferred(day)
+
+
+## For testing co-op on one computer: `-- --host` (with `--players=N` it
+## starts once N are in, on `--day=N` if given) or `-- --join=ADDRESS`, and
+## `--name=NAME`.
+func _coop_from_command_line() -> bool:
+	var player_name := Coop.arg("name")
+	if Coop.arg("host") != "":
+		open_coop()
+		_lobby.name_edit.text = player_name if player_name != "" else "Cal"
+		if Coop.host(_lobby.name_edit.text) != OK:
+			_lobby.show_status("Couldn't host: the port (%d) is in use. Is another game hosting on this computer?" % Coop.port)
+			return true
+		var wanted := maxi(int(Coop.arg("players")), 1)
+		var day := Content.command_line_day()
+		var start := func() -> void:
+			if Coop.players.size() >= wanted and not Coop.in_game:
+				_start_coop("chapter" if day > 1 else "new", maxi(day, 1))
+		Coop.roster_changed.connect(start)
+		start.call_deferred()
+		return true
+	var address := Coop.arg("join")
+	if address != "":
+		open_coop()
+		Coop.join(address, player_name if player_name != "" else "Crew")
+		_lobby.refresh()
+		return true
+	return false
+
+
+## Solo play leaves any co-op session first.
+func _leave_coop() -> void:
+	if Coop.is_active() or Coop.is_joining():
+		Coop.leave()
 
 
 ## Starts a new game (after confirming if a save would be lost).
@@ -66,6 +113,7 @@ func new_game() -> void:
 
 ## Continues from the save.
 func continue_game() -> void:
+	_leave_coop()
 	if not SaveSystem.has_save():
 		return
 	GameState.start_mode = "continue"
@@ -82,7 +130,39 @@ func open_chapters() -> void:
 	_show_modal(_chapters)
 
 
+func open_coop() -> void:
+	_lobby.refresh()
+	_show_modal(_lobby)
+
+
+## The host's choice in the lobby: saves go to the co-op save, then everyone
+## loads the game.
+func _start_coop(mode: String, day: int) -> void:
+	SaveSystem.path = Coop.save_path
+	if mode == "new":
+		SaveSystem.delete_save()
+	GameState.start_mode = mode
+	GameState.day = day
+	Coop.start_game()
+
+
+## The host started (or a crew member joined a game under way).
+func _enter_coop_game() -> void:
+	if Coop.is_client():
+		GameState.start_mode = "crew"
+	_go()
+
+
+func _coop_has_save() -> bool:
+	var solo := SaveSystem.path
+	SaveSystem.path = Coop.save_path
+	var has := SaveSystem.has_save()
+	SaveSystem.path = solo
+	return has
+
+
 func _start_new() -> void:
+	_leave_coop()
 	SaveSystem.delete_save()
 	GameState.start_mode = "new"
 	_go()
@@ -96,6 +176,7 @@ func _start_chapter(day: int) -> void:
 
 
 func _begin_chapter(day: int) -> void:
+	_leave_coop()
 	GameState.day = day
 	GameState.start_mode = "chapter"
 	_go()
@@ -166,6 +247,7 @@ func _build_menu() -> void:
 	new_game_button = _menu_button("New Game", new_game)
 	continue_button = _menu_button("Continue", continue_game)
 	chapters_button = _menu_button("Chapters", open_chapters)
+	coop_button = _menu_button("Co-op", open_coop)
 	settings_button = _menu_button("Settings", open_settings)
 	quit_button = _menu_button("Quit", func() -> void: get_tree().quit())
 	_status = UIStyle.label("", UIStyle.over_game(14, Color("ffcf9e"), 500))
@@ -262,11 +344,18 @@ func _build_modal() -> void:
 	ch_col.add_child(close)
 	center.add_child(_chapters)
 	_chapters.set_meta(&"cancel", close)
+
+	_lobby = CoopLobby.new()
+	_lobby.setup(_coop_has_save)
+	_lobby.back_pressed.connect(_close_modal)
+	_lobby.start_requested.connect(_start_coop)
+	center.add_child(_lobby)
+	_lobby.set_meta(&"cancel", _lobby.back_button)
 	_close_modal()
 
 
 func _show_modal(panel: Control) -> void:
-	for p: Control in [_settings, _confirm, _chapters]:
+	for p: Control in [_settings, _confirm, _chapters, _lobby]:
 		p.visible = p == panel
 	_modal.visible = true
 	_modal.modulate.a = 0.0

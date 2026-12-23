@@ -96,6 +96,29 @@ pause menu (Minimap).
 - **First aid kit.** When someone needs treatment, the kit is put in your hand. Click to start.
 - **Trail cameras** (day 3). The hotbar shows how many you have left (×3). Each spot in the gorge has a stake with orange flagging tape: look at it and press E to strap a camera up. Cal's hands do it if they can step up to the stake. A camera stays where you put it for the rest of the game.
 
+## Co-op (2 to 4 players)
+
+Main menu → **Co-op**. One player chooses **Host a game** and is Cal; the
+others type the host's address (the lobby shows it) and choose **Join**,
+and play Ruth's field crew. The host picks a new game, their co-op save or
+a chapter, and presses **Start**. Anyone can join a game in progress.
+
+- The story is shared: any player can finish any step, and clues, notes,
+  photos and the logbook are the same for everyone.
+- Whoever starts a conversation makes its choices; the others see them.
+- The others show on the minimap and the field map in their colours.
+- Esc doesn't pause the game for the others. Main Menu from the pause
+  menu leaves the game; when the host leaves, everyone goes back to the
+  menu and the host's game is saved (its own co-op save, apart from the
+  solo one).
+- Animals go for whoever is nearest. If one catches anyone, everyone goes
+  back to the last checkpoint together.
+
+To try it on one computer, run two copies from two terminals:
+`godot --path ~/ashfall-basin -- --host --players=2` and
+`godot --path ~/ashfall-basin -- --join --name=Sam`. Add `--day=N` to the
+host's to start on a later day. F7 (skip a day) works only on the host's game.
+
 ## Testing shortcuts (debug builds, i.e. playing from the editor)
 
 | Key | What it does |

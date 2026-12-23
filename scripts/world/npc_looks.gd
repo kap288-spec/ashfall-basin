@@ -8,10 +8,12 @@ extends RefCounted
 ## Who wears which look (data/days/*.json): ranger is Ruth, outfitter Hollis
 ## Pike, old_woman June Whitlock, hermit Rook, young_man Jesse Pike, pilot
 ## Silo, geologist Caleb Ward, suit Grant Sorensen, hiker Theo and Mara,
-## injured Theo after the mauling and Danny in the mine.
+## injured Theo after the mauling and Danny in the mine. In co-op the other
+## players see Cal (the host) as "cal" and the field crew as "crew_1" to
+## "crew_3" (CrewAvatar).
 
 const NAMES: PackedStringArray = ["ranger", "outfitter", "old_woman", "hermit", "hiker", "pilot",
-	"geologist", "suit", "young_man", "injured"]
+	"geologist", "suit", "young_man", "injured", "cal", "crew_1", "crew_2", "crew_3"]
 
 ## Every field a look can set, with its default.
 const DEFAULT := {
@@ -166,6 +168,44 @@ static func _overrides(look_name: String) -> Dictionary:
 				"pants": Color("2c303a"), "pants_style": "slacks", "boots": Color("161414"), "boot_style": "dress",
 				"belt": Color("161414"), "buckle": Color("c8c8c8"),
 				"extras": ["tie", "pocket_square", "watch"]}
+		"cal":
+			# Cal Navarro in co-op: a field technician in an olive work shirt
+			# and a canvas vest, radio and binoculars on, pack on the back.
+			return {"height": 1.74, "shoulders": 0.97, "chest": 0.95, "waist": 0.92, "hips": 0.98, "girth": 0.92,
+				"neck": 0.92, "pose": "relaxed", "fidget": "look_around",
+				"skin": Color("c89070"), "age": 0.15, "flush": 0.4, "eye_color": Color("4a3a2a"),
+				"hair": Color("2e2218"), "hair_style": "crop", "hat": "cap_back", "hat_color": Color("4a5a3a"),
+				"shirt": Color("6b7a4a"), "shirt_style": "plain", "jacket": "vest", "jacket_color": Color("9a7a4a"),
+				"pants": Color("5a4a36"), "pants_style": "cargo", "boots": Color("5a3e28"), "boot_style": "hiking",
+				"pack_color": Color("3e5a46"), "extras": ["radio", "binoculars", "pack", "spray"]}
+		"crew_1":
+			# Field crew: a rust fleece and a blue beanie.
+			return {"female": true, "height": 1.68, "shoulders": 0.94, "chest": 0.96, "waist": 0.88, "hips": 1.02,
+				"girth": 0.9, "neck": 0.86, "hands": 0.92, "pose": "relaxed", "fidget": "look_around",
+				"skin": Color("e8bfa0"), "age": 0.1, "flush": 0.55, "eye_color": Color("4a6a5a"),
+				"hair": Color("a8642e"), "hair_style": "bun_low", "hat": "beanie", "hat_color": Color("2e4e72"),
+				"shirt": Color("a3452c"), "shirt_style": "fleece", "pants": Color("4a5040"), "pants_style": "cargo",
+				"boots": Color("4a3626"), "boot_style": "hiking", "pack_color": Color("2e4e72"),
+				"extras": ["radio", "pack", "spray"]}
+		"crew_2":
+			# Field crew: a slate canvas jacket over a plaid shirt.
+			return {"height": 1.85, "shoulders": 1.06, "chest": 1.02, "waist": 0.98, "girth": 1.02, "neck": 1.05,
+				"pose": "relaxed", "fidget": "look_around",
+				"skin": Color("7a4e34"), "age": 0.25, "flush": 0.2, "eye_color": Color("2e2018"), "stubble": 0.4,
+				"hair": Color("1a1410"), "hair_style": "short", "hat": "cap_back", "hat_color": Color("b8a070"),
+				"shirt": Color("5a6a3a"), "shirt_style": "plaid", "plaid_dark": Color("2a2a1e"),
+				"jacket": "canvas", "jacket_color": Color("4a5a6a"), "pants": Color("3a4258"),
+				"boots": Color("3a2a1e"), "boot_style": "hiking", "pack_color": Color("8a3a2a"),
+				"extras": ["radio", "pack", "spray", "watch"]}
+		"crew_3":
+			# Field crew: a mustard rain jacket and a green beanie.
+			return {"height": 1.72, "shoulders": 0.98, "chest": 0.94, "waist": 0.9, "girth": 0.9, "neck": 0.9,
+				"pose": "relaxed", "fidget": "look_around", "glasses": true,
+				"skin": Color("d8a888"), "age": 0.2, "flush": 0.45, "eye_color": Color("5a4632"),
+				"hair": Color("5a3a24"), "hair_style": "messy", "hat": "beanie", "hat_color": Color("3e6a3e"),
+				"shirt": Color("8a8a7a"), "shirt_style": "henley", "jacket": "canvas", "jacket_color": Color("c09a32"),
+				"pants": Color("5a5448"), "pants_style": "cargo", "boots": Color("6a4a32"), "boot_style": "hiking",
+				"pack_color": Color("4a4a52"), "extras": ["radio", "pack", "spray"]}
 		"young_man":
 			# Jesse Pike, 19: out of his depth and can't meet your eyes.
 			return {"height": 1.83, "shoulders": 0.9, "chest": 0.86, "waist": 0.86, "hips": 0.92, "girth": 0.84,

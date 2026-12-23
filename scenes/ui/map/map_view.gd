@@ -197,6 +197,7 @@ func _draw() -> void:
 	_draw_marks()
 	_draw_objectives()
 	_draw_quad()
+	_draw_crew()
 	_draw_player()
 	_draw_objective_pins()
 	_draw_scale_bar()
@@ -315,6 +316,31 @@ func _draw_quad() -> void:
 	draw_rect(Rect2(-2.5, -2.0, 5.0, 6.0), UIStyle.INK)
 	draw_set_transform(Vector2.ZERO)
 	MapGlyphs.draw_label(self, _small_font, at + Vector2(0.0, 19.0), quad.map_label, 12)
+
+
+## Co-op: the other players, each in their colour with their name.
+func _draw_crew() -> void:
+	var labels: Array[Vector2] = []
+	for avatar in MapGlyphs.teammates(get_tree()):
+		if not FieldMap.covers(avatar.global_position):
+			continue
+		var at := world_to_view(Vector2(avatar.global_position.x, avatar.global_position.z))
+		if not Rect2(Vector2.ZERO, size).grow(20.0).has_point(at):
+			continue
+		var slot := Coop.slot_of(avatar.peer)
+		MapGlyphs.draw_teammate(self, at, deg_to_rad(CompassStrip.heading_of(avatar.global_basis)), slot)
+		# Players standing together: their names stack instead of overlapping.
+		var label_at := at + Vector2(0.0, 20.0)
+		var moved := true
+		while moved:
+			moved = false
+			for other in labels:
+				if absf(other.x - label_at.x) < 44.0 and absf(other.y - label_at.y) < 14.0:
+					label_at.y = other.y + 14.0
+					moved = true
+		labels.append(label_at)
+		MapGlyphs.draw_label(self, _small_font, label_at, avatar.player_name, 12,
+			MapGlyphs.team_color(slot).darkened(0.35))
 
 
 func _draw_player() -> void:

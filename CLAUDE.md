@@ -70,6 +70,12 @@ godot --headless --path . -s scripts/tools/generate_test_woods.gd           # te
 - `docs/how-to-play.md` lists the controls and the testing shortcuts (F6 completes a step, F7 skips a day, `-- --day=N` starts on a later day).
 - Cal's quad (from day 3): `QuadKeeper` (`scenes/vehicles/`) decides where it is parked (saved with the day), mounting and the no-riding-into-encounters rule; `Quad` is the arcade body (wheel rays, `QuadDrive`), `QuadEngineSound` its procedural engine, and `PropsQuad` (`scripts/world/`) its look.
 
+## Co-op
+
+- Co-op for 2 to 4 players is planned and tracked in `docs/coop-plan.md`. The host's game runs the story and the world; the crew's games show it. `Coop` (autoload) hosts, joins and carries messages; `CoopSession` (`scenes/game/coop/`) is the game scene's side; `CrewAvatar` shows the other players.
+- A crew member's story calls go to the host with `Coop.forward`, only through `Coop.FORWARDABLE`. New `GameState`, `Notebook`, `TaskManager` or `DialogueRunner` calls that change the story must forward the same way (see how `set_flag` does it), and only the host's game saves.
+- Check solo play still works (the full GUT run) after any co-op change: solo is `Coop.is_active() == false`, and every co-op path must be a no-op there.
+
 ## Reference material
 
 Other repos on this machine (in `~/repos`: godot, JoltPhysics, recastnavigation, gstack, skills, plugins) are reference material only.

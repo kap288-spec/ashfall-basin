@@ -42,6 +42,7 @@ var _material: ShaderMaterial
 var _frame_style: StyleBoxFlat
 var _player: Node3D
 var _center: Vector2 = Vector2.ZERO
+var _team_in: float = 0.0
 var _heading: float = 0.0
 var _underground: bool = false
 var _seen_version: int = -1
@@ -154,7 +155,7 @@ func _layout() -> void:
 	queue_redraw()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not visible:
 		return
 	if _player == null or not is_instance_valid(_player):
@@ -169,6 +170,11 @@ func _process(_delta: float) -> void:
 	if camera != null:
 		heading = deg_to_rad(CompassStrip.heading_of(camera.global_basis))
 	var version := objectives.version if objectives != null else 0
+	# Co-op: the others move while this player stands still.
+	_team_in -= delta
+	if _team_in <= 0.0 and get_tree().has_group(&"crew_avatar"):
+		_team_in = 0.1
+		_overlay.queue_redraw()
 	if underground == _underground and version == _seen_version and center.distance_squared_to(_center) < 0.0025 \
 			and absf(angle_difference(heading, _heading)) < 0.004:
 		return
@@ -204,6 +210,20 @@ func _draw() -> void:
 	draw_style_box(_frame_style, Rect2(Vector2.ZERO, size))
 
 
+## Co-op: the other players; one off the map is a dot on its rim, in their
+## colour, the way to them.
+func _draw_crew(mid: Vector2, ppm: float, rect: Rect2, inner: Rect2) -> void:
+	for avatar in MapGlyphs.teammates(get_tree()):
+		var slot := Coop.slot_of(avatar.peer)
+		var at := mid + (Vector2(avatar.global_position.x, avatar.global_position.z) - _center) * ppm
+		if inner.has_point(at):
+			MapGlyphs.draw_teammate(_overlay, at, deg_to_rad(CompassStrip.heading_of(avatar.global_basis)), slot, GLYPH_SCALE)
+			continue
+		var pin := MapGlyphs.rim_point(rect, mid, (at - mid).normalized(), RIM_INSET)
+		_overlay.draw_circle(pin, 5.5 * GLYPH_SCALE, UIStyle.CREAM, true, -1.0, true)
+		_overlay.draw_circle(pin, 4.0 * GLYPH_SCALE, MapGlyphs.team_color(slot), true, -1.0, true)
+
+
 func _draw_overlay() -> void:
 	var area := _overlay.size
 	var mid := area * 0.5
@@ -223,6 +243,7 @@ func _draw_overlay() -> void:
 				var at := mid + (marker.point - _center) * ppm
 				if inner.has_point(at):
 					MapGlyphs.draw_objective(_overlay, at, marker.primary, marker.done, GLYPH_SCALE)
+	_draw_crew(mid, ppm, rect, inner)
 	MapGlyphs.draw_player(_overlay, mid, _heading, GLYPH_SCALE, true)
 	_draw_north(mid)
 	if objectives != null:

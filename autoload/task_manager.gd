@@ -48,11 +48,17 @@ var locate_provider: Callable
 var clock: float = 0.0
 var _last_hour: float = -1.0
 var _player_position: Vector3 = Vector3.INF
+## Co-op, on the host: where each of the field crew stands (peer id ->
+## Vector3). Reach and locate steps count anyone who is there.
+var crew_positions: Dictionary = {}
 
 
 func _ready() -> void:
 	GameState.flag_changed.connect(func(_flag: String, _value: Variant) -> void: _check_state())
-	DialogueRunner.finished.connect(func(id: String) -> void: notify("dialogue_done", {"id": id}))
+	DialogueRunner.finished.connect(func(id: String) -> void:
+		# A crew member's game only shows conversations: the host's hears them end.
+		if not Coop.is_client():
+			notify("dialogue_done", {"id": id}))
 	Notebook.bearing_added.connect(func(_b: Dictionary) -> void: _check_state())
 	TimeOfDay.time_changed.connect(_on_time_changed)
 
@@ -141,7 +147,12 @@ func next_objective() -> String:
 ## type needs: {"target"}, {"npc"}, {"id"}, {"subjects"}, {"encounter"}.
 ## Reports something Cal did. True if it advanced a task, fired an event or
 ## ended the day.
+## In co-op a crew member's game sends it to the host's game, which runs the
+## tasks, and answers with whether it will count there.
 func notify(type: String, info: Dictionary) -> bool:
+	if Coop.forwarding():
+		Coop.forward(&"TaskManager", &"notify", [type, info])
+		return would_count(type, info)
 	_remember(type, info)
 	var mattered := _fire_matching(func(trigger: Dictionary) -> bool: return _matches(trigger, type, info))
 	_update_clock_limit()
@@ -165,8 +176,10 @@ func _on_time_changed(hour: float) -> void:
 
 
 ## Triggers that depend on state, not a single happening: reach, locate,
-## flag, telemetry, hour.
+## flag, telemetry, hour. Only the game running the story checks them.
 func _check_state() -> void:
+	if Coop.is_client():
+		return
 	if not day_data.is_empty():
 		_fire_matching(_state_holds)
 	_update_clock_limit()
@@ -207,22 +220,53 @@ func _update_clock_limit() -> void:
 	TimeOfDay.stop_hour = -1.0 if limit == INF else fposmod(limit, 24.0)
 
 
+## Whether a happening would advance a live step, fire an event or end the
+## day, without doing it (a crew member's game, guessing what the host's
+## will make of it).
+func would_count(type: String, info: Dictionary) -> bool:
+	if day_data.is_empty() or day_over:
+		return false
+	for entry: Dictionary in current_steps():
+		if _matches((entry["step"] as Dictionary).get("trigger", {}), type, info):
+			return true
+	for event: Dictionary in day_data.get("events", []):
+		if not fired_events.has(str(event.get("id", ""))) and _matches(event.get("trigger", {}), type, info) \
+				and GameState.check(event.get("if", {})):
+			return true
+	return all_done() and _matches((day_data.get("end", {}) as Dictionary).get("trigger", {}), type, info)
+
+
+## Everyone whose position counts: Cal, and in co-op the field crew.
+func _positions() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	if _player_position != Vector3.INF:
+		out.append(_player_position)
+	for at: Variant in crew_positions.values():
+		if at is Vector3:
+			out.append(at)
+	return out
+
+
 func _state_holds(trigger: Dictionary) -> bool:
 	match trigger.get("type", ""):
 		"reach":
-			if _player_position == Vector3.INF:
-				return false
 			var p := Content.place_xz(str(trigger.get("place", "")))
 			var r := float(trigger.get("radius", DEFAULT_REACH_RADIUS))
-			return Vector2(_player_position.x, _player_position.z).distance_to(p) <= r
+			for at in _positions():
+				if Vector2(at.x, at.z).distance_to(p) <= r:
+					return true
+			return false
 		"locate":
-			if _player_position == Vector3.INF or not locate_provider.is_valid():
+			if not locate_provider.is_valid():
 				return false
 			var where: Variant = locate_provider.call(str(trigger.get("collar", "")))
 			if not where is Vector3:
 				return false
 			var r := float(trigger.get("radius", DEFAULT_LOCATE_RADIUS))
-			return Vector2(_player_position.x - where.x, _player_position.z - where.z).length() <= r
+			for at in _positions():
+				if Vector2(at.x - where.x, at.z - where.z).length() <= r:
+					return true
+			return false
 		"flag":
 			return GameState.is_set(str(trigger.get("flag", "")))
 		"telemetry":

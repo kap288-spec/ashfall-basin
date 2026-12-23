@@ -68,8 +68,10 @@ static func reading_time(text: String) -> float:
 	return maxf(2.2, 1.2 + 0.055 * text.length())
 
 
+## Choices this player picks from are up (watching someone else choose
+## doesn't count: it blocks nothing).
 func choices_open() -> bool:
-	return choices.is_open()
+	return choices.is_open() and not choices.watching
 
 
 ## Ends the current line now, as if its time had run out.
@@ -81,6 +83,10 @@ func skip() -> void:
 
 
 func _on_line(speaker: String, text: String, radio: bool) -> void:
+	if choices.is_open():
+		# Someone else chose (co-op): the conversation goes on.
+		choices.hide_choices()
+		choices_visible_changed.emit(false)
 	var character := Content.character(speaker)
 	var speaker_name := str(character.get("name", speaker.capitalize()))
 	var color := Color.from_string(str(character.get("color", "")), UIStyle.CREAM)
@@ -125,8 +131,9 @@ func _end_line() -> void:
 
 func _on_choices(offered: Array, timeout: float) -> void:
 	_line_up = false
-	choices.show_choices(offered, timeout)
-	choices_visible_changed.emit(true)
+	var who := "" if DialogueRunner.chooser_is_me() else Coop.name_of(DialogueRunner.chooser)
+	choices.show_choices(offered, timeout, who)
+	choices_visible_changed.emit(who == "")
 
 
 func _on_chosen(index: int) -> void:

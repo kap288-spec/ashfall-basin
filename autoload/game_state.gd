@@ -50,7 +50,12 @@ func reset() -> void:
 
 # --- Flags, stats, items -----------------------------------------------------------
 
+## In co-op a crew member's game sends each change to the host's game,
+## which runs the story (Coop.forward), and makes the pure state changes at
+## once too so its HUD keeps up; the host's state then comes back.
 func set_flag(flag: String, value: Variant = true) -> void:
+	if Coop.forwarding():
+		Coop.forward(&"GameState", &"set_flag", [flag, value])
 	if flags.get(flag) == value and flags.has(flag):
 		return
 	flags[flag] = value
@@ -84,6 +89,8 @@ func get_stat(stat: String) -> float:
 
 
 func add_stat(stat: String, amount: float) -> void:
+	if Coop.forwarding():
+		Coop.forward(&"GameState", &"add_stat", [stat, amount])
 	stats[stat] = get_stat(stat) + amount
 	stat_changed.emit(stat, stats[stat])
 
@@ -102,6 +109,8 @@ func item_count(item: String) -> int:
 
 ## Gives Cal `item`; with a `count`, that many more of it.
 func give_item(item: String, count: int = 0) -> void:
+	if Coop.forwarding():
+		Coop.forward(&"GameState", &"give_item", [item, count])
 	var changed := false
 	if item not in items:
 		items.append(item)
@@ -119,6 +128,8 @@ func use_one(item: String) -> bool:
 	var left := item_count(item) - 1
 	if left < 0:
 		return false
+	if Coop.forwarding():
+		Coop.forward(&"GameState", &"use_one", [item])
 	if left > 0:
 		counts[item] = left
 	else:
@@ -129,6 +140,8 @@ func use_one(item: String) -> bool:
 
 
 func remove_item(item: String) -> void:
+	if Coop.forwarding():
+		Coop.forward(&"GameState", &"remove_item", [item])
 	counts.erase(item)
 	if item in items:
 		items.erase(item)
@@ -146,6 +159,8 @@ func set_items(list: Array) -> void:
 
 ## Records that Cal put up the prop spawn `id` (its scene, at its place).
 func place_thing(id: String, scene: String, place: String) -> void:
+	if Coop.forwarding():
+		Coop.forward(&"GameState", &"place_thing", [id, scene, place])
 	placed[id] = {"scene": scene, "place": place}
 	placed_changed.emit()
 
@@ -205,9 +220,13 @@ static func _same(a: Variant, b: Variant) -> bool:
 
 
 ## Runs effects in order. State changes happen here; the rest is requested
-## from the world through effect_requested.
+## from the world through effect_requested. In co-op only the host's game
+## runs them: a crew member's game sends them there.
 func apply(effects: Variant) -> void:
 	if not effects is Array:
+		return
+	if Coop.forwarding():
+		Coop.forward(&"GameState", &"apply", [effects])
 		return
 	for effect: Variant in effects:
 		if not effect is Dictionary:

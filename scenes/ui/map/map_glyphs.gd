@@ -9,6 +9,8 @@ const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 const OBJECTIVE := Color("d9a13a")
 const OBJECTIVE_DEEP := Color("8a5a12")
 const HALO := Color(0.937, 0.898, 0.812, 0.92)
+## Co-op: each slot's colour on the maps (Cal, then the field crew).
+const TEAM_COLORS: Array[Color] = [Color("6f7d3c"), Color("3f6f9a"), Color("8a4a78"), Color("2f8a84")]
 
 static var _arrow: PackedVector2Array
 static var _arrow_outline: PackedVector2Array
@@ -30,6 +32,30 @@ static func draw_player(ci: CanvasItem, at: Vector2, heading: float, s: float = 
 	ci.draw_colored_polygon(_arrow, UIStyle.RUST)
 	ci.draw_polyline(_arrow_outline, UIStyle.INK, 1.2, true)
 	ci.draw_set_transform(Vector2.ZERO)
+
+
+## Co-op: another player, a smaller arrow in their slot's colour.
+static func draw_teammate(ci: CanvasItem, at: Vector2, heading: float, slot: int, s: float = 1.0) -> void:
+	_build()
+	ci.draw_set_transform(at, heading, Vector2(s, s) * 0.78)
+	ci.draw_polyline(_arrow_outline, UIStyle.CREAM, 4.5, true)
+	ci.draw_colored_polygon(_arrow, team_color(slot))
+	ci.draw_polyline(_arrow_outline, UIStyle.INK, 1.2, true)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+static func team_color(slot: int) -> Color:
+	return TEAM_COLORS[clampi(slot, 0, TEAM_COLORS.size() - 1)]
+
+
+## Co-op: the other players to draw (their avatars, once they have a pose).
+static func teammates(tree: SceneTree) -> Array[CrewAvatar]:
+	var out: Array[CrewAvatar] = []
+	for node in tree.get_nodes_in_group(&"crew_avatar"):
+		var avatar := node as CrewAvatar
+		if avatar and avatar.visible and avatar.is_inside_tree():
+			out.append(avatar)
+	return out
 
 
 ## An objective marker. `primary` ones (the HUD's objective) are filled

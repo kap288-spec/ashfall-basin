@@ -5,6 +5,8 @@ extends Node
 ## howling (H) and the headlamp (F) work with any item in hand.
 
 signal noise_made(origin: Vector3, loudness: float, sound: StringName)
+## The same, with how far it carries (co-op sends it to the host's animals).
+signal noise_spread(origin: Vector3, loudness: float, sound: StringName, radius: float)
 signal first_aid_used
 
 const SPRAY_RANGE := 9.0
@@ -321,6 +323,7 @@ func make_noise(origin: Vector3, loudness: float, sound: StringName, radius: flo
 		if animal and animal.has_method("hear_noise") and animal.global_position.distance_to(origin) <= radius:
 			animal.call("hear_noise", origin, loudness, sound)
 	noise_made.emit(origin, loudness, sound)
+	noise_spread.emit(origin, loudness, sound, radius)
 
 
 func _spray_cloud(at: Vector3, forward: Vector3) -> void:

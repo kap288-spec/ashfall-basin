@@ -1,7 +1,9 @@
 extends VBoxContainer
 ## Dialogue choices as a numbered list. Pick with the 1-4 keys (item_1..item_4)
 ## or a click. Timed choices show a draining bar; when it runs out `chosen`
-## fires with -1. Silent choices are in italics.
+## fires with -1. Silent choices are in italics. In co-op, when someone
+## else makes the choice, the list is only watched: dimmed, with who is
+## choosing, and no key, click or timeout picks from it.
 
 signal chosen(index: int)
 
@@ -14,6 +16,9 @@ var _timeout: float = 0.0
 var _left: float = 0.0
 var _count: int = 0
 var _open: bool = false
+## Someone else's choice is up (co-op): this list only shows it.
+var watching: bool = false
+var _who: Label
 
 
 func _ready() -> void:
@@ -29,6 +34,10 @@ func _ready() -> void:
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
+	_who = UIStyle.label("", UIStyle.over_game(15, Color(UIStyle.CREAM, 0.8), 500))
+	_who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_who.visible = false
+	add_child(_who)
 	visible = false
 
 
@@ -37,7 +46,11 @@ func is_open() -> bool:
 
 
 ## Shows choices [{"text", "silent"}]; `timeout` > 0 makes them timed.
-func show_choices(choices: Array, timeout: float) -> void:
+## `chooser_name` set: someone else is choosing (co-op), so only watch.
+func show_choices(choices: Array, timeout: float, chooser_name: String = "") -> void:
+	watching = chooser_name != ""
+	_who.text = "%s is choosing…" % chooser_name if watching else ""
+	_who.visible = watching
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -50,7 +63,7 @@ func show_choices(choices: Array, timeout: float) -> void:
 	_bar.visible = _timeout > 0.0
 	_open = true
 	modulate.a = 0.0
-	UIStyle.fade(self, 1.0, 0.2)
+	UIStyle.fade(self, 0.6 if watching else 1.0, 0.2)
 
 
 func hide_choices() -> void:
@@ -60,7 +73,7 @@ func hide_choices() -> void:
 
 ## Picks a choice as if the player did (used by tests and the 1-4 keys).
 func pick(index: int) -> void:
-	if not _open:
+	if not _open or watching:
 		return
 	hide_choices()
 	chosen.emit(index)
@@ -76,12 +89,12 @@ func _process(delta: float) -> void:
 		return
 	_left = maxf(_left - delta, 0.0)
 	_bar.queue_redraw()
-	if _left <= 0.0:
+	if _left <= 0.0 and not watching:
 		pick(-1)
 
 
 func _input(event: InputEvent) -> void:
-	if not _open:
+	if not _open or watching:
 		return
 	for i in mini(_count, KEY_ACTIONS.size()):
 		if event.is_action_pressed(KEY_ACTIONS[i]):
@@ -92,8 +105,8 @@ func _input(event: InputEvent) -> void:
 
 func _make_row(index: int, text: String, silent: bool) -> PanelContainer:
 	var row := PanelContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_STOP
-	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE if watching else Control.MOUSE_FILTER_STOP
+	row.mouse_default_cursor_shape = Control.CURSOR_ARROW if watching else Control.CURSOR_POINTING_HAND
 	var normal := _row_style(false)
 	var hover := _row_style(true)
 	row.add_theme_stylebox_override(&"panel", normal)

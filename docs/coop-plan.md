@@ -72,7 +72,7 @@ Nothing below is built yet; the stages at the end are the build order.
 - **Interactables:** the first player to press E uses it, and the result
   (a door opening, the stove lit, a sample taken) shows for everyone.
 - **Saves:** the host's game saves to its own co-op save, separate from the
-  solo save. Anyone can join a game in progress, and appears at the cabin.
+  solo save. Anyone can join a game in progress, and appears beside Cal.
   If someone leaves, the game goes on; if the host leaves, it saves and
   everyone returns to the menu.
 
@@ -80,6 +80,8 @@ Nothing below is built yet; the stages at the end are the build order.
 
 Each stage is committed and pushed with test steps. All of them can be
 tested on one Mac by running two to four game windows.
+
+Status: stages 1 and 2 are built (see "Built so far" below); 3 to 5 are next.
 
 1. **Lobby and players together:** Co-op on the main menu (Host, Join
    by address), a lobby with up to 4 names, everyone in the basin on the
@@ -94,3 +96,48 @@ tested on one Mac by running two to four game windows.
 5. **Every day checked for 2, 3 and 4 players:** a test harness runs
    several game copies and plays each day's steps, including each
    encounter. Then hand-testing notes per day.
+
+## Built so far (stages 1 and 2)
+
+- `Coop` (autoload) hosts and joins over ENet on port 24680 (`-- --port=N`
+  for another; the join box takes `address:port`), keeps the roster (the
+  host is slot 0, the crew 1 to 3 in join order, gaps filled first), and
+  carries every message. A crew member's story calls go to the host
+  through `Coop.forward` (only the calls in `FORWARDABLE`); pure state
+  changes also happen at once on their own game, which the host's next
+  state update confirms.
+- `CoopLobby` on the main menu: name, Host, Join by address, the roster,
+  and for the host a start choice (new game, continue the co-op save, or
+  a chapter) and Start.
+- `CoopSession` in the game scene: poses 15 times a second, the clock once
+  a second, the story state whenever it changes (a crew member's game
+  shows the toasts for what someone else found), the world (what was
+  used, the cabin's door, windows and lights), the director's world
+  effects, conversations line by line, and every animal ten times a
+  second with their calls.
+- Conversations: whoever's action started one makes its choices; the
+  others see the choices dimmed with who is choosing.
+- Spawns are laid out alike on every game (the day seeds the random
+  numbers) and a late joiner gets where everything stands.
+- Animals run on the host; on the crew's games they are puppets that
+  follow it. They go for the nearest player who isn't down, and a crew
+  member's spray and noises reach the host's animals.
+- Being caught takes everyone back to the last checkpoint together.
+- Crew avatars (`CrewAvatar`) in four looks, with name tags, on the
+  minimap and the field map in each player's colour.
+- In co-op the pause menu doesn't pause the game for the others.
+
+### Testing co-op on one computer
+
+```sh
+godot --path ~/ashfall-basin -- --host --players=2          # starts when 2 are in
+godot --path ~/ashfall-basin -- --join --name=Sam            # in a second terminal
+```
+
+`--day=N` on the host starts on that day; `--players=3` or `4` waits for
+that many; `--port=N` on all of them uses another port.
+
+`scripts/tools/coop_check.sh 4` runs a host and three crew games headless
+(port 24690) acting out the start of day 1 together, and prints PASS or
+FAIL for each. The unit tests are in `tests/unit/test_coop.gd`.
+

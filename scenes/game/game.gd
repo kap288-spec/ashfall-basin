@@ -46,6 +46,12 @@ var arms: FirstPersonArms
 var chores: CabinChores
 ## Cal's quad, from day 3 on.
 var quad_keeper: QuadKeeper
+## Co-op (docs/coop-plan.md): the session's side of the game, or null solo.
+var coop: CoopSession
+## Co-op: lying in a bunk until everyone is.
+var asleep: bool = false
+var _world_sent: String = ""
+var _world_check: float = 0.0
 var system_text: Dictionary = {}
 var in_mine: bool = false
 
@@ -129,6 +135,16 @@ func _ready() -> void:
 		overlay.hide()
 	builder.build()
 	_connect_signals()
+	if Coop.is_active():
+		coop = CoopSession.new()
+		coop.name = "CoopSession"
+		add_child(coop)
+		coop.setup(self, player)
+		pause_menu.visibility_changed.connect(func() -> void:
+			_set_blocked(pause_menu.visible or ui.is_blocking()))
+		hands.noise_spread.connect(func(origin: Vector3, loudness: float, sound: StringName, radius: float) -> void:
+			if Coop.is_client():
+				Coop.send("noise", [origin, loudness, sound, radius], 1))
 	ui.fade_to_black(0.0)
 	await get_tree().process_frame
 	await get_tree().physics_frame
@@ -168,6 +184,9 @@ func _connect_signals() -> void:
 
 
 func _start() -> void:
+	if GameState.start_mode == "crew":
+		# A crew member's game: the host's game sends the day (CoopSession).
+		return
 	var start_day := maxi(Content.command_line_day(), 1)
 	if GameState.start_mode == "continue":
 		var saved := SaveSystem.read_save()
@@ -242,7 +261,10 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 	_set_mine(false)
 	events.reset()
 	ThreatDirector.reset()
+	# Seeded by the day, so every co-op player's game lays the day out alike.
+	seed(day_seed(n))
 	spawner.spawn_day(data.get("spawns", []))
+	randomize()
 	hands.new_day()
 	hands.set_headlamp(false)
 	_checkpoint = {}
@@ -255,6 +277,11 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 		_resume_mid_day(resume, mid)
 	# The night-2 bear took the screen door off; it isn't put back.
 	builder.set_screen_door_torn(n > 2 or GameState.is_set("screen_door_torn"))
+	asleep = false
+	if coop and Coop.is_host():
+		Coop.send("day", {"day": n, "state": SaveSystem.snapshot(), "world": coop_world(),
+			"opening": not loaded and data.has("prologue"),
+			"near": Vector3.INF if mid.is_empty() else player.global_position, "yaw": player.view_yaw()})
 	await get_tree().physics_frame
 	if not loaded:
 		# The story so far, before the first day's card (any key skips it).
@@ -271,6 +298,10 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 	# too; a mid-day save already has it.
 	if mid.is_empty():
 		GameState.apply(data.get("on_start", []))
+
+
+static func day_seed(n: int) -> int:
+	return hash("ashfall-day-%d" % n)
 
 
 ## How long a card of this text holds: time to read it at an easy pace.
@@ -311,6 +342,8 @@ func _notification(what: int) -> void:
 ## (and only when leaving); during a conversation or a world effect it keeps
 ## the last save, where the step that started it is still to do.
 func _save_mid_day(leaving: bool) -> bool:
+	if Coop.is_client():
+		return false # Only the host's game saves a co-op game.
 	if GameState.day <= 0 or _busy or _restoring or _ending_started or TaskManager.day_over:
 		return false
 	var data: Dictionary
@@ -353,6 +386,8 @@ func _on_day_end() -> void:
 		# stopped by a checkpoint.
 		await _wait_for_quiet()
 	await _wait_for_quiet()
+	if coop:
+		Coop.send("night")
 	ui.fade_to_black(1.6)
 	await ui.fade_finished
 	ui.show_card(str(system_text.get("night_card", "Night")), "", 1.5)
@@ -372,6 +407,200 @@ func _wait_for_quiet() -> void:
 		await get_tree().process_frame
 
 
+# --- Co-op (CoopSession, docs/coop-plan.md) -----------------------------------------
+
+## A crew member's game starts the day the host's game is on, from the
+## host's story state and world: the same spawns where the host has them,
+## the cabin as it stands, the hour and the weather. Not saved, and no
+## on_start (the host's game runs the story). Joining mid-day, the crew
+## member appears beside Cal (`near`); at a day's start, round its start.
+func begin_crew_day(n: int, state: Dictionary, world: Dictionary, opening: bool, near: Vector3, yaw: float) -> void:
+	_busy = true
+	_queue.clear()
+	DialogueRunner.stop_all()
+	ui.close_screens()
+	ui.fade_to_black(0.0)
+	var data := Content.day(n)
+	if data.is_empty():
+		push_error("Game: no data for day %d" % n)
+		return
+	coop.apply_state(state)
+	GameState.day = n
+	quad_keeper.start_day(n, world.get("quad", {}))
+	TimeOfDay.running = false
+	TimeOfDay.declination_deg = declination_for(str(data.get("date", "June 21")))
+	TimeOfDay.set_hour(float(world.get("hour", data.get("start_hour", 8.0))))
+	_day_weather = str(world.get("weather", data.get("weather", "clear")))
+	set_weather(_day_weather, 0.0)
+	AudioDirector.set_mood(str(world.get("music", data.get("music", "calm"))))
+	_set_mine(false)
+	events.reset()
+	ThreatDirector.reset()
+	seed(day_seed(n))
+	spawner.spawn_day(data.get("spawns", []))
+	randomize()
+	var layout: Dictionary = world.get("layout", {})
+	for id: String in layout:
+		var node := spawner.nodes.get(id) as Node3D
+		if node and is_instance_valid(node) and not node is Animal and not node is AnimalGroup:
+			node.global_transform = layout[id]
+	hands.new_day()
+	hands.set_headlamp(false)
+	_checkpoint = {}
+	_encounter_checked.clear()
+	_ending_started = false
+	_dark_hint_given = false
+	asleep = false
+	builder.set_screen_door_torn(n > 2 or GameState.is_set("screen_door_torn"))
+	apply_coop_world(world)
+	TaskManager.day_started.emit(n)
+	TaskManager.tasks_changed.emit()
+	if near == Vector3.INF:
+		_move_player_to(str(data.get("start_place", "cabin_porch")))
+	else:
+		_set_mine(bool(world.get("in_mine", false)))
+		var at := near + CoopSession.slot_offset(Coop.my_slot(), yaw)
+		if not in_mine:
+			at.y = Places.ground(at.x, at.z)
+		_put_player(at + Vector3(0.0, 0.15, 0.0), yaw)
+	await get_tree().physics_frame
+	if opening:
+		for card: Dictionary in data.get("prologue", []):
+			var text := str(card.get("text", ""))
+			ui.show_card(str(card.get("title", "")), text, reading_seconds(text), true)
+	ui.show_card(str(data.get("card", "Day %d" % n)), str(data.get("subtitle", "")), 3.5)
+	while ui.card.is_active():
+		await ui.card.active_changed
+	ui.fade_from_black(1.2)
+	TimeOfDay.running = true
+	_busy = false
+
+
+## What a crew member's game needs of the world besides the story state:
+## what was used, the cabin's door, windows and lights, the hour, weather
+## and music, the quad, and where each spawn stands.
+func coop_world() -> Dictionary:
+	var layout := {}
+	for id: String in spawner.nodes:
+		var node := spawner.nodes[id] as Node3D
+		if node and is_instance_valid(node) and not node is Animal and not node is AnimalGroup:
+			layout[id] = node.global_transform
+	var world := _world_small()
+	world.merge({"hour": TimeOfDay.hour, "weather": _day_weather, "music": AudioDirector.current_mood(),
+		"in_mine": in_mine, "quad": quad_keeper.to_dict(), "layout": layout})
+	return world
+
+
+func _world_small() -> Dictionary:
+	var used: Array = spawner.used_today.keys()
+	used.sort()
+	return {"used": used, "door_open": builder.cabin_door_open(), "windows": Array(builder.cabin_windows()),
+		"lights": builder.cabin_lights()}
+
+
+## Every quarter second: the host's game sends the world when it changed;
+## a crew member's game tells the host's what this player changed in it
+## (used something, opened the door).
+func _check_coop_world() -> void:
+	var small := _world_small()
+	var now := str(small)
+	if now == _world_sent:
+		return
+	if Coop.is_host():
+		_world_sent = now
+		coop.world_changed()
+		return
+	var known: Dictionary = coop.get_meta(&"host_world", {})
+	for id: Variant in small["used"]:
+		if id not in known.get("used", []):
+			Coop.send("used", str(id), 1)
+	if str(small["door_open"]) != str(known.get("door_open")) or str(small["windows"]) != str(known.get("windows")) \
+			or str(small["lights"]) != str(known.get("lights")):
+		Coop.send("fixture", {"door_open": small["door_open"], "windows": small["windows"], "lights": small["lights"]}, 1)
+	_world_sent = now
+
+
+## A crew member's game: the world as the host's game has it.
+func apply_coop_world(world: Dictionary) -> void:
+	spawner.restore_used(world.get("used", []))
+	coop_fixture(world)
+	var small := _world_small()
+	coop.set_meta(&"host_world", small)
+	_world_sent = str(small)
+
+
+## Puts the cabin's door, windows and lights as `data` has them.
+func coop_fixture(data: Dictionary) -> void:
+	if data.has("door_open") and builder.cabin_door_open() != bool(data["door_open"]):
+		builder.set_cabin_door(bool(data["door_open"]))
+	if data.has("windows") and str(Array(builder.cabin_windows())) != str(data["windows"]):
+		builder.set_cabin_windows(data["windows"])
+	var lights: Dictionary = data.get("lights", {})
+	var now := builder.cabin_lights()
+	for id: String in lights:
+		if bool(now.get(id, false)) != bool(lights[id]):
+			builder.set_cabin_light(id, bool(lights[id]))
+
+
+## Host: a crew member used a one-time thing.
+func coop_mark_used(id: String) -> void:
+	spawner.restore_used([id])
+
+
+## Host: a crew member made a noise (a shout, the air horn, a howl).
+func coop_noise(origin: Vector3, loudness: float, sound: StringName, radius: float) -> void:
+	hands.make_noise(origin, loudness, sound, radius)
+
+
+## A crew member's game: a world effect from the host's game.
+func run_shared_effect(effect: Dictionary) -> void:
+	_on_effect(effect)
+
+
+## A crew member's game: someone was caught, so everyone goes back. The
+## host's game sends the story state as it was; this player goes back to
+## where they were at the last checkpoint, or away from the danger.
+func crew_caught(kind: String) -> void:
+	if _restoring:
+		return
+	_restoring = true
+	_set_blocked(true)
+	shake(0.6, 0.2)
+	ui.set_hurt(1.0)
+	AudioDirector.play_sfx("sfx/body_thud_01", 0.0)
+	ui.fade_to_black(0.35)
+	await ui.fade_finished
+	var texts: Dictionary = system_text.get("caught", {})
+	var text: Dictionary = system_text.get("drowned", {}) if kind == "drowned" else texts.get(kind, texts.get("default", {}))
+	ui.show_card(str(text.get("card", "")), str(text.get("subtitle", "")), 4.5)
+	await ui.card_finished
+	if not _checkpoint.is_empty():
+		_set_mine(bool(_checkpoint["in_mine"]))
+		_put_player(_checkpoint["position"], float(_checkpoint["yaw"]))
+	ui.set_hurt(0.0)
+	_set_blocked(false)
+	ui.fade_from_black(1.2)
+	await ui.fade_finished
+	_restoring = false
+
+
+## A crew member's game: the night falls before the next day.
+func crew_night() -> void:
+	_busy = true
+	ui.fade_to_black(1.6)
+	await ui.fade_finished
+	ui.show_card(str(system_text.get("night_card", "Night")), "", 1.5)
+
+
+## The session ended (the host left, or the connection dropped): back to
+## the main menu, which says why.
+func coop_ended(reason: String) -> void:
+	if reason == "" or not is_inside_tree():
+		return # We left ourselves; the pause menu goes to the main menu.
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+
+
 ## Solar declination on a date like "July 3" or "September 27 to 28".
 static func declination_for(date: String) -> float:
 	var words := date.to_lower().split(" ", false)
@@ -387,6 +616,12 @@ static func declination_for(date: String) -> float:
 # --- Effects ---------------------------------------------------------------------
 
 func _on_effect(effect: Dictionary) -> void:
+	if coop:
+		coop.share_effect(effect)
+		if effect.has("dialogue"):
+			# Whoever's action led here makes its choices.
+			effect = effect.duplicate()
+			effect["_by"] = Coop.acting_peer
 	_queue.append(effect)
 	if not _presenting:
 		_present()
@@ -402,7 +637,10 @@ func _present() -> void:
 
 func _run(effect: Dictionary) -> void:
 	if effect.has("dialogue"):
+		var was := Coop.acting_peer
+		Coop.acting_peer = int(effect.get("_by", was))
 		DialogueRunner.start(str(effect["dialogue"]))
+		Coop.acting_peer = was
 	elif effect.has("event"):
 		events.fire(str(effect["event"]))
 	elif effect.has("hint"):
@@ -455,6 +693,11 @@ func restore_day_weather(seconds: float) -> void:
 func _move_player_to(place: String) -> void:
 	var at := Places.position(place)
 	var facing := _facing_for(place, at)
+	if coop:
+		# The crew stand round Cal, not on top of them.
+		at += CoopSession.slot_offset(Coop.my_slot(), facing)
+		if not Places.in_mine(place) and not Content.place(place).has("y"):
+			at.y = Places.ground(at.x, at.z)
 	_put_player(at + Vector3(0.0, 0.15, 0.0), facing)
 
 
@@ -621,6 +864,12 @@ func take_checkpoint() -> void:
 func caught_by(kind: String, animal: Node3D) -> void:
 	if _restoring:
 		return
+	if Coop.is_client():
+		# The host's game decides: everyone goes back together.
+		Coop.send("caught", kind, 1)
+		return
+	if coop:
+		Coop.send("caught", kind)
 	_restoring = true
 	_set_blocked(true)
 	shake(0.6, 0.2)
@@ -702,6 +951,11 @@ func _check_orphan_encounters() -> void:
 
 
 func _process(delta: float) -> void:
+	if coop:
+		_world_check -= delta
+		if _world_check <= 0.0:
+			_world_check = 0.25
+			_check_coop_world()
 	if _shake_time > 0.0:
 		_shake_time -= delta
 		var s := _shake_strength * clampf(_shake_time, 0.0, 1.0)
@@ -712,7 +966,7 @@ func _process(delta: float) -> void:
 		camera.v_offset = 0.0
 	day_night.dread_fog = grade.current()
 	_orphan_check -= delta
-	if _orphan_check <= 0.0:
+	if _orphan_check <= 0.0 and not Coop.is_client():
 		_orphan_check = 2.0
 		_check_orphan_encounters()
 	if player.hold_still and not DialogueRunner.is_running():
@@ -883,7 +1137,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F6:
 			_debug_complete_step()
 		KEY_F7:
-			if not _busy:
+			if not _busy and not Coop.is_client(): # The host's game runs the days.
 				_busy = true
 				begin_day(mini(GameState.day + 1, Content.LAST_DAY), false)
 

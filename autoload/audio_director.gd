@@ -128,6 +128,11 @@ func _on_time_changed(hour: float) -> void:
 
 
 ## Sets the day's music mood: calm, uneasy, tense, threat, silent or ending.
+## The mood playing (for co-op, which sends it to players joining).
+func current_mood() -> String:
+	return _mood
+
+
 func set_mood(mood: String) -> void:
 	_mood = mood
 	_update_music()

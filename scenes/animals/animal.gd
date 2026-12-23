@@ -11,6 +11,10 @@ extends CharacterBody3D
 ## may_close_in() holds (two signs this episode, the second at least
 ## MIN_SIGN_GAP seconds ago). report its level with set_threat().
 ##
+## Co-op: the host's game runs every animal and reacts to whichever player
+## is nearest. On a crew member's game each animal is a `puppet`: no mind
+## of its own, it shows what the host's game sends (apply_sync) and passes
+## spray that hits it to the host's game.
 ## Far from Cal (beyond `active_range`) an animal freezes: no physics, no
 ## animation, no thinking. Animals are placed by the game at a named place's
 ## ground position; on the first physics frame they settle onto the ground
@@ -70,6 +74,10 @@ var photo_names: PackedStringArray = PackedStringArray()
 ## Settle onto the ground from high above when first placed (herd members
 ## that stand at an offset from their group's place).
 var snap_from_above: bool = false
+## Co-op, on a crew member's game: shows the host's animal (see apply_sync).
+var puppet: bool = false
+## Co-op: how both games name this animal (its path in the game scene).
+var sync_key: String = ""
 
 var _states: Dictionary = {}
 var _requested_state: StringName = &""
@@ -90,6 +98,9 @@ var _los: bool = false
 var _los_timer: float = 0.0
 var _tilt: Basis = Basis.IDENTITY
 var _hidden: bool = false
+var _sync_at: Vector3 = Vector3.ZERO
+var _sync_yaw: float = 0.0
+var _have_sync: bool = false
 
 
 ## Call before add_child or right after. start_state is a state name from
@@ -108,6 +119,7 @@ func setup(p_kind: String, p_id: String, start_state: String, p_encounter: Strin
 
 
 func _ready() -> void:
+	puppet = Coop.is_client()
 	if id == "":
 		id = kind
 	add_to_group(&"animal")
@@ -134,7 +146,8 @@ func _exit_tree() -> void:
 ## off with distance. &"pack_call" (loudness 0) is the world event that
 ## makes the wolves howl, heard at any range.
 func hear_noise(origin: Vector3, loudness: float, sound: StringName) -> void:
-	if _hidden:
+	if _hidden or puppet:
+		# A puppet's noises reach the host's animal from the crew's game.
 		return
 	var heard := 1.0
 	if sound != &"pack_call":
@@ -148,6 +161,9 @@ func hear_noise(origin: Vector3, loudness: float, sound: StringName) -> void:
 ## The bear spray cloud reached the animal.
 func hit_by_spray(origin: Vector3) -> void:
 	if _hidden or global_position.distance_to(origin) > 11.0:
+		return
+	if puppet:
+		Coop.send("animal_spray", [key(), origin], 1)
 		return
 	sprayed.emit()
 	_on_spray(origin)
@@ -204,6 +220,8 @@ func has_state(state_name: StringName) -> bool:
 
 ## Leaves the current state and enters `next`.
 func change_state(next: StringName) -> void:
+	if puppet:
+		return
 	_ensure_states()
 	if not _states.has(next):
 		push_warning("%s: no state %s" % [kind, next])
@@ -342,15 +360,30 @@ func play(cue: StringName, volume: float = 0.0) -> bool:
 
 # --- Senses ---------------------------------------------------------------------
 
-## Cal, or null when there is no player.
+## Cal, or null when there is no player. In co-op, whichever player is
+## nearest (looked at again twice a second; a closer one must be clearly
+## closer to take over, so a charge doesn't flip between two people).
 func player() -> Node3D:
-	if is_instance_valid(_player) and _player.is_inside_tree():
+	var have := is_instance_valid(_player) and _player.is_inside_tree()
+	if have and (_time < _player_seek or not Coop.is_active()):
 		return _player
-	if _time < _player_seek or not is_inside_tree():
-		return null
-	_player_seek = _time + 1.0
-	_player = get_tree().get_first_node_in_group(&"player") as Node3D
-	_player_has_prev = false
+	if not have and _time < _player_seek or not is_inside_tree():
+		return _player if have else null
+	_player_seek = _time + (0.5 if Coop.is_active() else 1.0)
+	var best: Node3D = _player if have else null
+	var best_d := global_position.distance_to(best.global_position) - 3.0 if best else INF
+	for group: StringName in [&"player", &"crew_avatar"]:
+		for node in get_tree().get_nodes_in_group(group):
+			var p := node as Node3D
+			if p == null or p == best or not p.is_inside_tree() or p.get(&"down") == true:
+				continue
+			var d := global_position.distance_to(p.global_position)
+			if d < best_d:
+				best = p
+				best_d = d
+	if best != _player:
+		_player = best
+		_player_has_prev = false
 	return _player
 
 
@@ -511,6 +544,9 @@ func is_hidden() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	if puppet:
+		_puppet_step(delta)
+		return
 	if not _placed:
 		# The second frame: the physics server has seen where it was put.
 		if _time < delta * 1.5:
@@ -553,6 +589,70 @@ func _update_lod() -> void:
 			snap_to_ground(false)
 	else:
 		velocity = Vector3.ZERO
+
+
+# --- Co-op ------------------------------------------------------------------------
+
+## How both games name this animal: its path in the game scene.
+func key() -> String:
+	if sync_key == "" and is_inside_tree() and get_tree().current_scene:
+		sync_key = str(get_tree().current_scene.get_path_to(self))
+	return sync_key
+
+
+## What a crew member's game needs to show this animal (host's game).
+func sync_data() -> Array:
+	return [global_position, rotation.y, velocity, state, body.pose if body else &"stand",
+		body.looking if body else false, body.look_point if body else Vector3.ZERO,
+		body.gait_style if body else &"", body.breath_rate if body else 1.6, _hidden, _threat_level,
+		voice.loop_cue if voice else &""]
+
+
+## Shows the host's animal as sync_data() described it (a puppet).
+func apply_sync(d: Array) -> void:
+	if d.size() < 12:
+		return
+	_sync_at = d[0]
+	_sync_yaw = float(d[1])
+	velocity = d[2]
+	if not _have_sync or global_position.distance_to(_sync_at) > 8.0:
+		global_position = _sync_at
+		rotation.y = _sync_yaw
+	_have_sync = true
+	_placed = true
+	var next := StringName(d[3])
+	if next != state:
+		state = next
+		state_time = 0.0
+		state_changed.emit(next)
+	if body:
+		body.pose = StringName(d[4])
+		body.looking = bool(d[5])
+		body.look_point = d[6]
+		body.gait_style = StringName(d[7])
+		body.breath_rate = float(d[8])
+	if bool(d[9]) != _hidden:
+		set_hidden(bool(d[9]))
+	if int(d[10]) != _threat_level:
+		set_threat(int(d[10]))
+	if voice:
+		var loop := StringName(d[11])
+		if loop == &"":
+			voice.stop_loop()
+		elif loop != voice.loop_cue:
+			voice.start_loop(loop)
+
+
+func _puppet_step(delta: float) -> void:
+	if not _have_sync:
+		return
+	var follow := 1.0 - exp(-delta / 0.1)
+	global_position = global_position.lerp(_sync_at, follow)
+	rotation.y = lerp_angle(rotation.y, _sync_yaw, follow)
+	state_time += delta
+	if body and not _hidden:
+		body.set_process(true)
+		body.speed = current_speed() / model_scale
 
 
 # --- Body ---------------------------------------------------------------------------

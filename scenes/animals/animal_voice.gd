@@ -21,6 +21,9 @@ var pitch: float = 1.0
 var loop_cue: StringName = &""
 var _loop_volume: float = 0.0
 
+## A one-shot cue started (not a loop's repeats), for co-op to pass on.
+signal cue_played(cue: StringName, volume: float)
+
 
 func _init() -> void:
 	bus = &"SFX"
@@ -41,6 +44,8 @@ func play_cue(cue: StringName, volume: float = 0.0, pitch_spread: float = 0.06) 
 	stream = s
 	if is_inside_tree():
 		play()
+	if cue != loop_cue:
+		cue_played.emit(cue, volume)
 	return true
 
 

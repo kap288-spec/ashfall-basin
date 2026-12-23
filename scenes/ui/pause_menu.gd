@@ -42,6 +42,8 @@ func _ready() -> void:
 	main_menu_button.pressed.connect(func() -> void:
 		get_tree().call_group(&"save_on_exit", &"save_on_exit")
 		get_tree().paused = false
+		# Leaving a co-op game leaves its session (the host's closes it).
+		Coop.leave()
 		get_tree().change_scene_to_file(MAIN_MENU))
 
 
@@ -59,7 +61,9 @@ func open() -> void:
 	var scene := get_tree().current_scene
 	main_menu_button.visible = ResourceLoader.exists(MAIN_MENU) and scene != null and scene.scene_file_path != MAIN_MENU
 	show()
-	get_tree().paused = true
+	# In co-op the game goes on for everyone else: the director blocks only
+	# this player while the menu is up.
+	get_tree().paused = not Coop.is_active()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	resume_button.grab_focus()
 
