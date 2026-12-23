@@ -24,6 +24,8 @@ signal ending_finished
 signal blocking_changed(blocking: bool)
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
+## How dark the view gets while lying down waiting for the others (co-op).
+const REST_DIM := 0.55
 const UIScaler := preload("res://scenes/ui/common/ui_scaler.gd")
 const ObjectiveDisplay := preload("res://scenes/ui/hud/objective_display.gd")
 const InteractionPrompt := preload("res://scenes/ui/hud/interaction_prompt.gd")
@@ -72,6 +74,11 @@ var card: TitleCard
 var ending: EndingScreen
 
 var _flash: ColorRect
+## Co-op: the view dims while this player lies in a bunk waiting for the
+## others, with who they're waiting for.
+var _rest_dim: ColorRect
+var _rest_status: Label
+var _rest_tween: Tween
 var _blocking: bool = false
 var _had_mouse: bool = false
 
@@ -343,6 +350,10 @@ func _on_clue_added(id: String) -> void:
 # --- Building ----------------------------------------------------------------------
 
 func _build_hud() -> void:
+	_rest_dim = _add(ColorRect.new(), "RestDim") as ColorRect
+	_rest_dim.color = Color(0.01, 0.012, 0.02, REST_DIM)
+	_rest_dim.modulate.a = 0.0
+	_rest_dim.visible = false
 	hurt = _add(HurtVignette.new(), "Hurt") as HurtVignette
 	viewfinder = _add(Viewfinder.new(), "Viewfinder") as Viewfinder
 	hud = _add(Control.new(), "HUD")
@@ -427,6 +438,35 @@ func _build_hud() -> void:
 	receiver.offset_right = -26
 	receiver.offset_bottom = -26
 	hud.add_child(receiver)
+
+	_rest_status = UIStyle.label("", UIStyle.over_game(20, Color("e8e2d2"), 500))
+	_rest_status.name = "RestStatus"
+	_rest_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rest_status.anchor_left = 0.0
+	_rest_status.anchor_right = 1.0
+	_rest_status.anchor_top = 0.5
+	_rest_status.anchor_bottom = 0.5
+	_rest_status.offset_top = 96
+	_rest_status.offset_bottom = 126
+	_rest_status.visible = false
+	hud.add_child(_rest_status)
+
+
+## Co-op: dims the view while this player lies down waiting for the others,
+## and says who they're waiting for (`status`); off brings the view back.
+func set_resting(on: bool, status: String = "") -> void:
+	_rest_status.text = status
+	_rest_status.visible = on and status != ""
+	if on == _rest_dim.visible and (_rest_tween == null or not _rest_tween.is_running()):
+		return
+	if _rest_tween:
+		_rest_tween.kill()
+	_rest_dim.visible = true
+	_rest_tween = create_tween()
+	_rest_tween.tween_property(_rest_dim, ^"modulate:a", 1.0 if on else 0.0, 1.2 if on else 0.5)
+	if not on:
+		_rest_tween.tween_callback(func() -> void: _rest_dim.visible = false)
+
 
 
 func _add(node: Control, node_name: String) -> Control:

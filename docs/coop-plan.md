@@ -2,7 +2,8 @@
 
 Dec 22, 2026. Co-op for 1 to 4 players: the whole story, every day, played
 together. The game sets itself up for the number of players in the game.
-Nothing below is built yet; the stages at the end are the build order.
+The stages at the end are the build order; "Built so far" says what is
+done.
 
 ## Who the players are
 
@@ -25,11 +26,17 @@ Nothing below is built yet; the stages at the end are the build order.
 | Each player's own kit: camera, bear spray, receiver, flashlight, binoculars | 1 | 2 | 3 | 4 |
 | One of each, shared: logbook, notebook, food locker, stove, radio, doors | 1 | 1 | 1 | 1 |
 | Who has to be in a bunk to end the day | Cal | both | all 3 | all 4 |
+| Bedrolls on June's and Rook's floors (days 8 and 12) | 0 | 1 | 2 | 3 |
 
-- **Sleeping:** the evening call plays for everyone first; then each
-  player gets into a bunk, the screen shows "Asleep 2 of 3", and the night
-  only starts once everyone is asleep. A player who gets up wakes the
-  count back down.
+- **Sleeping:** once the day's tasks are done, each player lies down in a
+  bunk (or a bedroll); the view dims and says who they're waiting for, and
+  the others get a note ("Sam lay down (1 of 3)"). When everyone is lying
+  down, the story moves on for all of them: the evening call and the
+  night, or on nights 2 and 6 the wake-up at 2 a.m. E gets up again, and
+  out of the count.
+- **Kit:** everyone has their own camera, spray, receiver and lamp. The
+  food bag is one bag: whoever picks it up carries it (if they leave, Cal
+  has it).
 - **Tasks:** one shared task list. Any player can do any step. Tasks that
   don't depend on each other run side by side, so players can split up:
   one takes the bearings while another photographs the tracks. A step
@@ -84,7 +91,7 @@ Nothing below is built yet; the stages at the end are the build order.
 Each stage is committed and pushed with test steps. All of them can be
 tested on one Mac by running two to four game windows.
 
-Status: stages 1 and 2 are built (see "Built so far" below); 3 to 5 are next.
+Status: stages 1 to 3 are built (see "Built so far" below); 4 and 5 are next.
 
 1. **Lobby and players together:** Co-op on the main menu (Host, Join
    with a code), a lobby with up to 4 names, everyone in the basin on the
@@ -100,7 +107,7 @@ Status: stages 1 and 2 are built (see "Built so far" below); 3 to 5 are next.
    several game copies and plays each day's steps, including each
    encounter. Then hand-testing notes per day.
 
-## Built so far (stages 1 and 2)
+## Built so far (stages 1 to 3)
 
 - `Coop` (autoload) hosts and joins over ENet on port 24680 (`-- --port=N`
   for another), keeps the roster (the
@@ -139,6 +146,42 @@ Status: stages 1 and 2 are built (see "Built so far" below); 3 to 5 are next.
   minimap and the field map in each player's colour.
 - In co-op the pause menu doesn't pause the game for the others.
 
+Stage 3, sized for the group:
+
+- `Game.party_size` is how many the world is set up for: the host's game
+  sets it to the roster's size each morning and grows it at once when
+  someone joins (it shrinks only the next morning); crew games take it
+  from the world message. `Game.bunks_for` and `quads_for`: one of each
+  for one or two players, two for three or four.
+- `WorldBuilder.set_party` puts out the second bunk (`BuildingsCabins.bunk_bed`,
+  at the research cabin's `Anchor_bunk2`, along the north wall; the drip
+  bucket moved out of its way) and a bedroll (`PropsItems.bedroll`) per
+  guest on June's and Rook's floors (`Anchor_floor1` to `3`).
+  `WorldBuilder.berths(target)` lists where people lie for each bed target
+  and where they stand up.
+- Sleeping: every bed's `Interactable.intercept` is `Game._try_sleep`. In
+  co-op, when the bed would move the story on (`TaskManager.would_count`),
+  the player lies down in the first free berth (`lie_down`: the view rides
+  a marker over the pillow, E only gets up) and tells the host ("sleep").
+  The host keeps `sleepers` and sends them ("sleepers"); once everyone
+  lies on the same bed target it tells the story, and if the day isn't
+  over (the 2 a.m. nights) sends "wake". Solo the bed is as before.
+- Quads: `QuadKeeper.quads` (one or two, `set_count`; the second is
+  delivered beside the first and saved under "others"), each with a
+  driver's seat and one behind on the crate (`Quad.back_seat`). E takes
+  the driver's seat if it's free, else the one behind. The host's game
+  hands out seats (`claim`; crew games ask with "quad_claim" and wait for
+  "quad_seats", or "quad_refused"). The driver's game runs the quad's
+  physics and sends "quad" 20 times a second; every other game shows it
+  `remote`, following that (`Quad.follow`). Getting off sends where it was
+  left ("quad_park"); a parked quad's headlight switch goes to everyone
+  ("quad_lights"). A rider behind hops off only when it's slow, and goes on
+  foot near trouble like the driver.
+- `CrewAvatar.on_seat`: a rider's figure sits exactly on their seat in
+  each game's quad, feet on the footrests; a sleeper's lies in their berth.
+- `GameState.SINGLE_ITEMS` (the food bag) are carried by one player
+  (`holders`, saved); `GameState.carries` is what `Hands` shows.
+
 ### Testing co-op on one computer
 
 ```sh
@@ -154,5 +197,8 @@ that many; `--port=N` on all of them uses another port.
 
 `scripts/tools/coop_check.sh 4` runs a host and three crew games headless
 (port 24690) acting out the start of day 1 together, and prints PASS or
-FAIL for each. The unit tests are in `tests/unit/test_coop.gd`.
+FAIL for each. `scripts/tools/coop_party_check.sh` runs three on day 3:
+two quads and two bunks, riding (one behind), parking (every game must
+agree where), and all three sleeping into day 4. The unit tests are in
+`tests/unit/test_coop.gd` and `test_coop_party.gd`.
 

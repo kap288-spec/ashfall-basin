@@ -62,6 +62,11 @@
     "Channel 1: Ashfall base. Channel 9: emergency. Below, a column of collar frequencies in faded pencil."
   ],
   "bed_door_open": "Not with the door standing open. Shut it first.",
+  "get_up": "Get up",
+  "sleep": {
+    "waiting": "Waiting for %s.",
+    "lay_down": "%s lay down (%d of %d)."
+  },
   "trail_cameras_hint": "Each one straps to a stake with orange flagging tape. Look at the tape and press E.",
   "put_up_without": {
     "trail_cameras": "You're out of trail cameras. Nothing to strap up here.",
@@ -81,6 +86,11 @@
     "map_label": "Quad",
     "lights_on": "Switch the headlights on",
     "lights_off": "Switch the headlights off",
-    "lights_hint": "It's dark. Press L for the quad's headlights."
+    "lights_hint": "It's dark. Press L for the quad's headlights.",
+    "ride_behind": "Ride behind %s",
+    "full": "Both seats are taken.",
+    "taken": "Someone got there first.",
+    "moving": "Not while it's moving. Wait till it stops.",
+    "map_label_n": "Quad %d"
   }
 }

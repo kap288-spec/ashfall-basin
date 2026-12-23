@@ -133,6 +133,17 @@ players need the same build of the game.
   solo one).
 - Animals go for whoever is nearest. If one catches anyone, everyone goes
   back to the last checkpoint together.
+- The world fits the group: one quad and one bunk bed for two players,
+  two of each for three or four, and bedrolls on the floor when you stay
+  at June's or Rook's.
+- Each quad has two seats. E on a free quad takes the driver's seat; if
+  someone is driving, E rides behind them. Riding behind, E hops off once
+  it's slowed down.
+- To end the day everyone has to go to bed: E on a bunk lies you down and
+  the view dims until the others do too (it says who you're waiting for).
+  E gets you up again. The same goes for the nights you're woken at 2 a.m.
+- Everyone has their own camera, spray and lamp, but there's one food bag:
+  whoever picks it up carries it.
 
 To try it on one computer, run two copies from two terminals:
 `godot --path ~/ashfall-basin -- --host --players=2` and

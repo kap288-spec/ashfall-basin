@@ -298,12 +298,17 @@ func _draw_objective_pins() -> void:
 		MapGlyphs.draw_rim_pin(self, MapGlyphs.rim_point(rect, mid, direction, PIN_INSET), direction.angle(), marker.primary)
 
 
-## Where Cal's quad is parked (not while they ride it): a small top view of
-## it, nose along its heading, and its label.
+## Where Cal's quad is parked (not while someone rides it), and the second
+## one in co-op: a small top view of each, nose along its heading, and its
+## label.
 func _draw_quad() -> void:
-	var quad := get_tree().get_first_node_in_group(&"quad") as Quad
-	if quad == null or quad.ridden or not FieldMap.covers(quad.global_position):
-		return
+	for node in get_tree().get_nodes_in_group(&"quad"):
+		var quad := node as Quad
+		if quad and not quad.ridden and not quad.is_queued_for_deletion() and FieldMap.covers(quad.global_position):
+			_draw_one_quad(quad)
+
+
+func _draw_one_quad(quad: Quad) -> void:
 	var at := world_to_view(Vector2(quad.global_position.x, quad.global_position.z))
 	if not Rect2(Vector2.ZERO, size).grow(20.0).has_point(at):
 		return

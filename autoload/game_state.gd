@@ -18,6 +18,9 @@ signal effect_requested(effect: Dictionary)
 const DEFAULT_STATS: Dictionary[String, float] = {
 	"ruth_trust": 0.0, "rook_trust": 0.0, "june_trust": 0.0, "supplies": 3.0,
 }
+## Things there is only one of, carried in someone's arms: in co-op only the
+## player who took it has it in hand (holders), not the whole crew.
+const SINGLE_ITEMS: Array[String] = ["food_bag"]
 ## Effect keys that another system carries out.
 const WORLD_EFFECTS: Array[String] = ["dialogue", "event", "hint", "time", "teleport", "weather", "music", "card", "ending"]
 
@@ -32,6 +35,9 @@ var counts: Dictionary[String, int] = {}
 ## such as the trail cameras strapped up on day 3. It stays there for the
 ## rest of the story.
 var placed: Dictionary = {}
+## Co-op: who carries each of SINGLE_ITEMS (item id -> player slot, 0 for
+## the host). Solo it's always slot 0.
+var holders: Dictionary[String, int] = {}
 ## How the game scene starts: "new" (day 1), "continue" (from the save),
 ## "day" (the morning of GameState.day, from the command line's `--day=N`)
 ## or "crew" (a co-op crew member's game, which waits for the host's day).
@@ -45,6 +51,7 @@ func reset() -> void:
 	stats = DEFAULT_STATS.duplicate()
 	items.clear()
 	counts.clear()
+	holders.clear()
 	placed.clear()
 	items_changed.emit()
 	placed_changed.emit()
@@ -109,13 +116,35 @@ func item_count(item: String) -> int:
 	return counts.get(item, 1)
 
 
-## Gives Cal `item`; with a `count`, that many more of it.
+## Whether this player has `item` in hand: has_item, and for one of
+## SINGLE_ITEMS, this player is the one carrying it (a holder who left the
+## game passes it to the host).
+func carries(item: String) -> bool:
+	return has_item(item) and (item not in SINGLE_ITEMS or holder_slot(item) == Coop.my_slot())
+
+
+## The slot of the player carrying one of SINGLE_ITEMS: whoever took it, or
+## the host (0) when nobody in the game has that slot.
+func holder_slot(item: String) -> int:
+	var slot := int(holders.get(item, 0))
+	if slot == 0 or not Coop.is_active():
+		return 0
+	for info: Dictionary in Coop.players.values():
+		if int(info.get("slot", -1)) == slot:
+			return slot
+	return 0
+
+
+## Gives Cal `item`; with a `count`, that many more of it. One of
+## SINGLE_ITEMS goes to the player whose action gave it.
 func give_item(item: String, count: int = 0) -> void:
 	if Coop.forwarding():
 		Coop.forward(&"GameState", &"give_item", [item, count])
 	var changed := false
 	if item not in items:
 		items.append(item)
+		if item in SINGLE_ITEMS:
+			holders[item] = Coop.my_slot() if Coop.forwarding() else Coop.slot_of(Coop.acting_peer)
 		changed = true
 	if count > 0:
 		counts[item] = counts.get(item, 0) + count
@@ -136,6 +165,7 @@ func use_one(item: String) -> bool:
 		counts[item] = left
 	else:
 		counts.erase(item)
+		holders.erase(item)
 		items.erase(item)
 	items_changed.emit()
 	return true
@@ -145,6 +175,7 @@ func remove_item(item: String) -> void:
 	if Coop.forwarding():
 		Coop.forward(&"GameState", &"remove_item", [item])
 	counts.erase(item)
+	holders.erase(item)
 	if item in items:
 		items.erase(item)
 		items_changed.emit()
@@ -154,6 +185,7 @@ func remove_item(item: String) -> void:
 func set_items(list: Array) -> void:
 	items.clear()
 	counts.clear()
+	holders.clear()
 	for item: Variant in list:
 		items.append(str(item))
 	items_changed.emit()
@@ -273,7 +305,7 @@ func choose_ending() -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {"day": day, "flags": flags.duplicate(true), "stats": stats.duplicate(), "items": items.duplicate(),
-		"counts": counts.duplicate(), "placed": placed.duplicate(true)}
+		"counts": counts.duplicate(), "holders": holders.duplicate(), "placed": placed.duplicate(true)}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -291,6 +323,11 @@ func from_dict(data: Dictionary) -> void:
 	for item: Variant in saved_counts:
 		if str(item) in items and int(saved_counts[item]) > 0:
 			counts[str(item)] = int(saved_counts[item])
+	holders.clear()
+	var saved_holders: Dictionary = data.get("holders", {})
+	for item: Variant in saved_holders:
+		if str(item) in items:
+			holders[str(item)] = int(saved_holders[item])
 	placed.clear()
 	var saved_placed: Dictionary = data.get("placed", {})
 	for id: Variant in saved_placed:

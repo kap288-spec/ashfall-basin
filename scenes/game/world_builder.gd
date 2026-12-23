@@ -72,6 +72,27 @@ const ANCHORED_PLACES: Array = [
 	["mine_tunnels", "Anchor_mine_air_shaft", "mine_air_shaft"],
 ]
 
+## Where each bed target sleeps people (co-op): the building, its beds
+## ([anchor, kind of bed]; Anchor_bunk2's only once set_party built it) and
+## the floor spots where the crew's bedrolls go, one per player after the
+## first.
+const BED_SPOTS: Dictionary = {
+	"cabin_bed": {"building": "research_cabin", "beds": [["Anchor_bed", "bunk"], ["Anchor_bunk2", "bunk"]], "floor": []},
+	"june_cabin_bed": {"building": "june_cabin", "beds": [["Anchor_bed", "homestead"]],
+		"floor": ["Anchor_floor1", "Anchor_floor2", "Anchor_floor3"]},
+	"rook_cabin_bed": {"building": "rook_cabin", "beds": [["Anchor_bed", "cot"]],
+		"floor": ["Anchor_floor1", "Anchor_floor2", "Anchor_floor3"]},
+}
+## Each kind of bed, in its anchor's space: the middle of each berth's
+## mattress top (bottom bunk first), which way the head lies (+1 toward +Z)
+## and where someone getting up stands.
+const BED_KINDS: Dictionary = {
+	"bunk": {"berths": [Vector3(0, 0.53, 0), Vector3(0, 1.58, 0)], "head": 1.0, "stand": Vector3(-0.85, 0, 0.45)},
+	"homestead": {"berths": [Vector3(0, 0.62, 0)], "head": -1.0, "stand": Vector3(1.15, 0, 0.3)},
+	"cot": {"berths": [Vector3(0, 0.58, 0)], "head": 1.0, "stand": Vector3(-0.9, 0, 0.3)},
+	"bedroll": {"berths": [Vector3(0, 0.12, 0)], "head": 1.0, "stand": Vector3(-0.75, 0, 0.3)},
+}
+
 ## Meters from Cal's eyes within which the basin and the stove can be used:
 ## close, as Cal's hands have to reach them.
 const HANDS_REACH: Dictionary = {"cabin_basin": 1.5, "cabin_stove": 1.6}
@@ -84,6 +105,12 @@ const WINDOW_AIR_DB := -14.0
 
 var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
+## How many players the cabins are set up for (set_party).
+var party: int = 1
+## Co-op: what E on a bed does first (see Interactable.intercept).
+var _sleep_hook: Callable = Callable()
+## The second bunk and the bedrolls set_party put out: anchor path -> node.
+var _extra_beds: Dictionary[String, Node3D] = {}
 var _locker_busy: bool = false
 var _door_tween: Tween
 var _windows_open: Array[bool] = []
@@ -301,6 +328,10 @@ func _add_fixtures() -> void:
 		set_cabin_light(id, true, true)
 	_fixture("june_cabin_bed", "june_cabin", "Anchor_bed", "Sleep", true)
 	_fixture("rook_cabin_bed", "rook_cabin", "Anchor_bed", "Sleep", true)
+	# Which berths of its target each bed's E offers (co-op: see berths()).
+	bed.set_meta(&"berths", [0, 1])
+	fixtures["june_cabin_bed"].set_meta(&"berths", [0])
+	fixtures["rook_cabin_bed"].set_meta(&"berths", [0])
 	var entrance := _fixture("mine_entrance", "mine_portal", "Anchor_inside", "Enter the mine", true)
 	entrance.reach = 4.0
 	entrance.used.connect(func() -> void: enter_mine_requested.emit())
@@ -344,7 +375,7 @@ func _open_locker() -> void:
 	if left == null or right == null:
 		return
 	_locker_busy = true
-	var storing := GameState.has_item("food_bag")
+	var storing := GameState.carries("food_bag")
 	storing_food = storing
 	if storing:
 		# Cal's food goes in: out of their hands at once, so the task moves on.
@@ -387,7 +418,7 @@ func _push_food_in(cabin: Node3D) -> void:
 func _update_locker_prompt() -> void:
 	var locker: Interactable = fixtures.get("food_locker")
 	if locker:
-		locker.prompt = "Put the food bag in the locker" if GameState.has_item("food_bag") else "Open the food locker"
+		locker.prompt = "Put the food bag in the locker" if GameState.carries("food_bag") else "Open the food locker"
 
 
 func _use_cabin_light(id: String) -> void:
@@ -512,6 +543,107 @@ func _stove_crackle() -> void:
 	_crackle.unit_size = 2.0
 	_crackle.max_distance = 14.0
 	it.add_child(_crackle)
+
+
+# --- Beds for the party (co-op) ----------------------------------------------------
+
+## Sets the cabins up for `players` (1 to 4): a second bunk in the research
+## cabin from three players, and on June's and Rook's floors a bedroll for
+## each player after the first.
+func set_party(players: int) -> void:
+	party = clampi(players, 1, 4)
+	for target: String in BED_SPOTS:
+		var spot: Dictionary = BED_SPOTS[target]
+		var building := str(spot["building"])
+		for bed: Array in spot["beds"]:
+			if str(bed[0]) == "Anchor_bunk2":
+				_set_extra_bed(building, "Anchor_bunk2", target, party >= 3, [2, 3])
+		var floor: Array = spot["floor"]
+		var first := 1
+		for bed: Array in spot["beds"]:
+			if str(bed[0]) != "Anchor_bunk2":
+				first += (BED_KINDS[str(bed[1])]["berths"] as Array).size() - 1
+		for i in floor.size():
+			_set_extra_bed(building, str(floor[i]), target, i < party - 1, [first + i])
+
+
+## The second bunk or a bedroll at `anchor`: put out (`wanted`) or taken in.
+func _set_extra_bed(building: String, anchor_name: String, target: String, wanted: bool, offers: Array) -> void:
+	var key := building + "/" + anchor_name
+	var have: Node3D = _extra_beds.get(key)
+	if have != null and not is_instance_valid(have):
+		have = null
+	if wanted == (have != null):
+		return
+	if not wanted:
+		have.queue_free()
+		_extra_beds.erase(key)
+		return
+	var anchor := anchor_of(building, anchor_name)
+	if anchor == null:
+		return
+	var bunk := anchor_name == "Anchor_bunk2"
+	var node := BuildingsCabins.bunk_bed() if bunk else PropsItems.bedroll()
+	node.name = "Bunk2" if bunk else "Bedroll"
+	anchor.add_child(node)
+	var it := Interactable.new()
+	it.name = "Sleep"
+	it.target_id = target
+	it.prompt = "Sleep"
+	it.prompt_from_step = true
+	it.position = Vector3(0.0, 0.9 if bunk else 0.35, 0.0)
+	it.set_meta(&"berths", offers)
+	it.intercept = _sleep_hook
+	if target == "cabin_bed":
+		it.refusal = _bed_refusal
+		it.refused.connect(func(text: String) -> void: fixture_refused.emit(text))
+	node.add_child(it)
+	_extra_beds[key] = node
+
+
+## What E on any bed does first (co-op lies down and waits for everyone).
+func set_sleep_hook(hook: Callable) -> void:
+	_sleep_hook = hook
+	for id in BED_SPOTS:
+		var it: Interactable = fixtures.get(id)
+		if it:
+			it.intercept = hook
+	for node: Node3D in _extra_beds.values():
+		if is_instance_valid(node):
+			var it := node.get_node_or_null(^"Sleep") as Interactable
+			if it:
+				it.intercept = hook
+
+
+## Where people sleep for a bed target, in order: the beds' berths (bottom
+## bunk first), then the bedrolls set out. Each is {"xf": the middle of the
+## mattress's top, its -Z toward the feet; "stand": where someone getting
+## up stands}.
+func berths(target: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var spot: Dictionary = BED_SPOTS.get(target, {})
+	if spot.is_empty():
+		return out
+	var building := str(spot["building"])
+	for bed: Array in spot["beds"]:
+		var anchor := anchor_of(building, str(bed[0]))
+		if anchor == null or (str(bed[0]) == "Anchor_bunk2" and not _extra_beds.has(building + "/Anchor_bunk2")):
+			continue
+		_add_berths(out, anchor.global_transform, BED_KINDS[str(bed[1])])
+	for anchor_name: String in spot["floor"]:
+		if _extra_beds.has(building + "/" + anchor_name):
+			var anchor := anchor_of(building, anchor_name)
+			if anchor:
+				_add_berths(out, anchor.global_transform, BED_KINDS["bedroll"])
+	return out
+
+
+static func _add_berths(out: Array[Dictionary], at: Transform3D, kind: Dictionary) -> void:
+	var basis := at.basis.orthonormalized()
+	if float(kind["head"]) < 0.0:
+		basis = basis * Basis(Vector3.UP, PI)
+	for middle: Vector3 in kind["berths"]:
+		out.append({"xf": Transform3D(basis, at * middle), "stand": at * (kind["stand"] as Vector3)})
 
 
 ## Why the research cabin's bed won't do yet: the door stands open.

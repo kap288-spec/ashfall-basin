@@ -76,9 +76,17 @@ func _exit_tree() -> void:
 
 # --- Each frame -----------------------------------------------------------------
 
+func _keeper() -> QuadKeeper:
+	return game.get(&"quad_keeper") as QuadKeeper
+
+
 func _physics_process(delta: float) -> void:
 	if not Coop.is_active():
 		return
+	# Riders sit exactly on their seats in this game's quads.
+	var keeper := _keeper()
+	for peer: int in avatars:
+		(avatars[peer] as CrewAvatar).on_seat = keeper.rider_seat(peer) if keeper else null
 	_pose_in -= delta
 	if _pose_in <= 0.0:
 		_pose_in = POSE_EVERY
@@ -110,7 +118,9 @@ func my_pose() -> Array:
 	if player.seat != null:
 		flags |= 1
 	if game.get(&"asleep") == true:
-		flags |= 2
+		# Lying in a bunk: where the body lies, and toward the feet.
+		var lying: Array = game.call(&"lying_pose")
+		return [lying[0], float(lying[1]), 0.0, Vector3.ZERO, 2]
 	return [player.global_position, player.view_yaw(), player.head.rotation.x, player.velocity, flags]
 
 
@@ -161,6 +171,13 @@ func _on_message(from: int, kind: String, data: Variant) -> void:
 		"ready":
 			if Coop.is_host():
 				_welcome(from)
+		# The quads: from whoever drives or parks one, to everyone.
+		"quad":
+			_keeper().apply_sync(data)
+		"quad_park":
+			_keeper().apply_park(data)
+		"quad_lights":
+			_keeper().apply_lights(data)
 		_:
 			if Coop.is_host():
 				_on_crew_message(from, kind, data)
@@ -191,6 +208,10 @@ func _on_crew_message(from: int, kind: String, data: Variant) -> void:
 			game.call(&"coop_fixture", data)
 		"caught":
 			game.call(&"caught_by", str(data), null)
+		"quad_claim":
+			_keeper().claim(from, int(data[0]), int(data[1]))
+		"sleep":
+			game.call(&"set_sleeper", from, data)
 		_:
 			push_warning("CoopSession: unknown message '%s' from %d" % [kind, from])
 
@@ -233,6 +254,14 @@ func _on_host_message(kind: String, data: Variant) -> void:
 			game.call(&"crew_caught", str(data))
 		"night":
 			game.call(&"crew_night")
+		"quad_seats":
+			_keeper().apply_seats(data)
+		"quad_refused":
+			_keeper().claim_refused(data)
+		"sleepers":
+			game.call(&"set_sleepers", data)
+		"wake":
+			game.call(&"get_up")
 		_:
 			push_warning("CoopSession: unknown message '%s' from the host" % kind)
 

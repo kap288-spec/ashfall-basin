@@ -73,6 +73,7 @@ godot --headless --path . -s scripts/tools/generate_test_woods.gd           # te
 ## Co-op
 
 - Co-op for 2 to 4 players is planned and tracked in `docs/coop-plan.md`. The host's game runs the story and the world; the crew's games show it. `Coop` (autoload) hosts, joins and carries messages; `CoopSession` (`scenes/game/coop/`) is the game scene's side; `CrewAvatar` shows the other players. Players join with the host's join code (`JoinCode` in `scripts/coop/`: the host's address and port, no server); `RouterPort` asks the host's router (UPnP) to let friends from outside in for an internet code.
+- The world is sized for the group (`Game.party_size`): a second bunk and a second quad from three players, bedrolls at June's and Rook's (`WorldBuilder.set_party`). In co-op a bed lies the player down until everyone is (`Game._try_sleep`, through `Interactable.intercept`). Each quad has two seats the host's game hands out (`QuadKeeper.claim`); the driver's game runs it and the others follow (`Quad.remote`). `scripts/tools/coop_party_check.sh` checks it with three games on day 3.
 - A crew member's story calls go to the host with `Coop.forward`, only through `Coop.FORWARDABLE`. New `GameState`, `Notebook`, `TaskManager` or `DialogueRunner` calls that change the story must forward the same way (see how `set_flag` does it), and only the host's game saves.
 - Check solo play still works (the full GUT run) after any co-op change: solo is `Coop.is_active() == false`, and every co-op path must be a no-op there.
 

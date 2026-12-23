@@ -16,6 +16,11 @@ extends CharacterBody3D
 ## Headlights: a toggle switch on the bars' instrument pod (lights_switch,
 ## flipped with a click by flip_lights_switch) turns them on and off, but
 ## they only shine while the engine runs (lights_on).
+##
+## Co-op: a second rider sits behind on the crate (back_seat). While someone
+## on another game drives it, it is `remote`: no physics of its own, it
+## follows where their game says it is (follow), its wheels and engine going
+## by their speed and revs.
 
 ## It hit something (strength: the speed it lost, m/s), or landed hard.
 signal bumped(strength: float)
@@ -46,8 +51,14 @@ const SNAP := 0.12
 const GRAVITY := 9.8
 ## Deepest water it drives into, in meters.
 const MAX_WADE := 0.6
-## The seat, where the rider sits.
+## The seat, where the rider sits, and the one behind on the crate on the
+## back rack (co-op).
 const SEAT := Vector3(0.0, 0.88, 0.2)
+const BACK_SEAT := Vector3(0.0, 1.17, 0.72)
+## Co-op: how fast a remote quad closes on where its driver's game has it
+## (per second), and how long it carries on at their speed between updates.
+const FOLLOW_RATE := 14.0
+const FOLLOW_AHEAD := 0.3
 ## How often animals hear the engine, how loud it is idling and flat out
 ## (shouting is 0.6), and how far it carries.
 const NOISE_SECONDS := 0.8
@@ -95,6 +106,9 @@ var lanes: Array[Array] = []
 ## The field map's label for it.
 var map_label: String = "Quad"
 var seat: Marker3D
+var back_seat: Marker3D
+## Co-op: someone on another game drives it (see follow).
+var remote: bool = false
 var interactable: Interactable
 ## The headlight switch, for E on foot (QuadKeeper gives it its prompts).
 var switch_interactable: Interactable
@@ -126,6 +140,9 @@ var _bars: Node3D
 var _model: Node3D
 var _lever: Node3D
 var _lever_tween: Tween
+## Co-op, while remote: where the driver's game last had it and how long ago.
+var _target: Transform3D
+var _target_age: float = 0.0
 
 
 func _ready() -> void:
@@ -153,6 +170,10 @@ func _ready() -> void:
 	seat.name = "Seat"
 	seat.position = SEAT
 	add_child(seat)
+	back_seat = Marker3D.new()
+	back_seat.name = "BackSeat"
+	back_seat.position = BACK_SEAT
+	add_child(back_seat)
 	interactable = Interactable.new()
 	interactable.name = "Ride"
 	interactable.trigger_type = "interact"
@@ -297,9 +318,75 @@ func speed() -> float:
 	return drive.speed
 
 
+## The throttle it was last given (co-op: sent to the others' games for
+## the engine's sound).
+func throttle_input() -> float:
+	return _throttle
+
+
+# --- Co-op: following another game's driver ----------------------------------------
+
+## On: someone on another game drives it, and it follows them. Off: it is
+## left where they last had it, and settles there.
+func set_remote(on: bool) -> void:
+	if on == remote:
+		return
+	remote = on
+	if on:
+		_target = global_transform
+		_target_age = 0.0
+		set_physics_process(true)
+		return
+	if running:
+		stop_engine(false)
+	place(_target.origin, Player.heading_of(_target.basis))
+
+
+## Where the driver's game has it (a remote quad only): its transform,
+## speed, steering, revs and throttle, whether the engine runs and the
+## headlight switch.
+func follow(xf: Transform3D, p_speed: float, p_steer: float, revs: float, throttle: float, engine_on: bool,
+		lights: bool) -> void:
+	if not remote:
+		return
+	_target = xf
+	_target_age = 0.0
+	drive.speed = p_speed
+	drive.steer = p_steer
+	drive.revs = revs
+	_throttle = throttle
+	if engine_on != running:
+		if engine_on:
+			start_engine()
+		else:
+			stop_engine(false)
+	if lights != lights_switch:
+		set_lights_switch(lights, true)
+	set_physics_process(true)
+
+
+func _follow_driver(delta: float) -> void:
+	# Carries on at their speed for a moment between updates.
+	if _target_age < FOLLOW_AHEAD:
+		var step := minf(delta, FOLLOW_AHEAD - _target_age)
+		_target.origin += -_target.basis.z.normalized() * drive.speed * step
+	_target_age += delta
+	var rate := 1.0 - exp(-FOLLOW_RATE * delta)
+	var at := global_position.lerp(_target.origin, rate)
+	if at.distance_to(_target.origin) > 6.0:
+		at = _target.origin
+	var turn := global_basis.get_rotation_quaternion().slerp(_target.basis.get_rotation_quaternion(), rate)
+	global_transform = Transform3D(Basis(turn), at)
+	yaw = Player.heading_of(global_basis)
+	_animate(delta)
+
+
 # --- Physics -------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if remote:
+		_follow_driver(delta)
+		return
 	_refuse_in = maxf(_refuse_in - delta, 0.0)
 	_probe_ground()
 	var throttle := _throttle if running and not braking else _brake_throttle()

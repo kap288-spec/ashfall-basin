@@ -18,6 +18,11 @@ const FOOT_LIFT := 0.13
 const ARM_SWING := 0.42
 ## The name is shown within this many meters.
 const NAME_RANGE := 70.0
+## Riding: how far below the seat their feet's point is (a seated player's
+## eyes are Player.SEAT_EYE over it, standing ones 1.62 over the ground),
+## and where their boots rest, in the body's space (on the footrests).
+const SEAT_DROP := 1.62 - Player.SEAT_EYE
+const RIDING_FEET := Vector3(0.27, 0.32, -0.3)
 
 var peer: int = 0
 var player_name: String = ""
@@ -27,6 +32,9 @@ var look_pitch: float = 0.0
 var riding: bool = false
 var asleep: bool = false
 var down: bool = false
+## Riding: the quad seat they're on in this game (CoopSession sets it every
+## frame), so they move exactly with it instead of easing after it.
+var on_seat: Node3D
 
 var _goal: Vector3 = Vector3.ZERO
 var _goal_yaw: float = 0.0
@@ -98,16 +106,24 @@ func _process(delta: float) -> void:
 	if _body == null or not _have_pose:
 		return
 	var follow := 1.0 - exp(-delta / FOLLOW)
-	global_position = global_position.lerp(_goal, follow)
-	rotation.y = lerp_angle(rotation.y, _goal_yaw, follow)
+	var seated := on_seat != null and is_instance_valid(on_seat)
+	if seated:
+		global_position = on_seat.global_position - Vector3.UP * SEAT_DROP
+		rotation.y = Player.heading_of(on_seat.global_basis)
+	else:
+		global_position = global_position.lerp(_goal, follow)
+		rotation.y = lerp_angle(rotation.y, _goal_yaw, follow)
 	var speed := Vector2(velocity.x, velocity.z).length()
-	var moving := 0.0 if riding or asleep or down else clampf(speed / 0.8, 0.0, 1.0)
+	var moving := 0.0 if riding or seated or asleep or down else clampf(speed / 0.8, 0.0, 1.0)
 	_walk = move_toward(_walk, moving, delta * 4.0)
 	var stride := lerpf(WALK_STRIDE, RUN_STRIDE, clampf((speed - 2.2) / 3.2, 0.0, 1.0))
 	_phase = fmod(_phase + speed / stride * PI * delta, TAU)
 	_step_feet(stride)
+	if riding or seated:
+		for i in mini(_feet.size(), 2):
+			_feet[i] = Vector3(RIDING_FEET.x * signf(_rest_feet[i].x), RIDING_FEET.y, RIDING_FEET.z)
 	# Look where they look: a point ahead at their view's pitch.
-	var ahead := -global_basis.z
+	var ahead := Vector3(-sin(_goal_yaw), 0.0, -cos(_goal_yaw)) if seated else -global_basis.z
 	face(eye_position() + (ahead * cos(look_pitch) + Vector3.UP * sin(look_pitch)) * 6.0)
 	super._process(delta)
 	_swing_arms()

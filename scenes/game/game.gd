@@ -48,9 +48,24 @@ var chores: CabinChores
 var quad_keeper: QuadKeeper
 ## Co-op (docs/coop-plan.md): the session's side of the game, or null solo.
 var coop: CoopSession
-## Co-op: lying in a bunk until everyone is.
+## Co-op: lying in a bunk (or a bedroll) until everyone is, and where:
+## {"target": the bed's trigger target, "index": which of its berths,
+## "xf", "stand" (WorldBuilder.berths)}.
 var asleep: bool = false
+var _berth: Dictionary = {}
+var _berth_seat: Marker3D
+## While lying down, E only gets up.
+var _get_up: Interactable
+## Co-op: who is lying down ({peer: [target, berth index]}), as the host's
+## game has it.
+var sleepers: Dictionary = {}
+## How many players the world is set up for today (co-op: one bunk and one
+## quad for one or two, two of each for three or four). It grows when
+## someone joins and is set again each morning.
+var party_size: int = 1
 var _world_sent: String = ""
+## The sleepers already told of (a toast for each new one).
+var _sleepers_shown: Dictionary = {}
 var _world_check: float = 0.0
 var system_text: Dictionary = {}
 var in_mine: bool = false
@@ -134,6 +149,17 @@ func _ready() -> void:
 	if overlay:
 		overlay.hide()
 	builder.build()
+	builder.set_sleep_hook(_try_sleep)
+	_get_up = Interactable.new()
+	_get_up.name = "GetUp"
+	_get_up.trigger_type = ""
+	_get_up.prompt = str(system_text.get("get_up", "Get up"))
+	# Only while lying down (it's on Cal's own body).
+	_get_up.enabled = false
+	_get_up.intercept = func(_it: Interactable) -> bool:
+		get_up()
+		return true
+	player.add_child(_get_up)
 	_connect_signals()
 	if Coop.is_active():
 		coop = CoopSession.new()
@@ -145,6 +171,7 @@ func _ready() -> void:
 		hands.noise_spread.connect(func(origin: Vector3, loudness: float, sound: StringName, radius: float) -> void:
 			if Coop.is_client():
 				Coop.send("noise", [origin, loudness, sound, radius], 1))
+		Coop.roster_changed.connect(_on_roster_changed)
 	ui.fade_to_black(0.0)
 	await get_tree().process_frame
 	await get_tree().physics_frame
@@ -176,7 +203,7 @@ func _connect_signals() -> void:
 	quad_keeper.toast_requested.connect(ui.show_toast)
 	quad_keeper.riding_changed.connect(func(on: bool) -> void:
 		hands.set_riding(on)
-		interactor.only = quad_keeper.quad.interactable if on and quad_keeper.has_quad() else null)
+		interactor.only = quad_keeper.ride.interactable if on and is_instance_valid(quad_keeper.ride) else null)
 	ui.minigame_finished.connect(_on_minigame_finished)
 	DialogueRunner.line.connect(_on_line)
 	DialogueRunner.finished.connect(func(_id: String) -> void: _check_minigame_step())
@@ -247,6 +274,9 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 		return
 	GameState.day = n
 	GameState.set_items(data.get("items", []))
+	_stop_sleeping()
+	sleepers.clear()
+	set_party(Coop.count())
 	# Where the quad is parked: in a mid-day save, in a day-start save, or
 	# where Cal left it.
 	quad_keeper.start_day(n, mid.get("quad", extra.get("quad", {})))
@@ -426,6 +456,9 @@ func begin_crew_day(n: int, state: Dictionary, world: Dictionary, opening: bool,
 		return
 	coop.apply_state(state)
 	GameState.day = n
+	_stop_sleeping()
+	sleepers.clear()
+	set_party(int(world.get("party", Coop.count())))
 	quad_keeper.start_day(n, world.get("quad", {}))
 	TimeOfDay.running = false
 	TimeOfDay.declination_deg = declination_for(str(data.get("date", "June 21")))
@@ -487,7 +520,8 @@ func coop_world() -> Dictionary:
 			layout[id] = node.global_transform
 	var world := _world_small()
 	world.merge({"hour": TimeOfDay.hour, "weather": _day_weather, "music": AudioDirector.current_mood(),
-		"in_mine": in_mine, "quad": quad_keeper.to_dict(), "layout": layout})
+		"in_mine": in_mine, "quad": quad_keeper.to_dict(), "layout": layout, "seats": quad_keeper.seats_table(),
+		"sleepers": sleepers})
 	return world
 
 
@@ -495,7 +529,7 @@ func _world_small() -> Dictionary:
 	var used: Array = spawner.used_today.keys()
 	used.sort()
 	return {"used": used, "door_open": builder.cabin_door_open(), "windows": Array(builder.cabin_windows()),
-		"lights": builder.cabin_lights()}
+		"lights": builder.cabin_lights(), "party": party_size}
 
 
 ## Every quarter second: the host's game sends the world when it changed;
@@ -524,6 +558,12 @@ func _check_coop_world() -> void:
 func apply_coop_world(world: Dictionary) -> void:
 	spawner.restore_used(world.get("used", []))
 	coop_fixture(world)
+	if world.has("party") and int(world["party"]) != party_size:
+		set_party(int(world["party"]))
+	if world.has("seats"):
+		quad_keeper.apply_seats(world["seats"])
+	if world.has("sleepers"):
+		set_sleepers(world["sleepers"])
 	var small := _world_small()
 	coop.set_meta(&"host_world", small)
 	_world_sent = str(small)
@@ -590,6 +630,209 @@ func crew_night() -> void:
 	ui.fade_to_black(1.6)
 	await ui.fade_finished
 	ui.show_card(str(system_text.get("night_card", "Night")), "", 1.5)
+
+
+# --- Co-op: the party's size, and sleeping together -------------------------------
+
+## Bunk beds and quads for `players`: one of each for one or two, two of
+## each for three or four.
+static func bunks_for(players: int) -> int:
+	return 1 if players <= 2 else 2
+
+
+static func quads_for(players: int) -> int:
+	return 1 if players <= 2 else 2
+
+
+## Sets the world up for `players`: the bunks and bedrolls, and the quads.
+func set_party(players: int) -> void:
+	party_size = clampi(players, 1, Coop.MAX_PLAYERS)
+	builder.set_party(party_size)
+	quad_keeper.set_count(quads_for(party_size))
+
+
+## Someone joined or left. The host's game grows the world for a bigger
+## group at once (it shrinks again only in the morning) and forgets a
+## sleeper who left, which may leave everyone else asleep.
+func _on_roster_changed() -> void:
+	if not Coop.is_active():
+		return
+	quad_keeper.drop_missing_riders()
+	if not Coop.is_host():
+		return
+	if Coop.count() > party_size:
+		set_party(Coop.count())
+		coop.world_changed()
+	if not sleepers.is_empty():
+		_sleepers_changed()
+
+
+## E on a bed (WorldBuilder.set_sleep_hook). In co-op, when going to bed
+## would move the story on, this player lies down and waits for the others:
+## true. Solo, or when it wouldn't count yet ("Not yet: ..."), the story
+## hears of it as before: false.
+func _try_sleep(bed: Interactable) -> bool:
+	if coop == null or Coop.count() < 2 or asleep:
+		return false
+	var target := bed.target_id
+	if not TaskManager.would_count("interact", {"target": target}):
+		return false
+	var offers: Array = bed.get_meta(&"berths", [0])
+	lie_down(target, free_berth(target, offers))
+	return true
+
+
+## The first of `offers` (berth indexes of `target`) no one else lies in,
+## else any free one, else the first offered.
+func free_berth(target: String, offers: Array) -> int:
+	var taken := {}
+	for peer: int in sleepers:
+		if peer != Coop.my_id() and str((sleepers[peer] as Array)[0]) == target:
+			taken[int((sleepers[peer] as Array)[1])] = true
+	for i: int in offers:
+		if not taken.has(i):
+			return i
+	for i in builder.berths(target).size():
+		if not taken.has(i):
+			return i
+	return int(offers[0]) if not offers.is_empty() else 0
+
+
+## Lies this player down in berth `index` of `target`.
+func lie_down(target: String, index: int) -> void:
+	var list := builder.berths(target)
+	if list.is_empty():
+		return
+	index = clampi(index, 0, list.size() - 1)
+	quad_keeper.unseat()
+	arms.cancel()
+	_berth = list[index].duplicate()
+	_berth["target"] = target
+	_berth["index"] = index
+	if _berth_seat == null:
+		_berth_seat = Marker3D.new()
+		_berth_seat.name = "Berth"
+		add_child(_berth_seat)
+	var xf: Transform3D = _berth["xf"]
+	# The eyes a little over the pillow, looking down the bunk.
+	_berth_seat.global_transform = Transform3D(xf.basis, xf * Vector3(0.0, 0.22 - Player.SEAT_EYE, 0.72))
+	player.sit(_berth_seat)
+	asleep = true
+	hands.set_riding(true)
+	_get_up.enabled = true
+	interactor.only = _get_up
+	_report_sleep([target, index])
+	_show_sleepers()
+
+
+## Gets up beside the bunk (E, or the host's "wake" once the others are up
+## too and the story has moved on).
+func get_up() -> void:
+	if not asleep:
+		return
+	_stop_sleeping()
+	_report_sleep([])
+
+
+## Out of the bunk, standing beside it (a caller moving the player on
+## puts them where they go next).
+func _stop_sleeping() -> void:
+	if not asleep:
+		return
+	var stand: Vector3 = _berth.get("stand", player.global_position)
+	var xf: Transform3D = _berth.get("xf", Transform3D.IDENTITY)
+	asleep = false
+	_berth = {}
+	hands.set_riding(false)
+	_get_up.enabled = false
+	if interactor.only == _get_up:
+		interactor.only = null
+	ui.set_resting(false)
+	if player.seat != null and player.seat == _berth_seat:
+		player.stand_up(stand + Vector3(0.0, 0.05, 0.0), Player.heading_of(xf.basis))
+
+
+## Where this player lies, for the others' games: [the middle of the body,
+## the heading toward the feet].
+func lying_pose() -> Array:
+	var xf: Transform3D = _berth.get("xf", Transform3D(Basis.IDENTITY, player.global_position))
+	return [xf.origin - xf.basis.y * 0.1, Player.heading_of(xf.basis)]
+
+
+func _report_sleep(where: Array) -> void:
+	if coop == null:
+		return
+	if Coop.is_host():
+		set_sleeper(Coop.my_id(), where)
+	else:
+		Coop.send("sleep", where, 1)
+
+
+## Host: `peer` lay down (`where`: [target, berth]) or got up ([]).
+func set_sleeper(peer: int, where: Array) -> void:
+	if where.is_empty():
+		sleepers.erase(peer)
+	else:
+		sleepers[peer] = where
+	_sleepers_changed()
+
+
+## Host: tells everyone who's lying down, and once everyone is, lets the
+## story hear it: the night (or what comes in it) for all of them.
+func _sleepers_changed() -> void:
+	if coop == null or not Coop.is_host():
+		return
+	for peer: int in sleepers.keys():
+		if not Coop.players.has(peer):
+			sleepers.erase(peer)
+	Coop.send("sleepers", sleepers)
+	_show_sleepers()
+	_check_all_asleep()
+
+
+func _check_all_asleep() -> void:
+	if TaskManager.day_over or sleepers.is_empty() or sleepers.size() < Coop.count():
+		return
+	var target := str((sleepers.values()[0] as Array)[0])
+	for where: Array in sleepers.values():
+		if str(where[0]) != target:
+			return
+	TaskManager.notify("interact", {"target": target})
+	if TaskManager.day_over:
+		return # Everyone lies on through the evening call, then the night.
+	sleepers.clear()
+	Coop.send("sleepers", sleepers)
+	Coop.send("wake")
+	get_up()
+
+
+## Crew member: who's lying down, from the host's game.
+func set_sleepers(list: Dictionary) -> void:
+	sleepers = list
+	_show_sleepers()
+
+
+## While lying down: who we're waiting for. Awake: a note when someone
+## turns in.
+func _show_sleepers() -> void:
+	var waiting: Array[String] = []
+	for peer: int in Coop.players:
+		if not sleepers.has(peer):
+			waiting.append(Coop.name_of(peer))
+	var texts: Dictionary = system_text.get("sleep", {})
+	if asleep:
+		ui.set_resting(true, "" if waiting.is_empty() else str(texts.get("waiting", "Waiting for %s.")) % _names(waiting))
+	else:
+		for peer: int in sleepers:
+			if not _sleepers_shown.has(peer) and peer != Coop.my_id():
+				ui.show_toast(str(texts.get("lay_down", "%s lay down (%d of %d).")) % [Coop.name_of(peer), sleepers.size(), Coop.count()])
+	_sleepers_shown = sleepers.duplicate()
+
+
+static func _names(list: Array[String]) -> String:
+	if list.size() <= 1:
+		return "".join(list)
+	return ", ".join(list.slice(0, list.size() - 1)) + " and " + list[-1]
 
 
 ## The session ended (the host left, or the connection dropped): back to
@@ -703,6 +946,9 @@ func _move_player_to(place: String) -> void:
 
 func _put_player(at: Vector3, yaw: float) -> void:
 	quad_keeper.unseat()
+	if asleep:
+		_stop_sleeping()
+		_report_sleep([])
 	arms.cancel()
 	player.velocity = Vector3.ZERO
 	player.global_position = at

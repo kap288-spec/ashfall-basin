@@ -146,6 +146,25 @@ static func build_cot(k: MeshKit, t: Transform3D, bag: Color) -> void:
 	k.blob(t * MeshKit.xf(Vector3(0, 0.47, 0.82)), Vector3(0.25, 0.06, 0.13), Color("e2dccb"), 1)
 
 
+## A bedroll for a co-op crew member on a cabin floor: a foam pad and a
+## sleeping bag, head toward +Z. Its top is about 0.13 m up.
+static func bedroll() -> Node3D:
+	var root := PropKit.root("bedroll")
+	PropKit.add_mesh(root, PropKit.mesh("bedroll", _bedroll_mesh))
+	return root
+
+
+static func _bedroll_mesh() -> ArrayMesh:
+	var k := MeshKit.new(29)
+	k.box(MeshKit.xf(Vector3(0, 0.01, 0)), Vector3(0.62, 0.02, 1.92), Color("4f5a3c"))
+	for i in 5:
+		var z := -0.72 + i * 0.27
+		k.blob(MeshKit.xf(Vector3(0, 0.07, z)), Vector3(0.3, 0.06, 0.17), Color("355a72"), 1)
+	k.blob(MeshKit.xf(Vector3(0.02, 0.08, 0.5), Vector3(0, 0, 7)), Vector3(0.29, 0.045, 0.15), Color("c8b48a"), 1)
+	k.blob(MeshKit.xf(Vector3(0, 0.075, 0.8)), Vector3(0.22, 0.05, 0.12), Color("e2dccb"), 1)
+	return k.commit()
+
+
 # --- notebook ----------------------------------------------------------------
 
 ## Small yellow field notebook with an elastic band.

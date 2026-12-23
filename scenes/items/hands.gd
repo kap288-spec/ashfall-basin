@@ -84,8 +84,14 @@ func setup(p_ui: GameUI, p_player: Player, p_camera: Camera3D) -> void:
 	_refresh()
 
 
+## What this player has in hand: the day's kit, less the one-of-a-kind
+## things another co-op player carries (GameState.carries).
 func items() -> Array[String]:
-	return GameState.items
+	var out: Array[String] = []
+	for item in GameState.items:
+		if GameState.carries(item):
+			out.append(item)
+	return out
 
 
 func held() -> String:
@@ -144,7 +150,7 @@ func new_day() -> void:
 func _refresh() -> void:
 	# Something carried in the arms is taken in hand the moment it's picked up.
 	for id: String in CARRIED:
-		if GameState.has_item(id) and id not in _had:
+		if GameState.carries(id) and id not in _had:
 			selected = items().find(id)
 	_had = items().duplicate()
 	var item := held()

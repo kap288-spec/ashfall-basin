@@ -34,6 +34,10 @@ var last_use_mattered: bool = false
 ## allowed (the bed while the cabin door stands open). A refused use does
 ## nothing, not even tell TaskManager.
 var refusal: Callable = Callable()
+## Optional: takes over a use, given this Interactable; true when it did, and
+## then TaskManager doesn't hear of it (co-op: lying down in a bunk waits for
+## everyone before the story moves on).
+var intercept: Callable = Callable()
 
 
 func _ready() -> void:
@@ -58,6 +62,10 @@ func use() -> void:
 		if reason != "":
 			refused.emit(reason)
 			return
+	if intercept.is_valid() and bool(intercept.call(self)):
+		last_use_mattered = true
+		use_finished.emit(true)
+		return
 	if once:
 		enabled = false
 	used.emit()

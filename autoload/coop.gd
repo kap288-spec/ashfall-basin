@@ -429,6 +429,8 @@ func _host_call(target: StringName, method: StringName, args: Array) -> void:
 func send(kind: String, data: Variant = null, to: int = 0, reliable: bool = true) -> void:
 	if not is_active():
 		return
+	if to > 0 and not multiplayer.get_peers().has(to):
+		return # They left (or were never here): nothing to send.
 	if reliable:
 		if to > 0:
 			_message.rpc_id(to, kind, data)

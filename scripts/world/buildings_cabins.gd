@@ -88,6 +88,9 @@ static func research_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_radio", Vector3(-3.32, f + 0.78, -0.5), -90)
 	PropKit.marker(root, "Anchor_desk", Vector3(-0.45, f + 0.78, -2.62))
 	PropKit.marker(root, "Anchor_bed", Vector3(3.27, f, -1.95))
+	# Where a second bunk goes for three or four co-op players (bunk_bed):
+	# along the north wall, its head end against the first's.
+	PropKit.marker(root, "Anchor_bunk2", SECOND_BUNK + Vector3(0, f, 0), 90)
 	PropKit.marker(root, "Anchor_wall", Vector3(-2.6, f + 0.6, -2.86), 180)
 	PropKit.marker(root, "Anchor_door", Vector3(0, f, spec.hz - 0.15), 180)
 	PropKit.marker(root, "Anchor_locker", Vector3(5.3, 0, 4.0), 180)
@@ -129,6 +132,8 @@ static func research_cabin() -> Node3D:
 	return root
 
 
+## The second bunk's middle on the research cabin's floor (see Anchor_bunk2).
+const SECOND_BUNK := Vector3(1.76, 0, -2.48)
 ## The kerosene lamp on the research cabin's desk, above the floor.
 const RESEARCH_LAMP := Vector3(-1.05, 0.77, -2.5)
 ## The wash basin on the counter (its foot, above the floor), and how high
@@ -326,7 +331,8 @@ static func _research_home(k: MeshKit, s: CabinSpec) -> void:
 	_mouse_trap(k, MeshKit.xf(Vector3(1.0, f, -2.88), Vector3(0, 5, 0)), false)
 	_mouse_trap(k, MeshKit.xf(Vector3(-3.05, f, 2.88), Vector3(0, -12, 0)), true)
 	_mouse_trap(k, MeshKit.xf(Vector3(-1.95, f, -2.9), Vector3(0, 84, 0)), false)
-	_drip_bucket(k, s, Vector3(2.35, f, -2.7))
+	# Out in the room, clear of where a second bunk goes.
+	_drip_bucket(k, s, Vector3(1.2, f, -1.75))
 	for i in 6:
 		var p := Vector3(k.rng.randf_range(-0.45, 0.45), f + 0.003, k.rng.randf_range(2.15, 2.85))
 		k.flat(MeshKit.xf(p, Vector3(0, k.rng.randf() * 180.0, 0)), k.splotch(k.rng.randf_range(0.05, 0.13), 7, 0.5), Color("33291f"))
@@ -1027,6 +1033,10 @@ static func june_cabin() -> Node3D:
 	PropKit.cylinder(yard, Vector3(4.0, 0, -2.45), 0.3, 0.85)
 	PropKit.cylinder(yard, Vector3(-7.6, 0, 6.2), 0.08, 2.0)
 	PropKit.marker(root, "Anchor_bed", Vector3(-2.45, f, -1.65))
+	# Floor spots for the co-op crew's bedrolls (head toward the marker's +Z).
+	PropKit.marker(root, "Anchor_floor1", Vector3(-0.6, f, -2.25), 90)
+	PropKit.marker(root, "Anchor_floor2", Vector3(-1.5, f, 1.6), 90)
+	PropKit.marker(root, "Anchor_floor3", Vector3(2.1, f, 1.0), 90)
 	PropKit.marker(root, "Anchor_porch", Vector3(0, f, spec.hz + 1.0), 180)
 	PropKit.marker(root, "Anchor_spawn", Vector3(0.0, f, 0.4), 180)
 	PropKit.marker(root, "Anchor_gate", Vector3(9.0, 0, 4.0), 180)
@@ -1198,6 +1208,11 @@ static func rook_cabin() -> Node3D:
 	PropKit.add_prop(root, "totem", MeshKit.xf(Vector3(-2.6, 0, 4.6), Vector3(0, 165, 0)))
 	PropKit.add_prop(root, "totem", MeshKit.xf(Vector3(3.4, 0, 5.4), Vector3(0, 200, 0), Vector3(0.85, 0.85, 0.85)))
 	PropKit.marker(root, "Anchor_bed", Vector3(1.87, f, -0.85))
+	# Floor spots for the co-op crew's bedrolls, between the stove, the table
+	# and the cot (head toward the marker's +Z).
+	PropKit.marker(root, "Anchor_floor1", Vector3(-0.5, f, -0.55), 90)
+	PropKit.marker(root, "Anchor_floor2", Vector3(-0.5, f, 0.35), 90)
+	PropKit.marker(root, "Anchor_floor3", Vector3(0.9, f, -0.6))
 	PropKit.marker(root, "Anchor_door", Vector3(0, f, 1.95), 180)
 	PropKit.marker(root, "Anchor_spawn", Vector3(-0.3, f, -0.4), 180)
 	var light := FlickerLight.new()
@@ -2087,6 +2102,23 @@ static func _shelves(k: MeshKit, t: Transform3D, width: float, height: float) ->
 				var h := k.rng.randf_range(0.18, 0.26)
 				k.box(t * MeshKit.xf(Vector3(x, y + 0.015 + h * 0.5, 0)), Vector3(0.05, h, 0.2), c)
 				x += 0.065
+
+
+## A second double bunk, its own node with a collider (WorldBuilder adds it
+## at the research cabin's Anchor_bunk2 for three or four co-op players).
+## Heads toward +Z, like the first.
+static func bunk_bed() -> Node3D:
+	var root := PropKit.root("bunk_bed")
+	PropKit.add_mesh(root, PropKit.mesh("bunk_bed", _bunk_bed_mesh))
+	var sb := PropKit.body(root, "Furniture")
+	PropKit.box_span(sb, Vector3(-0.47, 0, -1.02), Vector3(0.47, 1.95, 1.02))
+	return root
+
+
+static func _bunk_bed_mesh() -> ArrayMesh:
+	var k := MeshKit.new(67)
+	_bunk(k, Transform3D.IDENTITY)
+	return k.commit()
 
 
 ## Double bunk: the bottom bunk is the same cot as the "bed" prop.
