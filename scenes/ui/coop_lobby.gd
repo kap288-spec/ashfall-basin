@@ -1,11 +1,13 @@
 extends PanelContainer
-## The co-op lobby on the main menu: a name, Host or Join by address, then
-## the players in the game (up to four) and, for the host, where to start.
-## The host plays Cal; everyone else is Ruth's field crew. Starting is the
-## main menu's job (start_requested); the crew's games follow the host's.
+## The co-op lobby on the main menu: a name, Host, or Join with the host's
+## join code (JoinCode), then the players in the game (up to four) and, for
+## the host, the codes to give friends and whether to start a new game or
+## continue the co-op save. The host plays Cal; everyone else is Ruth's
+## field crew. Starting is the main menu's job (start_requested); the
+## crew's games follow the host's.
 
 signal back_pressed
-## The host chose where to start: "new", "continue" or "chapter" (with day).
+## The host chose how to start: "new" or "continue" (day is 1 for new).
 signal start_requested(mode: String, day: int)
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
@@ -25,7 +27,7 @@ var _session: VBoxContainer
 var _roster: VBoxContainer
 var _status: Label
 var _session_status: Label
-var _address_note: Label
+var _codes: VBoxContainer
 var _has_save: Callable
 
 
@@ -48,6 +50,7 @@ func _init() -> void:
 	Coop.session_ended.connect(func(reason: String) -> void:
 		_status.text = reason
 		refresh())
+	Coop.router_changed.connect(refresh)
 
 
 ## `has_save` tells whether a co-op save exists (for "Continue").
@@ -68,12 +71,12 @@ func _build_setup(col: VBoxContainer) -> void:
 	host_button.text = "Host a game"
 	host_button.pressed.connect(_host)
 	_setup.add_child(host_button)
-	_setup.add_child(UIStyle.label("Or join one", UIStyle.ink(15, UIStyle.INK, "serif", 700)))
+	_setup.add_child(UIStyle.label("Or join a game", UIStyle.ink(15, UIStyle.INK, "serif", 700)))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 8)
 	_setup.add_child(row)
 	address_edit = LineEdit.new()
-	address_edit.placeholder_text = "The host's address, like 192.168.1.20"
+	address_edit.placeholder_text = "The host's join code, like K7F2-9QXA"
 	address_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	address_edit.text_submitted.connect(func(_t: String) -> void: _join())
 	row.add_child(address_edit)
@@ -103,8 +106,9 @@ func _build_session(col: VBoxContainer) -> void:
 	_roster = VBoxContainer.new()
 	_roster.add_theme_constant_override(&"separation", 4)
 	_session.add_child(_roster)
-	_address_note = UIStyle.label("", UIStyle.ink(14, UIStyle.INK_SOFT, "serif", 400, true), true)
-	_session.add_child(_address_note)
+	_codes = VBoxContainer.new()
+	_codes.add_theme_constant_override(&"separation", 4)
+	_session.add_child(_codes)
 	start_choice = OptionButton.new()
 	_session.add_child(start_choice)
 	_session_status = UIStyle.label("", UIStyle.ink(15, UIStyle.INK_SOFT, "serif", 400, true), true)
@@ -138,8 +142,9 @@ func refresh() -> void:
 	join_button.disabled = Coop.is_joining()
 	if Coop.is_joining():
 		_status.text = "Joining…"
-	for child in _roster.get_children():
-		child.queue_free()
+	for box: Control in [_roster, _codes]:
+		for child in box.get_children():
+			child.queue_free()
 	if not in_session:
 		return
 	var peers: Array = Coop.players.keys()
@@ -155,19 +160,84 @@ func refresh() -> void:
 	start_choice.visible = hosting
 	start_button.visible = hosting
 	if hosting:
-		var addresses := local_addresses()
-		if Coop.port != Coop.PORT:
-			for i in addresses.size():
-				addresses[i] += ":%d" % Coop.port
-		_address_note.text = ("Friends join with this address: " + ", ".join(addresses)) if not addresses.is_empty() \
-			else "Friends on this computer join with 127.0.0.1%s." % ("" if Coop.port == Coop.PORT else ":%d" % Coop.port)
+		_show_codes()
 		_fill_start_choice()
 		_session_status.text = "%d of %d players. The game sets itself up for however many are here." % [peers.size(), Coop.MAX_PLAYERS]
 	else:
-		_address_note.text = ""
 		_session_status.text = "Waiting for %s to start the game…" % Coop.name_of(1)
 
 
+## The host's join codes: the Wi-Fi one first, then Tailscale's, then the
+## internet one (or the button that asks the router for it).
+func _show_codes() -> void:
+	var codes := Coop.join_codes()
+	var home: Array[String] = []
+	for entry in codes:
+		var code := str(entry["code"])
+		match str(entry["kind"]):
+			"home":
+				home.append(code)
+				if home.size() == 1:
+					_code_row("Join code", code, "Friends on your Wi-Fi type this under Join a game.")
+			"here":
+				_code_row("Join code", code, "This computer isn't on a network, so only games on this computer can join.")
+			"tailscale":
+				_code_row("Tailscale code", code, "For friends on your Tailscale network, wherever they are.")
+			"internet":
+				_code_row("Internet code", code, "For friends anywhere. Your router lets them in until you leave.")
+	if home.size() > 1:
+		_codes.add_child(UIStyle.label("If that one doesn't work: " + ", ".join(home.slice(1)),
+			UIStyle.ink(14, UIStyle.INK_FAINT, "serif", 400, true), true))
+	if Coop.router.address != "":
+		return
+	if Coop.router.busy():
+		_codes.add_child(UIStyle.label("Asking your router to let friends in…",
+			UIStyle.ink(14, UIStyle.INK_SOFT, "serif", 400, true), true))
+		return
+	var ask := Button.new()
+	ask.text = "Get a code for friends outside your Wi-Fi"
+	ask.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	ask.pressed.connect(Coop.open_to_internet)
+	_codes.add_child(ask)
+	var problem := router_problem_text(Coop.router.problem)
+	if problem != "":
+		_codes.add_child(UIStyle.label(problem, UIStyle.ink(14, UIStyle.RUST, "serif", 400, true), true))
+
+
+func _code_row(title: String, code: String, note: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 12)
+	_codes.add_child(row)
+	var caption := UIStyle.label(title, UIStyle.ink(15, UIStyle.INK, "serif", 700))
+	caption.custom_minimum_size = Vector2(130, 0)
+	row.add_child(caption)
+	var shown := UIStyle.label(code, UIStyle.ink(24, UIStyle.INK, "sans", 700))
+	shown.name = &"Code"
+	row.add_child(shown)
+	var copy := Button.new()
+	copy.text = "Copy"
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(code)
+		copy.text = "Copied")
+	row.add_child(copy)
+	_codes.add_child(UIStyle.label(note, UIStyle.ink(14, UIStyle.INK_SOFT, "serif", 400, true), true))
+
+
+## What to tell the host when the router didn't let friends in.
+static func router_problem_text(problem: String) -> String:
+	match problem:
+		"":
+			return ""
+		"shared_address":
+			return "Your internet provider shares one address between many homes, so friends outside can't reach you this way. Both install Tailscale (free) and use the Tailscale code."
+		"refused":
+			return "Your router said no. Turn on UPnP in its settings and try again, or both install Tailscale (free) and use the Tailscale code."
+		_:
+			return "Your router didn't answer. Turn on UPnP in its settings and try again, or both install Tailscale (free) and use the Tailscale code."
+
+
+## "A new game" and, with a co-op save, "Continue" (the list hides when
+## there's only the one choice).
 func _fill_start_choice() -> void:
 	var keep := start_choice.selected
 	start_choice.clear()
@@ -176,13 +246,8 @@ func _fill_start_choice() -> void:
 	if _has_save.is_valid() and bool(_has_save.call()):
 		start_choice.add_item("Continue our co-op game")
 		start_choice.set_item_metadata(start_choice.item_count - 1, ["continue", 0])
-	for n in range(2, Content.LAST_DAY + 1):
-		var data := Content.day(n)
-		if data.is_empty():
-			continue
-		start_choice.add_item("From %s" % str(data.get("card", "Day %d" % n)))
-		start_choice.set_item_metadata(start_choice.item_count - 1, ["chapter", n])
 	start_choice.select(clampi(keep, 0, start_choice.item_count - 1) if keep >= 0 else 0)
+	start_choice.visible = start_choice.item_count > 1
 
 
 ## A message under the host and join buttons.
@@ -202,9 +267,14 @@ func _host() -> void:
 func _join() -> void:
 	_remember()
 	_status.text = ""
+	if address_edit.text.strip_edges() == "":
+		_status.text = "Type the join code the host gave you."
+		return
 	var err := Coop.join(address_edit.text, name_edit.text)
-	if err != OK:
-		_status.text = "Couldn't join that address."
+	if err == ERR_INVALID_DATA:
+		_status.text = "That code doesn't look right. Check it with the host."
+	elif err != OK:
+		_status.text = "Couldn't join with that."
 	refresh()
 
 
@@ -212,14 +282,6 @@ func _start() -> void:
 	var meta: Array = start_choice.get_item_metadata(maxi(start_choice.selected, 0))
 	start_requested.emit(str(meta[0]), int(meta[1]))
 
-
-## This computer's addresses on the local network (IPv4, not loopback).
-static func local_addresses() -> PackedStringArray:
-	var out := PackedStringArray()
-	for a in IP.get_local_addresses():
-		if a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."):
-			out.append(a)
-	return out
 
 
 func _remember() -> void:

@@ -1,6 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
 ## Esc or Start pauses the game and shows the settings that matter so far.
+## A co-op host also sees the join codes, for friends joining late.
 
 @onready var head_bob: CheckButton = %HeadBob
 @onready var minimap: CheckButton = %Minimap
@@ -13,6 +14,8 @@ extends CanvasLayer
 @onready var main_menu_button: Button = %MainMenu
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
+
+var _codes: Label
 
 
 func _ready() -> void:
@@ -28,6 +31,13 @@ func _ready() -> void:
 	render_scale.add_item("100%", 100)
 	render_scale.add_item("75%", 75)
 	render_scale.add_item("50%", 50)
+	_codes = Label.new()
+	_codes.name = &"JoinCodes"
+	_codes.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Under the "Paused" title.
+	var rows := resume_button.get_parent()
+	rows.add_child(_codes)
+	rows.move_child(_codes, 1)
 	_refresh()
 	head_bob.toggled.connect(func(on: bool) -> void: Settings.set_value(&"head_bob", on))
 	minimap.toggled.connect(func(on: bool) -> void: Settings.set_value(&"minimap", on))
@@ -74,7 +84,27 @@ func close() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## "Join code K7F2-9QXA · Internet code …" for a co-op host, else hidden.
+static func codes_text(codes: Array[Dictionary]) -> String:
+	var parts: Array[String] = []
+	var shown_home := false
+	for entry in codes:
+		var kind := str(entry["kind"])
+		if kind == "home" or kind == "here":
+			if shown_home:
+				continue
+			shown_home = true
+			parts.append("Join code  " + str(entry["code"]))
+		elif kind == "tailscale":
+			parts.append("Tailscale  " + str(entry["code"]))
+		elif kind == "internet":
+			parts.append("Internet  " + str(entry["code"]))
+	return "   ·   ".join(parts)
+
+
 func _refresh() -> void:
+	_codes.text = codes_text(Coop.join_codes())
+	_codes.visible = _codes.text != ""
 	head_bob.set_pressed_no_signal(Settings.get_value(&"head_bob"))
 	minimap.set_pressed_no_signal(Settings.get_value(&"minimap"))
 	sensitivity.set_value_no_signal(Settings.get_value(&"mouse_sensitivity"))

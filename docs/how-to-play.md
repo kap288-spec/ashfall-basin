@@ -98,10 +98,30 @@ pause menu (Minimap).
 
 ## Co-op (2 to 4 players)
 
-Main menu → **Co-op**. One player chooses **Host a game** and is Cal; the
-others type the host's address (the lobby shows it) and choose **Join**,
-and play Ruth's field crew. The host picks a new game, their co-op save or
-a chapter, and presses **Start**. Anyone can join a game in progress.
+Main menu → **Co-op**. One player chooses **Host a game** and is Cal. The
+lobby shows them a **join code** like `K7F2-9QXA` (with a Copy button);
+the others type it under **Join a game**, choose **Join**, and play Ruth's
+field crew. The host chooses a new game or (once there is one) their
+co-op save, and presses **Start**. Anyone can join a game in progress: the
+host's pause menu (Esc) shows the code too.
+
+Which code to give:
+
+- **Join code**: for friends on the same Wi-Fi. If the lobby lists more
+  than one, try the next if the first doesn't connect.
+- **Internet code**: for friends anywhere. The host presses **Get a code
+  for friends outside your Wi-Fi** and the game asks their home router to
+  let friends in (UPnP), until the host leaves. If the router says no, it
+  says why: turn on UPnP in the router's settings, or use Tailscale.
+- **Tailscale code**: shown when the host has Tailscale (free, tailscale.com)
+  running. Both players install it and the host shares their computer with
+  the friend from Tailscale's admin page; then the code works from anywhere,
+  with no router settings.
+
+A code stands for the host's address, so it can change when they move to
+another network; it's always the one in their lobby. The joiner can also
+type the host's address instead (`192.168.1.20`, or `address:port`). Both
+players need the same build of the game.
 
 - The story is shared: any player can finish any step, and clues, notes,
   photos and the logbook are the same for everyone.
@@ -116,7 +136,8 @@ a chapter, and presses **Start**. Anyone can join a game in progress.
 
 To try it on one computer, run two copies from two terminals:
 `godot --path ~/ashfall-basin -- --host --players=2` and
-`godot --path ~/ashfall-basin -- --join --name=Sam`. Add `--day=N` to the
+`godot --path ~/ashfall-basin -- --join --name=Sam` (`--join=CODE` joins
+with a code; a bare `--join` joins this computer). Add `--day=N` to the
 host's to start on a later day. F7 (skip a day) works only on the host's game.
 
 ## Testing shortcuts (debug builds, i.e. playing from the editor)
@@ -128,9 +149,8 @@ host's to start on a later day. F7 (skip a day) works only on the host's game.
 | F3 | Debug overlay (frame time, position) |
 | [ / ] | Moves the clock back / forward |
 
-To start on a later day without a terminal: main menu → Chapters → pick the day.
-
-To start on a later day from the command line (from any folder):
+There's no picking a later day in the menus (the game is played from day 1).
+For testing, start on a later day from the command line (from any folder):
 `godot --path ~/ashfall-basin -- --day=8`. `--path` must point at the game folder; `--path .` works only when the terminal is already in it. `--day=8` without the `--` works too.
 
-Either way, the earlier days' guaranteed rewards (clues, flags) are filled in, and what Cal put up on them (the day 3 trail cameras) is in place. Starting a chapter replaces your save.
+The earlier days' guaranteed rewards (clues, flags) are filled in, and what Cal put up on them (the day 3 trail cameras) is in place. Starting this way replaces your save.

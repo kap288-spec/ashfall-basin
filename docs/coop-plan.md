@@ -57,9 +57,12 @@ Nothing below is built yet; the stages at the end are the build order.
 
 ## How it works underneath
 
-- **Godot's built-in multiplayer** over ENet: host and join by address on
-  the same network (LAN) or over the internet by IP (the host forwards a
-  port). Steam invites can come later through the GodotSteam addon (MIT
+- **Godot's built-in multiplayer** over ENet: host, and join with a join
+  code (the host's address and port in 8 letters) on the same network,
+  over Tailscale, or over the internet once the host's router lets friends
+  in (UPnP, from the lobby). Codes that work anywhere with no router help
+  would need a relay server in between (Steam's, or one we run). Steam
+  invites can come later through the GodotSteam addon (MIT
   licence); that is an addon we would add, and I'll ask before adding it.
 - **The host runs the story and the world:** `GameState`, `TaskManager`,
   `Notebook`, `TimeOfDay`, the director, spawns, world events, weather and
@@ -84,7 +87,7 @@ tested on one Mac by running two to four game windows.
 Status: stages 1 and 2 are built (see "Built so far" below); 3 to 5 are next.
 
 1. **Lobby and players together:** Co-op on the main menu (Host, Join
-   by address), a lobby with up to 4 names, everyone in the basin on the
+   with a code), a lobby with up to 4 names, everyone in the basin on the
    same day, time and weather, seeing each other move.
 2. **Shared story:** dialogue, cards, music, tasks, notebook and
    interactables shared; any player can complete any step.
@@ -100,15 +103,24 @@ Status: stages 1 and 2 are built (see "Built so far" below); 3 to 5 are next.
 ## Built so far (stages 1 and 2)
 
 - `Coop` (autoload) hosts and joins over ENet on port 24680 (`-- --port=N`
-  for another; the join box takes `address:port`), keeps the roster (the
+  for another), keeps the roster (the
   host is slot 0, the crew 1 to 3 in join order, gaps filled first), and
   carries every message. A crew member's story calls go to the host
   through `Coop.forward` (only the calls in `FORWARDABLE`); pure state
   changes also happen at once on their own game, which the host's next
   state update confirms.
-- `CoopLobby` on the main menu: name, Host, Join by address, the roster,
-  and for the host a start choice (new game, continue the co-op save, or
-  a chapter) and Start.
+- `CoopLobby` on the main menu: name, Host, Join with a code, the roster,
+  and for the host their join codes and a start choice (a new game, or
+  continue the co-op save) and Start. There is no starting on a later day
+  from the menus; `--day=N` on the host's command line does it, for testing.
+- Join codes (`JoinCode`, `scripts/coop/`): 8 letters holding an IPv4
+  address, the port (24680 to 24695) and 4 check bits, shuffled so
+  neighbouring addresses don't look alike. The join box also takes an
+  address or `address:port`. `Coop.join_codes()` gives the host's: the
+  Wi-Fi ones (best first), Tailscale's (100.64.0.0/10) and, once
+  `RouterPort` has had the home router forward the port by UPnP (on its
+  own thread, closed again when the session ends), the internet one. The
+  host's pause menu shows them too, for late joiners.
 - `CoopSession` in the game scene: poses 15 times a second, the clock once
   a second, the story state whenever it changes (a crew member's game
   shows the toasts for what someone else found), the world (what was
@@ -133,6 +145,9 @@ Status: stages 1 and 2 are built (see "Built so far" below); 3 to 5 are next.
 godot --path ~/ashfall-basin -- --host --players=2          # starts when 2 are in
 godot --path ~/ashfall-basin -- --join --name=Sam            # in a second terminal
 ```
+
+`--join=CODE` joins with a join code (the coop check's crew join with the
+code for 127.0.0.1:24690, `XHQK-0NAZ`).
 
 `--day=N` on the host starts on that day; `--players=3` or `4` waits for
 that many; `--port=N` on all of them uses another port.

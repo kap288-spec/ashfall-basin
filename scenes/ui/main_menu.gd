@@ -1,8 +1,9 @@
 extends Control
 ## The title screen: "ASHFALL BASIN" over a painted dusk, with New Game,
-## Continue (only with a save), Chapters, Co-op, Settings and Quit. Starting
-## sets GameState.start_mode and loads the game scene. In co-op the host's
-## start loads every player's game (CoopLobby, Coop).
+## Continue (only with a save), Co-op, Settings and Quit. Starting sets
+## GameState.start_mode and loads the game scene. In co-op the host's start
+## loads every player's game (CoopLobby, Coop). There's no picking a later
+## day here; `-- --day=N` on the command line does that, for testing.
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 const UIScaler := preload("res://scenes/ui/common/ui_scaler.gd")
@@ -13,7 +14,6 @@ const GAME_SCENE := "res://scenes/game/game.tscn"
 
 var new_game_button: Button
 var continue_button: Button
-var chapters_button: Button
 var coop_button: Button
 var settings_button: Button
 var quit_button: Button
@@ -24,7 +24,6 @@ var _modal: Control
 var _settings: SettingsPanel
 var _confirm: PanelContainer
 var _confirm_action: Callable
-var _chapters: PanelContainer
 var _lobby: CoopLobby
 var _status: Label
 
@@ -54,8 +53,8 @@ func _ready() -> void:
 	_start_from_command_line()
 
 
-## `godot --path ~/ashfall-basin -- --day=N` skips the menu once and starts
-## day N (see Content.command_line_day).
+## For testing: `godot --path ~/ashfall-basin -- --day=N` skips the menu
+## once and starts day N (see Content.command_line_day).
 static var _command_line_used: bool = false
 
 func _start_from_command_line() -> void:
@@ -66,7 +65,7 @@ func _start_from_command_line() -> void:
 		return
 	var day := Content.command_line_day()
 	if day > 0:
-		_begin_chapter.call_deferred(day)
+		_begin_day.call_deferred(day)
 
 
 ## For testing co-op on one computer: `-- --host` (with `--players=N` it
@@ -84,7 +83,7 @@ func _coop_from_command_line() -> bool:
 		var day := Content.command_line_day()
 		var start := func() -> void:
 			if Coop.players.size() >= wanted and not Coop.in_game:
-				_start_coop("chapter" if day > 1 else "new", maxi(day, 1))
+				_start_coop("day" if day > 1 else "new", maxi(day, 1))
 		Coop.roster_changed.connect(start)
 		start.call_deferred()
 		return true
@@ -126,10 +125,6 @@ func open_settings() -> void:
 	_settings.back_button.grab_focus()
 
 
-func open_chapters() -> void:
-	_show_modal(_chapters)
-
-
 func open_coop() -> void:
 	_lobby.refresh()
 	_show_modal(_lobby)
@@ -168,17 +163,11 @@ func _start_new() -> void:
 	_go()
 
 
-func _start_chapter(day: int) -> void:
-	if SaveSystem.has_save():
-		_ask(func() -> void: _begin_chapter(day))
-	else:
-		_begin_chapter(day)
-
-
-func _begin_chapter(day: int) -> void:
+## Starts on the morning of a later day (the command line's `--day=N`).
+func _begin_day(day: int) -> void:
 	_leave_coop()
 	GameState.day = day
-	GameState.start_mode = "chapter"
+	GameState.start_mode = "day"
 	_go()
 
 
@@ -246,7 +235,6 @@ func _build_menu() -> void:
 	_root.add_child(_menu)
 	new_game_button = _menu_button("New Game", new_game)
 	continue_button = _menu_button("Continue", continue_game)
-	chapters_button = _menu_button("Chapters", open_chapters)
 	coop_button = _menu_button("Co-op", open_coop)
 	settings_button = _menu_button("Settings", open_settings)
 	quit_button = _menu_button("Quit", func() -> void: get_tree().quit())
@@ -312,39 +300,6 @@ func _build_modal() -> void:
 	_confirm.set_meta(&"cancel", cancel)
 	center.add_child(_confirm)
 
-	_chapters = PanelContainer.new()
-	_chapters.add_theme_stylebox_override(&"panel", UIStyle.paper(12, 24))
-	var ch_col := VBoxContainer.new()
-	ch_col.add_theme_constant_override(&"separation", 10)
-	_chapters.add_child(ch_col)
-	ch_col.add_child(UIStyle.label("Chapters", UIStyle.ink(28, UIStyle.INK, "serif", 700)))
-	ch_col.add_child(UIStyle.label("Start from the morning of any day.", UIStyle.ink(15, UIStyle.INK_SOFT, "serif", 400, true)))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override(&"h_separation", 10)
-	grid.add_theme_constant_override(&"v_separation", 6)
-	ch_col.add_child(grid)
-	for n in range(1, Content.LAST_DAY + 1):
-		var data := Content.day(n)
-		if data.is_empty():
-			continue
-		var b := Button.new()
-		var label := str(data.get("card", "Day %d" % n))
-		var sub := str(data.get("subtitle", ""))
-		b.text = label + ("  ·  " + sub if sub != "" else "")
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(330, 0)
-		b.pressed.connect(_start_chapter.bind(n))
-		grid.add_child(b)
-	var close := Button.new()
-	close.text = "Back"
-	close.custom_minimum_size = Vector2(140, 0)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_END
-	close.pressed.connect(_close_modal)
-	ch_col.add_child(close)
-	center.add_child(_chapters)
-	_chapters.set_meta(&"cancel", close)
-
 	_lobby = CoopLobby.new()
 	_lobby.setup(_coop_has_save)
 	_lobby.back_pressed.connect(_close_modal)
@@ -355,7 +310,7 @@ func _build_modal() -> void:
 
 
 func _show_modal(panel: Control) -> void:
-	for p: Control in [_settings, _confirm, _chapters, _lobby]:
+	for p: Control in [_settings, _confirm, _lobby]:
 		p.visible = p == panel
 	_modal.visible = true
 	_modal.modulate.a = 0.0

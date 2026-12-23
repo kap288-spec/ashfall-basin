@@ -193,7 +193,7 @@ func _start() -> void:
 		if not saved.is_empty() and SaveSystem.restore(saved):
 			begin_day(GameState.day, true, saved)
 			return
-	if GameState.start_mode == "chapter":
+	if GameState.start_mode == "day":
 		start_day = clampi(GameState.day, 1, Content.LAST_DAY)
 	GameState.reset()
 	Notebook.reset()

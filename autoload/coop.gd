@@ -23,8 +23,11 @@ signal session_ended(reason: String)
 signal game_started
 ## A message for the game scene from another player.
 signal game_message(from: int, kind: String, data: Variant)
+## The router answered (or stopped letting friends in): the internet join
+## code came or went.
+signal router_changed
 
-const PORT := 24680
+const PORT := JoinCode.BASE_PORT
 const MAX_PLAYERS := 4
 ## Bumped when messages change, so mismatched games refuse each other.
 const PROTOCOL := 1
@@ -61,6 +64,8 @@ var last_reason: String = ""
 ## The port this game hosts on (PORT, or `-- --port=N` for testing two
 ## sessions on one computer).
 var port: int = PORT
+## Lets friends from outside the host's Wi-Fi in, for an internet code.
+var router: RouterPort = RouterPort.new()
 
 var _peer: ENetMultiplayerPeer
 var _joining: bool = false
@@ -78,6 +83,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if arg("port").is_valid_int():
 		port = clampi(int(arg("port")), 1024, 65535)
+	router.finished.connect(func(_address: String, _problem: String) -> void: router_changed.emit())
+
+
+func _exit_tree() -> void:
+	router.shut_down()
 
 
 # --- What kind of game this is ----------------------------------------------------
@@ -160,11 +170,16 @@ func host(player_name: String) -> Error:
 	return OK
 
 
-## Connects to a host by address (an IP or a name on the network, with
-## ":port" when the host isn't on the usual one).
+## Connects to a host by join code (JoinCode) or by address (an IP or a
+## name on the network, with ":port" when the host isn't on the usual one).
+## ERR_INVALID_DATA: shaped like a code, but not a valid one.
 func join(address: String, player_name: String) -> Error:
 	leave()
 	var target := split_address(address)
+	if JoinCode.looks_like_code(address):
+		target = JoinCode.decode(address)
+		if target.is_empty():
+			return ERR_INVALID_DATA
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(str(target[0]), int(target[1]))
 	if err != OK:
@@ -188,6 +203,9 @@ func leave(reason: String = "") -> void:
 	_peer.close()
 	_peer = null
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if router.address != "" or router.busy():
+		router.close()
+		router_changed.emit()
 	players = {}
 	_joining = false
 	in_game = false
@@ -201,6 +219,41 @@ func leave(reason: String = "") -> void:
 		last_reason = reason
 	if had_session:
 		session_ended.emit(reason)
+
+
+## Host: the codes friends can join with, best first. Each is
+## {"kind": "home" | "tailscale" | "internet" | "here", "code": String}:
+## "home" for the Wi-Fi (the first one most likely to work), "tailscale"
+## for friends on the host's Tailscale network, "internet" once the router
+## lets friends in (open_to_internet), "here" for this computer only (no
+## network). "code" is the address itself when a code can't hold the port.
+func join_codes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not is_host() or not is_active():
+		return out
+	for a in JoinCode.home_addresses():
+		out.append({"kind": "home", "code": code_for(a)})
+	var tailscale := JoinCode.tailscale_address()
+	if tailscale != "":
+		out.append({"kind": "tailscale", "code": code_for(tailscale)})
+	if router.address != "":
+		out.append({"kind": "internet", "code": code_for(router.address)})
+	if out.is_empty():
+		out.append({"kind": "here", "code": code_for("127.0.0.1")})
+	return out
+
+
+func code_for(address: String) -> String:
+	var code := JoinCode.encode(address, port)
+	return code if code != "" else "%s:%d" % [address, port]
+
+
+## Host: asks the router to let friends from outside in (router_changed
+## says when it has answered).
+func open_to_internet() -> void:
+	if is_active() and multiplayer.is_server() and not router.busy() and router.address == "":
+		router.open(port)
+		router_changed.emit()
 
 
 ## Host: everyone into the game (late joiners are sent straight in).
@@ -217,7 +270,7 @@ func _process(delta: float) -> void:
 		_join_left -= delta
 		if _join_left <= 0.0:
 			leave()
-			join_failed.emit("No game found at that address.")
+			join_failed.emit("No game answered. Check the code with the host, and that they're hosting.")
 
 
 ## A command-line option for testing: `--key=value` or `--key value`
@@ -269,7 +322,7 @@ func _on_connected() -> void:
 
 func _on_connection_failed() -> void:
 	leave()
-	join_failed.emit("Couldn't connect to that address.")
+	join_failed.emit("Couldn't reach that game. Check the code with the host.")
 
 
 func _on_server_gone() -> void:

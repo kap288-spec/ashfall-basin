@@ -32,7 +32,9 @@ var counts: Dictionary[String, int] = {}
 ## such as the trail cameras strapped up on day 3. It stays there for the
 ## rest of the story.
 var placed: Dictionary = {}
-## How the game scene starts: "new" (day 1) or "continue" (from the save).
+## How the game scene starts: "new" (day 1), "continue" (from the save),
+## "day" (the morning of GameState.day, from the command line's `--day=N`)
+## or "crew" (a co-op crew member's game, which waits for the host's day).
 ## Set by the main menu; not saved.
 var start_mode: String = "new"
 
