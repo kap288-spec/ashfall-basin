@@ -43,6 +43,10 @@
   "howl_hint": "Cup your hands and howl back: press H.",
   "flood_hint": "The river is rising fast. Get to the side gully and climb out!",
   "storm_hint": "Lightning on the open plateau. Get below the treeline.",
+  "snake": {
+    "herd": "Ease it off the path with a long stick",
+    "too_close": "Too close. Back off a step before you reach for it."
+  },
   "widowmaker_hint": "Dead trees are creaking in the wind. Keep moving and watch the tops.",
   "headlamp_hint": "It's getting dark. Press F for your headlamp.",
   "locker_idle": "Everything that smells is locked away. Nothing in there for a bear tonight.",

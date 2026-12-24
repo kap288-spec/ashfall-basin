@@ -323,8 +323,8 @@
       "n06": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "steady, unhurried medic calm"}
     },
     "day06_caleb": {
-      "n01": {"intensity": 0.8, "pace": "fast", "style": "normal", "note": "alarm: get off the ridge"},
-      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "looking up, distracted"},
+      "n01": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "Cal narrating, moving on"},
+      "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "friendly, already turning back to work"},
       "n03": {"intensity": 0.3, "pace": "normal", "style": "soft", "note": "Cal narrating, under their breath"},
       "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "[chuckle] Grant Sorensen. Nicest man you'll meet. Don't let him sell you a truck.", "note": "fond joke"},
       "n05": {"intensity": 0.45, "pace": "normal", "style": "soft", "note": "uneasy"},
@@ -385,8 +385,8 @@
       "n12": {"intensity": 0.95, "pace": "fast", "style": "shout", "note": "screaming into the radio"}
     },
     "day06_morning": {
-      "n01": {"intensity": 0.65, "pace": "normal", "style": "normal", "note": "deadly serious"},
-      "n02": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "serious"},
+      "n01": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "serious, practical"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "serious"},
       "n03": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "dry"},
       "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "practical"},
       "n05": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "upbeat"}

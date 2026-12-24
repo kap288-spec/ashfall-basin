@@ -5,12 +5,12 @@
   "nodes": {
     "n01": {
       "speaker": "ruth",
-      "text": "If your hair stands on end, you leave. Immediately.",
+      "text": "If you hear stones moving above you, stop and look up. Then wait.",
       "end": true
     },
     "n02": {
       "speaker": "ruth",
-      "text": "Exactly. And watch the sky. Afternoon storms up there are no joke.",
+      "text": "Exactly. And take the talus slow. Mountain goats knock rocks loose up there.",
       "next": "n01"
     },
     "n03": {

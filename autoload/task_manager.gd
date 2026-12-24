@@ -126,6 +126,30 @@ func names_target(target: String) -> bool:
 	return false
 
 
+## Where today's tasks are with talking to `npc`: "live" (a current step
+## asks for it), "waiting" (only a later step does), "done" (every step that
+## asks for it is behind) or "none".
+func talk_state(npc: String) -> String:
+	var waiting := false
+	var done := false
+	for task: Dictionary in tasks():
+		var steps: Array = task.get("steps", [])
+		var reached := int(progress.get(task["id"], 0))
+		for i in steps.size():
+			var trigger: Dictionary = (steps[i] as Dictionary).get("trigger", {})
+			if trigger.get("type", "") != "talk" or trigger.get("npc", "") != npc:
+				continue
+			if i < reached:
+				done = true
+			elif i == reached and is_task_open(task):
+				return "live"
+			else:
+				waiting = true
+	if waiting:
+		return "waiting"
+	return "done" if done else "none"
+
+
 ## Cal used something that only counts later: says what comes first.
 func explain_not_yet() -> void:
 	var next := next_objective()

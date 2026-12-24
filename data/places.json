@@ -43,6 +43,12 @@
       "zone": "cabin_meadow",
       "about": "Desk with the logbook inside the cabin"
     },
+    "cabin_desk_cards": {
+      "x": 44,
+      "z": 616,
+      "zone": "cabin_meadow",
+      "about": "Clear end of the cabin desk, where the laptop and the camera cards lie"
+    },
     "cabin_bed": {
       "x": 46,
       "z": 612,
@@ -306,6 +312,18 @@
       "z": -640,
       "zone": "plateau",
       "about": "Ridgeline Minerals' drill camp: rig, trailer, core boxes"
+    },
+    "drill_trailer_map": {
+      "x": -568,
+      "z": -635,
+      "zone": "plateau",
+      "about": "Back wall of Ridgeline's office trailer, where the survey map is pinned"
+    },
+    "drill_rig_front": {
+      "x": -554,
+      "z": -641,
+      "zone": "plateau",
+      "about": "In front of the drill camp's rig"
     },
     "glass_lake": {
       "x": -690,

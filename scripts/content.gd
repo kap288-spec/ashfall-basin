@@ -21,7 +21,8 @@ const PROPS: Array[String] = [
 	"deer_cache", "wolf_carcasses", "collar_sack", "cut_collar", "paw_bag", "tent", "torn_tent",
 	"campfire", "food_cache", "blood_trail", "skeleton", "letter", "raven_skull_note",
 	"supply_crate", "helicopter", "truck", "drill_rig", "totem", "wind_chimes", "rifle_shell",
-	"sign", "lantern", "snowed_elk", "food_bag", "log_seat",
+	"sign", "lantern", "snowed_elk", "food_bag", "log_seat", "survey_map", "card_reader",
+	"look_spot",
 ]
 const ITEMS: Array[String] = [
 	"radio", "map", "compass", "telemetry", "camera", "bear_spray", "headlamp",
@@ -39,7 +40,7 @@ const ANIMAL_KINDS: Array[String] = [
 	"mule_deer", "wolverine", "rattlesnake", "mountain_goat",
 ]
 const NPC_LOOKS: Array[String] = [
-	"ranger", "outfitter", "old_woman", "hermit", "hiker", "pilot", "geologist", "suit",
+	"ranger", "outfitter", "old_woman", "hermit", "hiker", "backpacker", "pilot", "geologist", "suit",
 	"young_man", "injured",
 ]
 const EVENTS: Array[String] = [

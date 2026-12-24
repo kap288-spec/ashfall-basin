@@ -51,10 +51,11 @@ const CABIN_LIGHTS: Dictionary = {
 	"cabin_light": [["CabinLight", "LampPool", "Bulb"], "Switch off the light", "Switch on the light"],
 }
 
-## Places moved onto building anchors: [building, anchor, place].
+## Places moved onto building anchors: [building, anchor, place, and true
+## when a spawn there turns as the anchor does (a map on a wall)].
 const ANCHORED_PLACES: Array = [
 	["research_cabin", "Anchor_radio", "cabin_radio"],
-	["research_cabin", "Anchor_desk", "cabin_desk"],
+	["research_cabin", "Anchor_desk", "cabin_desk", true],
 	["research_cabin", "Anchor_bed", "cabin_bed"],
 	["research_cabin", "Anchor_wall", "cabin_wall"],
 	["research_cabin", "Anchor_door", "cabin_door"],
@@ -70,6 +71,14 @@ const ANCHORED_PLACES: Array = [
 	["mine_tunnels", "Anchor_mine_skeleton", "mine_skeleton"],
 	["mine_tunnels", "Anchor_mine_danny", "mine_danny"],
 	["mine_tunnels", "Anchor_mine_air_shaft", "mine_air_shaft"],
+	["drill_camp", "Anchor_lease_map", "drill_trailer_map", true],
+	["drill_camp", "Anchor_rig", "drill_rig_front", true],
+	["research_cabin", "Anchor_cards", "cabin_desk_cards", true],
+]
+## Doors that open and shut besides the research cabin's (HingedDoor):
+## [fixture id, building, door node, anchor its E sits on].
+const DOORS: Array = [
+	["drill_trailer_door", "drill_camp", "TrailerDoor", "Anchor_trailer_door"],
 ]
 
 ## Where each bed target sleeps people (co-op): the building, its beds
@@ -105,6 +114,8 @@ const WINDOW_AIR_DB := -14.0
 
 var buildings: Dictionary[String, Node3D] = {}
 var fixtures: Dictionary[String, Interactable] = {}
+## The doors from DOORS, by fixture id.
+var doors: Dictionary[String, HingedDoor] = {}
 ## How many players the cabins are set up for (set_party).
 var party: int = 1
 ## Co-op: what E on a bed does first (see Interactable.intercept).
@@ -139,7 +150,8 @@ func build() -> void:
 	for spec: Array in ANCHORED_PLACES:
 		var anchor := anchor_of(spec[0], spec[1])
 		if anchor:
-			Places.override(spec[2], anchor.global_position)
+			var turned := spec.size() > 3 and bool(spec[3])
+			Places.override(spec[2], anchor.global_position, anchor.global_rotation.y if turned else NAN)
 	_add_fixtures()
 	_add_waterfall()
 	_still_lakes()
@@ -317,6 +329,8 @@ func _add_fixtures() -> void:
 	GameState.items_changed.connect(_update_locker_prompt)
 	var door := _fixture("cabin_door", "research_cabin", "Anchor_door", "Close the door", true)
 	door.used.connect(_toggle_cabin_door)
+	for spec: Array in DOORS:
+		_add_door(spec[0], spec[1], spec[2], spec[3])
 	_add_cabin_windows()
 	for thing: Array in CABIN_THINGS:
 		var it := _fixture(thing[0], "research_cabin", thing[1], thing[2], false)
@@ -685,6 +699,39 @@ func set_cabin_door(open: bool, instant: bool = false) -> void:
 	var door: Interactable = fixtures.get("cabin_door")
 	if door:
 		door.prompt = "Open the door" if not open else "Close the door"
+
+
+## A door from DOORS: E opens and shuts it. Starts shut.
+func _add_door(id: String, building: String, door_name: String, anchor_name: String) -> void:
+	var house: Node3D = buildings.get(building)
+	var door := house.get_node_or_null(door_name) as HingedDoor if house else null
+	if door == null:
+		return
+	var it := _fixture(id, building, anchor_name, "", false)
+	it.reach = 2.4
+	doors[id] = door
+	it.used.connect(func() -> void: set_door(id, not door.is_open))
+	set_door(id, false, true)
+
+
+## Opens or shuts a door from DOORS (`instant`: no swing or sound).
+func set_door(id: String, open: bool, instant: bool = false) -> void:
+	var door: HingedDoor = doors.get(id)
+	if door == null:
+		return
+	if door.is_open != open or instant:
+		door.set_open(open, instant)
+	var it: Interactable = fixtures.get(id)
+	if it:
+		it.prompt = "Close the door" if open else "Open the door"
+
+
+## Which of the doors from DOORS stand open: fixture id -> bool.
+func doors_open() -> Dictionary:
+	var out := {}
+	for id: String in doors:
+		out[id] = doors[id].is_open
+	return out
 
 
 ## The research cabin's screen door (ScreenDoor) torn off and lying in the

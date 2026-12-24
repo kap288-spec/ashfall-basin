@@ -2,12 +2,12 @@ extends GutTest
 ## PropFactory builds every prop, building and person from code.
 
 const BUILDING_ANCHORS := {
-	"research_cabin": ["Anchor_radio", "Anchor_desk", "Anchor_bed", "Anchor_wall", "Anchor_door", "Anchor_locker",
+	"research_cabin": ["Anchor_radio", "Anchor_desk", "Anchor_cards", "Anchor_bed", "Anchor_wall", "Anchor_door", "Anchor_locker",
 		"Anchor_spawn", "Anchor_porch"],
 	"june_cabin": ["Anchor_bed", "Anchor_gate", "Anchor_porch", "Anchor_spawn"],
 	"rook_cabin": ["Anchor_bed", "Anchor_door", "Anchor_spawn"],
 	"outfitter_camp": ["Anchor_tent", "Anchor_truck", "Anchor_table"],
-	"drill_camp": ["Anchor_office", "Anchor_gate", "Anchor_rig"],
+	"drill_camp": ["Anchor_office", "Anchor_gate", "Anchor_rig", "Anchor_lease_map", "Anchor_trailer_door"],
 	"helipad": ["Anchor_pad"],
 	"trailhead": ["Anchor_kiosk"],
 	"mine_portal": ["Anchor_inside", "Anchor_outside"],
@@ -16,7 +16,10 @@ const BUILDING_ANCHORS := {
 }
 ## Small things the player can walk over; everything else needs a collider.
 const NO_COLLIDER := ["rifle_shell", "letter", "notebook", "logbook", "blood_trail", "skeleton", "raven_skull_note",
-	"cut_collar", "paw_bag", "collar_sack", "wind_chimes", "lantern", "food_bag"]
+	"cut_collar", "paw_bag", "collar_sack", "wind_chimes", "lantern", "food_bag", "survey_map", "card_reader",
+	"look_spot"]
+## Nothing to see: a spot to E at something the world already has.
+const INVISIBLE := ["look_spot"]
 
 
 func _visual_count(node: Node) -> int:
@@ -32,7 +35,8 @@ func test_every_kind_builds_with_a_mesh() -> void:
 		assert_not_null(node, kind)
 		if node == null:
 			continue
-		assert_gt(_visual_count(node), 0, "%s has something to see" % kind)
+		if kind not in INVISIBLE:
+			assert_gt(_visual_count(node), 0, "%s has something to see" % kind)
 		node.free()
 
 
@@ -120,3 +124,21 @@ func test_figure_turns_toward_a_point_off_to_the_side() -> void:
 	figure.set_talking(true)
 	figure._process(0.5)
 	assert_true(figure._talking)
+
+
+func test_office_trailer_door_swings_and_says_so() -> void:
+	var camp := PropFactory.build("drill_camp")
+	add_child_autofree(camp)
+	var door := camp.find_child("TrailerDoor", true, false) as HingedDoor
+	assert_not_null(door, "the drill camp's office trailer has a door")
+	if door == null:
+		return
+	var heard: Array[bool] = []
+	door.moved.connect(func(open: bool) -> void: heard.append(open))
+	door.set_open(true, true)
+	assert_true(door.is_open, "it opens")
+	assert_almost_eq(door.rotation_degrees.y, door.open_deg, 0.5, "swung all the way")
+	door.set_open(true, true)
+	door.set_open(false, true)
+	assert_eq(heard, [true, false] as Array[bool], "each change is heard once")
+	assert_almost_eq(door.rotation_degrees.y, 0.0, 0.5, "shut again")

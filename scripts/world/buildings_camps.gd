@@ -314,15 +314,16 @@ static func _corral_colliders(sb: StaticBody3D) -> void:
 # --- drill camp --------------------------------------------------------------
 
 ## Ridgeline Minerals' drill camp: a chain-link compound (32 x 26 m) with its
-## gate open on -Z, two work trailers, the drill rig, fuel drums, a generator,
-## core boxes and a company sign by the gate.
+## gate open on -Z, the office trailer Cal can go into (OfficeTrailer) and the
+## crew's bunk trailer, the drill rig, fuel drums, a generator, core boxes and
+## a company sign by the gate.
 static func drill_camp() -> Node3D:
 	var root := PropKit.root("drill_camp")
 	PropKit.add_mesh(root, PropKit.mesh("drill_camp", _drill_camp_mesh))
 	var sb := PropKit.body(root)
 	_fence_colliders(sb)
-	PropKit.box_span(sb, Vector3(-12.2, 0, 2.6), Vector3(-3.8, 3.3, 5.4))
 	PropKit.box_span(sb, Vector3(-12.2, 0, 8.6), Vector3(-3.8, 3.3, 11.4))
+	OfficeTrailer.add_parts(root, MeshKit.xf(OFFICE_AT))
 	PropKit.box_span(sb, Vector3(10.3, 0, -9.6), Vector3(13.6, 1.1, -6.6))
 	PropKit.box_span(sb, Vector3(10.6, 0, 8.4), Vector3(13.0, 1.3, 9.8))
 	PropKit.box_span(sb, Vector3(-2.2, 0, 5.4), Vector3(0.2, 0.9, 7.0))
@@ -348,6 +349,8 @@ static func drill_camp() -> Node3D:
 	return root
 
 
+## Where the office trailer (OfficeTrailer, the one Cal can go into) stands.
+const OFFICE_AT := Vector3(-8.0, 0, 4.0)
 const FENCE_MIN := Vector2(-16.0, -13.0)
 const FENCE_MAX := Vector2(16.0, 13.0)
 const DRILL_GATE_HALF := 3.0
@@ -369,8 +372,8 @@ static func _drill_camp_mesh() -> ArrayMesh:
 		var hinge := Vector3(side * DRILL_GATE_HALF, 0, FENCE_MIN.y)
 		var leaf := MeshKit.xf(hinge, Vector3(0, side * 70.0, 0))
 		_gate_leaf(k, leaf, -side * DRILL_GATE_HALF)
-	_work_trailer(k, MeshKit.xf(Vector3(-8.0, 0, 4.0)), true)
-	_work_trailer(k, MeshKit.xf(Vector3(-8.0, 0, 10.0)), false)
+	OfficeTrailer.add_mesh(k, MeshKit.xf(OFFICE_AT))
+	_work_trailer(k, MeshKit.xf(Vector3(-8.0, 0, 10.0)))
 	for i in 7:
 		var p := Vector3(11.0 + (i % 3) * 0.7, 0, -9.0 + (i / 3) * 0.75)
 		k.cyl(MeshKit.xf(p), 0.3, 0.3, 0.9, 12, (Color("2e5a8a") if i % 3 != 1 else Color("a83a2a")).lerp(Rustic.RUST, k.rng.randf_range(0.0, 0.35)))
@@ -465,7 +468,7 @@ static func _warning_plate(k: MeshKit, t: Transform3D, message: String) -> void:
 
 ## Ridgeline's mark: a jagged ridge line over a bar, `size` wide, on t's XY
 ## plane facing -Z.
-static func _ridgeline_logo(k: MeshKit, t: Transform3D, size: float, color: Color) -> void:
+static func ridgeline_logo(k: MeshKit, t: Transform3D, size: float, color: Color) -> void:
 	var pts := [Vector2(-0.5, -0.15), Vector2(-0.25, 0.2), Vector2(-0.1, 0.02), Vector2(0.12, 0.38), Vector2(0.3, 0.1), Vector2(0.5, 0.25)]
 	for i in pts.size() - 1:
 		var a: Vector2 = pts[i] * size
@@ -539,8 +542,9 @@ static func _fence_colliders(sb: StaticBody3D) -> void:
 			Vector3(DRILL_GATE_HALF, 2.0, 0.08))
 
 
-## A skid-mounted work trailer, 8 x 2.6 m, door and steps on its -Z side.
-static func _work_trailer(k: MeshKit, t: Transform3D, office: bool) -> void:
+## The crew's bunk trailer: skid-mounted, 8 x 2.6 m, door and steps on its
+## -Z side, shut for good.
+static func _work_trailer(k: MeshKit, t: Transform3D) -> void:
 	var hx := 4.0
 	var hz := 1.3
 	for x: float in [-3.2, 0.0, 3.2]:
@@ -575,10 +579,6 @@ static func _work_trailer(k: MeshKit, t: Transform3D, office: bool) -> void:
 	k.box(t * MeshKit.xf(Vector3(-hx - 0.25, 2.6, 0.3)), Vector3(0.5, 0.6, 0.9), Color("b8b4a8"))
 	for i in 5:
 		k.box(t * MeshKit.xf(Vector3(-hx - 0.505, 2.45 + i * 0.07, 0.3)), Vector3(0.01, 0.02, 0.8), Color("6a6860"))
-	if office:
-		k.text(t * MeshKit.xf(Vector3(-1.4, 2.92, -hz - 0.02), Vector3(0, 180, 0)), "RIDGELINE", 0.06, Color("2e5a8a"))
-		_ridgeline_logo(k, t * MeshKit.xf(Vector3(-3.4, 2.9, -hz - 0.02)), 0.55, Color("2e5a8a"))
-		k.box(t * MeshKit.xf(Vector3(hx + 0.4, 0.5, 0.4)), Vector3(0.6, 1.0, 0.6), Color("c8c4b0"))
 
 
 static func _generator(k: MeshKit, t: Transform3D) -> void:
@@ -609,7 +609,7 @@ static func _company_sign(k: MeshKit, t: Transform3D) -> void:
 	k.box(t * MeshKit.xf(Vector3(0, 2.35, -0.035)), Vector3(4.8, 0.3, 0.01), Color("2e5a8a"))
 	var face := t * MeshKit.xf(Vector3(0, 0, -0.046), Vector3(0, 180, 0))
 	k.text(face * MeshKit.xf(Vector3(0.3, 2.35, 0)), "RIDGELINE MINERALS", 0.055, WHITE_PAINT)
-	_ridgeline_logo(k, t * MeshKit.xf(Vector3(1.85, 2.35, -0.042)), 0.36, WHITE_PAINT)
+	ridgeline_logo(k, t * MeshKit.xf(Vector3(1.85, 2.35, -0.042)), 0.36, WHITE_PAINT)
 	for i in 10:
 		var length := k.rng.randf_range(0.08, 0.3)
 		k.box(t * MeshKit.xf(Vector3(k.rng.randf_range(-2.3, 2.3), 1.32 + length * 0.5, -0.034)), Vector3(k.rng.randf_range(0.012, 0.03), length, 0.002), Color("9a8a6c"))

@@ -7,6 +7,8 @@ extends RefCounted
 ## center (or a sensible base point) and faces -Z, except research_cabin,
 ## whose door and porch face +Z. Solid things carry StaticBody3D colliders;
 ## tiny things (rifle_shell, letter, notebook, cut_collar, paw_bag) have none.
+## A look_spot is nothing at all: a place to look at something the world
+## already has (the drill camp's rig), for a day's E and its effects.
 ## Meshes are cached, so building the same kind twice is cheap.
 
 ## Props a day's spawns can name (docs/content-format.md, "Props available").
@@ -16,7 +18,8 @@ const PROPS := [
 	"paw_bag", "tent", "torn_tent", "campfire", "food_cache", "blood_trail",
 	"skeleton", "letter", "raven_skull_note", "supply_crate", "helicopter",
 	"truck", "drill_rig", "totem", "wind_chimes", "rifle_shell", "sign",
-	"lantern", "snowed_elk", "food_bag", "log_seat",
+	"lantern", "snowed_elk", "food_bag", "log_seat", "survey_map", "card_reader",
+	"look_spot",
 ]
 ## Buildings and sets placed by the world, each with Marker3D anchors.
 const BUILDINGS := [
@@ -77,6 +80,9 @@ static func _build_prop(kind: String) -> Node3D:
 		"supply_crate": return PropsItems.supply_crate()
 		"rifle_shell": return PropsItems.rifle_shell()
 		"sign": return PropsItems.sign()
+		"survey_map": return PropsPapers.survey_map()
+		"card_reader": return PropsPapers.card_reader()
+		"look_spot": return PropKit.root("look_spot")
 		"lantern": return PropsItems.lantern()
 		"bait_pile": return PropsBaitPile.build()
 		"elk_carcass": return PropsRemains.elk_carcass()

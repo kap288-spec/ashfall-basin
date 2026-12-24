@@ -200,6 +200,10 @@ func _on_crew_message(from: int, kind: String, data: Variant) -> void:
 			var animal := _animal(str(data[0]))
 			if animal:
 				animal.hit_by_spray(data[1])
+		"animal_herd":
+			var animal := _animal(str(data[0]))
+			if animal and animal.has_method("herd"):
+				animal.call("herd", data[1])
 		"noise":
 			game.call(&"coop_noise", data[0], float(data[1]), StringName(data[2]), float(data[3]))
 		"used":

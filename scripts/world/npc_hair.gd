@@ -25,6 +25,8 @@ static func add(m: NpcMesh, l: Dictionary) -> void:
 				_bun(m, l, Vector3(0, 0.138, 0.07), 0.034, true)
 			"bun_low":
 				_bun(m, l, Vector3(0, 0.035, 0.1), 0.03, false)
+			"ponytail":
+				_ponytail(m, l)
 			"short", "crop", "receding":
 				_sideburns(m, l)
 	if bool(l["mustache"]):
@@ -49,7 +51,7 @@ static func _thickness(style: String) -> float:
 		"messy": return 0.013
 		"long_matted": return 0.012
 		"slick": return 0.007
-		"bun_grey", "bun_low": return 0.006
+		"bun_grey", "bun_low", "ponytail": return 0.006
 		"crop", "receding": return 0.0045
 	return 0.0065
 
@@ -212,6 +214,28 @@ static func _bun(m: NpcMesh, l: Dictionary, at: Vector3, r: float, wisps: bool) 
 		# Two hairpins.
 		m.tube(PackedVector3Array([at + Vector3(-0.03, 0.01, -0.01), at + Vector3(0.025, 0.02, 0.0)]), PackedFloat32Array([0.0018]), 4,
 			Color("3a3a40"))
+
+
+## Hair gathered high at the back of the head and hanging to the shoulder
+## blades (Mara): a tie, then a tail that swells and tapers, with a few
+## strands along it.
+static func _ponytail(m: NpcMesh, l: Dictionary) -> void:
+	var hair: Color = l["hair"]
+	var tie := Vector3(0, 0.07, 0.1)
+	m.ellipsoid(Transform3D(Basis.from_euler(Vector3(0.9, 0, 0)), tie), Vector3(0.024, 0.02, 0.022), hair.darkened(0.05), 5, 10, true)
+	m.tube(PackedVector3Array([tie + Vector3(0, -0.004, 0.012), tie + Vector3(0, -0.008, 0.02)]), PackedFloat32Array([0.016]), 8,
+		Color("2a2a30"))
+	var path := NpcMesh.spline(PackedVector3Array([tie + Vector3(0, -0.006, 0.02), Vector3(0.0, 0.02, 0.142), Vector3(0.006, -0.07, 0.15),
+		Vector3(0.012, -0.16, 0.13), Vector3(0.016, -0.215, 0.112)]), 3)
+	var radii := NpcMesh.spline_radii(PackedFloat32Array([0.017, 0.024, 0.022, 0.014, 0.0]), 3)
+	var strand := func(p: Vector3, _u: float, v: float) -> Color:
+		var band := fposmod(v * 9.0 + p.y * 40.0, 1.0)
+		return hair.darkened(0.18) if band < 0.2 else hair.lerp(hair.lightened(0.12), band)
+	m.tube(path, radii, 10, strand, true)
+	for side: float in [-1.0, 1.0]:
+		var loose := NpcMesh.spline(PackedVector3Array([tie + Vector3(side * 0.008, -0.004, 0.018), Vector3(side * 0.012, -0.05, 0.155),
+			Vector3(side * 0.01, -0.13, 0.142)]), 3)
+		m.tube(loose, PackedFloat32Array([0.0035, 0.003, 0.0025, 0.002, 0.0015, 0.001, 0.0]), 4, hair.lightened(0.06), true)
 
 
 ## A mustache over the upper lip (full and drooping on Hollis and Rook).

@@ -9,15 +9,30 @@ extends Animal
 ## | rattling | the buzz ("rattle")                 | strike if he keeps coming to 1.2 m|
 ## | strike   | Cal is bitten (caught)              | rattling                          |
 ##
-## The right answer: freeze, find it, step back and go around.
+## | leaving  | slides off the rock into the talus  | gone for the day                   |
+##
+## The right answer: freeze, find it, step back and go around, or ease it off
+## the path with a long stick from out of reach (E), or spray it: either way
+## it pours off its rock and away into the rocks (leaving), and is gone.
 
 const ALERT_RANGE := 6.0
 const RATTLE_RANGE := 4.0
 const STRIKE_RANGE := 1.2
+## How far off Cal can reach it with a stick, and how close is too close.
+const STICK_REACH := 3.6
+const STICK_MIN := STRIKE_RANGE + 0.4
+## How far it slides away from Cal, and how long it takes.
+const LEAVE_DISTANCE := 3.0
+const LEAVE_SECONDS := 2.2
+
+## E with the stick while Cal stands too close: why not.
+signal herd_refused(reason: String)
 
 var _engaged: bool = false
 var _far_time: float = 0.0
 var _bit: bool = false
+var _leave_from: Vector3
+var _leave_to: Vector3
 
 
 func _init() -> void:
@@ -35,6 +50,7 @@ func _define_states() -> void:
 	add_state(&"alert", _tick_alert, _enter_alert)
 	add_state(&"rattling", _tick_rattling, _enter_rattling, _exit_rattling)
 	add_state(&"strike", _tick_strike, _enter_strike)
+	add_state(&"leaving", _tick_leaving, _enter_leaving)
 
 
 func default_state() -> StringName:
@@ -129,6 +145,71 @@ func _tick_strike(_delta: float) -> void:
 func calm_down() -> void:
 	_engaged = false
 	super()
+
+
+func _ready() -> void:
+	super()
+	var text: Variant = Content.load_json("res://data/system_text.json")
+	var words: Dictionary = (text as Dictionary).get("snake", {}) if text is Dictionary else {}
+	var stick := Interactable.new()
+	stick.name = "Stick"
+	stick.target_id = id + "_stick"
+	stick.prompt = str(words.get("herd", "Ease it off the path with a stick"))
+	stick.reach = STICK_REACH
+	stick.aim_radius = 0.6
+	stick.position = Vector3(0.0, 0.3, 0.0)
+	var too_close := str(words.get("too_close", ""))
+	stick.refusal = func() -> String: return too_close if player_distance() < STICK_MIN else ""
+	stick.refused.connect(func(reason: String) -> void: herd_refused.emit(reason))
+	stick.used.connect(func() -> void:
+		AudioDirector.play_sfx_at("sfx/branch_snap_02", global_position, -8.0, 3.0)
+		var p := player()
+		herd(p.global_position if p else global_position + Vector3.FORWARD))
+	add_child(stick)
+
+
+## Cal poked at it from out of reach (or sprayed it) from `origin`: it slides
+## off its rock away from them and is gone for the day.
+func herd(origin: Vector3) -> void:
+	if _hidden or state == &"leaving":
+		return
+	if puppet:
+		Coop.send("animal_herd", [key(), origin], 1)
+		return
+	var away := global_position - origin
+	away.y = 0.0
+	if away.length() < 0.01:
+		away = -global_basis.z
+	_leave_from = global_position
+	_leave_to = global_position + away.normalized() * LEAVE_DISTANCE
+	change_state(&"leaving")
+
+
+func _on_spray(origin: Vector3) -> void:
+	herd(origin)
+
+
+func _enter_leaving() -> void:
+	set_threat(1)
+	body.pose = &"alert"
+	if voice:
+		voice.stop_loop()
+	play(&"hiss", -2.0)
+	var way := _leave_to - _leave_from
+	rotation.y = atan2(-way.x, -way.z)
+
+
+func _tick_leaving(_delta: float) -> void:
+	halt()
+	var t := clampf(state_time / LEAVE_SECONDS, 0.0, 1.0)
+	var at := _leave_from.lerp(_leave_to, t * t * (3.0 - 2.0 * t))
+	at.y = Places.ground(at.x, at.z) if Places.terrain else _leave_from.y
+	global_position = at
+	if t >= 1.0:
+		AudioDirector.play_sfx_at("sfx/rockfall_01", global_position, -18.0, 2.0)
+		set_threat(0)
+		set_hidden(true)
+		end_encounter(true)
 
 
 func _build_body() -> void:

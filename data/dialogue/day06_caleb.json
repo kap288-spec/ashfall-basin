@@ -5,23 +5,17 @@
   "nodes": {
     "n01": {
       "speaker": "cal",
-      "text": "The air tastes of metal. My arm hair stands up.",
+      "text": "He's already back with his core boxes. Time to head down.",
       "effects": [
         {
-          "hint": "Hair on end and a crackling radio: get off the ridge now. Run for the treeline."
-        },
-        {
-          "music": "tense"
-        },
-        {
-          "event": "lightning_storm"
+          "hint": "Head back down off the plateau the way you came, down the talus."
         }
       ],
       "end": true
     },
     "n02": {
       "speaker": "caleb",
-      "text": "Wind's turning. Could be a storm.",
+      "text": "Anyway. Cores don't log themselves. Watch your feet on the talus going down.",
       "next": "n01"
     },
     "n04": {

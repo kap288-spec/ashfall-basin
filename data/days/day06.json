@@ -31,12 +31,13 @@
       "id": "caleb",
       "place": "drill_camp",
       "talk": "day06_caleb",
-      "look": "geologist"
+      "look": "geologist",
+      "busy": "Caleb is on the satellite phone, his back to you. Have a look in the trailer first."
     },
     {
       "type": "prop",
-      "scene": "drill_rig",
-      "place": "drill_camp",
+      "scene": "look_spot",
+      "place": "drill_rig_front",
       "id": "drill_rig",
       "interact": "Look at the rig",
       "effects": [
@@ -48,10 +49,10 @@
     },
     {
       "type": "prop",
-      "scene": "sign",
-      "place": "drill_camp",
+      "scene": "survey_map",
+      "place": "drill_trailer_map",
       "id": "lease_map",
-      "interact": "Read the survey map in the trailer",
+      "interact": "Read the survey map",
       "effects": [
         {
           "clue": "lease_map_den"
@@ -138,7 +139,7 @@
           }
         },
         {
-          "text": "Read the survey map in the trailer",
+          "text": "Read the survey map inside the office trailer",
           "trigger": {
             "type": "interact",
             "target": "lease_map"
@@ -152,7 +153,7 @@
           }
         },
         {
-          "text": "Get off the open plateau",
+          "text": "Head back down off the plateau",
           "trigger": {
             "type": "reach",
             "place": "plateau_rim",
@@ -160,7 +161,7 @@
           }
         },
         {
-          "text": "Run down to the talus",
+          "text": "Climb back down the talus",
           "trigger": {
             "type": "reach",
             "place": "talus_foot",

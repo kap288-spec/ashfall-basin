@@ -40,12 +40,22 @@ static func ground(x: float, z: float) -> float:
 	return 0.0 if is_nan(h) else h
 
 
-## Moves a place to a world position (a building's anchor).
-static func override(place_name: String, at: Vector3) -> void:
+## Moves a place to a world position (a building's anchor); `yaw` (radians)
+## turns what is spawned there first, as the anchor is turned.
+static func override(place_name: String, at: Vector3, yaw: float = NAN) -> void:
 	var p := Content.place(place_name)
 	if p.is_empty():
-		Content.places()[place_name] = {"x": at.x, "y": at.y, "z": at.z, "zone": "building"}
-		return
+		p = {"zone": "building"}
+		Content.places()[place_name] = p
 	p["x"] = at.x
 	p["y"] = at.y
 	p["z"] = at.z
+	if is_nan(yaw):
+		p.erase("yaw")
+	else:
+		p["yaw"] = yaw
+
+
+## The turn a building's anchor gives the first spawn at a place, or NAN.
+static func yaw(place_name: String) -> float:
+	return float(Content.place(place_name).get("yaw", NAN))

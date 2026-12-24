@@ -86,7 +86,10 @@ static func research_cabin() -> Node3D:
 	var locker := PropKit.body(root, "FoodLocker")
 	PropKit.box_span(locker, Vector3(4.7, -0.3, 3.6), Vector3(5.9, 0.95, 4.35))
 	PropKit.marker(root, "Anchor_radio", Vector3(-3.32, f + 0.78, -0.5), -90)
-	PropKit.marker(root, "Anchor_desk", Vector3(-0.45, f + 0.78, -2.62))
+	# The logbook's place, and the desk's clear west end for the laptop and
+	# the camera cards (day 5); both turned square to the chair.
+	PropKit.marker(root, "Anchor_desk", Vector3(-0.45, f + 0.78, -2.62), 180)
+	PropKit.marker(root, "Anchor_cards", Vector3(-0.97, f + 0.78, -2.5), 180)
 	PropKit.marker(root, "Anchor_bed", Vector3(3.27, f, -1.95))
 	# Where a second bunk goes for three or four co-op players (bunk_bed):
 	# along the north wall, its head end against the first's.

@@ -7,12 +7,13 @@ extends RefCounted
 ##
 ## Who wears which look (data/days/*.json): ranger is Ruth, outfitter Hollis
 ## Pike, old_woman June Whitlock, hermit Rook, young_man Jesse Pike, pilot
-## Silo, geologist Caleb Ward, suit Grant Sorensen, hiker Theo and Mara,
+## Silo, geologist Caleb Ward, suit Grant Sorensen, hiker Theo, backpacker
+## Mara,
 ## injured Theo after the mauling and Danny in the mine. In co-op the other
 ## players see Cal (the host) as "cal" and the field crew as "crew_1" to
 ## "crew_3" (CrewAvatar).
 
-const NAMES: PackedStringArray = ["ranger", "outfitter", "old_woman", "hermit", "hiker", "pilot",
+const NAMES: PackedStringArray = ["ranger", "outfitter", "old_woman", "hermit", "hiker", "backpacker", "pilot",
 	"geologist", "suit", "young_man", "injured", "cal", "crew_1", "crew_2", "crew_3"]
 
 ## Every field a look can set, with its default.
@@ -129,7 +130,7 @@ static func _overrides(look_name: String) -> Dictionary:
 				"belt": Color("2e2418"), "buckle": Color("8a7a60"),
 				"extras": ["teeth", "bones", "patches", "fringe", "knife"]}
 		"hiker":
-			# Theo and Mara: off-trail backpackers with everything on their backs.
+			# Theo: an off-trail backpacker with everything on his back.
 			return {"height": 1.77, "shoulders": 1.0, "chest": 0.95, "waist": 0.92, "girth": 0.92, "neck": 0.95,
 				"pose": "pack_straps", "fidget": "look_around",
 				"skin": Color("e0b090"), "age": 0.12, "flush": 0.55, "eye_color": Color("4a6a7a"), "jaw": 0.95,
@@ -138,6 +139,18 @@ static func _overrides(look_name: String) -> Dictionary:
 				"boots": Color("6a4a32"), "boot_style": "hiking", "laces": Color("b83a2a"),
 				"pack_color": Color("a8402c"), "scarf_color": Color("b8463a"),
 				"extras": ["pack", "bedroll", "scarf", "watch"]}
+		"backpacker":
+			# Mara Lindqvist: Theo's partner, smaller and warier, a purple
+			# rain shell and a dark ponytail, her pack straps cinched tight.
+			return {"female": true, "height": 1.64, "shoulders": 0.92, "chest": 0.95, "waist": 0.86, "hips": 1.04,
+				"girth": 0.88, "neck": 0.85, "hands": 0.9, "pose": "pack_straps", "fidget": "glance", "blink": 2.8,
+				"skin": Color("caa088"), "age": 0.1, "flush": 0.45, "eye_color": Color("3e2e22"), "jaw": 0.88,
+				"chin": 0.92, "cheekbones": 1.05, "lip_full": 1.15, "lips": Color("b0706a"), "smile": -0.1,
+				"hair": Color("2e2018"), "hair_style": "ponytail",
+				"shirt": Color("e0d8c8"), "shirt_style": "henley", "jacket": "open", "jacket_color": Color("6a3e7a"),
+				"pants": Color("3a3a40"), "pants_style": "cargo", "boots": Color("7a5a3e"), "boot_style": "hiking",
+				"laces": Color("d8c8a0"), "pack_color": Color("3e6a5a"),
+				"extras": ["pack", "watch"]}
 		"pilot":
 			# Pete "Silo" Varga: talks the whole flight.
 			return {"height": 1.75, "shoulders": 1.06, "chest": 1.05, "waist": 1.12, "belly": 0.03, "girth": 1.05,

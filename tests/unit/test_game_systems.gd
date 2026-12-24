@@ -97,3 +97,27 @@ func test_system_text_has_every_caught_card() -> void:
 	for kind in ["grizzly", "black_bear", "cougar", "moose", "wolverine", "rattlesnake", "default"]:
 		assert_true(caught.has(kind), kind)
 	assert_true(text.has("drowned"))
+
+
+func test_talk_state_waits_until_the_step_asking_for_it() -> void:
+	TaskManager.start_day({"day": 6, "tasks": [{"id": "t", "text": "T", "steps": [
+		{"text": "Read the map", "trigger": {"type": "interact", "target": "map"}},
+		{"text": "Talk to Caleb", "trigger": {"type": "talk", "npc": "caleb"}}]}]})
+	assert_eq(TaskManager.talk_state("caleb"), "waiting", "the map comes first")
+	assert_eq(TaskManager.talk_state("june"), "none", "no step asks for June")
+	TaskManager.notify("interact", {"target": "map"})
+	assert_eq(TaskManager.talk_state("caleb"), "live", "his step is up")
+	TaskManager.notify("talk", {"npc": "caleb"})
+	assert_eq(TaskManager.talk_state("caleb"), "done", "talked")
+
+
+func test_people_sharing_a_talk_count_together() -> void:
+	TaskManager.start_day({"day": 5, "tasks": [{"id": "t", "text": "T", "steps": [
+		{"text": "Talk to Theo and Mara", "trigger": {"type": "talk", "npc": "theo"}}]},
+		{"id": "u", "text": "U", "steps": [
+		{"text": "Talk to Mara", "trigger": {"type": "talk", "npc": "mara"}}]}]})
+	assert_eq(TaskManager.talk_state("theo"), "live")
+	assert_eq(TaskManager.talk_state("mara"), "live")
+	TaskManager.notify("talk", {"npc": "theo"})
+	TaskManager.notify("talk", {"npc": "mara"})
+	assert_true(TaskManager.all_done(), "one conversation finishes both")

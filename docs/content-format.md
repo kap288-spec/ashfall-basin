@@ -317,7 +317,12 @@ stays away for the rest of the day, also after a reload.
     that place (the bait pile shows its bag to the burn edge, where Cal
     comes from).
 - `npc.look`: `ranger`, `outfitter`, `old_woman`, `hermit`, `hiker`,
-  `pilot`, `geologist`, `suit`, `young_man`, `injured`.
+  `backpacker` (Mara), `pilot`, `geologist`, `suit`, `young_man`, `injured`.
+- `npc.talk` and the day's tasks: someone a later step asks Cal to talk to
+  won't talk before that step comes up. E on them says what comes first
+  (`Not yet: ...`), or `npc.busy`, a line of its own (Caleb on the phone).
+  People who share a `talk` conversation (Theo and Mara) have it once:
+  talking to any of them counts as talking to each.
 - `pickup.sound`: optional, the sound played on pick-up (default
   `sfx/paper_page_01`).
 - `animal.kind`: `grizzly`, `black_bear`, `cougar`, `wolf`, `wolf_pack`,
@@ -367,7 +372,14 @@ Always in the world, so `interact` triggers can name them without a spawn:
 `skeleton`, `letter`, `raven_skull_note`, `supply_crate`, `helicopter`,
 `truck`, `drill_rig`, `totem`, `wind_chimes`, `rifle_shell`, `sign`,
 `lantern`, `snowed_elk`, `food_bag`, `log_seat` (a fallen log to sit on,
-with a collider).
+with a collider), `survey_map` (Ridgeline's lease map, pinned to a wall),
+`card_reader` (the field laptop with the trail cameras' memory cards) and
+`look_spot` (nothing at all: a spot to E at something the world already
+has, such as the drill camp's own rig).
+
+A place on a building's anchor that turns (`cabin_desk`, `cabin_desk_cards`,
+`drill_trailer_map`, `drill_rig_front`) turns the first thing spawned there
+as the anchor is turned: the survey map lies flat on the trailer's wall.
 
 Anchors (for `near` + `anchor`): `bait_pile` has `feed` (where an animal
 stands to eat, facing the heap), `bag` (on the heap's front slope, where

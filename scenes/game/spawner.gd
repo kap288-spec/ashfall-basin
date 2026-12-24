@@ -20,6 +20,8 @@ extends Node3D
 
 signal animal_spawned(animal: Node3D, encounter: String)
 signal talked(npc_id: String)
+## E on someone today's tasks haven't got to yet: what to tell Cal.
+signal talk_refused(text: String)
 ## A book prop ("read" in its spawn) was used: show the book's pages.
 signal read_requested(book: String)
 ## E on a flagged stake without the item that goes up there.
@@ -171,7 +173,11 @@ func _put(node: Node3D, spec: Dictionary, place: String, usual: Callable, turn: 
 	else:
 		var at: Vector3 = usual.call()
 		_add(node, at + Vector3.UP * lift)
-		if turn:
+		var anchored := Places.yaw(place)
+		if not is_nan(anchored) and int(_per_place.get(place, 0)) == 1:
+			# The first thing at a turned anchor (a map on a wall) faces as it does.
+			node.rotation.y = anchored
+		elif turn:
 			node.rotation.y = randf() * TAU
 	var facing := str(spec.get("facing", ""))
 	if facing != "" and Places.exists(facing):
@@ -319,12 +325,39 @@ func _npc(spec: Dictionary, place: String) -> Node3D:
 	var who := str(character.get("name", id.capitalize()))
 	var it := _interactable(figure, id, "Talk to " + who, "talk", 1.5)
 	it.reach = 3.2
+	figure.set_meta(&"talk", talk)
+	# Not before today's tasks get to them: what comes first, or the spec's
+	# "busy" line (Caleb on the phone until Cal has seen the survey map).
+	var busy := str(spec.get("busy", ""))
+	it.refusal = func() -> String:
+		if TaskManager.talk_state(id) != "waiting":
+			return ""
+		var next := TaskManager.next_objective()
+		return busy if busy != "" else ("Not yet: " + next if next != "" else "")
+	it.refused.connect(func(text: String) -> void: talk_refused.emit(text))
 	it.used.connect(func() -> void:
 		if not figure.get_meta(&"talked", false) or _talk_step_live(id):
-			figure.set_meta(&"talked", true)
 			DialogueRunner.start(talk)
+		# People who share a conversation (Theo and Mara) have all had it,
+		# and talking to any of them counts for each.
+		for other: String in _sharing(talk):
+			(nodes[other] as Node3D).set_meta(&"talked", true)
+			if other != id:
+				used_today[other] = true
+				TaskManager.notify("talk", {"npc": other})
+		figure.set_meta(&"talked", true)
 		talked.emit(id))
 	return figure
+
+
+## Ids of today's people whose conversation is `talk`, spawned so far.
+func _sharing(talk: String) -> Array[String]:
+	var out: Array[String] = []
+	for other: String in nodes:
+		var node := nodes[other] as Node3D
+		if is_instance_valid(node) and node.is_in_group(&"npc") and str(node.get_meta(&"talk", "")) == talk:
+			out.append(other)
+	return out
 
 
 ## Leans a shotgun at the nearest "gun_rest" marker (June's cabin, by the

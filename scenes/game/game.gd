@@ -195,6 +195,7 @@ func _connect_signals() -> void:
 	builder.leave_mine_requested.connect(_leave_mine)
 	builder.fixture_used.connect(_on_fixture_used)
 	builder.fixture_refused.connect(ui.show_toast)
+	spawner.talk_refused.connect(ui.show_toast)
 	hands.first_aid_used.connect(_on_first_aid)
 	hands.noise_made.connect(func(origin: Vector3, loudness: float, sound: StringName) -> void:
 		events.on_noise(origin, loudness, sound)
@@ -1066,6 +1067,8 @@ func _on_animal_spawned(animal: Node3D, encounter: String) -> void:
 			if survived and enc != "":
 				_set_once(enc + "_survived")
 				TaskManager.notify("survive", {"encounter": enc}))
+	if animal.has_signal("herd_refused"):
+		animal.connect("herd_refused", ui.show_toast)
 	if encounter != "":
 		_watch_encounter(animal, encounter)
 	# Herds and packs come back as a holder node: hook up their members too.
