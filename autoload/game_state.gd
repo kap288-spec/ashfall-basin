@@ -22,7 +22,8 @@ const DEFAULT_STATS: Dictionary[String, float] = {
 ## player who took it has it in hand (holders), not the whole crew.
 const SINGLE_ITEMS: Array[String] = ["food_bag"]
 ## Effect keys that another system carries out.
-const WORLD_EFFECTS: Array[String] = ["dialogue", "event", "hint", "time", "teleport", "weather", "music", "card", "ending"]
+const WORLD_EFFECTS: Array[String] = ["dialogue", "event", "hint", "time", "teleport", "weather", "music", "card", "ending",
+	"photo"]
 
 var day: int = 1
 var flags: Dictionary = {}

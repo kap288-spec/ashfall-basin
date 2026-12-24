@@ -8,6 +8,13 @@
       "text": "A shape the size of a bear.",
       "effects": [
         {
+          "photo": {
+            "image": "card3_bear",
+            "title": "Card 3 of 3  ·  Trail camera 3, gravel bar",
+            "stamp": "CAM3   07/16/26   10:31:44 PM   50°F"
+          }
+        },
+        {
           "note": "Cards: a limping night figure with a pack, and a bear behind Theo's camp."
         }
       ],
@@ -18,6 +25,13 @@
       "text": "Card three: Theo, leaving granola on a rock. A shape in the trees behind him.",
       "effects": [
         {
+          "photo": {
+            "image": "card3_theo",
+            "title": "Card 3 of 3  ·  Trail camera 3, gravel bar",
+            "stamp": "CAM3   07/16/26   09:52:08 PM   51°F"
+          }
+        },
+        {
           "clue": "theo_feeding_photo"
         }
       ],
@@ -27,6 +41,13 @@
       "speaker": "cal",
       "text": "The face is turned away. Every frame.",
       "effects": [
+        {
+          "photo": {
+            "image": "card2_figure_back",
+            "title": "Card 2 of 3  ·  Trail camera 2, log crossing",
+            "stamp": "CAM2   07/14/26   12:07:36 AM   44°F"
+          }
+        },
         {
           "clue": "night_figure_photo"
         },
@@ -39,12 +60,28 @@
     "n04": {
       "speaker": "cal",
       "text": "Card two: a figure on the log crossing, midnight. A big pack, a stick for a cane. Limping.",
-      "next": "n03"
+      "next": "n03",
+      "effects": [
+        {
+          "photo": {
+            "image": "card2_figure",
+            "title": "Card 2 of 3  ·  Trail camera 2, log crossing",
+            "stamp": "CAM2   07/14/26   12:07:31 AM   44°F"
+          }
+        }
+      ]
     },
     "n05": {
       "speaker": "cal",
       "text": "Card one: AF-2 and a yearling crossing at 3 a.m. Both healthy.",
       "effects": [
+        {
+          "photo": {
+            "image": "card1_wolves",
+            "title": "Card 1 of 3  ·  Trail camera 1, lower gorge",
+            "stamp": "CAM1   07/11/26   03:04:12 AM   46°F"
+          }
+        },
         {
           "clue": "cam_wolves_gorge"
         }

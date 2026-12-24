@@ -298,3 +298,19 @@ func test_clean_danny_wound_can_be_finished() -> void:
 		game.call("_press", game.call("_wrap_point", i))
 	await wait_for_signal(gui.minigame_finished, 4.0)
 	assert_signal_emitted_with_parameters(gui, "minigame_finished", ["clean_danny_wound", true])
+
+
+func test_photo_viewer_shows_one_picture_at_a_time_until_the_talk_ends() -> void:
+	var ui := GameUI.new()
+	add_child_autofree(ui)
+	await get_tree().process_frame
+	ui.show_photo({"image": "card1_wolves", "title": "Card 1 of 3", "stamp": "CAM1"})
+	assert_true(ui.photo.is_open(), "the first card's picture is up")
+	assert_eq(ui.photo.showing(), "card1_wolves")
+	ui.show_photo({"image": "card2_figure", "title": "Card 2 of 3", "stamp": "CAM2"})
+	assert_eq(ui.photo.showing(), "card2_figure", "the next replaces it")
+	ui.show_photo({"image": "no_such_picture"})
+	assert_false(ui.photo.is_open(), "a missing picture puts it away")
+	ui.show_photo({"image": "card3_bear"})
+	DialogueRunner.stopped.emit()
+	assert_false(ui.photo.is_open(), "it goes when the conversation is stopped")

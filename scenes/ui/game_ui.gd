@@ -3,8 +3,8 @@ extends CanvasLayer
 ## Everything drawn over the game: the HUD (objective and clock, minimap,
 ## prompt, hints, toasts, hotbar, telemetry receiver, compass, camera
 ## viewfinder, hurt vignette), subtitles and dialogue choices, the notebook
-## and map screens, the logbook reading view, first-aid minigames, title
-## cards, fades and the ending.
+## and map screens, the logbook reading view, trail-camera pictures,
+## first-aid minigames, title cards, fades and the ending.
 ##
 ## It follows DialogueRunner, TaskManager and Notebook by itself; the game
 ## director calls the functions below. Layout is on a 1280x720 base canvas
@@ -47,6 +47,7 @@ const ScreenFader := preload("res://scenes/ui/overlay/screen_fader.gd")
 const TitleCard := preload("res://scenes/ui/overlay/title_card.gd")
 const EndingScreen := preload("res://scenes/ui/overlay/ending_screen.gd")
 const LogbookView := preload("res://scenes/ui/logbook/logbook_view.gd")
+const PhotoViewer := preload("res://scenes/ui/overlay/photo_viewer.gd")
 
 var root: UIScaler
 var hud: Control
@@ -69,6 +70,8 @@ var map: MapScreen
 var minigame: MinigameScreen
 ## The reading view for the cabin logbook (and any other book in data/).
 var logbook: LogbookView
+## A trail camera's picture while Cal talks through a card (the "photo" effect).
+var photo: PhotoViewer
 var fader: ScreenFader
 var card: TitleCard
 var ending: EndingScreen
@@ -103,6 +106,7 @@ func _ready() -> void:
 	map.view.objectives = objectives
 	minigame = _add(MinigameScreen.new(), "Minigame") as MinigameScreen
 	logbook = _add(LogbookView.new(), "Logbook") as LogbookView
+	photo = _add(PhotoViewer.new(), "Photo") as PhotoViewer
 	# Notices ("Clue added") stay readable over the logbook: they sit just
 	# above it, still under fades, title cards and subtitles.
 	toasts.reparent(root, false)
@@ -157,6 +161,12 @@ func fade_from_black(seconds: float = 0.6) -> void:
 func set_prompt(text: String) -> void:
 	prompt.set_prompt(text)
 	dialogue.prompt_active = text != ""
+
+
+## A trail camera's picture ({"image", "title", "stamp"}) on screen until the
+## conversation ends; "" puts it away.
+func show_photo(spec: Variant) -> void:
+	photo.show_photo(spec)
 
 
 ## A tutorial hint near the top that fades after about six seconds.

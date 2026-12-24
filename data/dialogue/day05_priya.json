@@ -5,7 +5,7 @@
   "nodes": {
     "n01": {
       "speaker": "priya",
-      "text": "I'll have results in a couple of days. Don't open the bags.",
+      "text": "Keep the bags sealed. Silo will fly them out to me, and I'll have results in a couple of days.",
       "effects": [
         {
           "hint": "Walk up to each sample and press E to bag it."
@@ -40,7 +40,7 @@
     },
     "n07": {
       "speaker": "priya",
-      "text": "Dr. Priya Shah, Ashfall lab. You must be the person sending me bags of poop.",
+      "text": "Dr. Priya Shah, from the lab in town. You must be the person sending me bags of poop.",
       "next": "n06"
     }
   }

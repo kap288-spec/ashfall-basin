@@ -26,7 +26,7 @@
     "n05": {
       "speaker": "theo",
       "text": "Relax, it's just a big dog.",
-      "next": "n01"
+      "next": "n13"
     },
     "n06": {
       "speaker": "mara",
@@ -36,11 +36,11 @@
     "n07": {
       "speaker": "mara",
       "text": "You're not going to say anything?",
-      "next": "n01"
+      "next": "n13"
     },
     "n02": {
       "speaker": "cal",
-      "text": "Theo grins.",
+      "text": "Theo grins like it's a joke.",
       "choices": [
         {
           "text": "That bear isn't tame. Hang the food and move camp.",
@@ -84,12 +84,12 @@
     },
     "n09": {
       "speaker": "theo",
-      "text": "Yeah, he's basically tame! There's a bear that comes by every evening. Great shots.",
+      "text": "In the tent, mostly. And a little on that rock out back. A black bear comes by every evening for it. Great shots.",
       "next": "n08"
     },
     "n10": {
       "speaker": "cal",
-      "text": "I'm just checking in. I saw your tent from the trail. Your food is inside.",
+      "text": "Just checking in. Ruth told me you'd be out here. Where are you keeping your food?",
       "next": "n09"
     },
     "n11": {
@@ -101,6 +101,16 @@
       "speaker": "theo",
       "text": "Hey! Ranger? Wolf tech? Look, Mara, a real scientist.",
       "next": "n11"
+    },
+    "n13": {
+      "speaker": "cal",
+      "text": "Mara looks from Theo to the tent. Nobody moves the food.",
+      "effects": [
+        {
+          "note": "Theo has been feeding a bear granola to photograph it. Mara is scared."
+        }
+      ],
+      "end": true
     }
   }
 }

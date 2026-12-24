@@ -13,8 +13,11 @@ const TRIGGER_TYPES: Array[String] = [
 ]
 const EFFECT_KEYS: Array[String] = [
 	"set", "add", "clue", "item", "remove_item", "event", "dialogue", "note", "hint",
-	"time", "teleport", "weather", "music", "card", "ending",
+	"time", "teleport", "weather", "music", "card", "ending", "photo",
 ]
+## Pictures the "photo" effect can show (art/textures/ui/trail_cam/<id>.png,
+## rendered by scripts/tools/render_trail_cam_photos.gd).
+const PHOTO_DIR := "res://art/textures/ui/trail_cam/"
 const SPAWN_TYPES: Array[String] = ["npc", "prop", "collar", "animal", "sample", "subject", "pickup"]
 const PROPS: Array[String] = [
 	"logbook", "cabin_radio", "bed", "notebook", "trail_camera", "bait_pile", "elk_carcass",

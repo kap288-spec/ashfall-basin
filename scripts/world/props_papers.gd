@@ -175,11 +175,12 @@ static func _card_reader_mesh() -> ArrayMesh:
 	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 		k.box(MeshKit.xf(Vector3(c.x * 0.16, 0.012, c.y * 0.11)), Vector3(0.025, 0.026, 0.025), Color("c8642a"))
 	# A card reader in the side port, and the three cards in their sleeves
-	# beside it (on Cal's right).
-	k.box(MeshKit.xf(Vector3(-0.176, 0.011, 0.02)), Vector3(0.022, 0.012, 0.03), Color("3a3a3e"))
+	# beside it (on Cal's left, the desk's open west end, once the laptop is
+	# turned to face them).
+	k.box(MeshKit.xf(Vector3(0.176, 0.011, 0.02)), Vector3(0.022, 0.012, 0.03), Color("3a3a3e"))
 	var colors := [Color("2a5a9a"), Color("2a2a2e"), Color("9a2a2a")]
 	for i in 3:
-		var at := MeshKit.xf(Vector3(-0.226 - i * 0.004, 0.003 + i * 0.0035, -0.06 + i * 0.045), Vector3(0, -6.0 + i * 9.0, 0))
+		var at := MeshKit.xf(Vector3(0.226 + i * 0.004, 0.003 + i * 0.0035, -0.06 + i * 0.045), Vector3(0, 6.0 - i * 9.0, 0))
 		k.box(at, Vector3(0.04, 0.003, 0.05), Color("e8e4da"))
 		k.box(at * MeshKit.xf(Vector3(0, 0.0025, 0.004)), Vector3(0.032, 0.002, 0.024), colors[i])
 		k.box(at * MeshKit.xf(Vector3(0, 0.0025, -0.017)), Vector3(0.03, 0.002, 0.008), Color("d8c87a"))

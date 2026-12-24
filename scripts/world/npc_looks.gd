@@ -11,10 +11,11 @@ extends RefCounted
 ## Mara,
 ## injured Theo after the mauling and Danny in the mine. In co-op the other
 ## players see Cal (the host) as "cal" and the field crew as "crew_1" to
-## "crew_3" (CrewAvatar).
+## "crew_3" (CrewAvatar). night_figure is the limping walker on day 5's
+## trail-camera card, only ever seen from behind in that picture.
 
 const NAMES: PackedStringArray = ["ranger", "outfitter", "old_woman", "hermit", "hiker", "backpacker", "pilot",
-	"geologist", "suit", "young_man", "injured", "cal", "crew_1", "crew_2", "crew_3"]
+	"geologist", "suit", "young_man", "injured", "cal", "crew_1", "crew_2", "crew_3", "night_figure"]
 
 ## Every field a look can set, with its default.
 const DEFAULT := {
@@ -151,6 +152,16 @@ static func _overrides(look_name: String) -> Dictionary:
 				"pants": Color("3a3a40"), "pants_style": "cargo", "boots": Color("7a5a3e"), "boot_style": "hiking",
 				"laces": Color("d8c8a0"), "pack_color": Color("3e6a5a"),
 				"extras": ["pack", "watch"]}
+		"night_figure":
+			# On the log crossing at midnight: a big frame pack with a bedroll,
+			# a stick for a cane, a dark canvas coat and a watch cap.
+			return {"height": 1.8, "shoulders": 1.04, "girth": 0.94, "hunch": 0.035, "head_fwd": 0.02, "lean": 0.05,
+				"stance": 0.14, "pose": "stick", "fidget": "stick", "skin": Color("c49a7a"), "age": 0.4, "gaunt": 0.3,
+				"hair": Color("3a2c22"), "hair_style": "shaggy", "beard": "full", "beard_color": Color("3a2c22"),
+				"hat": "beanie", "hat_color": Color("2a2c2a"), "shirt": Color("4a4a42"), "shirt_style": "plaid",
+				"jacket": "canvas", "jacket_color": Color("3c3a30"), "pants": Color("3a3a32"), "pants_style": "cargo",
+				"boots": Color("3a2a1e"), "boot_style": "work", "pack_color": Color("4a4436"),
+				"extras": ["pack", "bedroll", "stick"]}
 		"pilot":
 			# Pete "Silo" Varga: talks the whole flight.
 			return {"height": 1.75, "shoulders": 1.06, "chest": 1.05, "waist": 1.12, "belly": 0.03, "girth": 1.05,

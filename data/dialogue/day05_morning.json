@@ -20,12 +20,27 @@
     },
     "n04": {
       "speaker": "ruth",
-      "text": "Dr. Shah in the lab will talk you through the samples. Don't call her 'Doc'. She hates it.",
+      "text": "Dr. Shah at the lab in town will call you about the samples. Don't call her 'Doc'. She hates it.",
       "next": "n03"
     },
     "n05": {
       "speaker": "ruth",
-      "text": "Morning, Cal. Camera cards today, then scat. We're collecting evidence, not just data.",
+      "text": "Morning, Cal. Today you bring in the memory cards from the three trail cameras in the gorge.",
+      "next": "n06"
+    },
+    "n06": {
+      "speaker": "ruth",
+      "text": "Each camera takes a picture whenever something moves in front of it, day or night. Two weeks of pictures on every card.",
+      "next": "n07"
+    },
+    "n07": {
+      "speaker": "cal",
+      "text": "So I swap in fresh cards and bring the full ones back.",
+      "next": "n08"
+    },
+    "n08": {
+      "speaker": "ruth",
+      "text": "Then look through them on the laptop at the cabin desk. After that, scat. We're collecting evidence, not just data.",
       "next": "n04"
     }
   }

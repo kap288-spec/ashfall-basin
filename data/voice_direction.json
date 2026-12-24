@@ -288,8 +288,11 @@
       "n01": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "dry"},
       "n02": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "easy"},
       "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "One thing: Theo and Mara Lindquist have an off-trail permit for the gorge. Check on them.", "note": "practical"},
-      "n04": {"intensity": 0.55, "pace": "normal", "style": "normal", "say": "Doctor Shah in the lab will talk you through the samples. Don't call her 'Doc'. She hates it.", "note": "wry"},
-      "n05": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "purposeful"}
+      "n04": {"intensity": 0.55, "pace": "normal", "style": "normal", "say": "Doctor Shah at the lab in town will call you about the samples. Don't call her 'Doc'. She hates it.", "note": "wry"},
+      "n05": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "purposeful"},
+      "n06": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "explaining, patient"},
+      "n07": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "checking they've got it"},
+      "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "practical, a little pointed"}
     },
     "day05_priya": {
       "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "light"},
@@ -298,11 +301,11 @@
       "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "deadpan"},
       "n05": {"intensity": 0.4, "pace": "fast", "style": "normal", "note": "rapid checklist"},
       "n06": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "awkward, amused"},
-      "n07": {"intensity": 0.5, "pace": "fast", "style": "normal", "say": "Doctor Priya Shah, Ashfall lab. You must be the person sending me bags of poop.", "note": "bright, nerdy, enjoying the joke"}
+      "n07": {"intensity": 0.5, "pace": "fast", "style": "normal", "say": "Doctor Priya Shah, from the lab in town. You must be the person sending me bags of poop.", "note": "bright, nerdy, enjoying the joke"}
     },
     "day05_theomara": {
       "n01": {"intensity": 0.6, "pace": "normal", "style": "normal", "note": "earnest"},
-      "n02": {"intensity": 0.4, "pace": "normal", "style": "soft", "note": "aside"},
+      "n02": {"intensity": 0.35, "pace": "normal", "style": "soft", "note": "aside, narrating"},
       "n03": {"intensity": 0.45, "pace": "normal", "style": "normal", "say": "[laugh] Fine. Fine, you two ganging up on me.", "note": "laughs it off"},
       "n04": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "relieved, vindicated"},
       "n05": {"intensity": 0.45, "pace": "normal", "style": "normal", "note": "dismissive grin"},
@@ -310,9 +313,10 @@
       "n07": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "disbelieving"},
       "n08": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "exasperated, worried"},
       "n09": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "proud, oblivious"},
-      "n10": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "friendly but pointed"},
+      "n10": {"intensity": 0.5, "pace": "normal", "style": "normal", "note": "friendly but pointed"},
       "n11": {"intensity": 0.45, "pace": "fast", "style": "normal", "note": "defensive, quick"},
-      "n12": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "loud, cheerful"}
+      "n12": {"intensity": 0.6, "pace": "fast", "style": "normal", "note": "loud, cheerful"},
+      "n13": {"intensity": 0.35, "pace": "slow", "style": "soft", "note": "narrating, uneasy"}
     },
     "day06_bo": {
       "n01": {"intensity": 0.4, "pace": "normal", "style": "normal", "note": "calm"},

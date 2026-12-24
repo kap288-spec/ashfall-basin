@@ -230,9 +230,9 @@ func test_cameras_put_up_stand_on_later_days() -> void:
 	# Day 5's card swaps are those same cameras.
 	spawner.spawn_day(_camera_spawns(5))
 	assert_true(_post("cam1").is_up())
-	assert_eq(_use("cam1").current_prompt(), "Swap the SD card")
+	assert_eq(_use("cam1").current_prompt(), "Swap the memory card")
 	_use("cam1").use()
-	assert_has(_note_texts(), "Card 1 bagged.")
+	assert_has(_note_texts(), "Memory card from trail camera 1 bagged.")
 
 
 func test_starting_on_a_later_day_puts_them_up() -> void:

@@ -86,10 +86,11 @@ static func research_cabin() -> Node3D:
 	var locker := PropKit.body(root, "FoodLocker")
 	PropKit.box_span(locker, Vector3(4.7, -0.3, 3.6), Vector3(5.9, 0.95, 4.35))
 	PropKit.marker(root, "Anchor_radio", Vector3(-3.32, f + 0.78, -0.5), -90)
-	# The logbook's place, and the desk's clear west end for the laptop and
-	# the camera cards (day 5); both turned square to the chair.
+	# The logbook's place, and the desk's west end for the laptop and the
+	# camera cards (day 5), in front of the lamp in its corner; both turned
+	# square to the chair.
 	PropKit.marker(root, "Anchor_desk", Vector3(-0.45, f + 0.78, -2.62), 180)
-	PropKit.marker(root, "Anchor_cards", Vector3(-0.97, f + 0.78, -2.5), 180)
+	PropKit.marker(root, "Anchor_cards", Vector3(-0.86, f + 0.78, -2.5), 180)
 	PropKit.marker(root, "Anchor_bed", Vector3(3.27, f, -1.95))
 	# Where a second bunk goes for three or four co-op players (bunk_bed):
 	# along the north wall, its head end against the first's.
@@ -138,7 +139,7 @@ static func research_cabin() -> Node3D:
 ## The second bunk's middle on the research cabin's floor (see Anchor_bunk2).
 const SECOND_BUNK := Vector3(1.76, 0, -2.48)
 ## The kerosene lamp on the research cabin's desk, above the floor.
-const RESEARCH_LAMP := Vector3(-1.05, 0.77, -2.5)
+const RESEARCH_LAMP := Vector3(-1.08, 0.77, -2.82)
 ## The wash basin on the counter (its foot, above the floor), and how high
 ## its water stands above the floor.
 const BASIN := Vector3(1.75, 0.88, 2.65)
@@ -194,7 +195,7 @@ static func _research_mesh() -> ArrayMesh:
 	table(k, Vector3(-0.4, f, -2.62), Vector3(1.6, 0.76, 0.65), Color("8a6a44"))
 	_chair(k, MeshKit.xf(Vector3(-0.4, f, -1.85), Vector3(0, 180, 0)))
 	k.box(MeshKit.xf(Vector3(0.15, f + 0.775, -2.7), Vector3(0, 12, 0)), Vector3(0.3, 0.01, 0.22), Color("ece4cc"))
-	k.cyl(MeshKit.xf(Vector3(-1.0, f + 0.77, -2.75)), 0.045, 0.045, 0.1, 10, Color("3a6a8a"))
+	k.cyl(MeshKit.xf(Vector3(-0.12, f + 0.77, -2.86)), 0.045, 0.045, 0.1, 10, Color("3a6a8a"))
 	k.cyl(MeshKit.xf(Vector3(0.25, f + 0.77, -2.85)), 0.08, 0.06, 0.03, 10, Color("2e2e2e"))
 	k.cyl_between(Vector3(0.25, f + 0.8, -2.85), Vector3(0.25, f + 1.15, -2.8), 0.012, 0.012, 6, Color("2e2e2e"))
 	k.cyl(MeshKit.xf(Vector3(0.25, f + 1.05, -2.72), Vector3(-30, 0, 0)), 0.11, 0.04, 0.12, 10, Color("3e6a4a"))

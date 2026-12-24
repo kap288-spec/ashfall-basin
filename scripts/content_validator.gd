@@ -294,6 +294,21 @@ func _check_effects(effects: Variant, where: String) -> void:
 			errors.append("%s: unknown weather '%s'" % [where, e["weather"]])
 		if e.has("music") and e["music"] not in Content.MUSIC:
 			errors.append("%s: unknown music '%s'" % [where, e["music"]])
+		if e.has("photo"):
+			_check_photo(e["photo"], where)
+
+
+## A "photo" effect: {"image": id, "title": ..., "stamp": ...}, or "" to put
+## the picture away. The image must be rendered.
+func _check_photo(photo: Variant, where: String) -> void:
+	if photo is String and photo == "":
+		return
+	if not photo is Dictionary or not (photo as Dictionary).has("image"):
+		errors.append("%s: a photo is {\"image\": ..., \"title\": ..., \"stamp\": ...} or \"\"" % where)
+		return
+	var path: String = Content.PHOTO_DIR + str(photo["image"]) + ".png"
+	if not ResourceLoader.exists(path):
+		errors.append("%s: no picture %s (run scripts/tools/render_trail_cam_photos.gd)" % [where, path])
 
 
 func _check_condition(condition: Variant, where: String) -> void:

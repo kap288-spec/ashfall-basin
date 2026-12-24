@@ -34,10 +34,10 @@
       "scene": "trail_camera",
       "place": "gorge_cam_1",
       "id": "cam1",
-      "interact": "Swap the SD card",
+      "interact": "Swap the memory card",
       "effects": [
         {
-          "note": "Card 1 bagged."
+          "note": "Memory card from trail camera 1 bagged."
         }
       ],
       "once": true
@@ -47,10 +47,10 @@
       "scene": "trail_camera",
       "place": "gorge_cam_2",
       "id": "cam2",
-      "interact": "Swap the SD card",
+      "interact": "Swap the memory card",
       "effects": [
         {
-          "note": "Card 2 bagged."
+          "note": "Memory card from trail camera 2 bagged."
         }
       ],
       "once": true
@@ -60,10 +60,10 @@
       "scene": "trail_camera",
       "place": "gorge_cam_3",
       "id": "cam3",
-      "interact": "Swap the SD card",
+      "interact": "Swap the memory card",
       "effects": [
         {
-          "note": "Card 3 bagged."
+          "note": "Memory card from trail camera 3 bagged."
         }
       ],
       "once": true
@@ -93,15 +93,16 @@
       "type": "npc",
       "id": "mara",
       "place": "theo_camp",
+      "near": "theo",
       "talk": "day05_theomara",
-      "look": "hiker"
+      "look": "backpacker"
     },
     {
       "type": "prop",
-      "scene": "notebook",
-      "place": "cabin_desk",
+      "scene": "card_reader",
+      "place": "cabin_desk_cards",
       "id": "card_reader",
-      "interact": "Flip through the camera cards",
+      "interact": "Look through the camera cards on the laptop",
       "effects": [
         {
           "dialogue": "day05_cards"
@@ -120,24 +121,24 @@
   "tasks": [
     {
       "id": "cards",
-      "text": "Retrieve the camera cards",
+      "text": "Collect the trail cameras' memory cards",
       "steps": [
         {
-          "text": "Swap the card at camera 1",
+          "text": "Swap the memory card in trail camera 1",
           "trigger": {
             "type": "interact",
             "target": "cam1"
           }
         },
         {
-          "text": "Swap the card at camera 2",
+          "text": "Swap the memory card in trail camera 2",
           "trigger": {
             "type": "interact",
             "target": "cam2"
           }
         },
         {
-          "text": "Swap the card at camera 3",
+          "text": "Swap the memory card in trail camera 3",
           "trigger": {
             "type": "interact",
             "target": "cam3"
@@ -178,7 +179,7 @@
           }
         },
         {
-          "text": "Talk to Theo",
+          "text": "Talk to Theo and Mara",
           "trigger": {
             "type": "talk",
             "npc": "theo"
@@ -188,10 +189,10 @@
     },
     {
       "id": "review",
-      "text": "Review the cards at the cabin",
+      "text": "Look through the camera cards at the cabin",
       "steps": [
         {
-          "text": "Flip through the cards on the cabin desk",
+          "text": "Read the cards on the laptop at the cabin desk",
           "trigger": {
             "type": "interact",
             "target": "card_reader"

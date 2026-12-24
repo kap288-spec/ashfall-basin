@@ -53,7 +53,17 @@ Many objects take an `"if"` condition and an `"effects"` list.
 {"music": "tense"}                      // change the music mood now
 {"card": "Two hours later"}             // a short title card over black
 {"ending": true}                        // the story is over: play the ending
+{"photo": {"image": "card1_wolves", "title": "Card 1 of 3", "stamp": "CAM 1  07/12  03:04 AM"}}
+                                        // a trail-camera picture on the cabin laptop's screen
+{"photo": ""}                           // put the picture away
 ```
+
+A `photo` stays up over the game, above the subtitles, until the next
+`photo` replaces it, `{"photo": ""}` or the conversation ends. `image` is a
+picture in `art/textures/ui/trail_cam/` (without `.png`), rendered by
+`scripts/tools/render_trail_cam_photos.gd`; `title` sits over it and
+`stamp` is the camera's own strip along its foot. Day 5's cards show one
+picture per line as Cal talks through them.
 
 ### World events
 

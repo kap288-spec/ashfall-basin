@@ -903,6 +903,8 @@ func _run(effect: Dictionary) -> void:
 		await ui.card_finished
 	elif effect.has("ending"):
 		await _play_ending()
+	elif effect.has("photo"):
+		ui.show_photo(effect["photo"])
 
 
 func _jump_time(hour: float) -> void:
