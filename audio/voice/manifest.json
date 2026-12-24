@@ -1450,24 +1450,46 @@
   "accent": 0.0
  },
  "day05_morning/n04": {
-  "hash": "1c954bf48fb8beb5",
+  "hash": "5b3494aee85cb6e1",
   "engine": "chatterbox",
-  "wer": 0.056,
-  "sim": 0.93,
+  "wer": 0.05,
+  "sim": 0.939,
   "accent": 0.0
  },
  "day05_morning/n05": {
-  "hash": "fb76268e3783e7ed",
+  "hash": "ad116ff31d993cdc",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.945,
+  "sim": 0.949,
+  "accent": 0.0
+ },
+ "day05_morning/n06": {
+  "hash": "07d1aef799bff892",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.949,
+  "accent": 0.0
+ },
+ "day05_morning/n07": {
+  "hash": "4b7d62b3a26ee17e",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.946,
+  "accent": 0.0
+ },
+ "day05_morning/n08": {
+  "hash": "27502698b72de18f",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.923,
   "accent": 0.0
  },
  "day05_priya/n01": {
-  "hash": "e58c6707066e13f4",
+  "hash": "05f26142cf8ab7c4",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.945
+  "sim": 0.936,
+  "accent": 0.001
  },
  "day05_priya/n02": {
   "hash": "225cef49430f2509",
@@ -1502,10 +1524,11 @@
   "accent": 0.0
  },
  "day05_priya/n07": {
-  "hash": "49b5750aa16da8e7",
+  "hash": "5ae2b720bf577021",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.935
+  "sim": 0.945,
+  "accent": 0.001
  },
  "day05_theomara/n01": {
   "hash": "ac7d9d90b386dff7",
@@ -1515,10 +1538,10 @@
   "accent": 0.0
  },
  "day05_theomara/n02": {
-  "hash": "56c41d063a33dae0",
+  "hash": "e35cd448221c7eeb",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.841,
+  "sim": 0.926,
   "accent": 0.0
  },
  "day05_theomara/n03": {
@@ -1562,16 +1585,17 @@
   "accent": 0.0
  },
  "day05_theomara/n09": {
-  "hash": "bb4317e477193ede",
+  "hash": "2217515a1295243c",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.95
+  "sim": 0.955,
+  "accent": 0.0
  },
  "day05_theomara/n10": {
-  "hash": "9f0b97da9ecc6923",
+  "hash": "63ad452355a92063",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.947,
+  "sim": 0.952,
   "accent": 0.0
  },
  "day05_theomara/n11": {
@@ -1586,6 +1610,13 @@
   "engine": "chatterbox",
   "wer": 0.0,
   "sim": 0.908
+ },
+ "day05_theomara/n13": {
+  "hash": "78a0baf778bdf29f",
+  "engine": "chatterbox",
+  "wer": 0.0,
+  "sim": 0.927,
+  "accent": 0.0
  },
  "day06_bo/n01": {
   "hash": "3ba5a699eefd2866",
@@ -1625,17 +1656,18 @@
   "sim": 0.917
  },
  "day06_caleb/n01": {
-  "hash": "5f816a0a1579cf2f",
+  "hash": "840ba316f99d04ab",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.91,
+  "sim": 0.936,
   "accent": 0.0
  },
  "day06_caleb/n02": {
-  "hash": "9f6fd558a8b9a7ef",
+  "hash": "2d21b3bdfb15deb7",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.923
+  "sim": 0.941,
+  "accent": 0.0
  },
  "day06_caleb/n03": {
   "hash": "1c07a1b11e6fb31b",
@@ -1955,17 +1987,17 @@
   "accent": 0.0
  },
  "day06_morning/n01": {
-  "hash": "64fddaaecd20cd6d",
+  "hash": "d5bae29276bc40d6",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.922,
+  "sim": 0.939,
   "accent": 0.0
  },
  "day06_morning/n02": {
-  "hash": "3ee7299973d829ea",
+  "hash": "24665058a7d6c661",
   "engine": "chatterbox",
-  "wer": 0.0,
-  "sim": 0.933,
+  "wer": 0.077,
+  "sim": 0.924,
   "accent": 0.0
  },
  "day06_morning/n03": {
