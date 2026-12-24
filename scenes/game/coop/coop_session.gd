@@ -13,6 +13,9 @@ extends Node
 ## Coop.forward, and spray and noise that reach animals through messages.
 
 ## Seconds between pose updates, the clock, story state and animals.
+## Another player's photo file was written here (the notebook can show it).
+signal photo_arrived(file: String)
+
 const POSE_EVERY := 1.0 / 15.0
 const CLOCK_EVERY := 1.0
 const STATE_EVERY := 0.12
@@ -178,6 +181,9 @@ func _on_message(from: int, kind: String, data: Variant) -> void:
 			_keeper().apply_park(data)
 		"quad_lights":
 			_keeper().apply_lights(data)
+		# A photo someone took, from their game to everyone's.
+		"photo_file":
+			_keep_photo(data)
 		_:
 			if Coop.is_host():
 				_on_crew_message(from, kind, data)
@@ -185,12 +191,36 @@ func _on_message(from: int, kind: String, data: Variant) -> void:
 				_on_host_message(kind, data)
 
 
-## A crew member's game is up: send it everything, and where Cal is.
+## A crew member's game is up: send it everything, and where Cal is, and
+## the notebook's photos so far.
 func _welcome(peer: int) -> void:
 	Coop.send("day", {"day": GameState.day, "state": SaveSystem.snapshot(), "world": game.call(&"coop_world"),
 		"opening": false, "near": player.global_position, "yaw": player.view_yaw()}, peer)
+	for photo: Dictionary in Notebook.photos:
+		Coop.share_photo(str(photo.get("file", "")), peer)
 	if DialogueRunner.is_running():
 		Coop.send("dlg_start", [DialogueRunner.current_id, DialogueRunner.chooser], peer)
+
+
+## Another player's photo file, kept at the same path as in their game so
+## the shared notebook finds it here too. Only into user://photos, and never
+## over a photo already here.
+func _keep_photo(data: Variant) -> void:
+	if not data is Array or (data as Array).size() < 2 or not data[1] is PackedByteArray:
+		return
+	var file := str(data[0])
+	if not Coop.is_photo_path(file) or FileAccess.file_exists(file):
+		return
+	var bytes: PackedByteArray = data[1]
+	if bytes.is_empty() or bytes.size() > Coop.PHOTO_MAX_BYTES:
+		return
+	DirAccess.make_dir_recursive_absolute("user://photos")
+	var out := FileAccess.open(file, FileAccess.WRITE)
+	if out == null:
+		return
+	out.store_buffer(bytes)
+	out.close()
+	photo_arrived.emit(file)
 
 
 ## Host: a message from a crew member's game.

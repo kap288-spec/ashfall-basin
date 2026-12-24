@@ -22,7 +22,10 @@ static func texture_for(file: String) -> Texture2D:
 		var image := Image.load_from_file(file)
 		if image != null and not image.is_empty():
 			tex = ImageTexture.create_from_image(image)
-	_textures[file] = tex
+	# A photo not here yet (another player's, still on its way) is looked for
+	# again next time.
+	if tex != null:
+		_textures[file] = tex
 	return tex
 
 

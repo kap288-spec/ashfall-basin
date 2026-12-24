@@ -1,8 +1,9 @@
 class_name ScreenDoor
 extends Node3D
 ## The research cabin's screen door: a light frame with insect screen, hung
-## on a spring outside the plank door. It swings out as Cal comes up to the
-## doorway from either side and slaps shut behind them (so going in and out
+## on a spring outside the plank door. It swings out as Cal (or in co-op
+## another player) comes up to the doorway from either side and slaps shut
+## behind them (so going in and out
 ## still takes one E, for the plank door). While it stands open it has no
 ## collider, so it never shoves anyone. On night 2 the black bear tears it
 ## off (set_torn), and it lies in the grass by the porch from then on.
@@ -108,12 +109,10 @@ static func _frame_mesh(w: float, h: float) -> ArrayMesh:
 func _physics_process(delta: float) -> void:
 	if torn:
 		return
-	var player := get_tree().get_first_node_in_group(&"player") as Node3D
 	var near := false
-	if player and is_inside_tree():
+	if is_inside_tree():
 		var middle := to_global(Vector3(-width * 0.5, 0.0, 0.0))
-		var d := player.global_position - middle
-		near = Vector2(d.x, d.z).length() < NEAR and absf(d.y) < 2.2
+		near = _someone_near(&"player", middle) or _someone_near(&"crew_avatar", middle)
 	if near:
 		_away = 0.0
 		if not is_open:
@@ -122,6 +121,19 @@ func _physics_process(delta: float) -> void:
 		_away += delta
 		if _away >= SHUT_DELAY:
 			swing(false)
+
+
+## Someone in `group` (Cal, or in co-op another player's figure) at the
+## doorway's middle.
+func _someone_near(group: StringName, middle: Vector3) -> bool:
+	for node in get_tree().get_nodes_in_group(group):
+		var who := node as Node3D
+		if who == null or not who.is_visible_in_tree():
+			continue
+		var d := who.global_position - middle
+		if Vector2(d.x, d.z).length() < NEAR and absf(d.y) < 2.2:
+			return true
+	return false
 
 
 ## Swings it open (no collider) or shut (collider back once it's closed).

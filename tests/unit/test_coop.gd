@@ -224,3 +224,25 @@ func test_a_crew_member_s_game_announces_what_the_host_found() -> void:
 	assert_signal_emitted_with_parameters(GameState, "flag_changed", ["coop_test_flag", true])
 	assert_signal_emitted_with_parameters(TaskManager, "step_done", ["reach_cabin", 0])
 	assert_false(Coop.applying_host, "back to normal afterwards")
+
+
+func test_another_players_photo_is_kept_only_in_the_photos_folder() -> void:
+	var session := CoopSession.new()
+	add_child_autofree(session)
+	var image := Image.create(16, 9, false, Image.FORMAT_RGB8)
+	image.fill(Color.DARK_GREEN)
+	var bytes := image.save_jpg_to_buffer(0.8)
+	var file := "user://photos/test_coop_s2_00001_001.jpg"
+	if FileAccess.file_exists(file):
+		DirAccess.remove_absolute(file)
+	watch_signals(session)
+	session._keep_photo([file, bytes])
+	assert_true(FileAccess.file_exists(file), "written at the same path as in their game")
+	assert_signal_emitted_with_parameters(session, "photo_arrived", [file])
+	assert_eq(FileAccess.get_file_as_bytes(file), bytes)
+	for bad: String in ["user://save.json", "user://photos/../save.json", "user://photos/a/b.jpg",
+			"res://icon.png", "user://photos/notes.txt", "user://photos/"]:
+		assert_false(Coop.is_photo_path(bad), bad)
+	session._keep_photo(["user://photos/../evil.jpg", bytes])
+	assert_false(FileAccess.file_exists("user://evil.jpg"), "never outside user://photos")
+	DirAccess.remove_absolute(file)

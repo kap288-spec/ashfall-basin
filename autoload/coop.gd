@@ -41,10 +41,13 @@ const SAVE_PATH := "user://coop_save.json"
 const FORWARDABLE: Dictionary = {
 	&"GameState": [&"apply", &"set_flag", &"add_stat", &"give_item", &"use_one", &"remove_item",
 		&"place_thing"],
-	&"Notebook": [&"add_clue", &"add_note", &"add_bearing", &"add_mark", &"remove_mark_near", &"answer"],
+	&"Notebook": [&"add_clue", &"add_note", &"add_photo", &"add_bearing", &"add_mark", &"remove_mark_near", &"answer"],
 	&"TaskManager": [&"notify", &"explain_not_yet"],
 	&"DialogueRunner": [&"start", &"choose", &"advance"],
 }
+
+## The biggest photo file sent to the other games.
+const PHOTO_MAX_BYTES := 4 * 1024 * 1024
 
 ## peer id -> {"name": String, "slot": int}. Slot 0 is the host (Cal).
 var players: Dictionary = {}
@@ -426,6 +429,30 @@ func _host_call(target: StringName, method: StringName, args: Array) -> void:
 ## Sends a game message to one player (`to` > 0), to everyone else (0) or,
 ## from a crew member's game, to the host (1). `reliable` false for
 ## positions and the like, where only the latest matters.
+## A photo this player took: its file goes to every other game (CoopSession
+## keeps it at the same path there), so the shared notebook shows it on
+## every screen. `to` sends it to one player (a late joiner).
+func share_photo(file: String, to: int = 0) -> void:
+	if not is_active() or not FileAccess.file_exists(file):
+		return
+	var bytes := FileAccess.get_file_as_bytes(file)
+	if bytes.size() > PHOTO_MAX_BYTES:
+		push_warning("Coop: photo %s is too big to share" % file)
+		return
+	send("photo_file", [file, bytes], to)
+
+
+## Where another player's photo may be written: in user://photos, a plain
+## file name, a picture.
+static func is_photo_path(file: String) -> bool:
+	if not file.begins_with("user://photos/"):
+		return false
+	var name := file.trim_prefix("user://photos/")
+	if name.is_empty() or name.contains("/") or name.contains("\\") or name.contains(".."):
+		return false
+	return name.get_extension().to_lower() in ["jpg", "png"]
+
+
 func send(kind: String, data: Variant = null, to: int = 0, reliable: bool = true) -> void:
 	if not is_active():
 		return

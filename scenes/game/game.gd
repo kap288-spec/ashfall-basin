@@ -166,6 +166,8 @@ func _ready() -> void:
 		coop.name = "CoopSession"
 		add_child(coop)
 		coop.setup(self, player)
+		# Another player's photo arrived: an open notebook shows it now.
+		coop.photo_arrived.connect(func(_file: String) -> void: ui.notebook.call(&"_queue_refresh"))
 		pause_menu.visibility_changed.connect(func() -> void:
 			_set_blocked(pause_menu.visible or ui.is_blocking()))
 		hands.noise_spread.connect(func(origin: Vector3, loudness: float, sound: StringName, radius: float) -> void:
@@ -535,7 +537,7 @@ func _world_small() -> Dictionary:
 	var used: Array = spawner.used_today.keys()
 	used.sort()
 	return {"used": used, "door_open": builder.cabin_door_open(), "windows": Array(builder.cabin_windows()),
-		"lights": builder.cabin_lights(), "party": party_size}
+		"lights": builder.cabin_lights(), "doors": builder.doors_open(), "party": party_size}
 
 
 ## Every quarter second: the host's game sends the world when it changed;
@@ -555,8 +557,9 @@ func _check_coop_world() -> void:
 		if id not in known.get("used", []):
 			Coop.send("used", str(id), 1)
 	if str(small["door_open"]) != str(known.get("door_open")) or str(small["windows"]) != str(known.get("windows")) \
-			or str(small["lights"]) != str(known.get("lights")):
-		Coop.send("fixture", {"door_open": small["door_open"], "windows": small["windows"], "lights": small["lights"]}, 1)
+			or str(small["lights"]) != str(known.get("lights")) or str(small["doors"]) != str(known.get("doors")):
+		Coop.send("fixture", {"door_open": small["door_open"], "windows": small["windows"], "lights": small["lights"],
+			"doors": small["doors"]}, 1)
 	_world_sent = now
 
 
@@ -570,13 +573,23 @@ func apply_coop_world(world: Dictionary) -> void:
 		quad_keeper.apply_seats(world["seats"])
 	if world.has("sleepers"):
 		set_sleepers(world["sleepers"])
+	# What the host's game has: what this player changes is told apart from it.
 	var small := _world_small()
+	for key: String in ["used", "door_open", "windows", "lights", "doors"]:
+		if world.has(key):
+			small[key] = world[key]
 	coop.set_meta(&"host_world", small)
-	_world_sent = str(small)
+	_world_sent = str(_world_small())
 
 
-## Puts the cabin's door, windows and lights as `data` has them.
+## Puts the cabin's door, windows and lights, and the other doors (the drill
+## camp's trailer), as `data` has them.
 func coop_fixture(data: Dictionary) -> void:
+	var doors: Dictionary = data.get("doors", {})
+	var open_now := builder.doors_open()
+	for id: String in doors:
+		if open_now.has(id) and bool(open_now[id]) != bool(doors[id]):
+			builder.set_door(id, bool(doors[id]))
 	if data.has("door_open") and builder.cabin_door_open() != bool(data["door_open"]):
 		builder.set_cabin_door(bool(data["door_open"]))
 	if data.has("windows") and str(Array(builder.cabin_windows())) != str(data["windows"]):

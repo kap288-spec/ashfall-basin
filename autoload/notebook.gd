@@ -59,6 +59,8 @@ func add_note(text: String) -> void:
 
 
 func add_photo(file: String, subjects: Array, hour: float, caption: String = "") -> Dictionary:
+	if Coop.forwarding():
+		Coop.forward(&"Notebook", &"add_photo", [file, subjects, hour, caption])
 	var photo := {"file": file, "subjects": subjects.duplicate(), "day": GameState.day, "hour": hour, "caption": caption}
 	photos.append(photo)
 	photo_added.emit(photo)

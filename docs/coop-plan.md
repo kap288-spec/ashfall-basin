@@ -131,9 +131,17 @@ Status: stages 1 to 3 are built (see "Built so far" below); 4 and 5 are next.
 - `CoopSession` in the game scene: poses 15 times a second, the clock once
   a second, the story state whenever it changes (a crew member's game
   shows the toasts for what someone else found), the world (what was
-  used, the cabin's door, windows and lights), the director's world
-  effects, conversations line by line, and every animal ten times a
-  second with their calls.
+  used, the cabin's door, windows and lights, the drill camp trailer's
+  door), the director's world effects, conversations line by line, and
+  every animal ten times a second with their calls. A door reads as where
+  it is swinging to, so no game mistakes one caught mid-swing for the old
+  state; the screen door swings open for whoever comes up to it, the other
+  players' figures included.
+- Photos: each player's are named apart (`s<slot>_` in the file name) and
+  saved as JPG; the file goes to every other game ("photo_file", kept at
+  the same `user://photos/` path, only there) and the notebook entry to the
+  host's (`Notebook.add_photo` is forwarded), so the shared notebook shows
+  every photo on every screen. A late joiner is sent the photos so far.
 - Conversations: whoever's action started one makes its choices; the
   others see the choices dimmed with who is choosing.
 - Spawns are laid out alike on every game (the day seeds the random

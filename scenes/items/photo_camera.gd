@@ -106,6 +106,10 @@ func _capture() -> String:
 	image.resize(960, int(960.0 * image.get_height() / image.get_width()), Image.INTERPOLATE_BILINEAR)
 	DirAccess.make_dir_recursive_absolute("user://photos")
 	_count += 1
-	var file := "user://photos/day%02d_%d_%03d.png" % [GameState.day, int(Time.get_unix_time_from_system()) % 100000, _count]
-	image.save_png(file)
+	# In co-op each player's photos are named apart (their slot), as every
+	# game keeps every photo at the same path.
+	var who := ("s%d_" % Coop.my_slot()) if Coop.is_active() else ""
+	var file := "user://photos/day%02d_%s%d_%03d.jpg" % [GameState.day, who, int(Time.get_unix_time_from_system()) % 100000, _count]
+	image.save_jpg(file, 0.88)
+	Coop.share_photo(file)
 	return file

@@ -124,6 +124,8 @@ var _sleep_hook: Callable = Callable()
 var _extra_beds: Dictionary[String, Node3D] = {}
 var _locker_busy: bool = false
 var _door_tween: Tween
+## Where the research cabin's door is swinging to while _door_tween runs.
+var _door_target: bool = false
 var _windows_open: Array[bool] = []
 var _window_tweens: Dictionary[int, Tween] = {}
 ## data/system_text.json "cabin_window": the windows' prompts.
@@ -673,8 +675,11 @@ func _toggle_cabin_door() -> void:
 	set_cabin_door(not cabin_door_open())
 
 
-## True while the research cabin's door stands open.
+## True while the research cabin's door stands open, or is swinging open
+## (so co-op never reads a door caught mid-swing as the old state).
 func cabin_door_open() -> bool:
+	if _door_tween and _door_tween.is_valid() and _door_tween.is_running():
+		return _door_target
 	var hinge := _door_hinge()
 	return hinge != null and absf(hinge.rotation_degrees.y) > 45.0
 
@@ -687,6 +692,7 @@ func set_cabin_door(open: bool, instant: bool = false) -> void:
 	var target := deg_to_rad(BuildingsCabins.DOOR_OPEN_DEG if open else 0.0)
 	if _door_tween and _door_tween.is_valid():
 		_door_tween.kill()
+	_door_target = open
 	if instant:
 		hinge.rotation.y = target
 	else:

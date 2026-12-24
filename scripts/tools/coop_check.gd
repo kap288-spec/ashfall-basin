@@ -4,8 +4,12 @@ extends SceneTree
 ##   godot --headless --path . -s scripts/tools/coop_check.gd -- --role=host --host --players=2 --name=Cal --port=24690
 ##   godot --headless --path . -s scripts/tools/coop_check.gd -- --role=crew --index=1 --join --name=Ana --port=24690
 ## The first crew member walks to June's gate, talks to June (making the
-## choices) and reads the logbook; Cal walks to the cabin. Every game then
-## checks it has the same progress and clues, and prints PASS or FAIL.
+## choices) and reads the logbook; Cal walks to the cabin. Cal opens the
+## cabin door and the drill camp trailer's, the crew member shuts the cabin
+## door, and every game checks it sees each change; then the crew member
+## walks off and Cal steps into the doorway, and the crew member's screen
+## door swings open for Cal. Every game then checks it has the same progress
+## and clues, and prints PASS or FAIL.
 ## `--quit_at=S` leaves the session after S seconds. Scratch saves only.
 var t := 0.0
 var started := false
@@ -18,6 +22,8 @@ var crew_index := 0
 var quit_at := 0.0
 var left := false
 var was_in_game := false
+var door_fails := 0
+const PHOTO := "user://photos/coopcheck_s1_photo.jpg"
 
 func _process(delta: float) -> bool:
 	t += delta
@@ -108,13 +114,66 @@ func _process(delta: float) -> bool:
 						game.get("ui").call("close_screens")
 				_next("crew reads logbook")
 		5:
+			if phase_t > 3.0:
+				if role == "host":
+					var b: Node = game.get("builder")
+					if not bool(b.call("cabin_door_open")):
+						(b.get("fixtures")["cabin_door"] as Node).call("use")
+					(b.get("fixtures")["drill_trailer_door"] as Node).call("use")
+				_next("host opens the doors")
+		6:
+			# The games run a few seconds apart: each waits to see Cal's doors.
+			var b: Node = game.get("builder")
+			var both := bool(b.call("cabin_door_open")) and bool((b.call("doors_open") as Dictionary).get("drill_trailer_door", false))
+			if both or phase_t > 20.0:
+				_say(bool(b.call("cabin_door_open")), "sees the cabin door opened by Cal")
+				_say(bool((b.call("doors_open") as Dictionary).get("drill_trailer_door", false)), "sees the trailer door opened by Cal")
+				if role.begins_with("crew") and crew_index == 1 and bool(b.call("cabin_door_open")):
+					(b.get("fixtures")["cabin_door"] as Node).call("use")
+				_next("crew shuts the cabin door")
+		7:
+			var b: Node = game.get("builder")
+			if not bool(b.call("cabin_door_open")) or phase_t > 20.0:
+				_say(not bool(b.call("cabin_door_open")), "sees the cabin door shut by the crew")
+				if role.begins_with("crew"):
+					_go(game, "june_gate")
+				if role == "host":
+					var screen: Node3D = b.call("screen_door")
+					var middle: Vector3 = screen.to_global(Vector3(-float(screen.get("width")) * 0.5, 0.0, 0.0))
+					game.call("_put_player", middle + Vector3(0, 0.2, 0), 0.0)
+				_next("host steps into the doorway")
+		8:
+			if role.begins_with("crew"):
+				var screen: Node = game.get("builder").call("screen_door")
+				var open := bool(screen.get("is_open")) or bool(screen.get("torn"))
+				if open or phase_t > 20.0:
+					_say(open, "sees the screen door swing open for Cal")
+					_next("screen door")
+			else:
+				_next("screen door")
+		9:
+			# The crew member's photo goes into everyone's notebook.
+			if role.begins_with("crew") and crew_index == 1 and phase_t < 0.5 and not has_meta(&"shot"):
+				set_meta(&"shot", true)
+				var image := Image.create(64, 36, false, Image.FORMAT_RGB8)
+				image.fill(Color(0.3, 0.5, 0.3))
+				DirAccess.make_dir_recursive_absolute("user://photos")
+				image.save_jpg(PHOTO, 0.8)
+				root.get_node("/root/Notebook").call("add_photo", PHOTO, ["coop_test"], 9.0, "test")
+			var has := false
+			for photo: Dictionary in root.get_node("/root/Notebook").get("photos"):
+				has = has or str(photo.get("file", "")) == PHOTO
+			if (has and phase_t > 3.0) or phase_t > 20.0:
+				_say(has, "has the crew's photo in the notebook")
+				_next("crew's photo")
+		10:
 			# The host stays on a while, so the crew's games finish first.
 			if phase_t > (22.0 if role == "host" else 6.0):
 				print("DONE[%s] progress=%s clues=%s lines=%d" % [role, tm.get("progress"), root.get_node("/root/Notebook").get("clues"), lines])
 				var clues: Array = root.get_node("/root/Notebook").get("clues")
 				var progress: Dictionary = tm.get("progress")
 				var ok := int(progress.get("reach_cabin", 0)) == 3 and int(progress.get("settle_in", 0)) >= 1 \
-					and "june_mine_warning" in clues and "danny_out_aug14" in clues and lines >= 10
+					and "june_mine_warning" in clues and "danny_out_aug14" in clues and lines >= 10 and door_fails == 0
 				print("%s[%s]" % ["PASS" if ok else "FAIL", role])
 				if quit_at <= 0.0:
 					quit(0)
@@ -123,6 +182,12 @@ func _process(delta: float) -> bool:
 		print("TIMEOUT[%s]" % role)
 		quit(1)
 	return false
+
+func _say(ok: bool, what: String) -> void:
+	print("%s[%s] %s" % ["CHECK" if ok else "MISS", role, what])
+	if not ok:
+		door_fails += 1
+
 
 func _next(what: String) -> void:
 	print("PHASE[%s] %d %s at t=%.1f" % [role, phase, what, t])
