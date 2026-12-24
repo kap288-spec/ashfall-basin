@@ -15,10 +15,18 @@ Mac; nothing is sent anywhere.
    (intensity, pace, style). A line whose direction has a sound tag such as
    `[sigh]` or `[laugh]` is performed by Chatterbox Turbo instead, which
    understands the tags.
-3. **Picking a take.** Whisper transcribes each take as it is made. The
-   first clean one (no wrong words, a natural pace, no clipping, an
-   American accent) is kept;
-   otherwise up to 3 takes are made and the best of them wins. Words are
+3. **Picking a take.** Whisper (`large-v3-turbo`, on the CPU, told the
+   characters' names) transcribes each take as it is made. The first clean
+   one is kept: no wrong words, every word said clearly (Whisper's
+   confidence in each word at least 0.5, on average at least 0.75), the
+   stress not on a little word ("the", "of", "and": the line's most
+   prominent word by loudness and pitch), a natural pace, no clipping and
+   an American accent. Otherwise up to 3 takes are made and the best of
+   them wins. The earlier listener, `small.en`, heard "Cal" as "Cow" and
+   "collar" as "caller"; this one hears real slips, such as "tailess" for
+   "talus". Words the engines say wrong are respelled for them in
+   `voice_cast.json`'s `"pronounce"` (the take is still checked against
+   the script's spelling). Words are
    compared as they sound, so Whisper writing "40", "AF2", "Dr." or
    "log book" for the script's "forty", "A F two", "Doctor" or "logbook"
    isn't a mistake. Turbo lines get 4 takes, and a Turbo take also has to
@@ -29,6 +37,10 @@ Mac; nothing is sent anywhere.
    `"engine": "turbo"` (Mara and Rook) is performed by Turbo for every
    line, with no Chatterbox fallback; Turbo has no intensity control, so
    their direction's intensity and pace don't change the take.
+
+   A cast entry's `"intensity_scale"` (below 1) plays every one of that
+   speaker's lines closer to plain speech: Chatterbox's exaggeration, high
+   up, over-acts (a sing-song, the stress on the wrong words).
 
    The accent check is the CommonAccent classifier
    (`Jzuluaga/accent-id-commonaccent_ecapa`, SpeechBrain, MIT licence),
@@ -90,10 +102,11 @@ $PY scripts/tools/voice/voice_lines.py --force --only day05_priya   # record aga
 godot --headless --path . --import                         # then import the new files
 ```
 
-It prints lines whose best take still has wrong words ("check:"): listen to
-those, then rerun them with `--force --only <dialogue>` (different takes
-come out each time a line's direction changes; `--takes 5` gives more to
-pick from).
+It prints lines whose best take still has wrong or unclear words
+("check:"): listen to those, then rerun them with `--force --only
+<dialogue>`, or list their keys (`day06_morning/n02`, one a line) in a file
+and pass `--keys that-file` (different takes come out each time a line's
+direction changes; `--takes 5` gives more to pick from).
 
 ## Licences
 

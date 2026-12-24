@@ -78,9 +78,19 @@ def words(s):
     return re.sub(r"[^a-z0-9' ]", " ", s).split()
 
 
+def pronounce(text, fixes):
+    """The line as the engine is given it: words it says wrong respelled
+    (data/voice_cast.json "pronounce"). Whisper still checks the take
+    against the script's own spelling."""
+    for word, spelt in fixes.items():
+        text = re.sub(r"(?i)\b%s\b" % re.escape(word), spelt, text)
+    return text
+
+
 def all_lines():
     chars = characters()
     direction = (load_json(os.path.join(ROOT, "data", "voice_direction.json"), {}) or {}).get("lines", {})
+    fixes = (load_json(os.path.join(ROOT, "data", "voice_cast.json"), {}) or {}).get("pronounce", {})
     lines = []
     for path in sorted(glob.glob(os.path.join(ROOT, "data", "dialogue", "*.json"))):
         d = load_json(path)
@@ -102,12 +112,15 @@ def all_lines():
                 "style": str(dr.get("style", "normal")),
                 "radio": is_radio(d, node, speaker, chars),
                 "turbo": bool(TAG_RE.search(say)),
+                "spoken": pronounce(say, fixes),
             })
     return lines
 
 
 def line_hash(line, cast_entry):
     keep = {k: line[k] for k in ("say", "intensity", "pace", "style", "radio")}
+    if line["spoken"] != line["say"]:
+        keep["spoken"] = line["spoken"]  # only then, so other lines keep their hash
     if line["style"] == "whisper":
         keep["finish"] = HUSHED_VERSION  # Re-record whispers when their sound changes.
     blob = json.dumps([TOOL_VERSION, keep, cast_entry], sort_keys=True)
@@ -154,9 +167,12 @@ def make_refs(cast, speakers):
     return refs
 
 
-def chatterbox_settings(line):
-    """exaggeration, cfg_weight, temperature for a line's delivery."""
-    i = max(0.0, min(line["intensity"], 1.0))
+def chatterbox_settings(line, scale=1.0):
+    """exaggeration, cfg_weight, temperature for a line's delivery. `scale`
+    is the speaker's "intensity_scale" (voice_cast.json): below 1, every
+    line is played closer to plain speech (high exaggeration over-acts:
+    a sing-song, stressing the wrong words)."""
+    i = max(0.0, min(line["intensity"] * scale, 1.0))
     ex = 0.25 + i * 0.85
     cfg = 0.55 - i * 0.3
     if line["pace"] == "slow":
@@ -246,8 +262,8 @@ def spoken_words(s):
     s = re.sub(r"(?<=\d),(?=\d{3})", "", s)
     s = re.sub(r"(\d)\.(\d)", r"\1 point \2", s)
     s = s.replace("%", " percent ").replace("&", " and ")
+    s = s.replace("-", " ").replace("'", "").replace("’", "")  # before the split: AF-5's = AF5's
     s = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", s)
-    s = s.replace("-", " ").replace("'", "").replace("’", "")
     out = []
     for w in re.sub(r"[^a-z0-9 ]", " ", s).split():
         if w.isdigit():
@@ -335,15 +351,30 @@ class AccentCheck:
         return round(float(1.0 - p[self.north_america].sum()), 3)
 
 
+# Little words a natural read hardly ever leans on. A take whose most
+# prominent word is one of these has its stress in the wrong place.
+LIGHT_WORDS = {"a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "with", "from", "and", "or",
+               "but", "as", "is", "am", "are", "was", "were", "be", "been", "its", "than", "into"}
+# Whisper's model: large-v3-turbo hears far fewer wrong words than small.en
+# did (it heard "Cal" as "Cow"), and its word confidences show mumbling.
+ASR_MODEL = "large-v3-turbo"
+CLEAR_ENOUGH = 0.75  # mean word confidence of a clean take
+FILLERS = HUMS | {"uh", "um", "oh", "ah", "huh", "eh", "hey", "whoa"}  # Whisper is unsure of these however they're said
+
+
 class Judge:
-    """Word errors (Whisper), pace, clipping, likeness to the speaker and accent."""
+    """Word errors (Whisper), clarity (Whisper's confidence in each word),
+    stress on a little word, pace, clipping, likeness to the speaker and
+    accent."""
 
     def __init__(self, ve, refs):
         import numpy as np
         import soundfile as sf
         from faster_whisper import WhisperModel
         self.np, self.sf, self.ve = np, sf, ve
-        self.asr = WhisperModel("small.en", device="cpu", compute_type="int8")
+        self.asr = WhisperModel(ASR_MODEL, device="cpu", compute_type="int8")
+        names = sorted({str(c.get("name", k)) for k, c in characters().items()} | {"Walter", "Navarro"})
+        self.prompt = ", ".join(names) + "."  # names only: they are what Whisper spells wrong
         self.accent = AccentCheck()
         self.ref_embed = {who: self.embed(sf.read(path)[0], 24000) for who, path in refs.items()}
 
@@ -353,15 +384,60 @@ class Judge:
         audio = librosa.resample(audio.astype(self.np.float32), orig_sr=sr, target_sr=rate) if sr != rate else audio
         return self.ve.embeds_from_wavs([audio.astype(self.np.float32)], rate, as_spk=True)
 
+    def stress(self, y16, said):
+        """0.15 when the most prominent word (loudness and pitch, against
+        the line's other words) is a little word, in a line of five words
+        or more; else 0."""
+        np = self.np
+        import librosa
+        if len(said) < 5:
+            return 0.0, ""
+        f0, voiced, _ = librosa.pyin(y16, fmin=60, fmax=420, sr=16000, frame_length=1024, hop_length=256)
+        rms = librosa.feature.rms(y=y16, frame_length=1024, hop_length=256)[0]
+        db = 20 * np.log10(np.maximum(rms, 1e-5))
+        loud, pitch = [], []
+        for w in said:
+            a, b = int(w.start * 16000 / 256), max(int(w.end * 16000 / 256), int(w.start * 16000 / 256) + 1)
+            loud.append(float(np.max(db[a:b])) if b <= len(db) and a < b else np.nan)
+            seg = f0[a:b] if f0 is not None else np.array([])
+            seg = seg[~np.isnan(seg)]
+            pitch.append(float(12 * np.log2(np.max(seg))) if len(seg) else np.nan)
+
+        def z(v):
+            v = np.array(v, dtype=float)
+            ok = ~np.isnan(v)
+            if ok.sum() < 3 or np.std(v[ok]) < 1e-6:
+                return np.zeros(len(v))
+            out = (v - np.mean(v[ok])) / np.std(v[ok])
+            out[~ok] = 0.0
+            return out
+
+        prominence = z(loud) + z(pitch)
+        top = int(np.argmax(prominence))
+        word = re.sub(r"[^a-z']", "", said[top].word.lower())
+        return (0.15, word) if word in LIGHT_WORDS else (0.0, "")
+
     def score(self, line, path, engine):
+        import librosa
         audio, sr = self.sf.read(path)
         dur = len(audio) / sr
-        segs, _ = self.asr.transcribe(path, beam_size=5, language="en", vad_filter=False)
+        mono = audio.mean(axis=1) if audio.ndim > 1 else audio
+        y16 = librosa.resample(mono.astype(self.np.float32), orig_sr=sr, target_sr=16000)
+        segs, _ = self.asr.transcribe(y16, beam_size=5, language="en", vad_filter=False,
+                                      word_timestamps=True, initial_prompt=self.prompt)
+        segs = list(segs)
         heard = " ".join(s.text for s in segs).strip()
+        said = [w for s in segs for w in (s.words or [])]
+        probs = [w.probability for w in said]
+        prob = float(self.np.mean(probs)) if probs else 0.0
+        unclear = [w.word.strip() for w in said
+                   if w.probability < 0.5 and re.sub(r"[^a-z]", "", w.word.lower()) not in FILLERS]
+        stress, leaned = self.stress(y16, said) if words(line["say"]) else (0.0, "")
         rate = len(words(line["say"])) / max(dur, 0.1)
         slowest = 1.2 if line["pace"] == "slow" or line["style"] == "whisper" else 1.6
         pace = 0.0 if not words(line["say"]) or slowest <= rate <= 3.8 else min(abs(rate - 2.6) * 0.15, 0.5)
         return {"path": path, "engine": engine, "wer": round(wer(line["say"], heard), 3), "pace": round(pace, 3),
+                "prob": round(prob, 3), "unclear": unclear, "stress": stress, "leaned": leaned,
                 "clip": 0.2 if self.np.max(self.np.abs(audio)) >= 0.999 else 0.0,
                 "sim": round(float(self.embed(audio, sr) @ self.ref_embed[line["speaker"]]), 3),
                 "accent": self.accent.score(audio, sr, line["say"]), "heard": heard, "dur": round(dur, 2)}
@@ -371,11 +447,14 @@ ACCENT_LIMIT = 0.5  # a take more likely not North American than North American
 
 
 def cost(row):
-    return row["wer"] + row["pace"] + row["clip"] + row.get("accent", 0.0) * 0.5 - row["sim"] * 0.1
+    unclear = max(0.0, 0.9 - row.get("prob", 0.9)) + 0.05 * len(row.get("unclear", []))
+    return (row["wer"] + row["pace"] + row["clip"] + row.get("accent", 0.0) * 0.5 + unclear
+            + row.get("stress", 0.0) - row["sim"] * 0.1)
 
 
 def clean(row):
-    return row["wer"] == 0 and row["pace"] == 0 and row["clip"] == 0 and row.get("accent", 0.0) <= ACCENT_LIMIT
+    return (row["wer"] == 0 and row["pace"] == 0 and row["clip"] == 0 and row.get("accent", 0.0) <= ACCENT_LIMIT
+            and row.get("prob", 1.0) >= CLEAR_ENOUGH and not row.get("unclear") and not row.get("stress"))
 
 
 # --- finishing ---------------------------------------------------------------
@@ -454,13 +533,16 @@ class Session:
     def keep(self, line, best, rows):
         finish(line, best["path"], out_path(line))
         self.manifest[line["key"]] = {"hash": line["hash"], "engine": best["engine"], "wer": best["wer"],
-                                      "sim": best["sim"], "accent": best.get("accent", 0.0)}
+                                      "sim": best["sim"], "accent": best.get("accent", 0.0),
+                                      "clear": best.get("prob", 0.0)}
         with open(MANIFEST, "w", encoding="utf-8") as f:
             json.dump(dict(sorted(self.manifest.items())), f, indent=1)
         self.report.write(json.dumps({"key": line["key"], "say": line["say"], "kept": best["path"], "takes": rows}) + "\n")
         self.report.flush()
-        if best["wer"] > 0.2 and words(line["say"]):
+        if best["wer"] > 0 and words(line["say"]):
             self.checks.append(f"{line['key']}: heard {best['heard']!r} for {line['say']!r}")
+        elif best.get("unclear") and words(line["say"]):
+            self.checks.append(f"{line['key']}: unclear {', '.join(best['unclear'])}")
         if best.get("accent", 0.0) > ACCENT_LIMIT:
             self.checks.append(f"{line['key']}: accent {best['accent']} not North American")
         for r in rows:
@@ -474,7 +556,7 @@ class Session:
         return sum(sims) / len(sims) if sims else None
 
 
-def record_chatterbox(session, lines, refs, device, eta_from):
+def record_chatterbox(session, lines, refs, device, eta_from, cast_scale):
     """Every line with words. Lines meant for Turbo get their Chatterbox take
     here too, as the fallback; it is returned rather than kept."""
     import torch
@@ -491,8 +573,8 @@ def record_chatterbox(session, lines, refs, device, eta_from):
             fallback[line["key"]] = (fb["best"], fb["rows"])
             continue
         voices.use(line["speaker"])
-        spoken = re.sub(r"\s{2,}", " ", TAG_RE.sub("", line["say"])).strip()
-        ex, cfg, temp = chatterbox_settings(line)
+        spoken = re.sub(r"\s{2,}", " ", TAG_RE.sub("", line["spoken"])).strip()
+        ex, cfg, temp = chatterbox_settings(line, float(cast_scale.get(line["speaker"], 1.0)))
         rows = []
         for t in range(session.takes):
             torch.manual_seed(seed_for(line, t, 11))
@@ -533,7 +615,7 @@ def record_turbo(session, lines, refs, device, fallback, judge, lines_by_key):
         rows = []
         for t in range(session.takes + 1):
             torch.manual_seed(seed_for(line, t, 23))
-            wav = model.generate(line["say"])
+            wav = model.generate(line["spoken"])
             path = session.take_path(line, f"tb{t}")
             session.save(model, wav, path)
             rows.append(judge.score(line, path, "turbo"))
@@ -569,6 +651,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="record at most this many lines")
     ap.add_argument("--takes", type=int, default=3, help="most takes per line")
     ap.add_argument("--force", action="store_true", help="record again even if up to date")
+    ap.add_argument("--keys", default="", help="a file of line keys (dialogue/node, one a line) to record again")
     ap.add_argument("--dry-run", action="store_true", help="list what would be recorded")
     args = ap.parse_args()
     if not os.path.isdir(os.path.join(ROOT, "data", "dialogue")):
@@ -576,16 +659,21 @@ def main():
     cast = load_json(os.path.join(ROOT, "data", "voice_cast.json"))["cast"]
     manifest = load_json(MANIFEST, {}) or {}
     only = {s for s in args.only.split(",") if s}
+    redo = set()
+    if args.keys:
+        with open(args.keys, encoding="utf-8") as f:
+            redo = {k.strip() for k in f if k.strip()}
     everything = all_lines()
     todo = []
     for line in everything:
-        if only and line["dialogue"] not in only:
+        if only and line["dialogue"] not in only and line["key"] not in redo:
             continue
         if line["speaker"] not in cast:
             print(f"! no voice for speaker '{line['speaker']}' ({line['key']})")
             continue
         h = line_hash(line, cast[line["speaker"]])
-        if not args.force and manifest.get(line["key"], {}).get("hash") == h and os.path.exists(out_path(line)):
+        if (not args.force and line["key"] not in redo and manifest.get(line["key"], {}).get("hash") == h
+                and os.path.exists(out_path(line))):
             continue
         line["hash"] = h
         if cast[line["speaker"]].get("engine") == "turbo":
@@ -606,7 +694,8 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     refs = make_refs(cast, {l["speaker"] for l in todo})
     session = Session(manifest, args.takes)
-    fallback, judge = record_chatterbox(session, spoken, refs, device, eta_from=len(turbo) * 40)
+    scale = {who: float(entry.get("intensity_scale", 1.0)) for who, entry in cast.items()}
+    fallback, judge = record_chatterbox(session, spoken, refs, device, eta_from=len(turbo) * 40, cast_scale=scale)
     if turbo:
         record_turbo(session, turbo, refs, device, fallback, judge, {l["key"]: l for l in everything})
     if os.path.exists(FALLBACKS):
