@@ -390,9 +390,24 @@ func _prop(spec: Dictionary, place: String) -> Node3D:
 	if spec.has("from_item") or GameState.is_placed(id):
 		return _post(spec, place)
 	var node := PropFactory.build(str(spec.get("scene", "")))
-	_put(node, spec, place, func() -> Vector3: return _spot(place, 0.8), true)
+	var mount := _mount(str(spec.get("mount", "")))
+	if mount:
+		# Hung on something that moves (the cabin door): it moves with it.
+		mount.add_child(node)
+	else:
+		_put(node, spec, place, func() -> Vector3: return _spot(place, 0.8), true)
 	_use_prop(node, spec, _middle_height(node))
 	return node
+
+
+## The marker a spawn's "mount" names (Content.MOUNTS), or null.
+func _mount(mount_name: String) -> Node3D:
+	if mount_name == "" or not is_inside_tree():
+		return null
+	var found := get_tree().get_first_node_in_group(StringName("mount_" + mount_name)) as Node3D
+	if found == null:
+		push_warning("Spawner: nothing to mount on for %s" % mount_name)
+	return found
 
 
 ## E on a prop: its "interact" prompt, effects, "once" and "read" (a book).

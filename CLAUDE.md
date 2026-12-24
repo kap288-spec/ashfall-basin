@@ -69,7 +69,7 @@ godot --headless --path . -s scripts/tools/generate_test_woods.gd           # te
 - Day 5's trail-camera pictures (`art/textures/ui/trail_cam/`, shown one per line by the `photo` effect in `PhotoViewer`) are rendered in the basin at night by `godot --path . -s scripts/tools/render_trail_cam_photos.gd` (windowed; import afterwards).
 - Dialogue is voiced: a line plays `audio/voice/<dialogue id>/<node id>.ogg` when it exists. The files are recorded offline by `scripts/tools/voice/voice_lines.py` from `data/voice_cast.json` and `data/voice_direction.json` (see the README in that folder); after changing a line's text or direction, run it again and it records only what changed.
 - `docs/how-to-play.md` lists the controls and the testing shortcuts (F6 completes a step, F7 skips a day, `-- --day=N` starts on a later day). The menus don't offer starting on a later day (the user removed Chapters, solo and co-op); the command line is the only way, for testing.
-- Cal's quad (from day 3): `QuadKeeper` (`scenes/vehicles/`) decides where it is parked (saved with the day), mounting and the no-riding-into-encounters rule; `Quad` is the arcade body (wheel rays, `QuadDrive`), `QuadEngineSound` its procedural engine, and `PropsQuad` (`scripts/world/`) its look.
+- Cal's quad (from day 3): `QuadKeeper` (`scenes/vehicles/`) decides where it is parked (saved with the day; back beside the cabin each morning Cal wakes there), mounting and the no-riding-into-encounters rule; `Quad` is the arcade body (wheel rays, `QuadDrive`), `QuadEngineSound` its procedural engine, and `PropsQuad` (`scripts/world/`) its look.
 
 ## Co-op
 

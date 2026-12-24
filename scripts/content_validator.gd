@@ -53,6 +53,8 @@ func _check_day(day: int) -> void:
 	if int(data.get("day", -1)) != day:
 		errors.append("%s: \"day\" should be %d" % [where, day])
 	_check_place(data.get("start_place", ""), where + ".start_place")
+	if data.has("cabin_door") and str(data["cabin_door"]) not in ["open", "shut"]:
+		errors.append("%s.cabin_door: '%s' is not open or shut" % [where, data["cabin_door"]])
 	for item: String in data.get("items", []):
 		if item not in Content.ITEMS:
 			errors.append("%s: unknown item '%s'" % [where, item])
@@ -142,6 +144,11 @@ func _check_spawn(spawn: Dictionary, where: String) -> void:
 		errors.append("%s: unknown prop scene '%s'" % [sw, spawn["scene"]])
 	if type == "prop" and not spawn.has("scene"):
 		errors.append(sw + ": prop without scene")
+	if spawn.has("mount"):
+		if type != "prop":
+			errors.append(sw + ": only a prop can be mounted")
+		if str(spawn["mount"]) not in Content.MOUNTS:
+			errors.append("%s: unknown mount '%s'" % [sw, spawn["mount"]])
 	if type == "animal" and spawn.get("kind", "") not in Content.ANIMAL_KINDS:
 		errors.append("%s: unknown animal kind '%s'" % [sw, spawn.get("kind")])
 	if type == "npc":

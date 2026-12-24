@@ -25,8 +25,11 @@ const PROPS: Array[String] = [
 	"campfire", "food_cache", "blood_trail", "skeleton", "letter", "raven_skull_note",
 	"supply_crate", "helicopter", "truck", "drill_rig", "totem", "wind_chimes", "rifle_shell",
 	"sign", "lantern", "snowed_elk", "food_bag", "log_seat", "survey_map", "card_reader",
-	"look_spot",
+	"look_spot", "raven_skull_door",
 ]
+## Where a spawn's "mount" can hang a prop: a marker that moves with what it
+## is on (the research cabin's door: the prop swings with it).
+const MOUNTS: Array[String] = ["cabin_door"]
 const ITEMS: Array[String] = [
 	"radio", "map", "compass", "telemetry", "camera", "bear_spray", "headlamp",
 	"first_aid_kit", "sample_kit", "air_horn", "satellite_messenger", "food_bag", "trail_cameras",

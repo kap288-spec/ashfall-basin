@@ -201,7 +201,13 @@ Keep lines short (one or two sentences): they are subtitles on a radio.
 
 Day fields:
 
-- `start_place`, `start_hour`: where and when Cal wakes up or arrives.
+- `start_place`, `start_hour`: where and when Cal wakes up or arrives. A
+  day that starts within 200 m of the research cabin (the porch, the
+  helipad) finds Cal's quads back at their spot beside it, wherever they
+  were left the day before; a day that starts farther off (June's farm)
+  leaves them where they were.
+- `cabin_door`: optional, `open` or `shut`: how the day finds the research
+  cabin's door (day 7: `shut`, so the note nailed to it faces the porch).
 - `end_hour`: if the clock reaches this before the day's end trigger, the
   day still waits for the player; at night the world just gets dark.
 - `weather`: `clear`, `haze` (August smoke), `storm` (thunder, rain),
@@ -326,6 +332,10 @@ stays away for the rest of the day, also after a reload.
   - `facing`: a place name. The spawn is turned so its front looks toward
     that place (the bait pile shows its bag to the burn edge, where Cal
     comes from).
+  - `mount`: a prop only. `cabin_door` hangs it on the research cabin
+    door's outside face at eye height, where it swings with the door (day
+    7's `raven_skull_door`). The `place` still names where it is, for the
+    map and the step's markers (`cabin_door`).
 - `npc.look`: `ranger`, `outfitter`, `old_woman`, `hermit`, `hiker`,
   `backpacker` (Mara), `pilot`, `geologist`, `suit`, `young_man`, `injured`.
 - `npc.talk` and the day's tasks: someone a later step asks Cal to talk to
@@ -379,7 +389,8 @@ Always in the world, so `interact` triggers can name them without a spawn:
 `logbook`, `cabin_radio`, `bed`, `notebook`, `trail_camera`, `bait_pile`,
 `elk_carcass`, `deer_cache`, `wolf_carcasses`, `collar_sack`, `cut_collar`,
 `paw_bag`, `tent`, `torn_tent`, `campfire`, `food_cache`, `blood_trail`,
-`skeleton`, `letter`, `raven_skull_note`, `supply_crate`, `helicopter`,
+`skeleton`, `letter`, `raven_skull_note` (on the ground), `raven_skull_door`
+(nailed to a door: give it `mount`), `supply_crate`, `helicopter`,
 `truck`, `drill_rig`, `totem`, `wind_chimes`, `rifle_shell`, `sign`,
 `lantern`, `snowed_elk`, `food_bag`, `log_seat` (a fallen log to sit on,
 with a collider), `survey_map` (Ridgeline's lease map, pinned to a wall),

@@ -2178,6 +2178,9 @@ static func _stove(k: MeshKit, t: Transform3D, s: CabinSpec) -> void:
 ## The research cabin's door hinge angle when open (swung into the cabin, so
 ## opening it from the porch doesn't shove Cal); 0 is shut.
 const DOOR_OPEN_DEG := -95.0
+## How far the research cabin door's outside face (the planks, porch side)
+## is in front of its hinge line.
+const DOOR_FACE := 0.024
 
 
 ## How far a research cabin window's lower sash slides up when it's open (m).
@@ -2221,13 +2224,21 @@ static func _sash_windows(root: Node3D, s: CabinSpec) -> void:
 ## open and shut: DoorHinge (rotation.y 0 shut, DOOR_OPEN_DEG open) holding
 ## Leaf (the planks) and Body (what blocks Cal and animals). The hinge is on
 ## the right-hand jamb (seen from the porch), the leaf reaching across the
-## doorway toward -X. Starts open.
+## doorway toward -X. Starts open. Mount (group "mount_cabin_door") is on
+## the leaf's outside face at eye height, toward the hinge (clear of the
+## braces), facing the porch when shut: a spawn's "mount": "cabin_door"
+## hangs its prop there (Spawner), so it swings with the door.
 static func _hinged_door(root: Node3D, hinge_at: Vector3, width: float, height: float) -> void:
 	var hinge := Node3D.new()
 	hinge.name = "DoorHinge"
 	hinge.position = hinge_at
 	hinge.rotation_degrees.y = DOOR_OPEN_DEG
 	root.add_child(hinge)
+	var mount := Marker3D.new()
+	mount.name = "Mount"
+	mount.position = Vector3(-width * 0.35, 1.38, DOOR_FACE)
+	mount.add_to_group(&"mount_cabin_door", true)
+	hinge.add_child(mount)
 	var leaf := MeshInstance3D.new()
 	leaf.name = "Leaf"
 	leaf.mesh = PropKit.mesh("research_door_leaf", func() -> ArrayMesh:

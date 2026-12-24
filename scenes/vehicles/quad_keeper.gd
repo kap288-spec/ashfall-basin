@@ -107,11 +107,13 @@ func text(key: String) -> String:
 
 # --- Days and saves ----------------------------------------------------------------
 
-## Starts day `day`: no quad before FIRST_DAY; after, the first parked at
-## `saved` (to_dict's form, from a save) if that is usable, else where Cal
-## left it, else at its delivery spot (headlight switch off), and any more
-## set_count asks for at `saved`'s "others", where they were, or beside it.
-func start_day(day: int, saved: Dictionary = {}) -> void:
+## Starts day `day`: no quad before FIRST_DAY; after, with `home` (Cal
+## wakes at the cabin: wakes_home) every quad at its delivery spot by the
+## cabin, headlight switch off; else the first parked at `saved` (to_dict's
+## form, from a save) if that is usable, else where Cal left it, else at its
+## delivery spot, and any more set_count asks for at `saved`'s "others",
+## where they were, or beside it.
+func start_day(day: int, saved: Dictionary = {}, home: bool = false) -> void:
 	unseat()
 	seats.clear()
 	_claim = []
@@ -123,6 +125,8 @@ func start_day(day: int, saved: Dictionary = {}) -> void:
 	_remove_from(count)
 	for i in count:
 		var where: Dictionary = saved if i == 0 else (others[i - 1] if i - 1 < others.size() and others[i - 1] is Dictionary else {})
+		if home:
+			where = delivery_for(i)
 		if not is_usable(where):
 			where = {}
 		if where.is_empty() and i < quads.size():
@@ -187,6 +191,19 @@ static func _spot_of(q: Quad) -> Dictionary:
 ## Its delivery spot, by the cabin, nose toward the helipad.
 static func delivery() -> Dictionary:
 	return delivery_for(0)
+
+
+## How near the cabin a day must start for the quads to be waiting there:
+## the porch and the helipad are; June's farm (day 13) isn't, so a quad
+## ridden there the day before stays there.
+const HOME_RADIUS := 200.0
+
+
+## Whether a day that starts at `start` starts at home (the cabin), where
+## the quads are brought back to overnight.
+static func wakes_home(start: Vector3) -> bool:
+	var spot := delivery()
+	return Vector2(start.x - float(spot["x"]), start.z - float(spot["z"])).length() <= HOME_RADIUS
 
 
 ## Where quad `index` is delivered: the first by the cabin, nose toward

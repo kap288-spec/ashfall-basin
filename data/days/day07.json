@@ -4,6 +4,7 @@
   "card": "Day 7 · July 27",
   "subtitle": "The note on the door",
   "start_place": "cabin_porch",
+  "cabin_door": "shut",
   "start_hour": 5.5,
   "end_hour": 22.0,
   "weather": "clear",
@@ -23,8 +24,9 @@
   "spawns": [
     {
       "type": "prop",
-      "scene": "raven_skull_note",
+      "scene": "raven_skull_door",
       "place": "cabin_door",
+      "mount": "cabin_door",
       "id": "skull_note",
       "interact": "Read the note",
       "effects": [

@@ -400,6 +400,23 @@ func test_where_it_was_left_carries_over_to_the_next_day() -> void:
 	assert_almost_eq(keeper.quad.yaw, 1.2, 0.001)
 
 
+func test_a_morning_at_the_cabin_finds_it_back_beside_the_cabin() -> void:
+	keeper.start_day(5)
+	keeper.quad.place(YARD + Vector3(-300.0, 0.0, -400.0), 0.4)  # left far off, at the drill camp
+	keeper.quad.set_lights_switch(true)
+	await wait_physics_frames(3)
+	keeper.start_day(6, keeper.to_dict(), true)
+	var delivery := Places.position(QuadKeeper.DELIVERY_PLACE)
+	assert_almost_eq(keeper.quad.global_position.x, delivery.x, 0.01, "brought home with Cal overnight")
+	assert_almost_eq(keeper.quad.global_position.z, delivery.z, 0.01)
+	assert_false(keeper.quad.lights_switch, "parked for the night: lights off")
+	# Which starts are at home: the porch and the helipad; not June's farm.
+	for day in range(3, 14):
+		var start := str(Content.day(day).get("start_place", ""))
+		var home := QuadKeeper.wakes_home(Places.position(start))
+		assert_eq(home, start != "june_cabin", "day %d starts at %s" % [day, start])
+
+
 func test_where_it_is_survives_a_save_and_a_load() -> void:
 	keeper.start_day(3)
 	keeper.quad.place(YARD + Vector3(-25.0, 0.0, 40.0), -2.0)

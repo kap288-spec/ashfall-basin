@@ -526,6 +526,49 @@ static func _raven_skull_mesh() -> ArrayMesh:
 	return k.commit()
 
 
+## The day 7 warning as it hangs on the cabin door: a raven skull nailed
+## through to the planks, and under it a note nailed at the top, "GO HOME /
+## BEFORE / SNOW" in pencil block letters, with fresh scratches in the wood
+## round both nails. Its back is flat at z = 0 (on the door's face), its
+## front toward +Z; it has no collider (the door has one). Mounted on the
+## door with a spawn's "mount" (Spawner), so it swings with it.
+static func raven_skull_door() -> Node3D:
+	var root := PropKit.root("raven_skull_door")
+	PropKit.add_mesh(root, PropKit.mesh("raven_skull_door", _raven_skull_door_mesh))
+	return root
+
+
+static func _raven_skull_door_mesh() -> ArrayMesh:
+	var k := MeshKit.new(23)
+	var iron := Color("3a3632")
+	# Scratches in the wood round where the nails went in.
+	for i in 7:
+		var at := Vector3(k.rng.randf_range(-0.05, 0.05), k.rng.randf_range(0.1, 0.2), 0.0008)
+		k.box(MeshKit.xf(at, Vector3(0, 0, k.rng.randf_range(-60, 60))), Vector3(k.rng.randf_range(0.02, 0.05), 0.0025, 0.0015), Color("a8916c"))
+	# The note, a little crooked, nailed at the top.
+	var paper := MeshKit.xf(Vector3(0, -0.06, 0.0015), Vector3(0, 0, 3.5))
+	k.box(paper, Vector3(0.15, 0.2, 0.002), Color("e6dcc0"))
+	var pencil := Color("2e2a28")
+	for line: Array in [["GO HOME", 0.042], ["BEFORE", -0.002], ["SNOW", -0.046]]:
+		k.text(paper * MeshKit.xf(Vector3(0, float(line[1]), 0.0013)), str(line[0]), 0.0045, pencil)
+	var top := paper * Vector3(0, 0.085, 0.0)
+	k.cyl_between(top, top + Vector3(0, 0, 0.006), 0.0025, 0.0025, 6, iron)
+	k.cyl_between(top + Vector3(0, 0, 0.006), top + Vector3(0, 0, 0.0075), 0.006, 0.006, 8, iron)
+	# The skull above it, beak down, nailed through the crown.
+	# (A touch larger than life, and the bare bone of the beak, so it reads
+	# from the porch.)
+	var skull := MeshKit.xf(Vector3(0, 0.165, 0.032))
+	k.blob(skull, Vector3(0.03, 0.029, 0.032), BONE, 1)
+	k.blob(skull * MeshKit.xf(Vector3(0, -0.015, 0.015)), Vector3(0.022, 0.017, 0.02), BONE.darkened(0.05), 1)
+	for sx: float in [-1.0, 1.0]:
+		k.blob(skull * MeshKit.xf(Vector3(sx * 0.016, -0.002, 0.024)), Vector3(0.01, 0.011, 0.007), Color("2a2420"), 0)
+	k.cyl_between(skull * Vector3(0, -0.025, 0.02), skull * Vector3(0, -0.11, 0.03), 0.011, 0.002, 6, BONE.darkened(0.18))
+	var nail := skull * Vector3(0, 0.008, 0.0)
+	k.cyl_between(nail - Vector3(0, 0, 0.032), nail + Vector3(0, 0, 0.036), 0.003, 0.003, 6, iron)
+	k.cyl_between(nail + Vector3(0, 0, 0.036), nail + Vector3(0, 0, 0.038), 0.0075, 0.0075, 8, iron)
+	return k.commit()
+
+
 # --- crate -------------------------------------------------------------------
 
 ## Wooden supply crate, 1.0 x 0.6 x 0.6 m, stenciled lid and front.

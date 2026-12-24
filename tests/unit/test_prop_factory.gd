@@ -17,7 +17,7 @@ const BUILDING_ANCHORS := {
 ## Small things the player can walk over; everything else needs a collider.
 const NO_COLLIDER := ["rifle_shell", "letter", "notebook", "logbook", "blood_trail", "skeleton", "raven_skull_note",
 	"cut_collar", "paw_bag", "collar_sack", "wind_chimes", "lantern", "food_bag", "survey_map", "card_reader",
-	"look_spot"]
+	"look_spot", "raven_skull_door"]
 ## Nothing to see: a spot to E at something the world already has.
 const INVISIBLE := ["look_spot"]
 
@@ -124,6 +124,22 @@ func test_figure_turns_toward_a_point_off_to_the_side() -> void:
 	figure.set_talking(true)
 	figure._process(0.5)
 	assert_true(figure._talking)
+
+
+func test_the_cabin_door_has_a_mount_on_its_outside_face_that_swings_with_it() -> void:
+	var cabin := PropFactory.build("research_cabin")
+	add_child_autofree(cabin)
+	var hinge := cabin.get_node("DoorHinge") as Node3D
+	var mount := hinge.get_node("Mount") as Node3D
+	assert_true(mount.is_in_group(&"mount_cabin_door"), "the spawner finds it by its group")
+	assert_almost_eq(mount.position.z, BuildingsCabins.DOOR_FACE, 0.001, "on the planks, porch side")
+	assert_between(mount.position.x, -1.2, 0.0, "on the leaf")
+	var note := PropFactory.build("raven_skull_door")
+	mount.add_child(note)
+	hinge.rotation_degrees.y = 0.0
+	var shut := note.global_position
+	hinge.rotation_degrees.y = BuildingsCabins.DOOR_OPEN_DEG
+	assert_gt(note.global_position.distance_to(shut), 0.3, "it swings with the door")
 
 
 func test_office_trailer_door_swings_and_says_so() -> void:

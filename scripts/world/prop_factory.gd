@@ -19,7 +19,7 @@ const PROPS := [
 	"skeleton", "letter", "raven_skull_note", "supply_crate", "helicopter",
 	"truck", "drill_rig", "totem", "wind_chimes", "rifle_shell", "sign",
 	"lantern", "snowed_elk", "food_bag", "log_seat", "survey_map", "card_reader",
-	"look_spot",
+	"look_spot", "raven_skull_door",
 ]
 ## Buildings and sets placed by the world, each with Marker3D anchors.
 const BUILDINGS := [
@@ -77,6 +77,7 @@ static func _build_prop(kind: String) -> Node3D:
 		"food_bag": return PropsItems.food_bag()
 		"letter": return PropsItems.letter()
 		"raven_skull_note": return PropsItems.raven_skull_note()
+		"raven_skull_door": return PropsItems.raven_skull_door()
 		"supply_crate": return PropsItems.supply_crate()
 		"rifle_shell": return PropsItems.rifle_shell()
 		"sign": return PropsItems.sign()
