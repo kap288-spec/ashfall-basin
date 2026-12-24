@@ -1,8 +1,8 @@
 extends RefCounted
 ## The marks drawn on the field map and the minimap, so both look the same:
 ## Cal's arrow, objective markers (filled for the HUD's objective, open for
-## the other tasks, ticked once done) and the pins on a view's rim that
-## point toward objectives out of sight. Shapes are built once and drawn
+## the other tasks, ticked once done), parked quads, and the pins on a
+## view's rim that point toward objectives and quads out of sight. Shapes are built once and drawn
 ## with a transform, so drawing allocates nothing.
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
@@ -89,6 +89,44 @@ static func draw_rim_pin(ci: CanvasItem, at: Vector2, direction: float, primary:
 	if primary:
 		ci.draw_circle(Vector2.ZERO, 2.0, UIStyle.INK, true, -1.0, true)
 	ci.draw_set_transform(Vector2.ZERO)
+
+
+## A parked quad seen from above, nose along `yaw` (the quad's own yaw:
+## radians, 0 facing north).
+static func draw_quad(ci: CanvasItem, at: Vector2, yaw: float, s: float = 1.0) -> void:
+	ci.draw_set_transform(at, -yaw, Vector2(s, s))
+	ci.draw_rect(Rect2(-8.5, -11.5, 17.0, 23.0), HALO)
+	for x: float in [-6.0, 6.0]:
+		for y: float in [-6.5, 6.5]:
+			ci.draw_rect(Rect2(x - 2.0, y - 3.0, 4.0, 6.0), UIStyle.INK)
+	ci.draw_rect(Rect2(-4.0, -9.0, 8.0, 18.0), UIStyle.RUST)
+	ci.draw_rect(Rect2(-2.5, -2.0, 5.0, 6.0), UIStyle.INK)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+## A parked quad out of sight: a round tag on the view's rim with a tiny
+## quad in it and a notch pointing along `direction` (radians, 0 = right).
+static func draw_quad_pin(ci: CanvasItem, at: Vector2, direction: float, s: float = 1.0) -> void:
+	var tip := at + Vector2.from_angle(direction) * 10.5 * s
+	var side := Vector2.from_angle(direction + PI * 0.5) * 4.5 * s
+	var notch := at + Vector2.from_angle(direction) * 6.0 * s
+	ci.draw_colored_polygon(PackedVector2Array([notch + side, tip, notch - side]), UIStyle.INK)
+	ci.draw_circle(at, 8.5 * s, HALO, true, -1.0, true)
+	ci.draw_circle(at, 8.5 * s, UIStyle.INK, false, 1.3 * s, true)
+	ci.draw_rect(Rect2(at + Vector2(-3.0, -4.5) * s, Vector2(6.0, 9.0) * s), UIStyle.RUST)
+	for x: float in [-4.2, 4.2]:
+		for y: float in [-2.6, 2.6]:
+			ci.draw_rect(Rect2(at + Vector2(x - 1.2, y - 1.6) * s, Vector2(2.4, 3.2) * s), UIStyle.INK)
+
+
+## Every quad standing parked (nobody on it).
+static func parked_quads(tree: SceneTree) -> Array[Quad]:
+	var out: Array[Quad] = []
+	for node in tree.get_nodes_in_group(&"quad"):
+		var quad := node as Quad
+		if quad and not quad.ridden and not quad.is_queued_for_deletion() and quad.is_inside_tree():
+			out.append(quad)
+	return out
 
 
 ## Text in ink with a paper halo, centered on `at`.

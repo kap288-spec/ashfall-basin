@@ -130,13 +130,13 @@ func set_stowed(on: bool) -> void:
 
 
 ## Cal gets on the quad (true) or off it.
+## On the quad the kit still works (a photo or a bearing from the seat, the
+## spray, the horn, the map); only what's carried in the arms is stowed, and
+## there's no howling with both hands on the bars.
 func set_riding(on: bool) -> void:
 	riding = on
 	if on:
 		photo.set_raised(false)
-		receiver.set_active(false)
-	else:
-		receiver.set_active(held() == "telemetry")
 	if _carried:
 		_carried.visible = not (_stowed or riding)
 
@@ -155,7 +155,7 @@ func _refresh() -> void:
 	_had = items().duplicate()
 	var item := held()
 	_show_carried(item if item in CARRIED else "")
-	receiver.set_active(item == "telemetry" and not riding)
+	receiver.set_active(item == "telemetry")
 	ui.show_compass(item == "compass")
 	if item != "camera":
 		photo.set_raised(false)
@@ -208,10 +208,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			AudioDirector.play_sfx("sfx/metal_clink_01", -12.0)
 	elif event.is_action_pressed(&"shout"):
 		shout()
-	elif riding:
-		return
 	elif event.is_action_pressed(&"howl"):
-		howl()
+		if not riding:
+			howl()
 	elif event.is_action_pressed(&"use_item"):
 		use_held()
 	elif event.is_action_pressed(&"aim_item"):
@@ -221,6 +220,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func use_held() -> void:
+	if riding and held() in CARRIED:
+		return
 	match held():
 		"telemetry":
 			receiver.take_bearing()

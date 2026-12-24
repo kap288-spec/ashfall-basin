@@ -50,7 +50,9 @@ written.
 ## Riding the quad
 
 From day 3 the project's quad is parked by the cabin. Look at it and press E
-to get on. It stays where you leave it, and the map shows where it is parked.
+to get on. It stays where you leave it. The map and the minimap show where
+it is parked; when it's off the minimap's edge, a quad tag on the rim points
+the way with how far it is.
 
 | Key | What it does |
 | --- | --- |
@@ -58,13 +60,15 @@ to get on. It stays where you leave it, and the map shows where it is parked.
 | S | Brake; once stopped, reverse |
 | A / D | Steer |
 | Mouse | Look around (to either side, not behind you) |
-| E | Get off (it brakes to a stop first) |
+| E | Get off (it brakes to a stop first); looking down at the light switch, flip the headlights |
 | L | Headlights on / off |
-| F / G | Headlamp / shout; other items stay put away while you ride |
+| 1-9, scroll, left / right click | Your kit works from the seat: photos, bearings, the spray, the horn, the map (no howling, and the food bag stays stowed) |
+| F / G | Headlamp / shout |
 
 The headlights have a toggle switch on the instrument pod between the
 handlebars; look down to see it, with a green lamp beside it that's lit
-while the headlights are on. L flips it while you ride. On foot, look at the
+while the headlights are on. L flips it while you ride, or look down at it
+and press E (the passenger can't reach it). On foot, look at the
 switch from beside the handlebars and press E (look at the quad anywhere
 else and E still gets on). The lights only shine while the engine runs: if
 you leave the switch on, they come on the next time you ride. The switch

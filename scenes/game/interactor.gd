@@ -12,8 +12,10 @@ var blocked: bool = false
 ## Nothing can be used while this player's hands are busy (Player.busy).
 var player: Player
 ## While set (Cal rides the quad), this is the only thing E can use, wherever
-## Cal looks.
+## Cal looks: unless they look right at one of `also` (the quad's headlight
+## switch on the handlebars, for its driver).
 var only: Interactable
+var also: Array[Interactable] = []
 var _prompt: String = ""
 
 
@@ -36,14 +38,24 @@ func _physics_process(_delta: float) -> void:
 
 func _find() -> Interactable:
 	if only != null:
+		var aimed := _aimed_at(also)
+		if aimed:
+			return aimed
 		return only if is_instance_valid(only) and only.enabled else null
+	return _aimed_at(get_tree().get_nodes_in_group(&"interactable"))
+
+
+## The one of `candidates` Cal looks at within its reach, or null.
+func _aimed_at(candidates: Array) -> Interactable:
+	if candidates.is_empty() or camera == null:
+		return null
 	var eye := camera.global_position
 	var forward := -camera.global_basis.z
 	var best: Interactable = null
 	var best_score := INF
-	for node in get_tree().get_nodes_in_group(&"interactable"):
+	for node: Variant in candidates:
 		var it := node as Interactable
-		if it == null or not it.enabled or not it.is_visible_in_tree():
+		if it == null or not is_instance_valid(it) or not it.enabled or not it.is_visible_in_tree():
 			continue
 		# While a conversation runs E skips its lines, so no "Talk to" prompt.
 		if it.trigger_type == "talk" and DialogueRunner.is_running():

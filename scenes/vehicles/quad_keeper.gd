@@ -78,6 +78,7 @@ var seats: Dictionary = {}
 var _wanted: int = 1
 var _leaving: bool = false
 var _lights_hint_given: bool = false
+var _ride_hint_given: bool = false
 ## Co-op: the seat asked of the host's game and not yet answered: [quad
 ## index, seat], or []; and for how long it's been asked (given up after
 ## CLAIM_WAIT).
@@ -284,8 +285,9 @@ func _keep_outs() -> Array[Vector3]:
 
 # --- Headlights ------------------------------------------------------------------
 
-## L flips the headlight switch while Cal drives (on foot, E on the switch
-## does: Quad.switch_interactable).
+## L flips the headlight switch while Cal drives; so does E with the switch
+## on the handlebars in view (Interactor.also), and on foot E on the switch
+## (Quad.switch_interactable).
 func _unhandled_input(event: InputEvent) -> void:
 	if not riding or seat != DRIVER or not is_instance_valid(ride) or not event.is_action_pressed(&"quad_lights"):
 		return
@@ -385,6 +387,10 @@ func _sit(q: Quad, which: int) -> void:
 		player.sit(q.back_seat)
 	q.interactable.prompt = text("get_off")
 	riding_changed.emit(true)
+	# Once a game: what works from the seat.
+	if not _ride_hint_given and texts.has("ride_hint"):
+		_ride_hint_given = true
+		toast_requested.emit(text("ride_hint" if which == DRIVER else "ride_hint_back"))
 
 
 ## Cal asks to get off: a driver brakes to a stop first; a passenger hops

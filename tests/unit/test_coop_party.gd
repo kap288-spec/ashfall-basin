@@ -360,7 +360,7 @@ func test_cal_rides_behind_and_hops_off_only_when_slow() -> void:
 	assert_lt(keeper.player.global_position.distance_to(seat_ground), 0.3, "and Cal rides along")
 	keeper.get_off()
 	assert_true(keeper.riding, "not while it's moving")
-	assert_eq(_toasts, [_text("moving")])
+	assert_eq(_toasts.back(), _text("moving"), "and says so (after the one-time seat hint)")
 	keeper.apply_sync([0, q.global_transform, 0.0, 0.0, 0.0, 0.0, true, false])
 	keeper.get_off()
 	assert_false(keeper.riding, "stopped: Cal hops off")

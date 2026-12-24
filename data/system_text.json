@@ -91,6 +91,8 @@
     "lights_on": "Switch the headlights on",
     "lights_off": "Switch the headlights off",
     "lights_hint": "It's dark. Press L for the quad's headlights.",
+    "ride_hint": "L, or E on the switch by the handlebars: headlights. Your kit still works from the seat.",
+    "ride_hint_back": "Your kit still works from the back seat: photos, bearings, the spray.",
     "ride_behind": "Ride behind %s",
     "full": "Both seats are taken.",
     "taken": "Someone got there first.",

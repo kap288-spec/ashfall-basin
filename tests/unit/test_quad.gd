@@ -768,3 +768,24 @@ func test_riding_in_the_dark_with_the_lights_off_brings_a_hint_once() -> void:
 	keeper.unseat()
 	TimeOfDay.set_hour(hour)
 	assert_false(quad.lights_switch, "the hint doesn't switch them on")
+
+
+func test_the_driver_reaches_the_light_switch_but_e_still_gets_off_elsewhere() -> void:
+	var interactor := Interactor.new()
+	interactor.player = player
+	world.add_child(interactor)
+	var quad := _quad_at(YARD, 0.0)
+	keeper.get_on()
+	interactor.only = quad.interactable
+	interactor.also.append(quad.switch_interactable)
+	interactor.camera = get_viewport().get_camera_3d()
+	if interactor.camera == null:
+		interactor.camera = Camera3D.new()
+		world.add_child(interactor.camera)
+	var cam := interactor.camera
+	var switch_at := quad.switch_interactable.global_position
+	cam.global_position = switch_at + quad.global_basis.z * 0.45 + Vector3.UP * 0.35
+	cam.look_at(switch_at)
+	assert_eq(interactor._find(), quad.switch_interactable, "looking down at the switch: E flips it")
+	cam.look_at(cam.global_position - quad.global_basis.z * 5.0 + Vector3.UP * 0.5)
+	assert_eq(interactor._find(), quad.interactable, "looking ahead: E gets off")

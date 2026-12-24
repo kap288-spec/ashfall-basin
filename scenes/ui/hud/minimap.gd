@@ -1,15 +1,17 @@
 extends Control
 ## The minimap in the bottom-left corner: a zoomed-in piece of the field map
 ## (the map screen's image and world transform) around Cal, north up, with
-## his heading, a north mark and the day's objective markers from the
-## ObjectiveTracker. Objectives off its edge are pins on the rim pointing
-## the way, the HUD objective's with its distance. In the mine, where the
-## map has nothing to show, it dims and says so.
+## their heading, a north mark, the day's objective markers from the
+## ObjectiveTracker and where the quad is parked. Objectives off its edge are
+## pins on the rim pointing the way, the HUD objective's with its distance;
+## a parked quad off the edge is a quad tag on the rim with its distance. In
+## the mine, where the map has nothing to show, it dims and says so.
 ##
 ## Shows while the "minimap" setting is on and Cal carries the map. Hides
 ## while the game is paused (the pause menu) or GameUI suppresses it (a
 ## title card, a choice, the camera's viewfinder); full-screen UI hides the
-## whole HUD. It only redraws when Cal moves or turns or a marker changes.
+## whole HUD. It only redraws when Cal moves or turns, a marker changes or a
+## quad is parked or taken.
 
 const UIStyle := preload("res://scenes/ui/common/ui_style.gd")
 const FieldMap := preload("res://scenes/ui/map/field_map.gd")
@@ -54,6 +56,9 @@ var _north_font: Font
 var _note_font: Font
 ## Last distance shown per marker (meters) and its text, so text is only
 ## made when the shown number changes.
+## Where the parked quads were at the last redraw (a quad parked or taken
+## redraws the map even while Cal stands still).
+var _parked: Vector3 = Vector3.ZERO
 var _distance_m: PackedInt32Array = PackedInt32Array()
 var _distance_text: PackedStringArray = PackedStringArray()
 
@@ -175,9 +180,11 @@ func _process(delta: float) -> void:
 	if _team_in <= 0.0 and get_tree().has_group(&"crew_avatar"):
 		_team_in = 0.1
 		_overlay.queue_redraw()
+	var parked := _parked_signature()
 	if underground == _underground and version == _seen_version and center.distance_squared_to(_center) < 0.0025 \
-			and absf(angle_difference(heading, _heading)) < 0.004:
+			and absf(angle_difference(heading, _heading)) < 0.004 and parked == _parked:
 		return
+	_parked = parked
 	if underground != _underground:
 		_underground = underground
 		_material.set_shader_parameter(&"dim", 1.0 if underground else 0.0)
@@ -194,6 +201,13 @@ func _process(delta: float) -> void:
 		_center = center
 		_material.set_shader_parameter(&"center_uv", FieldMap.uv_of(center))
 	_overlay.queue_redraw()
+
+
+func _parked_signature() -> Vector3:
+	var sum := Vector3.ZERO
+	for quad in MapGlyphs.parked_quads(get_tree()):
+		sum += quad.global_position.snapped(Vector3.ONE * 0.5) + Vector3(0, 1000.0, 0)
+	return sum
 
 
 ## Dims the whole minimap after dusk and underground.
@@ -224,6 +238,23 @@ func _draw_crew(mid: Vector2, ppm: float, rect: Rect2, inner: Rect2) -> void:
 		_overlay.draw_circle(pin, 4.0 * GLYPH_SCALE, MapGlyphs.team_color(slot), true, -1.0, true)
 
 
+## Where the quad is parked, so Cal can find their way back to it: a small
+## quad on the map, or a tag on the rim pointing to it with how far it is.
+func _draw_quads(mid: Vector2, ppm: float, rect: Rect2, inner: Rect2) -> void:
+	for quad in MapGlyphs.parked_quads(get_tree()):
+		var flat := Vector2(quad.global_position.x, quad.global_position.z)
+		var at := mid + (flat - _center) * ppm
+		if inner.has_point(at):
+			MapGlyphs.draw_quad(_overlay, at, quad.yaw, 0.7)
+			continue
+		var direction := (at - mid).normalized()
+		var pin := MapGlyphs.rim_point(rect, mid, direction, RIM_INSET)
+		MapGlyphs.draw_quad_pin(_overlay, pin, direction.angle(), GLYPH_SCALE)
+		var meters := (flat - _center).length()
+		var shown := ("%d m" % (roundi(meters / 10.0) * 10)) if meters < 995.0 else ("%.1f km" % (meters / 1000.0))
+		MapGlyphs.draw_pin_label(_overlay, _label_font, pin, direction, shown, 10)
+
+
 func _draw_overlay() -> void:
 	var area := _overlay.size
 	var mid := area * 0.5
@@ -243,6 +274,7 @@ func _draw_overlay() -> void:
 				var at := mid + (marker.point - _center) * ppm
 				if inner.has_point(at):
 					MapGlyphs.draw_objective(_overlay, at, marker.primary, marker.done, GLYPH_SCALE)
+	_draw_quads(mid, ppm, rect, inner)
 	_draw_crew(mid, ppm, rect, inner)
 	MapGlyphs.draw_player(_overlay, mid, _heading, GLYPH_SCALE, true)
 	_draw_north(mid)

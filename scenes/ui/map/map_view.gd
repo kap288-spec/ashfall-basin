@@ -301,26 +301,20 @@ func _draw_objective_pins() -> void:
 ## Where Cal's quad is parked (not while someone rides it), and the second
 ## one in co-op: a small top view of each, nose along its heading, and its
 ## label.
+## Off the view (panned or zoomed away), a tag on its rim points to it.
 func _draw_quad() -> void:
-	for node in get_tree().get_nodes_in_group(&"quad"):
-		var quad := node as Quad
-		if quad and not quad.ridden and not quad.is_queued_for_deletion() and FieldMap.covers(quad.global_position):
-			_draw_one_quad(quad)
-
-
-func _draw_one_quad(quad: Quad) -> void:
-	var at := world_to_view(Vector2(quad.global_position.x, quad.global_position.z))
-	if not Rect2(Vector2.ZERO, size).grow(20.0).has_point(at):
-		return
-	draw_set_transform(at, -quad.yaw, Vector2.ONE)
-	draw_rect(Rect2(-7.5, -10.5, 15.0, 21.0), Color(UIStyle.PARCHMENT, 0.9))
-	for x: float in [-6.0, 6.0]:
-		for y: float in [-6.5, 6.5]:
-			draw_rect(Rect2(x - 2.0, y - 3.0, 4.0, 6.0), UIStyle.INK)
-	draw_rect(Rect2(-4.0, -9.0, 8.0, 18.0), UIStyle.RUST)
-	draw_rect(Rect2(-2.5, -2.0, 5.0, 6.0), UIStyle.INK)
-	draw_set_transform(Vector2.ZERO)
-	MapGlyphs.draw_label(self, _small_font, at + Vector2(0.0, 19.0), quad.map_label, 12)
+	var rect := Rect2(Vector2.ZERO, size)
+	var mid := size * 0.5
+	for quad in MapGlyphs.parked_quads(get_tree()):
+		if not FieldMap.covers(quad.global_position):
+			continue
+		var at := world_to_view(Vector2(quad.global_position.x, quad.global_position.z))
+		if rect.grow(-PIN_INSET).has_point(at):
+			MapGlyphs.draw_quad(self, at, quad.yaw)
+			MapGlyphs.draw_label(self, _small_font, at + Vector2(0.0, 20.0), quad.map_label, 12)
+			continue
+		var direction := (at - mid).normalized()
+		MapGlyphs.draw_quad_pin(self, MapGlyphs.rim_point(rect, mid, direction, PIN_INSET), direction.angle())
 
 
 ## Co-op: the other players, each in their colour with their name.

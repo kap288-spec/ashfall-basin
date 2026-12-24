@@ -204,7 +204,12 @@ func _connect_signals() -> void:
 	quad_keeper.toast_requested.connect(ui.show_toast)
 	quad_keeper.riding_changed.connect(func(on: bool) -> void:
 		hands.set_riding(on)
-		interactor.only = quad_keeper.ride.interactable if on and is_instance_valid(quad_keeper.ride) else null)
+		var ride := quad_keeper.ride if on and is_instance_valid(quad_keeper.ride) else null
+		interactor.only = ride.interactable if ride else null
+		# The driver can reach the headlight switch on the handlebars.
+		interactor.also.clear()
+		if ride and quad_keeper.seat == QuadKeeper.DRIVER:
+			interactor.also.append(ride.switch_interactable))
 	ui.minigame_finished.connect(_on_minigame_finished)
 	DialogueRunner.line.connect(_on_line)
 	DialogueRunner.finished.connect(func(_id: String) -> void: _check_minigame_step())
