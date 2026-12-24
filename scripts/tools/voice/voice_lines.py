@@ -185,7 +185,10 @@ def chatterbox_settings(line, scale=1.0):
 
 
 def seed_for(line, take, salt):
-    return (zlib.crc32(line["key"].encode()) + take * 7919 + salt) % (2 ** 31)
+    """The same takes each time a line is made from the same text, direction
+    and voice, except that each retake (a line recorded again unchanged,
+    with --force or --keys) gets new ones."""
+    return (zlib.crc32(line["key"].encode()) + take * 7919 + salt + line.get("retake", 0) * 104729) % (2 ** 31)
 
 
 class Voices:
@@ -233,7 +236,7 @@ ONES = ("zero one two three four five six seven eight nine ten eleven twelve thi
         "sixteen seventeen eighteen nineteen").split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 HUMS = {"hmm", "hm", "mm", "mmm", "mhm", "hmmm", "mmhmm"}
-SHORT = {"dr": "doctor", "mr": "mister", "mrs": "missus", "ok": "okay", "vs": "versus"}
+SHORT = {"dr": "doctor", "mr": "mister", "mrs": "missus", "ok": "okay", "vs": "versus", "aitch": "h"}
 
 
 def number_words(n):
@@ -262,6 +265,7 @@ def spoken_words(s):
     s = re.sub(r"(?<=\d),(?=\d{3})", "", s)
     s = re.sub(r"(\d)\.(\d)", r"\1 point \2", s)
     s = s.replace("%", " percent ").replace("&", " and ")
+    s = re.sub(r"s['’]s\b", "s", s)  # Hollis's = Hollis'
     s = s.replace("-", " ").replace("'", "").replace("’", "")  # before the split: AF-5's = AF5's
     s = re.sub(r"(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])", " ", s)
     out = []
@@ -428,15 +432,27 @@ class Judge:
         segs = list(segs)
         heard = " ".join(s.text for s in segs).strip()
         said = [w for s in segs for w in (s.words or [])]
+        errors = wer(line["say"], heard)
+        trim = 0.0
+        if errors > 0 and words(line["say"]):
+            # A sound or word the engine put before the line ("Hi,", "Huh."):
+            # cut it off, if the rest is the line exactly.
+            for k in (1, 2):
+                rest = " ".join(w.word.strip() for w in said[k:])
+                if len(said) > k and wer(line["say"], rest) == 0:
+                    gap_from, gap_to = said[k - 1].end, said[k].start
+                    trim = (gap_from + gap_to) / 2 if gap_to > gap_from else max(0.0, gap_to - 0.03)
+                    said, heard, errors = said[k:], rest, 0.0
+                    break
         probs = [w.probability for w in said]
         prob = float(self.np.mean(probs)) if probs else 0.0
         unclear = [w.word.strip() for w in said
                    if w.probability < 0.5 and re.sub(r"[^a-z]", "", w.word.lower()) not in FILLERS]
         stress, leaned = self.stress(y16, said) if words(line["say"]) else (0.0, "")
-        rate = len(words(line["say"])) / max(dur, 0.1)
+        rate = len(words(line["say"])) / max(dur - trim, 0.1)
         slowest = 1.2 if line["pace"] == "slow" or line["style"] == "whisper" else 1.6
         pace = 0.0 if not words(line["say"]) or slowest <= rate <= 3.8 else min(abs(rate - 2.6) * 0.15, 0.5)
-        return {"path": path, "engine": engine, "wer": round(wer(line["say"], heard), 3), "pace": round(pace, 3),
+        return {"path": path, "engine": engine, "wer": round(errors, 3), "pace": round(pace, 3), "trim": round(trim, 3),
                 "prob": round(prob, 3), "unclear": unclear, "stress": stress, "leaned": leaned,
                 "clip": 0.2 if self.np.max(self.np.abs(audio)) >= 0.999 else 0.0,
                 "sim": round(float(self.embed(audio, sr) @ self.ref_embed[line["speaker"]]), 3),
@@ -515,8 +531,8 @@ def finish(line, src, dst):
 # --- recording -----------------------------------------------------------------
 
 class Session:
-    def __init__(self, manifest, takes):
-        self.manifest, self.takes = manifest, takes
+    def __init__(self, manifest, takes, keys_file=""):
+        self.manifest, self.takes, self.keys_file = manifest, takes, keys_file
         self.tdir = os.path.join(WORK, "takes")
         os.makedirs(self.tdir, exist_ok=True)
         self.report = open(os.path.join(WORK, "takes.jsonl"), "a", encoding="utf-8")
@@ -531,14 +547,28 @@ class Session:
         sf.write(path, wav.squeeze(0).cpu().numpy().astype(np.float32), model.sr)
 
     def keep(self, line, best, rows):
-        finish(line, best["path"], out_path(line))
+        src = best["path"]
+        if best.get("trim"):  # what the engine said before the line is cut off
+            src = best["path"] + ".trim.wav"
+            run(["ffmpeg", "-y", "-ss", f"{best['trim']:.3f}", "-i", best["path"], src])
+        finish(line, src, out_path(line))
+        if src != best["path"]:
+            os.remove(src)
         self.manifest[line["key"]] = {"hash": line["hash"], "engine": best["engine"], "wer": best["wer"],
                                       "sim": best["sim"], "accent": best.get("accent", 0.0),
                                       "clear": best.get("prob", 0.0)}
+        if line.get("retake"):
+            self.manifest[line["key"]]["retake"] = line["retake"]
         with open(MANIFEST, "w", encoding="utf-8") as f:
             json.dump(dict(sorted(self.manifest.items())), f, indent=1)
         self.report.write(json.dumps({"key": line["key"], "say": line["say"], "kept": best["path"], "takes": rows}) + "\n")
         self.report.flush()
+        if self.keys_file:
+            # Crossed off the --keys file, so a restart doesn't record it again.
+            with open(self.keys_file, encoding="utf-8") as f:
+                left = [k.strip() for k in f if k.strip() and k.strip() != line["key"]]
+            with open(self.keys_file, "w", encoding="utf-8") as f:
+                f.write("".join(k + "\n" for k in left))
         if best["wer"] > 0 and words(line["say"]):
             self.checks.append(f"{line['key']}: heard {best['heard']!r} for {line['say']!r}")
         elif best.get("unclear") and words(line["say"]):
@@ -651,7 +681,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="record at most this many lines")
     ap.add_argument("--takes", type=int, default=3, help="most takes per line")
     ap.add_argument("--force", action="store_true", help="record again even if up to date")
-    ap.add_argument("--keys", default="", help="a file of line keys (dialogue/node, one a line) to record again")
+    ap.add_argument("--keys", default="", help="a file of line keys (dialogue/node, one a line) to record again; "
+                    "each is crossed off as it is recorded")
     ap.add_argument("--dry-run", action="store_true", help="list what would be recorded")
     args = ap.parse_args()
     if not os.path.isdir(os.path.join(ROOT, "data", "dialogue")):
@@ -676,6 +707,9 @@ def main():
                 and os.path.exists(out_path(line))):
             continue
         line["hash"] = h
+        before = manifest.get(line["key"], {})
+        if before.get("hash") == h:  # recorded again unchanged: new takes, not the same ones
+            line["retake"] = int(before.get("retake", 0)) + 1
         if cast[line["speaker"]].get("engine") == "turbo":
             # A Turbo speaker: every line by Turbo, no Chatterbox fallback.
             line["turbo"] = line["turbo_cast"] = True
@@ -693,7 +727,7 @@ def main():
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     os.makedirs(OUT_DIR, exist_ok=True)
     refs = make_refs(cast, {l["speaker"] for l in todo})
-    session = Session(manifest, args.takes)
+    session = Session(manifest, args.takes, args.keys)
     scale = {who: float(entry.get("intensity_scale", 1.0)) for who, entry in cast.items()}
     fallback, judge = record_chatterbox(session, spoken, refs, device, eta_from=len(turbo) * 40, cast_scale=scale)
     if turbo:

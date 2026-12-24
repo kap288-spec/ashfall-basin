@@ -24,7 +24,10 @@ Mac; nothing is sent anywhere.
    an American accent. Otherwise up to 3 takes are made and the best of
    them wins. The earlier listener, `small.en`, heard "Cal" as "Cow" and
    "collar" as "caller"; this one hears real slips, such as "tailess" for
-   "talus". Words the engines say wrong are respelled for them in
+   "talus". When the engine puts a sound or a word before the line ("Hi,",
+   "Huh.") and the rest is the line exactly, the take is kept with the
+   extra cut off (Whisper's word timings say where). Words the engines say
+   wrong are respelled for them in
    `voice_cast.json`'s `"pronounce"` (the take is still checked against
    the script's spelling). Words are
    compared as they sound, so Whisper writing "40", "AF2", "Dr." or
@@ -105,7 +108,8 @@ godot --headless --path . --import                         # then import the new
 It prints lines whose best take still has wrong or unclear words
 ("check:"): listen to those, then rerun them with `--force --only
 <dialogue>`, or list their keys (`day06_morning/n02`, one a line) in a file
-and pass `--keys that-file` (different takes come out each time a line's
+and pass `--keys that-file`; each line is crossed off the file as it is
+recorded, so a restart carries on (different takes come out each time a line's
 direction changes; `--takes 5` gives more to pick from).
 
 ## Licences
