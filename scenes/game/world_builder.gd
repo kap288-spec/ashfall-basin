@@ -63,6 +63,7 @@ const ANCHORED_PLACES: Array = [
 	["research_cabin", "Anchor_food", "cabin_food"],
 	["june_cabin", "Anchor_spawn", "june_cabin"],
 	["rook_cabin", "Anchor_spawn", "rook_cabin"],
+	["rook_cabin", "Anchor_yard", "rook_yard"],
 	["mine_tunnels", "Anchor_mine_inside", "mine_inside"],
 	["mine_tunnels", "Anchor_mine_fork", "mine_fork"],
 	["mine_tunnels", "Anchor_mine_bats", "mine_bats"],

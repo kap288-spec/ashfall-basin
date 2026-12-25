@@ -301,6 +301,10 @@ func _strike(at: Vector3) -> void:
 func _helicopter_arrives() -> void:
 	if is_instance_valid(_helicopter):
 		return
+	var parked := game.spawner.helicopter_id()
+	if parked != "":
+		_fly_in(game.spawner.nodes[parked] as Node3D, game.spawner.riders(parked))
+		return
 	_helicopter = PropFactory.build("helicopter")
 	game.add_child(_helicopter)
 	var pad := Places.position("helipad")
@@ -312,6 +316,54 @@ func _helicopter_arrives() -> void:
 	tween.tween_property(_helicopter, "global_position", pad + Vector3(0.0, 25.0, 0.0), 16.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_helicopter, "global_position", pad, 5.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_spin_rotor(_helicopter)
+
+
+## The day's own helicopter (a spawn, day 9) flies in from the south-east
+## and sets down where it was spawned, on the pad. Those aboard it are out
+## of the world (hidden, no E, no collision) until it is down, then stand
+## where they were spawned, beside it; then the pilot shuts it down.
+func _fly_in(heli: Node3D, riders: Array[Node3D]) -> void:
+	for rider in riders:
+		_stow(rider, true)
+	var parked := heli.global_transform
+	var pad := parked.origin
+	var from := pad + Vector3(500.0, 160.0, 700.0)
+	heli.global_position = from
+	heli.look_at(Vector3(pad.x, from.y, pad.z), Vector3.UP)
+	var sound := _attach_loop(heli, "sfx/helicopter_loop", 4.0, 40.0)
+	var spin := _spin_rotor(heli)
+	var tween := heli.create_tween()
+	tween.tween_property(heli, "global_position", pad + Vector3(0.0, 25.0, 0.0), 16.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(heli, "global_position", pad, 5.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.parallel().tween_property(heli, "quaternion", parked.basis.get_rotation_quaternion(), 4.0).set_trans(Tween.TRANS_SINE)
+	tween.tween_callback(func() -> void:
+		for rider in riders:
+			_stow(rider, false))
+	tween.tween_interval(4.0)
+	tween.tween_callback(func() -> void:
+		if spin:
+			spin.kill()
+		if is_instance_valid(sound):
+			var fade := sound.create_tween()
+			fade.tween_property(sound, "volume_db", -40.0, 3.0)
+			fade.tween_callback(sound.queue_free))
+
+
+## Takes a node out of the world while `away` (hidden, not processed, so no
+## collision, and its E off), or puts it back as it was.
+func _stow(node: Node3D, away: bool) -> void:
+	if not is_instance_valid(node):
+		return
+	node.visible = not away
+	node.process_mode = Node.PROCESS_MODE_DISABLED if away else Node.PROCESS_MODE_INHERIT
+	for it in node.find_children("*", "Interactable", true, false):
+		var use := it as Interactable
+		if away:
+			use.set_meta(&"was_enabled", use.enabled)
+			use.enabled = false
+		elif use.has_meta(&"was_enabled"):
+			use.enabled = bool(use.get_meta(&"was_enabled"))
+			use.remove_meta(&"was_enabled")
 
 
 func _helicopter_leaves() -> void:
@@ -326,18 +378,19 @@ func _helicopter_leaves() -> void:
 	tween.tween_callback(heli.queue_free)
 
 
-func _spin_rotor(heli: Node3D) -> void:
+func _spin_rotor(heli: Node3D) -> Tween:
 	var rotor := heli.find_child("Rotor", true, false) as Node3D
 	if rotor == null:
-		return
+		return null
 	var tween := rotor.create_tween().set_loops()
 	tween.tween_property(rotor, "rotation:y", TAU, 0.25).as_relative()
+	return tween
 
 
-func _attach_loop(node: Node3D, sound: String, volume_db: float, unit_size: float) -> void:
+func _attach_loop(node: Node3D, sound: String, volume_db: float, unit_size: float) -> AudioStreamPlayer3D:
 	var path := "res://audio/%s.ogg" % sound
 	if not ResourceLoader.exists(path):
-		return
+		return null
 	var player := AudioStreamPlayer3D.new()
 	var stream: AudioStream = load(path)
 	if stream is AudioStreamOggVorbis:
@@ -349,6 +402,7 @@ func _attach_loop(node: Node3D, sound: String, volume_db: float, unit_size: floa
 	player.max_distance = 3000.0
 	player.autoplay = true
 	node.add_child(player)
+	return player
 
 
 # --- Widowmakers ----------------------------------------------------------------

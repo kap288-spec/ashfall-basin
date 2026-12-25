@@ -2626,12 +2626,12 @@
   "retake": 1
  },
  "day08_evening/n02": {
-  "hash": "693d23d9f3829318",
+  "hash": "0f042d926b23544c",
   "engine": "chatterbox",
   "wer": 0.0,
-  "sim": 0.898,
+  "sim": 0.917,
   "accent": 0.0,
-  "clear": 0.894
+  "clear": 0.959
  },
  "day08_evening/n03": {
   "hash": "d74ad690047409fa",

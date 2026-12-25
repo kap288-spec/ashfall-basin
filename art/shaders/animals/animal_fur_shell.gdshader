@@ -17,6 +17,8 @@ uniform float fade_near = 7.0;
 uniform float fade_far = 11.0;
 // Hair shorter than this (m) grows no layers.
 uniform float min_hair = 0.006;
+// Overall brightness, matched to the coat's tone (a dead animal's matted coat runs darker).
+uniform float tone = 1.0;
 
 varying vec3 v_rest;
 varying vec3 v_comb_rest;
@@ -76,7 +78,7 @@ void fragment() {
 	float mw = max(fwidth(UV.y), 0.0007);
 	alb = mix(alb, mark_color, smoothstep(mw, -mw, UV.y));
 	// Dark roots, light tips; a little shade per tuft.
-	alb *= mix(0.55, 1.08, pow(clamp(shell_h, 0.0, 1.0), 0.6)) * (0.85 + 0.3 * r2);
+	alb *= mix(0.55, 1.08, pow(clamp(shell_h, 0.0, 1.0), 0.6)) * (0.85 + 0.3 * r2) * tone;
 	ALBEDO = clamp(alb, 0.0, 1.0);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.15;

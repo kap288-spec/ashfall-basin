@@ -53,6 +53,8 @@ func _check_day(day: int) -> void:
 	if int(data.get("day", -1)) != day:
 		errors.append("%s: \"day\" should be %d" % [where, day])
 	_check_place(data.get("start_place", ""), where + ".start_place")
+	if data.has("quad_place"):
+		_check_place(data["quad_place"], where + ".quad_place")
 	if data.has("cabin_door") and str(data["cabin_door"]) not in ["open", "shut"]:
 		errors.append("%s.cabin_door: '%s' is not open or shut" % [where, data["cabin_door"]])
 	for item: String in data.get("items", []):
@@ -76,6 +78,12 @@ func _check_day(day: int) -> void:
 		_check_spawn(spawn, where)
 		_check_spawn_spot(spawn, where, spawn_ids)
 		spawn_ids[spawn.get("id", "")] = spawn
+	# Who arrives aboard the day's helicopter: it must be one of its spawns.
+	for spawn: Dictionary in data.get("spawns", []):
+		if spawn.has("aboard"):
+			var vehicle: Dictionary = spawn_ids.get(spawn["aboard"], {})
+			if str(vehicle.get("scene", "")) != "helicopter":
+				errors.append("%s.spawn %s: aboard '%s', which is not a helicopter spawned that day" % [where, spawn.get("id", "?"), spawn["aboard"]])
 	# The logbook lies on the cabin desk every day (Content.standing_logbook).
 	var desk := Content.standing_logbook()
 	if not desk.is_empty() and not spawn_ids.has(desk["id"]):

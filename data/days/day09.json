@@ -3,7 +3,8 @@
   "date": "August 16",
   "card": "Day 9 · August 16",
   "subtitle": "The resupply",
-  "start_place": "helipad",
+  "start_place": "helipad_wait",
+  "quad_place": "helipad_quad",
   "start_hour": 8.5,
   "end_hour": 22.0,
   "weather": "haze",
@@ -27,33 +28,6 @@
   ],
   "spawns": [
     {
-      "type": "npc",
-      "id": "silo",
-      "place": "helipad",
-      "talk": "day09_silo",
-      "look": "pilot"
-    },
-    {
-      "type": "npc",
-      "id": "grant",
-      "place": "helipad",
-      "talk": "day09_grant",
-      "look": "suit"
-    },
-    {
-      "type": "prop",
-      "scene": "supply_crate",
-      "place": "helipad",
-      "id": "supply_box",
-      "interact": "Open the resupply box",
-      "effects": [
-        {
-          "dialogue": "day09_crate"
-        }
-      ],
-      "once": true
-    },
-    {
       "type": "prop",
       "scene": "helicopter",
       "place": "helipad",
@@ -64,7 +38,39 @@
           "note": "Silo's helicopter, mud on the skids."
         }
       ],
-      "once": true
+      "once": true,
+      "center": true,
+      "facing": "helipad_wait"
+    },
+    {
+      "type": "npc",
+      "id": "silo",
+      "place": "helipad_edge",
+      "talk": "day09_silo",
+      "look": "pilot",
+      "aboard": "helo"
+    },
+    {
+      "type": "npc",
+      "id": "grant",
+      "place": "helipad_edge",
+      "talk": "day09_grant",
+      "look": "suit",
+      "aboard": "helo"
+    },
+    {
+      "type": "prop",
+      "scene": "supply_crate",
+      "place": "helipad_edge",
+      "id": "supply_box",
+      "interact": "Open the resupply box",
+      "effects": [
+        {
+          "dialogue": "day09_crate"
+        }
+      ],
+      "once": true,
+      "aboard": "helo"
     },
     {
       "type": "npc",
@@ -196,7 +202,7 @@
       "id": "heli",
       "trigger": {
         "type": "hour",
-        "hour": 8.6
+        "hour": 8.5
       },
       "effects": [
         {

@@ -400,21 +400,29 @@ func test_where_it_was_left_carries_over_to_the_next_day() -> void:
 	assert_almost_eq(keeper.quad.yaw, 1.2, 0.001)
 
 
-func test_a_morning_at_the_cabin_finds_it_back_beside_the_cabin() -> void:
+func test_each_morning_it_is_parked_where_cal_wakes() -> void:
 	keeper.start_day(5)
 	keeper.quad.place(YARD + Vector3(-300.0, 0.0, -400.0), 0.4)  # left far off, at the drill camp
 	keeper.quad.set_lights_switch(true)
 	await wait_physics_frames(3)
-	keeper.start_day(6, keeper.to_dict(), true)
+	keeper.start_day(6, keeper.to_dict(), QuadKeeper.DELIVERY_PLACE)
 	var delivery := Places.position(QuadKeeper.DELIVERY_PLACE)
 	assert_almost_eq(keeper.quad.global_position.x, delivery.x, 0.01, "brought home with Cal overnight")
 	assert_almost_eq(keeper.quad.global_position.z, delivery.z, 0.01)
 	assert_false(keeper.quad.lights_switch, "parked for the night: lights off")
-	# Which starts are at home: the porch and the helipad; not June's farm.
-	for day in range(3, 14):
-		var start := str(Content.day(day).get("start_place", ""))
-		var home := QuadKeeper.wakes_home(Places.position(start))
-		assert_eq(home, start != "june_cabin", "day %d starts at %s" % [day, start])
+	# A morning away from the cabin (day 9, at the helipad): beside Cal there.
+	keeper.start_day(9, keeper.to_dict(), "helipad_quad", "helipad_wait")
+	var spot := Places.position("helipad_quad")
+	assert_almost_eq(Vector2(keeper.quad.global_position.x, keeper.quad.global_position.z), Vector2(spot.x, spot.z),
+		Vector2.ONE * 0.01, "parked at the day's quad_place")
+	var to := Places.position("helipad_wait") - spot
+	assert_almost_eq(keeper.quad.yaw, atan2(-to.x, -to.z), 0.001, "nose toward where Cal wakes")
+	# Every day with a quad parks it within a short walk of where Cal wakes.
+	for day in range(QuadKeeper.FIRST_DAY, Content.LAST_DAY + 1):
+		var data := Content.day(day)
+		var park := Places.position(str(data.get("quad_place", QuadKeeper.DELIVERY_PLACE)))
+		var wake := Places.position(str(data.get("start_place", "")))
+		assert_lt(Vector2(park.x - wake.x, park.z - wake.z).length(), 60.0, "day %d" % day)
 
 
 func test_where_it_is_survives_a_save_and_a_load() -> void:

@@ -34,6 +34,22 @@
       "clue": "photo_den"
     },
     {
+      "type": "prop",
+      "scene": "log_seat",
+      "place": "den_lookout",
+      "id": "den_watch",
+      "interact": "Sit and wait for dusk",
+      "facing": "den"
+    },
+    {
+      "type": "prop",
+      "scene": "wolf_den",
+      "place": "den",
+      "id": "wolf_den",
+      "center": true,
+      "facing": "den_lookout"
+    },
+    {
       "type": "animal",
       "kind": "wolf_pack",
       "id": "den_pack",
@@ -77,15 +93,33 @@
     {
       "type": "npc",
       "id": "rook",
-      "place": "rook_cabin",
+      "place": "rook_yard",
       "talk": "day08_rook",
-      "look": "hermit"
+      "look": "hermit",
+      "facing": "rook_totems"
+    },
+    {
+      "type": "prop",
+      "scene": "lantern",
+      "place": "rook_yard",
+      "id": "rook_lantern",
+      "near": "rook"
+    },
+    {
+      "type": "prop",
+      "scene": "totem_ring",
+      "place": "rook_totems",
+      "id": "totem_ring",
+      "center": true,
+      "facing": "rook_cabin"
     },
     {
       "type": "prop",
       "scene": "totem",
       "place": "rook_totems",
       "id": "totem1",
+      "near": "totem_ring",
+      "anchor": "carving",
       "interact": "Look at the carving",
       "effects": [
         {
@@ -99,6 +133,8 @@
       "scene": "wind_chimes",
       "place": "rook_totems",
       "id": "chimes",
+      "near": "totem_ring",
+      "anchor": "chimes",
       "interact": "Listen to the chimes",
       "effects": [
         {
@@ -129,12 +165,18 @@
           }
         },
         {
-          "text": "Watch the den at dusk",
+          "text": "Sit above the den and wait for dusk",
           "trigger": {
-            "type": "hour",
-            "hour": 17.5
+            "type": "interact",
+            "target": "den_watch"
           },
           "effects": [
+            {
+              "card": "Dusk"
+            },
+            {
+              "time": 20.0
+            },
             {
               "dialogue": "day08_den"
             }

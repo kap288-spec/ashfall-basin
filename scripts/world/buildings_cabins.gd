@@ -1219,6 +1219,8 @@ static func rook_cabin() -> Node3D:
 	PropKit.marker(root, "Anchor_floor3", Vector3(0.9, f, -0.6))
 	PropKit.marker(root, "Anchor_door", Vector3(0, f, 1.95), 180)
 	PropKit.marker(root, "Anchor_spawn", Vector3(-0.3, f, -0.4), 180)
+	# Out front, a little to the side of the door: where Rook meets Cal.
+	PropKit.marker(root, "Anchor_yard", Vector3(0.7, 0, 3.6))
 	var light := FlickerLight.new()
 	light.name = "CabinLight"
 	light.position = Vector3(-1.95, f + 1.0, -1.45)

@@ -88,6 +88,26 @@ func spawn_day(spawns: Array) -> void:
 		var id := str(spec.get("id", spec.get("kind", "spawn")))
 		node.name = id.validate_node_name()
 		nodes[id] = node
+		if spec.has("aboard"):
+			node.set_meta(&"aboard", str(spec["aboard"]))
+
+
+## The spawns that arrive aboard the spawn `vehicle_id` (their "aboard").
+func riders(vehicle_id: String) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for node: Variant in nodes.values():
+		if is_instance_valid(node) and str((node as Node).get_meta(&"aboard", "")) == vehicle_id:
+			out.append(node as Node3D)
+	return out
+
+
+## The id of a spawned helicopter prop (group "helicopter"), or "".
+func helicopter_id() -> String:
+	for id: String in nodes:
+		var node: Variant = nodes[id]
+		if is_instance_valid(node) and (node as Node).is_in_group(&"helicopter"):
+			return id
+	return ""
 
 
 static func _spawns_id(spawns: Array, id: String) -> bool:

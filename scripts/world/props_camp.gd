@@ -366,6 +366,64 @@ static func add_skull(k: MeshKit, t: Transform3D, s: float) -> void:
 	k.blob(st * MeshKit.xf(Vector3(0, 0.24, -0.01)), Vector3(0.02, 0.025, 0.02), Color("3a302a"), 0)
 
 
+# --- totem ring --------------------------------------------------------------
+
+## How far the ring's totems stand from its middle.
+const RING_RADIUS := 4.6
+## The ring's slots, as angles round its middle (0 = +Z). The first (toward
+## -Z) is left for the day's own totem, spawned on Anchor_carving.
+const RING_SLOTS := 8
+
+## Rook's ring of totems: seven carved poles round a trodden circle about
+## 9 m across, each turned to face the middle, a little crooked, ringed with
+## stones at the foot. The eighth slot, toward -Z, is Anchor_carving (the
+## day's totem, spawned there, faces the middle as the anchor does);
+## Anchor_chimes is just in from the +Z side, for the bone chimes.
+static func totem_ring() -> Node3D:
+	var root := PropKit.root("totem_ring")
+	PropKit.add_mesh(root, PropKit.mesh("totem_ring", _totem_ring_mesh))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 71
+	for i in range(1, RING_SLOTS):
+		var angle := TAU * float(i) / RING_SLOTS + PI + rng.randf_range(-0.12, 0.12)
+		var at := Vector3(sin(angle), 0.0, cos(angle)) * (RING_RADIUS + rng.randf_range(-0.35, 0.35))
+		var size := rng.randf_range(0.72, 1.08)
+		var turn := Vector3(rng.randf_range(-3.5, 3.5), rad_to_deg(angle) + rng.randf_range(-10.0, 10.0), rng.randf_range(-3.5, 3.5))
+		PropKit.add_prop(root, "totem", MeshKit.xf(at, turn, Vector3.ONE * size))
+	PropKit.marker(root, "Anchor_carving", Vector3(0, 0, -RING_RADIUS), 180.0)
+	PropKit.marker(root, "Anchor_chimes", Vector3(0.6, 0, RING_RADIUS - 1.4), 180.0)
+	return root
+
+
+static func _totem_ring_mesh() -> ArrayMesh:
+	var k := MeshKit.new(72)
+	# The trodden circle, and a ring of half-sunk stones along its edge.
+	k.flat(MeshKit.xf(Vector3(0, 0.012, 0)), k.splotch(RING_RADIUS + 0.5, 22, 0.22), Color("54432f"))
+	for i in 30:
+		var a := TAU * i / 30.0 + k.rng.randf_range(-0.05, 0.05)
+		var r := RING_RADIUS + 0.9 + k.rng.randf_range(-0.15, 0.15)
+		var size := k.rng.randf_range(0.09, 0.18)
+		k.blob(MeshKit.xf(Vector3(sin(a) * r, 0.0, cos(a) * r), Vector3(0, k.rng.randf_range(0, 180), 0)),
+			Vector3(size * 1.3, size * 0.7, size), STONE.darkened(k.rng.randf_range(0.0, 0.25)), 1, 0.25, true, 0.0)
+	# Stones heaped round each pole's foot (and the carving's slot).
+	for i in RING_SLOTS:
+		var a := TAU * float(i) / RING_SLOTS + PI
+		var foot := Vector3(sin(a), 0.0, cos(a)) * RING_RADIUS
+		for j in 5:
+			var off := Vector3(k.rng.randf_range(-0.45, 0.45), 0.0, k.rng.randf_range(-0.45, 0.45))
+			if off.length() < 0.26:
+				off = off.normalized() * 0.3 if off.length() > 0.01 else Vector3(0.3, 0, 0)
+			var size := k.rng.randf_range(0.08, 0.15)
+			k.blob(MeshKit.xf(foot + off), Vector3(size * 1.2, size * 0.8, size), STONE.darkened(k.rng.randf_range(0.05, 0.3)), 1, 0.25, true, 0.0)
+	# In the middle: a flat stone with a few small bones laid on it.
+	k.blob(MeshKit.xf(Vector3(-0.4, 0.0, -0.3), Vector3(0, 25, 0)), Vector3(0.55, 0.14, 0.4), STONE.darkened(0.1), 1, 0.12, true, 0.0)
+	for i in 4:
+		var c := Vector3(-0.4 + k.rng.randf_range(-0.3, 0.3), 0.15, -0.3 + k.rng.randf_range(-0.2, 0.2))
+		var d := Vector3(k.rng.randf_range(-0.12, 0.12), 0.0, k.rng.randf_range(-0.12, 0.12))
+		PropsRemains.add_bone(k, c - d, c + d, 0.015, BONE.darkened(0.08))
+	return k.commit()
+
+
 # --- wind chimes -------------------------------------------------------------
 
 ## Bones and tin cans hanging on strings from a branch frame; they swing

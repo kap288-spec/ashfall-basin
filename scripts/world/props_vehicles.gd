@@ -202,6 +202,7 @@ static func helicopter() -> Node3D:
 	PropKit.box(sb, MeshKit.xf(Vector3(0, 2.3, 6.2)), Vector3(0.2, 1.4, 0.9))
 	for sx: float in [-1.05, 1.05]:
 		PropKit.box(sb, MeshKit.xf(Vector3(sx, 0.12, -0.6)), Vector3(0.14, 0.24, 3.6))
+	root.add_to_group(&"helicopter")
 	return root
 
 

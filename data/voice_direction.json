@@ -468,7 +468,7 @@
     },
     "day08_evening": {
       "n01": {"intensity": 0.8, "pace": "normal", "style": "normal", "note": "joy breaking through, then fierce"},
-      "n02": {"intensity": 0.65, "pace": "slow", "style": "normal", "say": "I saw A F two and four pups at the den.", "note": "a little light in the dark"},
+      "n02": {"intensity": 0.5, "pace": "normal", "style": "normal", "say": "I saw A F two and four pups at the den.", "note": "quiet, plain, a little light in the dark"},
       "n03": {"intensity": 0.55, "pace": "slow", "style": "soft", "say": "A F one's collar went dark last night. I'm sorry.", "note": "gentle bad news"},
       "n04": {"intensity": 0.65, "pace": "normal", "style": "normal", "note": "insistent"},
       "n05": {"intensity": 0.55, "pace": "normal", "style": "normal", "note": "careful"},

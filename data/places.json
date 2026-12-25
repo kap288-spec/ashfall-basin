@@ -85,6 +85,30 @@
       "zone": "cabin_meadow",
       "about": "Flat clearing used for helicopter resupply drops"
     },
+    "helipad_edge": {
+      "x": 171,
+      "z": 695,
+      "zone": "cabin_meadow",
+      "about": "Edge of the helipad toward the cabin, clear of the rotor: where Silo and Grant step out of the helicopter on day 9"
+    },
+    "helipad_wait": {
+      "x": 164,
+      "z": 691,
+      "zone": "cabin_meadow",
+      "about": "Where Cal waits for the resupply flight on day 9, on the cabin side of the helipad, looking at it"
+    },
+    "helipad_quad": {
+      "x": 160,
+      "z": 698,
+      "zone": "cabin_meadow",
+      "about": "Where Cal's quad is parked on day 9, beside the helipad"
+    },
+    "june_quad": {
+      "x": -66,
+      "z": 853,
+      "zone": "cabin_meadow",
+      "about": "Where Cal's quad is parked on day 13, in June's yard in front of her cabin"
+    },
     "quad_yard": {
       "x": 46,
       "z": 641,
@@ -259,6 +283,12 @@
       "zone": "lodgepole_deeps",
       "about": "Ring of carved totems and bone wind chimes"
     },
+    "rook_yard": {
+      "x": 528,
+      "z": -596,
+      "zone": "lodgepole_deeps",
+      "about": "Rook's yard, a few steps out from his door (moved onto the shack's Anchor_yard)"
+    },
     "rook_cabin": {
       "x": 530,
       "z": -600,
@@ -284,8 +314,8 @@
       "about": "Rocks overlooking the wolf den"
     },
     "den": {
-      "x": 185,
-      "z": -470,
+      "x": 117,
+      "z": -428,
       "zone": "elk_wallow",
       "about": "The Ashfall pack's den under a rock shelf"
     },

@@ -147,13 +147,34 @@ static func _deer_cache_mesh() -> ArrayMesh:
 
 # --- wolves ------------------------------------------------------------------
 
-## Three dead gray wolves dumped together, about 2.2 x 1.8 m.
+## Five dead wolves heaped in the ravine, about 3 x 2.6 m, the same baked
+## models and coats as the live pack (DeadWolves), on blood-dark ground; one
+## has AF-5's yellow ear tag. Without the baked models, three simple ones.
 static func wolf_carcasses() -> Node3D:
 	var root := PropKit.root("wolf_carcasses")
-	PropKit.add_mesh(root, PropKit.mesh("wolf_carcasses", _wolves_mesh))
 	var sb := PropKit.body(root)
-	PropKit.box(sb, MeshKit.xf(Vector3(0, 0.22, 0)), Vector3(2.0, 0.44, 1.5))
+	if not DeadWolves.available():
+		PropKit.add_mesh(root, PropKit.mesh("wolf_carcasses", _wolves_mesh))
+		PropKit.box(sb, MeshKit.xf(Vector3(0, 0.22, 0)), Vector3(2.0, 0.44, 1.5))
+		return root
+	PropKit.add_mesh(root, PropKit.mesh("wolf_carcasses_ground", _wolves_ground_mesh))
+	DeadWolves.add_heap(root)
+	PropKit.box(sb, MeshKit.xf(Vector3(0.2, 0.25, 0.0)), Vector3(2.6, 0.5, 2.4))
 	return root
+
+
+## The ground under the heap: soaked dark, blood pooled and dripped, flies'
+## black specks, a few tufts of torn fur.
+static func _wolves_ground_mesh() -> ArrayMesh:
+	var k := MeshKit.new(37)
+	k.flat(MeshKit.xf(Vector3(0.1, 0.01, 0.0)), k.splotch(1.7, 18, 0.45), Color("3e2e22"))
+	for i in 7:
+		var p := Vector3(k.rng.randf_range(-1.2, 1.4), 0.016 + i * 0.0006, k.rng.randf_range(-1.3, 1.3))
+		k.flat(MeshKit.xf(p), k.splotch(k.rng.randf_range(0.12, 0.3), 9, 0.5), Color("3c100c").darkened(k.rng.randf_range(0.0, 0.3)))
+	for i in 10:
+		var p := Vector3(k.rng.randf_range(-1.8, 2.0), 0.02, k.rng.randf_range(-1.8, 1.8))
+		k.flat(MeshKit.xf(p), k.splotch(0.04, 6, 0.3), Color("2a0a08"))
+	return k.commit()
 
 
 static func _wolves_mesh() -> ArrayMesh:
@@ -185,6 +206,71 @@ static func add_wolf(k: MeshKit, t: Transform3D, coat: Color) -> void:
 		k.blob(t * MeshKit.xf(foot + Vector3(0, 0, -0.03)), Vector3(0.03, 0.025, 0.04), dark, 0)
 	k.tube(PackedVector3Array([t * Vector3(-0.48, 0.2, 0.02), t * Vector3(-0.7, 0.13, -0.04),
 		t * Vector3(-0.88, 0.08, -0.1), t * Vector3(-1.0, 0.06, -0.14)]), 0.075, 6, dark, true, 0.025)
+
+
+# --- wolf den ----------------------------------------------------------------
+
+## The Ashfall pack's den: a lichen-grey rock shelf about 6 m across and 2 m
+## high with two burrows dug in under its lip, the main one facing -Z, the
+## dug-out earth fanned in front of it, trodden bare, with old bones, chewed
+## sticks and tufts of shed fur. The rock is solid; the apron is walkable.
+static func wolf_den() -> Node3D:
+	var root := PropKit.root("wolf_den")
+	PropKit.add_mesh(root, PropKit.mesh("wolf_den", _wolf_den_mesh))
+	var sb := PropKit.body(root, "Collision", "rock")
+	PropKit.box(sb, MeshKit.xf(Vector3(0, 0.9, 1.7)), Vector3(5.6, 1.8, 2.6))
+	PropKit.box(sb, MeshKit.xf(Vector3(0, 1.55, 0.35)), Vector3(4.4, 0.5, 1.2))
+	PropKit.box(sb, MeshKit.xf(Vector3(-2.3, 0.5, 0.5)), Vector3(1.4, 1.0, 1.4))
+	PropKit.box(sb, MeshKit.xf(Vector3(2.4, 0.55, 0.6)), Vector3(1.4, 1.1, 1.4))
+	return root
+
+
+static func _wolf_den_mesh() -> ArrayMesh:
+	var k := MeshKit.new(81)
+	var rock := Color("7d7a72")
+	var lichen := Color("8e9272")
+	var hole := Color("0d0a08")
+	var earth := Color("6e5236")
+	# The outcrop: a heap of big lumpy boulders, and the shelf jutting out
+	# over the burrows.
+	k.blob(MeshKit.xf(Vector3(0, 0.0, 1.8)), Vector3(3.0, 1.9, 1.6), rock, 2, 0.16, true, 0.0)
+	k.blob(MeshKit.xf(Vector3(-1.9, 0.0, 1.2), Vector3(0, 20, 0)), Vector3(1.4, 1.3, 1.1), rock.darkened(0.08), 2, 0.2, true, 0.0)
+	k.blob(MeshKit.xf(Vector3(2.1, 0.0, 1.0), Vector3(0, -15, 0)), Vector3(1.3, 1.4, 1.2), rock.darkened(0.04), 2, 0.2, true, 0.0)
+	k.blob(MeshKit.xf(Vector3(0.2, 1.55, 0.45), Vector3(0, 0, 4)), Vector3(2.3, 0.32, 1.1), rock.lightened(0.05), 2, 0.12, true)
+	k.blob(MeshKit.xf(Vector3(-0.9, 2.0, 1.6)), Vector3(1.2, 0.5, 0.9), rock.lightened(0.02), 1, 0.2, true)
+	# Lichen and moss on top, grass along the rim.
+	for i in 9:
+		var p := Vector3(k.rng.randf_range(-2.4, 2.4), 0.0, k.rng.randf_range(0.6, 2.6))
+		p.y = 1.6 + 0.4 * (1.0 - absf(p.x) / 2.6)
+		k.blob(MeshKit.xf(p), Vector3(k.rng.randf_range(0.25, 0.5), 0.06, k.rng.randf_range(0.2, 0.4)), lichen if i % 2 == 0 else Rustic.MOSS, 1, 0.3)
+	# The burrows: dark mouths dug in under the shelf, rims of loose earth.
+	for d: Array in [[Vector3(0.1, 0.0, -0.15), Vector3(0.62, 0.55, 0.5)], [Vector3(-2.0, 0.0, 0.25), Vector3(0.38, 0.36, 0.34)]]:
+		var at: Vector3 = d[0]
+		var size: Vector3 = d[1]
+		# Loose earth banked round the mouth (its front a little behind the
+		# mouth), the mouth a dark oval in it, darker still inside.
+		k.blob(MeshKit.xf(at + Vector3(0, 0.0, size.z * 0.6)), size * Vector3(1.45, 1.3, 1.0), earth.darkened(0.12), 1, 0.15, false, 0.0)
+		var mouth := at + Vector3(0, size.y * 0.42, -size.z * 0.42)
+		k.blob(MeshKit.xf(mouth + Vector3(0, 0, 0.01)), Vector3(size.x * 0.82, size.y * 0.62, 0.03), hole.lightened(0.08), 1, 0.0)
+		k.blob(MeshKit.xf(mouth - Vector3(0, 0.02, 0.005)), Vector3(size.x * 0.62, size.y * 0.46, 0.03), hole, 1, 0.0)
+	# The apron: dug-out earth fanned in front of the burrows.
+	k.blob(MeshKit.xf(Vector3(0.1, 0.0, -1.3)), Vector3(1.6, 0.22, 1.3), earth, 2, 0.22, false, 0.0)
+	k.blob(MeshKit.xf(Vector3(-1.9, 0.0, -0.6)), Vector3(0.8, 0.14, 0.7), earth.darkened(0.05), 1, 0.25, false, 0.0)
+	# Old bones, chewed sticks and shed fur on the apron.
+	for i in 7:
+		var c := Vector3(k.rng.randf_range(-2.2, 2.2), 0.04, k.rng.randf_range(-3.0, -0.8))
+		var d := Vector3(k.rng.randf_range(-0.2, 0.2), k.rng.randf_range(0.0, 0.02), k.rng.randf_range(-0.2, 0.2))
+		add_bone(k, c - d, c + d, k.rng.randf_range(0.015, 0.03), BONE_OLD.darkened(k.rng.randf_range(0.0, 0.2)))
+	add_antlers(k, MeshKit.xf(Vector3(1.7, 0.05, -1.9), Vector3(80, 30, 0), Vector3(0.6, 0.6, 0.6)), ANTLER.darkened(0.15))
+	add_open_ribs(k, MeshKit.xf(Vector3(-1.2, 0.08, -2.6), Vector3(0, 40, 0), Vector3(0.6, 0.5, 0.6)), 0.25, 0.14)
+	for i in 6:
+		var c := Vector3(k.rng.randf_range(-2.5, 2.5), 0.03, k.rng.randf_range(-3.2, -0.6))
+		var d := Vector3(k.rng.randf_range(-0.25, 0.25), 0.0, k.rng.randf_range(-0.25, 0.25))
+		k.cyl_between(c - d, c + d, 0.02, 0.016, 5, Color("6a5240"), false)
+	for i in 10:
+		var p := Vector3(k.rng.randf_range(-2.0, 2.0), 0.04, k.rng.randf_range(-2.4, -0.4))
+		k.blob(MeshKit.xf(p), Vector3(0.05, 0.025, 0.04), WOLF.lightened(k.rng.randf_range(-0.1, 0.2)), 1, 0.4)
+	return k.commit()
 
 
 # --- frozen elk --------------------------------------------------------------

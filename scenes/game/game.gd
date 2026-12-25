@@ -285,12 +285,11 @@ func begin_day(n: int, loaded: bool, resume: Dictionary = {}) -> void:
 	_stop_sleeping()
 	sleepers.clear()
 	set_party(Coop.count())
-	# Where the quad is parked: in a mid-day save, where it was; else, when
-	# Cal wakes at the cabin, back beside it (Cal is brought home overnight,
-	# and the quad with them); else in a day-start save, or where Cal left it.
-	var start := str(data.get("start_place", ""))
-	var home := mid.is_empty() and Places.exists(start) and QuadKeeper.wakes_home(Places.position(start))
-	quad_keeper.start_day(n, mid.get("quad", extra.get("quad", {})), home)
+	# Where the quad is parked: in a mid-day save, where it was; else, a new
+	# morning, at the day's "quad_place" (by the cabin unless the day says),
+	# near where Cal wakes: Cal is brought there overnight, and the quad too.
+	var park := "" if not mid.is_empty() else str(data.get("quad_place", QuadKeeper.DELIVERY_PLACE))
+	quad_keeper.start_day(n, mid.get("quad", extra.get("quad", {})), park, str(data.get("start_place", "")))
 	# How the day finds the research cabin's door (shut on day 7, with the
 	# note on it); a mid-day save puts it back as it was, later.
 	if data.has("cabin_door"):

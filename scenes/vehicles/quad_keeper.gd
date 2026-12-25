@@ -107,13 +107,15 @@ func text(key: String) -> String:
 
 # --- Days and saves ----------------------------------------------------------------
 
-## Starts day `day`: no quad before FIRST_DAY; after, with `home` (Cal
-## wakes at the cabin: wakes_home) every quad at its delivery spot by the
-## cabin, headlight switch off; else the first parked at `saved` (to_dict's
-## form, from a save) if that is usable, else where Cal left it, else at its
+## Starts day `day`: no quad before FIRST_DAY; after, with `park` (a new
+## morning: the day's "quad_place", by default DELIVERY_PLACE) every quad
+## parked there side by side (parking_for, nose toward `faces`), headlight
+## switch off, wherever it was left: Cal is brought there overnight, and the
+## quad with them. Without (a mid-day save) the first is parked at `saved`
+## (to_dict's form) if that is usable, else where Cal left it, else at its
 ## delivery spot, and any more set_count asks for at `saved`'s "others",
 ## where they were, or beside it.
-func start_day(day: int, saved: Dictionary = {}, home: bool = false) -> void:
+func start_day(day: int, saved: Dictionary = {}, park: String = "", faces: String = "") -> void:
 	unseat()
 	seats.clear()
 	_claim = []
@@ -125,8 +127,8 @@ func start_day(day: int, saved: Dictionary = {}, home: bool = false) -> void:
 	_remove_from(count)
 	for i in count:
 		var where: Dictionary = saved if i == 0 else (others[i - 1] if i - 1 < others.size() and others[i - 1] is Dictionary else {})
-		if home:
-			where = delivery_for(i)
+		if park != "":
+			where = parking_for(i, park, faces)
 		if not is_usable(where):
 			where = {}
 		if where.is_empty() and i < quads.size():
@@ -193,17 +195,24 @@ static func delivery() -> Dictionary:
 	return delivery_for(0)
 
 
-## How near the cabin a day must start for the quads to be waiting there:
-## the porch and the helipad are; June's farm (day 13) isn't, so a quad
-## ridden there the day before stays there.
-const HOME_RADIUS := 200.0
 
-
-## Whether a day that starts at `start` starts at home (the cabin), where
-## the quads are brought back to overnight.
-static func wakes_home(start: Vector3) -> bool:
-	var spot := delivery()
-	return Vector2(start.x - float(spot["x"]), start.z - float(spot["z"])).length() <= HOME_RADIUS
+## Where quad `index` is parked at `place` in the morning: DELIVERY_PLACE
+## gives delivery_for; another place, the first on the spot, nose toward
+## `faces` (a place; none: as at the cabin), and the next DELIVERY_GAP to
+## its left, on the ground.
+static func parking_for(index: int, place: String, faces: String = "") -> Dictionary:
+	if place == DELIVERY_PLACE or not Places.exists(place):
+		return delivery_for(index)
+	var at := Places.position(place)
+	var yaw := float(delivery_for(0)["yaw"])
+	if faces != "" and Places.exists(faces):
+		var to := Places.position(faces) - at
+		if Vector2(to.x, to.z).length() > 0.5:
+			yaw = atan2(-to.x, -to.z)
+	var left := Vector3(-cos(yaw), 0.0, sin(yaw))
+	at += left * DELIVERY_GAP * index
+	at.y = Places.ground(at.x, at.z)
+	return {"x": at.x, "y": at.y, "z": at.z, "yaw": yaw}
 
 
 ## Where quad `index` is delivered: the first by the cabin, nose toward
