@@ -1024,6 +1024,7 @@ func _leave_mine() -> void:
 func _set_mine(on: bool) -> void:
 	in_mine = on
 	day_night.set_interior(on)
+	hands.set_underground(on)
 	AudioDirector.set_interior(on)
 	weather.set_indoors(on)
 	life.interior = on

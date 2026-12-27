@@ -137,6 +137,13 @@ func set_weather(kind: String, seconds: float = 0.0) -> void:
 	_weather_tween.chain().tween_callback(func() -> void: _on_time_changed(TimeOfDay.hour))
 
 
+## The mine's fog: depth fog from begin to end (painterly), or this
+## density (realistic's exponential fog). It fades the headlamp's beam out
+## down the tunnel before the beam's own end (Hands.MINE_LAMP_RANGE).
+const MINE_FOG_BEGIN := 2.0
+const MINE_FOG_END := 30.0
+const MINE_FOG_DENSITY := 0.06
+
 ## Inside the mine the only light is the player's headlamp.
 func set_interior(on: bool) -> void:
 	interior = on
@@ -149,7 +156,16 @@ func _apply_weather(elevation: float) -> void:
 		moon.visible = false
 		_environment.ambient_light_energy = 0.04
 		_environment.fog_light_color = Color(0.02, 0.02, 0.025)
-		_environment.fog_density = 0.08
+		# The tunnels sit far below the valley's ground fog (MINE_ORIGIN),
+		# which would bury them: only the dark of the tunnel itself, the
+		# headlamp's beam fading out down it over some 25 m.
+		_environment.fog_height_density = 0.0
+		if _environment.fog_mode == Environment.FOG_MODE_DEPTH:
+			_environment.fog_depth_begin = MINE_FOG_BEGIN
+			_environment.fog_depth_end = MINE_FOG_END
+			_environment.fog_density = 0.92
+		else:
+			_environment.fog_density = MINE_FOG_DENSITY
 		_environment.volumetric_fog_density = 0.0
 		RenderingServer.global_shader_parameter_set(&"water_sky_color", _environment.fog_light_color)
 		return

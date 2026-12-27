@@ -13,6 +13,20 @@ const SPRAY_RANGE := 9.0
 const SPRAY_CONE_DEG := 32.0
 const SPRAYS_PER_DAY := 10
 
+## The headlamp's beam outdoors: brightness, reach, cone and falloff.
+const LAMP_ENERGY := 6.0
+const LAMP_RANGE := 50.0
+const LAMP_ANGLE := 36.0
+const LAMP_FALLOFF := 0.55
+## In the mine, where it is the only light: brighter and wider, and with no
+## falloff along its reach. The painterly shaders take a light's attenuation
+## below one half for shadow, so with the outdoor falloff the beam would end
+## some 3.5 m out; the mine's fog (DayNight) fades it down the tunnel instead.
+const MINE_LAMP_ENERGY := 9.0
+const MINE_LAMP_RANGE := 34.0
+const MINE_LAMP_ANGLE := 44.0
+const MINE_LAMP_FALLOFF := 0.0
+
 var ui: GameUI
 var camera: Camera3D
 var player: Player
@@ -61,11 +75,11 @@ func setup(p_ui: GameUI, p_player: Player, p_camera: Camera3D) -> void:
 	_headlamp = SpotLight3D.new()
 	_headlamp.name = "Headlamp"
 	_headlamp.light_color = Color("fff1d6")
-	_headlamp.light_energy = 6.0
-	_headlamp.spot_range = 50.0
-	_headlamp.spot_angle = 36.0
+	_headlamp.light_energy = LAMP_ENERGY
+	_headlamp.spot_range = LAMP_RANGE
+	_headlamp.spot_angle = LAMP_ANGLE
 	_headlamp.spot_angle_attenuation = 1.6
-	_headlamp.spot_attenuation = 0.55
+	_headlamp.spot_attenuation = LAMP_FALLOFF
 	_headlamp.shadow_enabled = true
 	_headlamp.visible = false
 	camera.add_child(_headlamp)
@@ -111,6 +125,15 @@ func select_item(item: String) -> void:
 	var index := items().find(item)
 	if index >= 0:
 		select(index)
+
+
+## In the mine (Game._set_mine): the headlamp shines brighter, wider and
+## further.
+func set_underground(on: bool) -> void:
+	_headlamp.light_energy = MINE_LAMP_ENERGY if on else LAMP_ENERGY
+	_headlamp.spot_range = MINE_LAMP_RANGE if on else LAMP_RANGE
+	_headlamp.spot_angle = MINE_LAMP_ANGLE if on else LAMP_ANGLE
+	_headlamp.spot_attenuation = MINE_LAMP_FALLOFF if on else LAMP_FALLOFF
 
 
 func headlamp_on() -> bool:
